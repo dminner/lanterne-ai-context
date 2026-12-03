@@ -41555,12 +41555,23 @@ Read model per note: `confirmations` = riders whose standing reaction is `still_
 | Status | Rule | Shown |
 |---|---|---|
 | `active` | within freshness of `lastSeenAt`, and `clears ≤ confirmations` | yes |
-| `disputed` | `clears > 0` and `clears = confirmations + 1` (one more gone than still-there, counting the report) | yes, marked *may be gone* |
-| `cleared` | `clears ≥ confirmations + 2` | no (author still sees it) |
+| `disputed` | `clears > 0` and `clears = confirmations` (as many gone as still-there; from §4.4, was one more gone) | yes, marked *may be gone* |
+| `cleared` | `clears > confirmations`, so one lone gone is enough (from §4.4, was two more gone) | no (author still sees it) |
 | `stale` | past freshness of `lastSeenAt` | no in lists and markers; reachable through *show older notes* |
 | `hidden` | author deleted, or admin hid it | no |
 
 Status is computed at read time from counts and dates. It is never stored as truth and never feeds scoring.
+
+### 4.4 Amendment, 2 Dec 2026 (FIELD-NOTE-DECAY-01, migration `20261202000100`)
+
+Owner prompt: a porta potty by Beach 3 in Medford Lakes was removed, and its note should drop off on its own. Defaults proposed to Derek and built (any one can be changed): the §3 freshness table stands; hidden and stale notes are archived, never deleted.
+
+- **A lone rider's `gone` counts** (Derek, 3 Dec 2026). In remote areas one rider may be the only user, and a rule that waits for others to agree means their input never shows, so they stop giving it. More `gone` than `still_there` hides a note or place; as many each way is *may be gone*. One `gone` with no `still_there` is enough, and a `still_there` from anyone brings it back. Replaces the original one-more / two-more rule, for rider notes (`field_note_status`) and imported places alike.
+
+- **First `still_there` only.** `field_note_reactions.first_still_at` records each rider's first `still_there`, and only it moves `lastSeenAt`. Flipping to `gone` and back no longer refreshes a note. Rows from before the migration take their `created_at`.
+- **The author saw it again.** `field_note_author_seen(note_id)` sets `substrate_signals.author_seen_at`, which moves `lastSeenAt` but is never a `+1`. `field_note_react` still refuses the author (ADR-028).
+- **Imported places take votes too.** Ride with GPS points of interest (the RUSA compendium and a rider's own imports, keyed `rwgps:poi:<id>`) have their own `place_note_reactions`, written by `place_note_react` (signed in) and read by `place_note_votes` (anyone, counts only). They carry no date, so they never turn stale; votes hide them from the map, cues and audio with the same rule, while the Library still lists them, marked and open to votes. Taking a vote back keeps the row, so it never resets a rider's first `still_there`. An admin can retire a place, or restore one (retired or voted gone), which sets aside the `gone` votes cast before it (`place_note_admin_retire`, kept in `place_note_retirements`). Vote times are readable signed out only to the day.
+- One daily limit of 200 covers both kinds of vote. Safety notes stay readable by every rider as kind and place (20261123000200); votes stay overlay evidence only.
 
 ## 5. Access
 
@@ -41690,7 +41701,7 @@ The original plan below is retained as provenance, not a claim that all phases a
 | Schema and write path | Landed in `20261024000100_field_notes.sql` with the defects recorded in VOICE-WALKIE-00 | Repair only through a new additive migration; use the global account home policy, not the obsolete saved-route-start rule |
 | Read path | Route read adapter and Field Notes list landed with contract gaps | Enforce transcript eligibility, direction compatibility, and effective visibility; verify every mode/cue host separately |
 | Ride capture | Recorder, private audio and offline queue concepts landed in a note-first form | VOICE-WALKIE-01A replaces note-first pull ownership with the shared command recorder; route markers/surfaces remain evidence-driven follow-up |
-| Reactions | `still_there` / `gone`, counts and derived status landed | Repair same-rider freshness extension and author self-report before expansion |
+| Reactions | `still_there` / `gone`, counts and derived status landed; same-rider freshness repaired and author refresh added (§4.4) | Rider notes from others are not yet read in the app, so their votes are reachable only once that read is wired |
 | Hazards and Stops grouping | Not certified as complete | Later public-text phase after intake, clustering, privacy and moderation gates |
 | Plan remeasurement | Not certified as complete; depends on DS-070 phase 1 | Later plan phase; no Phase 1A scope |
 
