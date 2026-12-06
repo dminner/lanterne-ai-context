@@ -45132,6 +45132,7 @@ ADR-027 — Lantern Screen Model
 Status: Accepted
 Date: 2026
 Revision: 2026-11-09 — two-axis selector decision
+Revision: 2026-12-06 — mobile-first plain hold opens the big menu
 
 Companion specs: DS-011 (Ride-Time Situational Awareness Interface),
                  DS-012 (Ride Computer Tile System)
@@ -45199,6 +45200,26 @@ functions), previewing and committing on release; it is broader than the four-mo
 gear. Upward movement previews the shared layer order and commits on release; the
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
+
+**Mobile-first plain hold (Derek, decided 2026-12-05; amendment 2026-12-06).** In the
+mobile-first look ("Lanterne, mobile first", screen 10: "Changing mode … Holding the
+Lantern opens one menu of big tiles … and the drag shortcuts still work"), a long hold
+whose finger lifts in place, without having driven the chooser, closes the two-axis
+chooser and opens the big-tile menu of modes, layers, Account and help, and the
+walkie-talkie. Tapping the mode name opens the same menu. The contract:
+
+	•	Scope: only while the mobile-first look is active (phone-sized viewport, shared
+		bottom sheet presentation, no tour lesson running). Everywhere else the accepted
+		long-hold behaviour above is unchanged.
+	•	A hold that moves keeps the two-axis chooser exactly as above: its release ends
+		finger control, commits nothing, and the rider confirms by tapping.
+	•	Only a release opens the menu. A hold abandoned by pointer cancellation, lost
+		pointer capture, window blur, the page being hidden, or a new gesture opens
+		nothing and changes no selection.
+	•	The short-gesture path (horizontal functions, upward layers, downward
+		Walkie-talkie) and the keyboard keys are unchanged.
+	•	Choosing in the menu selects through the same function and screen actions as the
+		Lantern; dismissing it returns focus to the control that opened it.
 
 ### Screen content
 
