@@ -5339,3 +5339,73 @@ Preserve prior child choices independently of parent visibility gates. Product r
 
 The compact settings drawer uses neutral controls. A local preview compares small orange/red/blue/green icon accents across Hazards, Stops and Layers with white icons. Labels stay white on the common charcoal surface. Category accents identify controls, not assign severity or mark a route safe. The final category palette is undecided. Existing warning/acute hazard marker colors and scoring colors remain governed by their current contracts.
 
+
+---
+
+## Source File: docs/05-product/prod-016-ride-reflection.md
+
+# Ride reflection — tentative
+
+**Status: tentative. An idea with a cost estimate, not a decision.** Raised by Derek on 2026-12-07. Nothing here is built.
+
+## The idea
+
+On a ride a rider already knows (familiar roads, familiar weather), a navigation app has little to add. A ride reflection gives a reason to open Lanterne anyway. It is a short spoken piece at the start of the ride, about 45 seconds. Then the app is quiet.
+
+Derek, in his own words: *"Nobody's doing a fucking ride reflection. And that's kind of cool. I would like that, personally, if I were just a user of an app."*
+
+It comes from the Daily preface in Of Me: a short piece that connects the reader to something bigger than them, without reading their own life back to them. The practical details of the ride (weather, when the rider will get back, blue hour and lights) can come with it. They are not what makes it worth hearing.
+
+## How it should read
+
+These lessons come from the Of Me preface, which became a book report on its owner's own writing and was rewritten on 2026-12-06.
+
+- **The place is the best source.** The ground the rider is on is what no other app has: what the ridge used to be, who built the road, what migrates over it this week. It is close to the rider without reciting the rider back to them.
+- **The rider's history only when it's news.** A Strava ride from years ago works if the rider had forgotten it. If it comes up every time, it is a parlor trick.
+- **The connection is why it was chosen, not a line it owes the rider.** Tell the thing well and trust the rider to make the link. Never connect through something everyone has done ("you've looked at the sky too").
+- **Once, at the start, then silence.** Commentary during the ride competes with the bike computer. Lanterne should not.
+
+## Integrated, or run through the rider's own AI
+
+The two paths:
+
+1. **Bring your own AI.** Lanterne writes the prompt and contributes the ride context; the rider runs it in their own ChatGPT or Claude, ideally connected to Strava. This costs Lanterne nothing in tokens. It is the model Of Me uses for its preface.
+2. **Lanterne owns it.** The app generates and speaks the reflection itself.
+
+**Tentative recommendation: Lanterne owns the reflection, and the rider's own AI is an optional add-on for deeper personal material.**
+
+- **Timing.** It has to arrive when the rider starts, with their gloves on. A scheduled task in another app doesn't know a ride is starting, and copying and pasting a prompt is friction at the worst possible moment.
+- **Audio.** A spoken piece at the ride start belongs in the app that is open. Another app's text reply does not fit.
+- **The inputs are already here.** Route, location, weather, lights and blue hour are Lanterne's own data. The rider's AI would have to be given them.
+- **The cost is affordable** (below).
+- **Where bringing your own AI still fits:** depth. A rider who keeps a personal record such as Of Me already has an AI that knows them. That layer can come from there, where it already lives, instead of Lanterne duplicating it.
+
+The difference from Of Me: what makes Of Me valuable is the house, and the AI is just what reads it, so the rider's own subscription is the right engine. What makes the reflection valuable is the moment, and the moment happens in Lanterne.
+
+## Cost estimate
+
+**Estimated, not measured.** Model prices are Anthropic list API rates as of 2026-12-07: Sonnet 5.5 at $2 / $10 per million input / output tokens, Opus 5.5 at $4 / $20. The web search price is from memory (about $10 per 1,000 searches) and needs checking. The speech cost is a placeholder.
+
+The reflection should be one call, not an agent. The server collects the inputs first, then makes a single call with a short fixed prompt plus one or two searches.
+
+| Per ride | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| About 15,000 tokens in, 2,500 out | ~$0.06 | ~$0.11 |
+| 2 web searches | ~$0.02 | ~$0.02 |
+| About 45 seconds of speech | ~$0.01 | ~$0.01 |
+| **Per ride** | **~$0.09** | **~$0.14** |
+| **22 rides a month** | **~$2** | **~$3** |
+
+Two levers expected to bring this under $1 per active rider per month:
+
+- **Generate the date-based part ("on this day") once a day for everyone,** using batch pricing at half off. It is about half of each call.
+- **Cache facts about places by road segment or region,** so a rider's usual loop is researched once, not on every ride.
+
+For comparison, the Of Me Daily preface is run as an agent: a long manual, reading through the house, several searches, and context re-sent at every step. Estimated at 300,000 to 600,000 input tokens per run, that is roughly $10 to $65 per user per month at list rates. That cost is only sustainable because it runs on the rider's own AI subscription. The reflection must not be built the same way.
+
+## Open questions
+
+- **Gamification.** The silly prompts that came up beside this (sprint to the bridge, high cadence for a stretch, take in every climb in 30 minutes) run into [Anti-Features](prod-006-anti_features.md), which says no gamification and nothing that pushes riders to go faster instead of smarter. The reflection itself does not conflict with that. Those prompts would need that rule revisited, or a version of them that isn't about speed.
+- **Which model.** The writing quality matters more than the cost difference between Sonnet and Opus. Test both against real routes before choosing.
+- **Strava access.** Lanterne would connect to Strava directly through Strava's own sign-in, not through the rider's AI. That needs checking against Strava's API terms for this use.
+
