@@ -56164,6 +56164,8 @@ Earlier the same day, on what Lanterne should not become: *"I don't want the bik
 
 And on the audience: it *"started out as an ultra distance [rider's] tool versus a general [riding] tool."* (Dictation wrote "writer's" and "writing".)
 
+And on who it is for, rejecting a draft of four separate personas: *"I'm number 1, I'm number 3, and I'm number 4. So I actually think like all of these are different moments in a similar rider profile's range of rides. … The ones that it doesn't appeal to … are like the Peloton riders, like the people that care about racing … This is more for like the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
+
 ## Context
 
 ADR-068 made safety the identity and limited Lanterne to the check between planning and riding. Two things have moved past that:
@@ -56180,7 +56182,8 @@ ADR-068 made safety the identity and limited Lanterne to the check between plann
 
 ## Consequences
 
-- PROD-001 (Positioning), PROD-003 (Rider Archetypes) and PROD-006 (Anti-Features) are rewritten to match. Anti-Features' "No Gamification" was written for the ultra audience. It is revisited rather than applied to playful, non-competitive ride prompts. "No Leaderboards", "No Segments", "No Kudos" and "No Training Analytics" remain consistent with decision 3.
+- **One rider, many rides.** Lanterne serves the rider who treats cycling as adventure rather than sport, across the usual loop, the new road and the long day. It is not for riders who treat cycling mainly as sport (racing, training, indoor).
+- PROD-001 (Positioning), PROD-003 (now The Rider, and Their Rides) and PROD-006 (Anti-Features) are rewritten to match, and PROD-002 (Vision) is marked superseded in part. Anti-Features' "No Gamification" was written for the ultra audience. It is revisited rather than applied to playful, non-competitive ride prompts. "No Leaderboards", "No Segments", "No Kudos" and "No Training Analytics" remain consistent with decision 3.
 - New rider-facing features are judged by whether they make the next ride better for an everyday rider, not only safer.
 - Public and packaging wording ("digital multi-tool") goes through the human gate, as ADR-068 required for rider-facing wording.
 

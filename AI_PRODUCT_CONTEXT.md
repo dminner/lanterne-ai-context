@@ -1021,9 +1021,9 @@ does not decide hazard semantics, weather calculations, or Field Note meaning.
 
 # Product Positioning
 
-> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+> **Revised 2026-12-07 under [ADR-071](../03-adrs/adr-071-lanterne_is_a_digital_multi_tool.md)** (Proposed), which supersedes ADR-068's "bike safety brand" identity and its planning-to-riding scope limit.
 
-Lanterne is a bike safety brand. The app is one expression of it.
+**Lanterne is a digital multi-tool for the ride, with safety at its core.** It is what a rider opens before and around a ride: whether to go now or later, what the weather will feel like, where the wind helps, what the road is like, and when the light goes.
 
 Lanterne occupies a unique position within the cycling ecosystem.
 
@@ -1041,7 +1041,7 @@ Instead, it sits **alongside them**.
 | RideWithGPS  | route planning and sharing             |
 | Garmin       | device ecosystem and ride recording    |
 | Komoot       | recreational route discovery           |
-| **Lanterne** | route safety: the check between planning and riding |
+| **Lanterne** | the multi-tool for the ride: road, weather, wind, light, with safety at the core |
 
 ------
 
@@ -1053,9 +1053,11 @@ Existing tools answer questions like:
 • How far did I go?
 • What route should I follow?
 
-Lanterne answers a different question:
+Lanterne answers different questions:
 
 **“What kind of road am I committing to?”**
+
+**“Should I go now or later, and what will it feel like out there?”**
 
 ------
 
@@ -1074,33 +1076,26 @@ It reveals things that are otherwise invisible:
 
 These factors matter to anyone choosing a road, and they compound on long rides. They are rarely modeled.
 
-Lanterne is the **safety check between planning and riding**. Riders plan in the tools they already use, bring the route to Lanterne to see how risky it is and where, adjust, then navigate wherever they navigate.
+Weather is not only a safety question. It is comfort, timing and energy: whether to wait an hour, which direction to ride so the wind helps on the way home, what to wear.
+
+Lanterne is **not a bike computer and not Strava**. It does not compete on ride recording, turn-by-turn navigation, performance analytics or social. Riders plan where they like, record where they like, and open Lanterne for everything around the ride.
 
 ------
 
 ## The Rider Lanterne Serves
 
-Lanterne serves any cyclist choosing a road.
+The rider treats cycling as adventure, not sport: the explorer, the long-distance rider, the one who rides to see where the road goes. They do different kinds of rides on different days (the usual loop, the new road, the long day), and Lanterne is useful on all of them. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
 
-The default rider is the everyday rider: commuting, riding errands, doing a weekly loop, and not necessarily knowing what a brevet is. Every new rider-facing feature is designed for this rider first.
+Lanterne is not built for riders who treat cycling mainly as sport: racing, training plans, indoor riding.
 
-Long-distance riders are a served advanced audience, not the definition. Lanterne also serves riders who:
-
-• travel far from home
-• ride alone frequently
-• ride through the night
-• explore unfamiliar terrain
-• plan multi-day routes
-
-For every one of these riders, route choice is not trivial.
-
-It can be the difference between a great ride and a dangerous one.
 
 ---
 
 ## Source File: docs/05-product/prod-002-vision.md
 
 # Lanterne — Product Vision
+
+> **Superseded in part, 2026-12-07.** This vision was written for long-distance riders only. Lanterne is now a digital multi-tool for the ride, for riders who treat cycling as adventure rather than sport, with long days as one of the rides they do ([ADR-071](../03-adrs/adr-071-lanterne_is_a_digital_multi_tool.md), [Positioning](prod-001-positioning.md), [The Rider, and Their Rides](prod-003-rider_archetypes.md)). The questions and beliefs below still hold for the long day. Kept as written.
 
 Lanterne is a **route intelligence system for long-distance cyclists**.
 
@@ -1169,125 +1164,36 @@ Cyclists deserve to understand these differences before committing to hundreds o
 
 ## Source File: docs/05-product/prod-003-rider_archetypes.md
 
-# Rider Archetypes
+# The Rider, and Their Rides
 
-> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+> **Rewritten 2026-12-07 under [ADR-071](../03-adrs/adr-071-lanterne_is_a_digital_multi_tool.md)** (Proposed). Replaces the archetype list of 2026-10-19 (ADR-068).
 
-Lanterne serves any cyclist choosing a road. The everyday rider is the default; the other archetypes are advanced lenses on the same safety check.
+## One rider, many rides
 
-Understanding these riders helps guide product decisions.
+Lanterne does not serve a list of separate personas. It serves one kind of rider across the different rides they do.
 
-------
+Derek, 2026-12-07, on a draft that split riders into a loop rider, a commuter, an explorer and a long-day rider: *"I'm number 1, I'm number 3, and I'm number 4. So I actually think like all of these are different moments in a similar rider profile's range of rides."*
 
-## 1. The Everyday Rider
+**The rider** treats cycling as adventure, not sport: the explorer, the person who goes long, the one who rides to see where the road goes. *"This is more for like the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
 
-The default rider. Commutes, runs errands, does the same local loop, rides with family. Assumes no knowledge of brevets, controls or randonneuring vocabulary.
+## The rides
 
-Typical characteristics:
+The same rider, on different days:
 
-• short and medium rides, often from home
-• routes repeated week after week
-• riding at whatever hour the day allows
+- **The usual ride.** A loop they know by heart. Lanterne is useful here for timing, weather, wind, light and comfort, and possibly a reflection at the start ([PROD-016](prod-016-ride-reflection.md), tentative). The roads hold no surprises; the day might.
+- **The new road.** A trip, a different town, a route someone shared, or just wanting something other than the loop. This is where the route check earns its keep: what kind of road am I committing to?
+- **The long day.** Rando, ultra, touring, bikepacking: far, often alone, sometimes through the night. Support, remoteness, fatigue and night conditions matter most here. This is served by the advanced ride profiles (Rando, Ultra, Gravel, Touring/Bikepacking), which stay as they are.
 
-Needs from Lanterne:
+A feature is good when it makes one of these rides better. It does not need to serve all three.
 
-• which roads are fast and busy, and where
-• where bike infrastructure and shoulder actually are
-• the crossings that matter on a familiar route
-• how the same road changes by the hour
+## Who Lanterne is not for
 
-Served by the default **Road** profile.
+Riders who think of cycling mainly as a sport: racing, training plans, indoor and studio riding, chasing times. Existing apps serve them well, and Lanterne does not compete there ([Anti-Features](prod-006-anti_features.md)).
 
-------
+## Not settled
 
-## Advanced lenses
+- **Commuting** was in the 2026-12-07 draft and Derek did not place himself in it. Whether commuting is one of the rides is open.
 
-The archetypes below are served through the other ride profiles: Rando, Ultra, Gravel, and Touring/Bikepacking. A rider's profile comes from the type of riding they give at registration, and they can change it. Existing work for these profiles stays; new profile-specific build-out is paused (ADR-068).
-
-------
-
-## 2. The Randonneur
-
-The randonneur rides extremely long distances under time limits.
-
-Typical characteristics:
-
-• rides of 200–1200 km
-• overnight riding is normal
-• self-supported
-• rides through rural areas
-
-Needs from Lanterne:
-
-• safety awareness at night
-• support availability insight
-• fatigue-aware route understanding
-
-------
-
-## 3. The Bikepacker
-
-The bikepacker travels for days or weeks across varied terrain.
-
-Typical characteristics:
-
-• remote routes
-• mixed surface riding
-• unpredictable conditions
-
-Needs from Lanterne:
-
-• remoteness awareness
-• support location awareness
-• environmental context
-
-------
-
-## 4. The Endurance Soloist
-
-This rider pushes extreme personal challenges.
-
-Typical characteristics:
-
-• solo rides
-• very long distances
-• minimal external support
-
-Needs from Lanterne:
-
-• route risk awareness
-• infrastructure context
-• decision support during rides
-
-------
-
-## 5. The Nocturne Rider
-
-Many endurance cyclists ride heavily at night.
-
-Typical characteristics:
-
-• significant night riding
-• changing visibility conditions
-• fatigue accumulation
-
-Needs from Lanterne:
-
-• sun/moon modeling
-• glare detection
-• night safety context
-
-------
-
-## Who Lanterne Is Not Designed For
-
-Lanterne does not try to serve these needs:
-
-• group ride coordination
-• social activity tracking
-• performance training
-
-Existing apps serve those well. Lanterne sits beside them.
 
 ---
 
@@ -1417,6 +1323,8 @@ The goal is to help them make **better route decisions**.
 
 # Anti-Features
 
+> **Revised 2026-12-07 under [ADR-071](../03-adrs/adr-071-lanterne_is_a_digital_multi_tool.md)** (Proposed). "No Gamification" was written for the ultra-distance audience and is narrowed below. The rest stands.
+
 These are features Lanterne intentionally avoids.
 
 This document protects the product from feature creep.
@@ -1453,11 +1361,13 @@ Training metrics belong in specialized training platforms.
 
 ------
 
-## No Gamification
+## No Competitive Gamification
 
-Long-distance cycling is already challenging.
+No points, streaks, badges, rankings or anything that scores one rider against another or against their own times.
 
-The product should not turn it into a game.
+Playful prompts on a ride (take in every climb nearby, spin fast to the bridge) are not ruled out by this. They are play, not competition. They are still subject to the guiding rule below: nothing that encourages a rider onto a road or into a moment where speed makes it less safe.
+
+Derek, 2026-12-07: this doc *"was written before I was thinking about how one would actually use it."*
 
 ------
 
