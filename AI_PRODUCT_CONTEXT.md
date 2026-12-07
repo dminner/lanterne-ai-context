@@ -1084,7 +1084,7 @@ Lanterne is **not a bike computer and not Strava**. It does not compete on ride 
 
 ## The Rider Lanterne Serves
 
-**Adventure riders are the core group:** riders who treat cycling as adventure, not sport. The explorer, the long-distance rider, the one who rides to see where the road goes. **The second group is riders doing more everyday rides who have latent adventure potential.** Both do different kinds of rides on different days (the usual loop, the new road, the long day), and Lanterne is useful on all of them. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
+**Adventure riders are the core group:** riders who treat cycling as adventure, not sport. The explorer, the long-distance rider, the one who rides to see where the road goes. **The second group is riders doing more everyday rides who have latent adventure potential.** Both do different kinds of rides on different days (the usual ride, the spontaneous ride, the new road, the long day), and Lanterne is useful on all of them. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
 
 Lanterne is not built for riders who treat cycling mainly as sport: racing, training plans, indoor riding.
 
@@ -1183,11 +1183,12 @@ Two groups, in this order (Derek, 2026-12-07: *"Adventure riders are the core gr
 
 The same rider, on different days:
 
-- **The usual ride.** A loop they know by heart. Lanterne is useful here for timing, weather, wind, light and comfort, and possibly a reflection at the start ([PROD-016](prod-016-ride-reflection.md), tentative). The roads hold no surprises; the day might.
+- **The usual ride.** A loop they know by heart, or the commute. Lanterne is useful here for timing, weather, wind, light and comfort, and possibly a reflection at the start ([PROD-016](prod-016-ride-reflection.md), tentative). The roads hold no surprises; the day might.
 - **The new road.** A trip, a different town, a route someone shared, or just wanting something other than the loop. This is where the route check earns its keep: what kind of road am I committing to?
+- **The spontaneous ride.** Not the usual, not a new road, not long: a ride picked on the day for variety, out of the roads the rider half-knows. Derek, 2026-12-07: *"the spontaneous or variety ride - they might not be usual but also not new and not long."*
 - **The long day.** Rando, ultra, touring, bikepacking: far, often alone, sometimes through the night. Support, remoteness, fatigue and night conditions matter most here. This is served by the advanced ride profiles (Rando, Ultra, Gravel, Touring/Bikepacking), which stay as they are.
 
-A feature is good when it makes one of these rides better. It does not need to serve all three.
+A feature is good when it makes one of these rides better. It does not need to serve all four.
 
 ## Who Lanterne is not for
 
