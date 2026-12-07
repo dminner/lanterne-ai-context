@@ -56182,7 +56182,7 @@ ADR-068 made safety the identity and limited Lanterne to the check between plann
 
 ## Consequences
 
-- **One rider, many rides.** Lanterne serves the rider who treats cycling as adventure rather than sport, across the usual loop, the new road and the long day. It is not for riders who treat cycling mainly as sport (racing, training, indoor).
+- **One rider, many rides.** Adventure riders are the core group; riders doing more everyday rides who have latent adventure potential are the second (Derek: *"Adventure riders are the core group. People doing more mundane rides but have latent adventure potential are the other."*). Lanterne serves them across the usual loop, the new road and the long day. It is not for riders who treat cycling mainly as sport (racing, training, indoor).
 - PROD-001 (Positioning), PROD-003 (now The Rider, and Their Rides) and PROD-006 (Anti-Features) are rewritten to match, and PROD-002 (Vision) is marked superseded in part. Anti-Features' "No Gamification" was written for the ultra audience. It is revisited rather than applied to playful, non-competitive ride prompts. "No Leaderboards", "No Segments", "No Kudos" and "No Training Analytics" remain consistent with decision 3.
 - New rider-facing features are judged by whether they make the next ride better for an everyday rider, not only safer.
 - Public and packaging wording ("digital multi-tool") goes through the human gate, as ADR-068 required for rider-facing wording.

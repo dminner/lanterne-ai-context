@@ -1084,7 +1084,7 @@ Lanterne is **not a bike computer and not Strava**. It does not compete on ride 
 
 ## The Rider Lanterne Serves
 
-The rider treats cycling as adventure, not sport: the explorer, the long-distance rider, the one who rides to see where the road goes. They do different kinds of rides on different days (the usual loop, the new road, the long day), and Lanterne is useful on all of them. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
+**Adventure riders are the core group:** riders who treat cycling as adventure, not sport. The explorer, the long-distance rider, the one who rides to see where the road goes. **The second group is riders doing more everyday rides who have latent adventure potential.** Both do different kinds of rides on different days (the usual loop, the new road, the long day), and Lanterne is useful on all of them. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
 
 Lanterne is not built for riders who treat cycling mainly as sport: racing, training plans, indoor riding.
 
@@ -1174,7 +1174,10 @@ Lanterne does not serve a list of separate personas. It serves one kind of rider
 
 Derek, 2026-12-07, on a draft that split riders into a loop rider, a commuter, an explorer and a long-day rider: *"I'm number 1, I'm number 3, and I'm number 4. So I actually think like all of these are different moments in a similar rider profile's range of rides."*
 
-**The rider** treats cycling as adventure, not sport: the explorer, the person who goes long, the one who rides to see where the road goes. *"This is more for like the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
+Two groups, in this order (Derek, 2026-12-07: *"Adventure riders are the core group. People doing more mundane rides but have latent adventure potential are the other."*):
+
+1. **Adventure riders: the core.** The rider who treats cycling as adventure, not sport: the explorer, the person who goes long, the one who rides to see where the road goes. *"This is more for like the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
+2. **Riders with latent adventure potential.** People whose riding is more everyday (a commute, errands, the same short loop) and who could be drawn further. For them Lanterne is useful on the rides they already do, and it makes the next road out feel possible.
 
 ## The rides
 
@@ -1189,10 +1192,6 @@ A feature is good when it makes one of these rides better. It does not need to s
 ## Who Lanterne is not for
 
 Riders who think of cycling mainly as a sport: racing, training plans, indoor and studio riding, chasing times. Existing apps serve them well, and Lanterne does not compete there ([Anti-Features](prod-006-anti_features.md)).
-
-## Not settled
-
-- **Commuting** was in the 2026-12-07 draft and Derek did not place himself in it. Whether commuting is one of the rides is open.
 
 
 ---
