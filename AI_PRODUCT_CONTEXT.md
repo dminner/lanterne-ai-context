@@ -5319,3 +5319,46 @@ For comparison, the Of Me Daily preface is run as an agent: a long manual, readi
 - **Which model.** The writing quality matters more than the cost difference between Sonnet and Opus. Test both against real routes before choosing.
 - **Strava access.** Lanterne would connect to Strava directly through Strava's own sign-in, not through the rider's AI. That needs checking against Strava's API terms for this use.
 
+
+---
+
+## Source File: docs/05-product/prod-017-bike-maintenance-guide.md
+
+# Bike maintenance from mileage — tentative
+
+**Status: tentative. An idea, not a decision.** Raised by Derek on 2026-12-07. Nothing here is built.
+
+## The opening
+
+Strava, Garmin and similar tools are multisport, so bike care isn't their focus, even though they already know how far each bike has gone. Lanterne is only about the bike, so it can turn that mileage into maintenance reminders. That fits the multi-tool ([ADR-071](../03-adrs/adr-071-lanterne_is_a_digital_multi_tool.md)).
+
+## The data is there
+
+Checked on 2026-12-07 against a real account through Strava's API: the athlete's gear list returns each bike with its name, frame type, retired flag and **total distance**, and every activity carries the **gear id** of the bike it was ridden on. Per-bike mileage, and mileage since any given date, can therefore be computed without the rider entering anything.
+
+Two cautions from the same check:
+
+- **Mileage is only as accurate as the rider's bike tagging.** Activities are credited to whatever bike was set for them, often a default. Lanterne should show which bike it is counting, and let the rider correct it.
+- **Gear lists include indoor and retired bikes.** Smart trainers and virtual-riding "bikes" accumulate distance with no chain wear on the road bike. Retired bikes should be skipped, and trainers excluded or handled differently.
+
+## Three settings
+
+Derek's framing: the guide's reminders have three settings.
+
+1. **Off.**
+2. **Full-service.** Reminders to take the bike to the shop: "about due for a service".
+3. **Self-service.** Reminders for riders who maintain their own bikes, with what to check and how.
+
+**Lanterne encourages self-service.** Derek: *"encourage self service because it's a conduit to self-sufficiency which is part of rando ethos."* Being able to fix your own bike on the road is part of riding far, so the reminders also teach and don't just nag.
+
+## How it might work
+
+- The rider says what was done ("new chain", "had it serviced") and Lanterne resets that component's count from that date. Lanterne keeps this service log itself; Strava's gear data does not track components.
+- Reminders arrive through the guide, in the same voice as everything else, and only when something is actually due.
+
+## Open questions
+
+- **Intervals.** How many miles between chain checks, tire checks or a full service depends on the component, conditions and riding. These numbers have to come from a cited source and be presented as guidance, never as Lanterne's own claim. None are set yet.
+- **Shops.** Full-service mode could name the rider's own shop. Local shops are already Lanterne's distribution path (ADR-068), so this could be a reason for shops to carry it. Not designed.
+- **Strava API terms** for this use, as in [PROD-016](prod-016-ride-reflection.md).
+
