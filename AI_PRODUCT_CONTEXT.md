@@ -5405,7 +5405,7 @@ For comparison, the Of Me Daily preface is run as an agent: a long manual, readi
 
 ## Open questions
 
-- **Gamification.** The silly prompts that came up beside this (sprint to the bridge, high cadence for a stretch, take in every climb in 30 minutes) run into [Anti-Features](prod-006-anti_features.md), which says no gamification and nothing that pushes riders to go faster instead of smarter. The reflection itself does not conflict with that. Those prompts would need that rule revisited, or a version of them that isn't about speed.
+- **Gamification: not a blocker.** The silly prompts that came up beside this (sprint to the bridge, high cadence for a stretch, take in every climb in 30 minutes) conflict with [Anti-Features](prod-006-anti_features.md), which rules out gamification. Derek, 2026-12-07: that doc *"was written before I was thinking about how one would actually use it,"* and the market has *"shifted in my mind significantly from the beginning, where it started out as an ultra distance [rider's] tool versus a general [riding] tool."* (Dictation wrote "writer's" and "writing"; corrected in brackets.) So Anti-Features and the positioning docs ([Positioning](prod-001-positioning.md), [Rider archetypes](prod-003-rider_archetypes.md)) describe the earlier audience and are due for a revision. Until they're revised, they shouldn't be used to rule this out.
 - **Which model.** The writing quality matters more than the cost difference between Sonnet and Opus. Test both against real routes before choosing.
 - **Strava access.** Lanterne would connect to Strava directly through Strava's own sign-in, not through the rider's AI. That needs checking against Strava's API terms for this use.
 
