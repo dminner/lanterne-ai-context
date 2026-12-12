@@ -49503,6 +49503,53 @@ Phase 2 should start with Collection Card rendering against the existing Vault d
 
 ---
 
+## Source File: docs/04-execution/exec-041-vault-guided-search-20261207.md
+
+# VAULT-UX-01 — Guided collection search
+
+2026-12-07 · Implementation ready for independent review · [EXEC-041](exec-041-vault_collection_browser_implementation_program.md)
+
+Derek authorized Codex to implement the guided flow in this conversation. The implementation and its verification are recorded in the [builder report](reports/vault-ux-01-guided-search-builder-20261207.md).
+
+## Rider experience
+
+1. Selecting any rider-facing Vault collection opens a full-screen, mobile-first search step. Show the collection name, a **Collections** back action, and a prominent **How should we choose a route?** heading. Start with the filter categories collapsed.
+2. Use large, full-width category buttons with a disclosure indicator. Tap one to reveal its existing fields in place. Opening another collapses the previous category and keeps its draft values. Summarize a filled category on its collapsed row, such as `60–100 mi` or `NJ, NY`.
+3. For RUSA Permanents, lead with **Starting location**, **Ending location**, **Distance**, **Climbing**, **Shape**, **States**, **Route name**, and **Sort**. Include other available controls from the collection profile, such as **Contains unpaved** when eligible. Other collections use the same screen with their own eligible controls and sort options. RUSA Events, for example, can lead with **Event date**.
+4. A red **Search** button spans the bottom of the screen above the device safe area. A search with no chosen criteria shows all routes in the collection at its existing default sort. A search with criteria applies the whole draft in one action and opens the existing **Matching Routes** view. Keep the map visible behind the list where that collection supports previews. On mobile, use the existing map-backed layout and keep **Edit filters** reachable. On desktop, keep the result list on one side and leave room for the map.
+5. **Edit filters** reopens the same full-screen step with the applied values filled in. Leaving an edit without searching returns to the current results. A search that finds zero matches offers **Edit filters** and keeps the applied criteria. Use the existing loading, error, retry, and collection-specific no-preview behavior.
+6. Add a Vault-wide **Start with filters** preference to the Collections screen, on by default and stored using the app's existing preference pattern. With it off, opening a collection from its card goes straight to results. **Edit filters** is available either way. The preference affects new card selections. Existing collection and result URLs, including explicit route selections and manual map selections, open the results directly.
+
+## Implementation scope
+
+- Keep the existing profile registry, field semantics, route query, and result layout. Use the same field renderers for guided editing and whichever controls remain accessible in results. Expose capabilities only when the profile has both a working editor and a matching query predicate. Keep the applied criteria visible as chips in results. [ADR-050](../03-adrs/adr-050-vault_collection_profiles_and_matching_route_browsing.md), [DS-045](../02-architecture/design/ds-045-vault_collection_browser_filter_registry_and_matching_routes_spec.md), [Vault system manual](01_system_manuals/sys-009-vault_system.md).
+- Keep draft criteria local to the collection and editor visit. The navigation controller should apply filters and sort atomically and reset stale result pagination and selection when the query changes. Preserve a browser-history entry for the guided step, including when applying the default search. Keep old URLs valid and make a copied result URL open committed results after reload. Browser Back from a submitted search restores the preceding step with the submitted criteria available to revise. Back from a fresh guided step returns to the collection list.
+- Gate the collection preview work on being in results, including preview geometry reads, publication, and fitting. Opening the editor, changing draft values, switching collections, or going back must never publish a preview for the wrong collection or a draft query. Keep route opening, route identity, scoring calculations, and existing map selection behavior on their current paths.
+- Start from current `main`. Its Vault result-window behavior and RUSA risk ordering are newer than the local search-overlay branch used for this planning session. Inspect `TopActionDrawer`, `VaultBrowserPanel`, `VaultProfileControls`, `useVaultBrowserController`, `useVaultBrowserPanelController`, and `useVaultBrowserRoutes` on that base before changing them.
+
+## Follow-up filter contracts
+
+Ship the guided experience with the existing capabilities. Enable each new control by collection profile after its read path, meaning, and coverage are verified. Report per-collection eligible, available, and unknown counts for each candidate capability. A missing value does not satisfy an active maximum or a verified negative. When a new filter excludes routes with unknown data, the result view should say so.
+
+| Candidate control | Proposed behavior | Evidence or decision needed |
+| --- | --- | --- |
+| Maximum intersections | Match a route-wide intersection count at or below an entered whole number. | Verify what `intersection_count` includes, how repeated traversals are counted, and what makes a count complete. Traffic-light and stop-sign counts cannot substitute for total intersections. |
+| Distance to a major airport | Match the nearest eligible airport at or below an entered mileage. Proposed measurement is straight-line distance from the closest point on the route. | Establish the major-airport inventory and confirm the stored anchor and measurement method. Use copy that describes proximity. |
+| Near bus or train | Use **Any**, **Yes**, and **No**. Proposed **Yes** means a qualifying passenger bus or rail stop within 30 straight-line miles of any route point. **No** requires verified search coverage for both modes and no qualifying stop within that radius. | Derek to confirm the proposed radius, stop eligibility, and geographic proximity wording. Service availability, travel time, and bicycle carriage are separate facts. |
+| Maximum route risk per mile | Match the canonical route risk per mile at or below an entered value, with adequate evidence for a threshold comparison. | Confirm eligibility with the human gate. Current `main` already supports a numeric risk sort with partial values labeled and a separate comparable rank. The proposed maximum needs an explicit current-score, coverage, and crossing-completeness rule. The existing rankability predicate is a starting point for that decision. |
+
+`useVaultBrowserRoutes` on `main` already joins a RUSA scoring index with risk per mile and readiness facts. `route_discovery_facts` defines slots for intersection totals and airport, train, and bus distances. Its select policy is admin-only, and the golden-harness builder call omits the optional transport and network inputs. A rider-facing Vault read and live collection coverage were not verified. A follow-up needs a bounded browse projection or equivalent authorized read keyed to the correct route revision, with the proposed fields and coverage accounted for. [Discovery projection](../../supabase/migrations/20260601000700_route_discovery_facts_projection.sql), [Golden-harness builder](../../src/lib/route-line-v2/golden-harness-rxon-dry-run.ts).
+
+## Acceptance and review
+
+- Verify RUSA Permanents and at least one differently profiled collection through the normal Vault entry. On a narrow mobile viewport, confirm the first view has collapsed categories, a reachable **Search** action, and no collection preview. Confirm large touch targets, native keyboard operation, focus management, and usable layout with the mobile keyboard open. Check desktop results and map layout as well.
+- Exercise keyboard and touch disclosure, preserved draft values, one submission for multiple criteria, default search, zero matches, draft cancellation, browser Back and Forward, reload, older filtered and route-selected links, and the preference across collection entry and reload. Check collection switches for stale filters, routes, or preview geometry.
+- Run the existing Vault profile, query, URL, navigation, and preview tests. Add targeted coverage for the draft/committed boundary, preview gating, preference, and URL/history compatibility. Run the existing Vault preview browser regression against results, including a route opened from the list and a selection made on the map. Capture before/after mobile and desktop evidence and state any verification limits in the builder report.
+- The independent review should inspect the builder report, history and deep-link behavior, preview reads and selection, and any accidental scoring or route activation change. Route-risk eligibility and rider-facing safety wording remain product decisions for the follow-up. Follow the repository workflow for review and merge.
+
+
+---
+
 ## Source File: docs/04-execution/exec-041-vault_collection_browser_implementation_program.md
 
 # EXEC-041 - Vault Collection Browser Implementation Program
