@@ -42930,10 +42930,6 @@ Derek ruled the oncoming case out: a driver ahead of the rider doesn't hit them 
 
 The oncoming-traffic case (the Sun within ±30° of the opposite bearing) and the `glare_direction` output are removed. Glare is flagged only for drivers behind the rider, which is what the app has always computed (`sky-light.ts`). The lower bound in the app is the visible horizon (−0.8333°, allowing for refraction and the Sun's disk) rather than exactly 0°. Current values and where they live: `docs/weather.md`, section 4.
 
-## Amendment (Nov 24, 2026): 20° window, clear skies only
-
-Derek: "within 20 degrees of where the sun is. right now it's 30 and i think that's too much", and "it shouldn't fire on cloudy/overcast days. the only time its an issue is clear skies full sun". The bearing window is now ±20° of the direction of travel. Glare is flagged only where that stretch's checkpoint forecast is current and clear (under 30% cloud, weather code missing, clear or mainly clear); an overcast, foggy, wet or unknown sky flags none, replacing the earlier "flag potential glare, note cloud cover unknown" fallback. The 6° height stays: Derek floated 10° and then asked to keep 6° if it is better, and nothing since has argued for a wider band. Current values: `docs/weather.md`, section 4.
-
 
 ---
 
@@ -45136,6 +45132,7 @@ ADR-027 — Lantern Screen Model
 Status: Accepted
 Date: 2026
 Revision: 2026-11-09 — two-axis selector decision
+Revision: 2026-12-06 — mobile-first plain hold opens the big menu
 
 Companion specs: DS-011 (Ride-Time Situational Awareness Interface),
                  DS-012 (Ride Computer Tile System)
@@ -45203,6 +45200,26 @@ functions), previewing and committing on release; it is broader than the four-mo
 gear. Upward movement previews the shared layer order and commits on release; the
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
+
+**Mobile-first plain hold (Derek, decided 2026-12-05; amendment 2026-12-06).** In the
+mobile-first look ("Lanterne, mobile first", screen 10: "Changing mode … Holding the
+Lantern opens one menu of big tiles … and the drag shortcuts still work"), a long hold
+whose finger lifts in place, without having driven the chooser, closes the two-axis
+chooser and opens the big-tile menu of modes, layers, Account and help, and the
+walkie-talkie. Tapping the mode name opens the same menu. The contract:
+
+	•	Scope: only while the mobile-first look is active (phone-sized viewport, shared
+		bottom sheet presentation, no tour lesson running). Everywhere else the accepted
+		long-hold behaviour above is unchanged.
+	•	A hold that moves keeps the two-axis chooser exactly as above: its release ends
+		finger control, commits nothing, and the rider confirms by tapping.
+	•	Only a release opens the menu. A hold abandoned by pointer cancellation, lost
+		pointer capture, window blur, the page being hidden, or a new gesture opens
+		nothing and changes no selection.
+	•	The short-gesture path (horizontal functions, upward layers, downward
+		Walkie-talkie) and the keyboard keys are unchanged.
+	•	Choosing in the menu selects through the same function and screen actions as the
+		Lantern; dismissing it returns focus to the control that opened it.
 
 ### Screen content
 
