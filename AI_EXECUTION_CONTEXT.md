@@ -76794,6 +76794,10 @@ A separate thread owns Stops candidate acquisition and completeness. This thread
 
 One additional foundation seam is `boxAround` in `src/lib/map-search/stop-search.ts`: its longitude padding uses `max(0.2, cos(latitude))`. At 80° latitude this is narrower than the requested circle, and its longitude bounds are not split at ±180°. Candidate filtering can correctly reject square-corner false positives while still being unable to recover candidates never fetched. The foundation needs candidate/read-coverage parity at high latitudes and the date line; this UI slice makes no global completeness claim and does not change that source adapter.
 
+### Route-aware preview implementation, December 13
+
+Derek authorized the next bounded slice: reuse Add to route's geometry-only routing and existing draft history for an explicit stop preview. The [maintained implementation and verification receipt](../../qa/route-stop-preview/README.md) records the shared adapter, route-pass ownership, separate lateral/connection/replaced/net distances, explicit choice and unknowns. This does not activate the services artifact, voice, bulk candidate routing or GraphHopper. GraphHopper is the intended next provider at the existing shared routing boundary; the preview does not introduce a competing router or change scoring authority.
+
 
 ---
 
