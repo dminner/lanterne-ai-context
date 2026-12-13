@@ -65521,6 +65521,24 @@ This project is done when:
 
 ---
 
+## Source File: docs/assessments/README.md
+
+# Assessments
+
+Assessments retain evidence, tradeoffs and unresolved questions. A proposed assessment does not override an accepted ADR or authorize production work. Source baselines and verification limits belong in each assessment.
+
+| Assessment | Scope |
+| --- | --- |
+| [ASS-032 — Reusable contracts and rider UI](ass-032-reusable-contracts-and-rider-ui-assessment.md) | Shipped UI repairs and receipts, ranked keep/consolidate/retire recommendations, Field Notes direction and wider audit questions still unverified. |
+| [ASS-033 — Saved-route services index](ass-033-route-services-index-opportunity.md) | Stops/search evidence, three reproduced discrepancies, compact route profile proposal, privacy/coverage boundaries and bounded offline parity slice. |
+| [ASS-029 — Route summary storage boundary](ass-029-route_analysis_summary_storage_boundary_2026_06_07.md) | Accepted separation of geometry/history, summary storage, receipt/export and discovery projections; schema reconciliation prerequisite. |
+| [ASS-031 — Viewport performance lifecycle](ass-031-viewport_performance_lifecycle_audit_2026_06_18.md) | Earlier viewport lifecycle evidence; consult its own baseline before applying. |
+
+Older assessments remain in this directory with their original baselines. This is a navigation entry for the current follow-up, not a replacement for the historical inventory.
+
+
+---
+
 ## Source File: docs/assessments/ass-001-architecture_audit_2026_03_08.md
 
 **Lanterne Architecture Audit & Scaling Design**
@@ -76569,6 +76587,179 @@ Broad touched-file ESLint still reports pre-existing `RouteMap.tsx` and `Index.t
 ## Guardrail
 
 This assessment and its instrumentation must not be used to promote presentation overlays into route truth. Viewport overlays remain presentation and diagnostics surfaces. Route analysis truth, scoring, ownership, RXON runtime loading, route_cache, route_history reload, database writes, and migrations remain outside this UX audit boundary.
+
+
+---
+
+## Source File: docs/assessments/ass-032-reusable-contracts-and-rider-ui-assessment.md
+
+# ASS-032 — Reusable contracts and rider UI: retained findings
+
+Status: Evidence-backed assessment and follow-up register; not an ADR or a claim that the wider architecture audit is complete.
+
+Source baseline for this assessment: `dba59183414f8747c9aa55fdebb2dd64e3720627` (includes water-search PR #836). Earlier UI work is bound separately below. No runtime, schema, production queue, release or Mac-build changes accompany this document.
+
+## Executive readout
+
+Reusable objects still matter when AI maintains the application. The useful unit is a contract that keeps identity, evidence, unknown states and interaction behavior consistent across actual consumers. A shared component name alone does not provide that. The UI repairs demonstrated both benefits: shared popup/help defaults removed concrete keyboard/touch inconsistencies, while the hazard registry and traffic presentation retained ownership of meaning.
+
+The next services opportunity has the same shape: one versioned producer can feed a saved-route card, collection filters and a density graph. The current Stops/search paths already share much of their source logic; they also have reproduced projection, legacy identity and evidence-merge discrepancies. Preserve the shared source and fix those seams before making their outputs durable. See [ASS-033](ass-033-route-services-index-opportunity.md).
+
+## Shipped UI changes and durable receipts
+
+| Work | Exact revision and outcome | Verification and limits |
+| --- | --- | --- |
+| Glare/map popup defaults, [#824](https://github.com/dminner/lanterne/pull/824) | Reviewed head `5991fc1463fb0574b9526b66260f2bafeef07107`; merge `ec2511f54269137eaf258cf5dcf32797e5b377ef`. Preserved #822's eligible red-stretch/glare-sign opening. Shared hazard popup options, unit formatting, 44px actions/close, focus treatment and keyboard entry/escape handling. Passive condition help is escaped and styled; clickable glare has no competing debug tooltip. | 315 focused tests, four Chromium desktop/touch browser cases; required guard passed 656 tests in 72 protected files and 96 built-app checks. One initial WebKit slow-IDB fallback check failed; its trace did not exercise the intended delayed-open branch. An unchanged failed-job rerun passed. Root cause remains unproved; no guard was relaxed. |
+| Shared persistent help, [#826](https://github.com/dminner/lanterne/pull/826) | Reviewed head `2dbe3310a1a83500b5e857a2f2ba25c50fcbd237`; merge `e555b93dd157aff12d191e2999ea9fa950caae75`. `RiderHelp` composes existing Popover/Button/layer tokens. Consumers: hazard settings, reachable legacy hazard sheet, Cue Sheet traffic explanation. Named touch action, close/escape, collision sizing and swipe isolation. Traffic unknown uses existing availability; scoring rules unchanged. | 81 focused tests; eight local Chromium desktop/touch cases; 12 CI Chromium/WebKit desktop/touch cases. Guard: 656 tests/72 files and 96 built-app checks. Reviewer caught the real two-outside-click defect from pointerdown propagation blocking; the fix preserves one outside tap after interacting inside. Reopen/Escape regression is covered; underlying Radix timing cause was not established. |
+| Actual Weather Planning entry point | Cloud Chrome: introduction → Lantern → Route → Library → RUSA Permanents → Search → Power Plant Parcours; then Pre-Ride Review → Weather and Lantern → Plan → Plan for weather. Five ready checkpoints; Enter opened details/focused heading, Escape returned focus to Sky. | No eligible glare interval in that live case, so live glare opening remains unverified. Forecast-time gaps stayed explicitly unknown. Exact public serving SHA and physical iPhone/Safari behavior remain unverified. |
+
+The detailed [live Weather receipt](../04-execution/reports/rider-help-live-verification-20261211.md) records the public route, entry asset names/hash and GitHub deployment API's 403 limitation. Per-commit deployment success alone did not establish the public domain's serving SHA. Local/CI mounted fixtures used real consumers with synthetic inputs and blocked provider/local API requests; they are not live service tests. Durable QA sources: [weather-popup](../../qa/weather-popup/README.md), [rider-help](../../qa/rider-help/README.md). Workspace screenshots are supplementary, not the only receipt.
+
+The shared sheet size/swipe contract from #773 remains its own authority. Existing Georgia narrative typography and Space Grotesk controls are intentional. Other menus, dialogs, short redundant titles and map-specific popups were not globally migrated. Do not infer that every rider surface now conforms or retire legacy paths without reachability evidence.
+
+## Ranked keep / consolidate / retire
+
+| Rank | Action | Consumers, owner and demonstrated reason | Small next step and rollback |
+| --- | --- | --- | --- |
+| 1 | Keep shared popup/help behavior; consolidate future explanatory help into those defaults | Map hazard popups use presentation defaults; hazard controls and Cue Sheet use `RiderHelp`. Domain registries/presenters still own content. The repaired title-only/nonfocusable help lacked equivalent touch/keyboard access. | Require a new surface to name its primitive and test mouse, keyboard and touch through the mounted consumer. Extend existing workflows' path coverage when adding a consumer. Keep distinct interaction models where needed; do not force map popups into a generic sheet. |
+| 2 | Consolidate route projection before persisting service counts | Stops dial, Pre-Ride Review, water-ahead and proposed saved summary consume route proximity. Sampled vertex metrics disagree with segment projection on a reproduced sparse route. | Bounded offline parity slice in ASS-033; retain distinct one-way corridor versus round-trip dial policies. Roll back the new summary reader independently of route save/load. |
+| 3 | Keep source identity, water evidence and completeness; consolidate adapters that lose them | `poiIdentityKey`, `waterEvidence`, tile/category coverage and source filters already serve Stops/search. Reproductions show invented node identity for an untyped search row and restrictive water evidence lost in dedupe. | Fix narrowly with regression fixtures before durable publication. Preserve unknown identity/access instead of guessing. No blanket replacement of search or POI cache. |
+| 4 | Keep geometry-first persistence and independent analysis readiness | Saved UUID/ordered axis own route definition; Safety Score, weather, services and private rider layers have distinct authority/readiness. | Add an independently versioned services summary only after storage reconciliation. Failed enrichment leaves route usable with summary pending/unavailable. |
+| 5 | Retire individual bypasses after consumer parity, not whole subsystems | The chosen native-title hazard explanation and nonfocusable traffic help were replaced in #826. Other legacy components can still be mounted. | Remove only a proven unused path or a migrated bypass with import/mount evidence and preserved behavior. No broad dead-code claim was established here. |
+
+Relevant implementation anchors at the assessment baseline:
+
+- [src/lib/presentation/map-overlay-defaults.ts](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/presentation/map-overlay-defaults.ts) and [src/lib/presentation/map-tooltips.ts](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/presentation/map-tooltips.ts)
+- [src/components/ui/rider-help.tsx](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/components/ui/rider-help.tsx)
+- [src/components/HazardSettingsStrip.tsx](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/components/HazardSettingsStrip.tsx) and [src/components/HazardSubTypeSheet.tsx](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/components/HazardSubTypeSheet.tsx)
+- [src/components/CueSheet.tsx](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/components/CueSheet.tsx)
+- [src/lib/saved-route-axis.ts:1-66](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/saved-route-axis.ts#L1-L66)
+
+## Field Notes: retained direction and checked boundaries
+
+Current code distinguishes account-authored notes, actor-scoped device imports, private bookmarks and published public-RUSA places. “Route” means membership in the exact route version, including an attached source point far from the line; proximity filtering belongs to the broader library. A route-attached note is not automatically a reachable service. Tags are browsing aids, not applicability or Safety Score evidence. [src/lib/field-notes/field-note-library.ts:1-74](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-library.ts#L1-L74)
+
+Source identity/version, source-axis binding, applicability and visibility already exist separately. Full-axis projection can represent multiple route occurrences. The generic community-read seam is explicitly unbuilt; that does not negate the separate own-account or published-compendium paths. [src/lib/field-notes/field-note-model.ts:11-57](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-model.ts#L11-L57); [src/lib/field-notes/field-note-projection.ts:277-296](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-projection.ts#L277-L296); [src/lib/field-notes/field-note-store.ts:94-114](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-store.ts#L94-L114)
+
+Retain Derek's requested taxonomy work: cover Ride with GPS POIs and note categories while retaining Lanterne road-surface, condition and hazard categories; distinguish POIs, route cues, free-text notes and hazards. Preserve original category and provenance, keep unknown mappings explicit, and do not send a known imported category through AI classification. **A complete official Ride with GPS category-ID mapping was not verified in this retained work.** Numeric category examples are not an accepted taxonomy. Current official documentation and authorized sanitized import fixtures must be compared before claiming coverage or changing types.
+
+For ambiguous free text, suggestions may be optional, correctable and reviewable only within existing consent/processing permissions. Classification must not change audience, route geometry, retention or hazard authority. No external AI processing or classifier activation was performed here.
+
+Retain the drawing/import-review opportunity: one quick add-note flow, preferably voice-capable, with correction and an uncategorized save path. Pinning a note beside the route and **Add stop** (which changes routing) are different actions; note-to-stop conversion must be explicit. There is already an audio/text composer with actor/token binding, local drafts, pin correction and consented submission behavior, plus Walkie-specific agreement/auto-send rules. Reuse those capabilities without inheriting Walkie auto-send into drawing/import review. [src/components/field-note-review/FieldNoteComposer.tsx:53-105](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/components/field-note-review/FieldNoteComposer.tsx#L53-L105). The exact drawing and import-review integration, route attachment and privacy suitability were not verified; this is a reuse lead, not a completed feature or a claim that no capture UI exists.
+
+## Wider audit questions retained, not promoted to findings
+
+The full P7/Cyclist, scoring, corridor and admin/job trace was requested but is not established by this UI-and-services assessment. A future pass must trace producer → authoritative identity/version → stores/projections/readers → rider entry point and demonstrate actual output divergence before proposing abstraction or removal.
+
+- Reuse corridor ADR-060 / DS-065 / EXEC-061 and #641; geographic Cyclist #575; admin #599; independent publication #600. Separate #723's one-cell private-generation success from #724 rider publication.
+- Compare #725's documented processed-cell transport bypass with a shared versioned offline road identity/geometry/bike-tag snapshot. Neither ticket proves what Claude Code is running on the Mac. Reconcile #723's archived `backend-source.patch` and evidence before asserting serving lineage.
+- Historical indexed-reader lead: commit `befc76716c9b6d3e4e3bcc29e36ae1db6d355142`, `p7-viewport-road-page-service.js` near line 259 and reader near line 252, numeric keyset over grid-cell membership. It is a lead, not proof of current availability, byte parity or production state.
+- National identity/grid and one versioned published Cyclist catalog can coexist with regional generation, but coverage, traffic/enrichment dependencies, hydration, private checkpoints, unknown/unpublished state and catalog admission need explicit evidence. Begin with a bounded offline parity slice; prove publish/rollback without a redeploy before making that operational claim.
+
+No production query, queue alteration, Mac build, new corpus run or release is implied by recording these questions. Keep existing releases and queues independent.
+
+
+---
+
+## Source File: docs/assessments/ass-033-route-services-index-opportunity.md
+
+# ASS-033 — Saved-route services index opportunity
+
+Status: Proposed incremental design, grounded in a read-only source assessment; not an accepted schema, activated job or implementation approval.
+
+Baseline: `dba59183414f8747c9aa55fdebb2dd64e3720627`, including [#836](https://github.com/dminner/lanterne/pull/836)'s water-search repair. The actual public serving revision and live search quality were not verified in this pass. Companion: [ASS-032](ass-032-reusable-contracts-and-rider-ui-assessment.md).
+
+## Recommendation
+
+Build toward a compact, versioned **route services profile**: scan permitted sources once for a saved route, project category/capability opportunities onto its ordered route axis, retain counts, mile markers, distances, coverage and a density profile, then load place detail on demand. The same profile should feed the route card, collection filtering and graph. Reopening a route should not repeat a full services scan before showing a compatible saved profile.
+
+This is a compelling opportunity. Storing and reading aggregates should be inexpensive relative to fetching all details repeatedly, but no production storage/latency benchmark was performed. The nontrivial work is honest source coverage, projection, identity, evidence, privacy and invalidation. A headline graph can be bounded; a list of every route encounter still grows with the number of candidates. Do not describe the whole feature as a measured light lift.
+
+Derek's example becomes: “Mapped drinking-water opportunities near miles X and Y; places likely to sell water near miles A and B; lodging opportunities here; service density and known gaps along this route.” These are separate evidence classes. A convenient shop is not proof of potable refill, current stock or opening hours. Proposed display values are illustrative, not observed route facts.
+
+## Current producer → contract → readers
+
+All source links below are immutable at the baseline. Confidence is high for code traces and local reproductions; production prevalence and provider completeness are unmeasured.
+
+| Stage / owner | Evidence | Implication |
+| --- | --- | --- |
+| Explicit save and saved identity: persistence/axis | [src/lib/route-persistence.ts:198-247](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-persistence.ts#L198-L247); [src/lib/route-persistence.ts:271-287](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-persistence.ts#L271-L287); [src/lib/route-persistence.ts:198-247](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-persistence.ts#L198-L247)D_AXIS | Geometry-first shell stores ordered axis/digest behind a saved-route UUID. `saveToLibrary` sets `saved_at`; saving existing history to My Routes updates membership only. There is no services-profile lifecycle at this seam today. Route cache hash is not saved entity identity. |
+| Source filters/types: Stops | [src/lib/pois/stopTileCache.ts:27-61](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/stopTileCache.ts#L27-L61); [src/config/poiRegistry.ts:15-49](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/config/poiRegistry.ts#L15-L49) | Actual identifiers include `drink`, `potable_water`, `convenience_store`; numeric 14/16 were product examples, not verified IDs. Hotel/hostel lodging, camping and broad Rest are intentionally different sets. Dedicated water/toilet defaults are node-only; commercial/lodging queries include way/relation centres. A centre is not an entrance. |
+| Capability/evidence: water policy | [src/lib/pois/water.ts:4-40](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/water.ts#L4-L40); [src/lib/map-search/need-words.ts:38-41](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/map-search/need-words.ts#L38-L41) | Drink and need search now share water layers/evidence. Convenience stores are primarily Eat and also commercial water capability. Private/no/permit water access is excluded; absent access is unverified. Need “lodging” is hotel/hostel, camping separate; Rest also includes post offices. |
+| Source/cache reads: Stops | [src/lib/pois/fetchPoisRaw.ts:756-821](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/fetchPoisRaw.ts#L756-L821); [src/lib/pois/stopTileCache.ts:136-150](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/stopTileCache.ts#L136-L150); [src/lib/pois/constants.ts:64-78](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/constants.ts#L64-L78) | Shared cached query/filter/parse/dedupe pipeline, with tile/category read coverage including known-empty tiles. Per-row fetched times and default 120-day TTL are mutable cache evidence, not a single immutable global snapshot. Complete reads do not establish completeness of real-world mapping. |
+| Interactive Stops readers | [src/lib/pois/index.ts:116-136](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/index.ts#L116-L136); [src/lib/pois/fetchPoisRaw.ts:841-890](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/fetchPoisRaw.ts#L841-L890); [src/lib/pois/index.ts:39-70](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/index.ts#L39-L70) | Route stream uses stratified full-route keys and bypasses viewport bbox. Simple nonstreaming route reads are viewport-clamped. Stream pruning/display budgets mean returned lists are not exhaustive inventories. |
+| Universal need and place search | [src/lib/map-search/stop-search.ts:124-239](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/map-search/stop-search.ts#L124-L239); [src/pages/Index.tsx:3047-3122](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/pages/Index.tsx#L3047-L3122); [src/lib/place-search.ts:84-147](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/place-search.ts#L84-L147) | Water needs use shared Stops data and skip generic name search. Route-ahead, nearby and town scope differ intentionally. Need output is top 15; untreated springs can be suppressed when stronger water sources exist. Generic Photon/Nominatim search is bounded place-name retrieval, not an exhaustive category scan. |
+| Summary and discovery boundaries | [src/lib/route-line-v2/route-analysis-summary.ts:422-451](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-line-v2/route-analysis-summary.ts#L422-L451); [src/lib/route-line-v2/route-discovery-facts.ts:209-237](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-line-v2/route-discovery-facts.ts#L209-L237); [supabase/migrations/20260601000700_route_discovery_facts_projection.sql:241-253](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/supabase/migrations/20260601000700_route_discovery_facts_projection.sql#L241-L253) | Pure Route Unit summary already accepts POI facts/counts; those are observations, not a guaranteed distinct-service inventory. Discovery facts explicitly cannot drive route load/truth. Migration defines admin read/service-role write scope; current remote schema was not inspected. |
+| Field Notes | [src/lib/field-notes/field-note-library.ts:1-74](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-library.ts#L1-L74); [src/lib/field-notes/field-note-projection.ts:277-296](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-projection.ts#L277-L296) | Own notes, imports and published compendium have different audiences/provenance. Route membership is not nearness. Projection retains multiple occurrences; a distant route-attached note can remain visible. Do not turn visibility into a reachable-stop claim. |
+
+## Concrete discrepancies to resolve before durable publication
+
+1. **High relevance to route accuracy — sampled projection error.** [src/lib/pois/routeMetrics.ts:45-57](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/routeMetrics.ts#L45-L57) samples every fifth GPX vertex, estimates twice straight-line distance and rounds route markers to 0.1 mile. A disposable fixture with route `(39.9,-74.8) → (40.0,-74.8)` and an on-line convenience store at `(39.95,-74.8)` produced **6.9 miles round-trip at mile 0**, excluded by a 3-mile Stops dial. Segment-based Pre-Ride Review and #836 water-ahead include it at zero offset and about 3.45 miles along the route. Actual Stops consumers include `Index.tsx:4670–4674,7986,13613–13615`. [src/lib/pois/detourDial.ts:50-88](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/detourDial.ts#L50-L88); [src/lib/map-search/stop-search.ts:124-239](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/map-search/stop-search.ts#L124-L239). Different one-way corridor and round-trip dial policies are deliberate; the vertex-sampling error is the discrepancy. These “detours” are geometric estimates, not routed journeys.
+2. **Medium, conditional identity discrepancy.** Canonical identity retains `untyped/42` for an old row without OSM element type, while universal need `toHit` emits `node:42`. [src/lib/pois/identity.ts:19-36](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/identity.ts#L19-L36); [src/lib/map-search/stop-search.ts:94-95](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/map-search/stop-search.ts#L94-L95). Reproduced locally. Current legacy-row prevalence was not measured. Search-hit IDs must not become authoritative OSM references.
+3. **Medium, conditional evidence-loss discrepancy.** A named/addressed unknown-access copy wins dedupe over a same-identity private water observation; `waterAccess`/`drinkingWater` are not reconciled, so the restriction disappears and evidence becomes unverified rather than excluded. [src/lib/pois/dedupePois.ts:119-136](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/pois/dedupePois.ts#L119-L136). Reproduced locally, not a claim of measured rider harm. Resolve restrictive/conflicting evidence explicitly before durable water eligibility counts rely on that merge.
+
+These are narrow repair candidates, not evidence for replacing Stops, universal search or the cache. Recent #836 already closes some of the reported drink-search gap. No live before/after provider-quality comparison was performed, so the claim that universal search is still worse cannot be confirmed here.
+
+## Proposed contract and consumers
+
+One admitted candidate stream, **before display/top-K pruning**, should produce a versioned profile. Reuse `STOP_FILTER_SPECS`, `poiIdentityKey`/typed OSM references and `waterEvidence`; use [src/lib/route-line-v2/route-axis.ts:102-150](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/route-line-v2/route-axis.ts#L102-L150) for segment projection with explicit adjacent-segment clustering and repeated-pass policy. Test antimeridian behavior and numeric tolerances before substituting this helper into other consumers.
+
+| Retained field | Purpose |
+| --- | --- |
+| Route UUID plus ordered-axis digest/revision; profile schema and producer/policy versions | Bind to the actual route definition, direction and geometry. Exact saved-axis digest includes elevation/time when present; it is stricter than a paint polyline. A future geometry-only identity needs an explicit contract, not a silent substitution. |
+| Source/tile/category manifest, per-read fetched times, generated time, coverage intervals/status | Explain what was scanned, known-empty versus missing, stale sources and partial category coverage. A single scan timestamp alone is insufficient. |
+| Stable place/source key or explicit unknown identity; source version; category and capability IDs/evidence | Resolve lazy details and dedupe without retaining names, addresses, phones or all business metadata. Preserve imported category/provenance separately. Do not join unrelated notes/places by proximity alone. |
+| Route occurrence/progress in metres, geometric offset, distance-policy identifier | Support mile markers and graph bins without rounding away precision. Store unique places and encounters separately; a place can be passed twice and belong to multiple capabilities. Category totals need not sum to distinct-place total. |
+| Routed access status/distance only when actually computed, leave/rejoin positions when known | Distinguish cross-track offset, legal one-way access and extra route distance for a return/rejoin detour. Unknown routing stays unknown. |
+| Counts by category/capability and explicit distance bands; fixed-distance density bins; bounded headline hits/gaps | Drive route card, collection projection and graph from one artifact version. Compute totals before headline truncation; mark truncated encounter lists. |
+| Audience/source scope and lifecycle binding | Keep owner-private derived data separate from public corpus profiles and invalidate on loss of permission/deletion. |
+
+“Within a quarter mile” should initially mean **402.336 metres of straight-line corridor offset**, labelled as such. “On route” needs its own small, versioned tolerance. Neither promises reachable access: a river, fence, private road or wrong-side entrance can intervene. A later routing-enriched profile may add legal access distance and extra detour distance independently. Do not present a crow-flight measurement as a ridden detour, or show unknown distance as zero.
+
+Call the visual **mapped-services density**. Urban/suburban/rural/remote classifications require another validated definition; OSM coverage and business counts alone do not establish them. Mask unknown coverage instead of drawing it as a zero-density gap. Compute a “longest known mapped-service gap” only over fully scanned intervals under the declared source policy, including clear start/end boundary rules. Even then it is a statement about mapped evidence, not a guarantee of no services.
+
+## Storage, lifecycle and first paint
+
+Follow accepted [ASS-029](ass-029-route_analysis_summary_storage_boundary_2026_06_07.md): reconcile the logical route-analysis-summary storage before writing current summaries. Keep route history geometry-first, RXON as receipt/export, and discovery facts as a projection. Existing physical discovery/schema scaffolds are not proof of a rider-ready writer or access policy. Do not put the full index into `route_history.full_analysis`, reuse RXON as a runtime loader, or make `route_discovery_facts` canonical route truth.
+
+Proposed lifecycle:
+
+1. Successful explicit save/bookmark requests an idempotent enrichment tied to the route axis, profile policy, source scope and audience. Geometry save succeeds independently. Existing My Routes membership is not already such a job. Re-adding the same compatible route reuses the admitted profile; editing geometry invalidates it. Corpus collection ingestion is a separate authorized producer, not an anonymous-route scan trigger.
+2. Scan all declared tile/category inputs or record partial/unavailable coverage. Partitioning can be regional; the committed manifest defines the route profile's evidence. Interactive result budgets stay intact and do not limit summary inventory silently. A full-scan producer/cost budget still needs implementation.
+3. Build counts, density and minimal encounters once. Publish an immutable profile, then switch its admitted pointer and searchable projection to the same version atomically or through an equivalent reader-enforced version check. Collection filter totals and the card must not mix profile versions.
+4. Route loading reads only a compatible admitted summary for immediate display, independently of Safety Score/weather readiness. Missing/mismatched profile shows pending/unavailable, never fabricated zero counts. Lazy details resolve the stable source reference; changed details show their freshness rather than pretending to be the original snapshot.
+5. Refresh on source-policy/freshness changes and rebuild affected projections on source removal or audience loss. Rollback selects a prior **still-compatible, permitted** profile version without changing geometry or scoring. Index failure disables only the summary/filter projection. This publish/rollback design is proposed and has not been operationally proved.
+
+The card, filters and density graph are the specific consumers that justify this object. A full nationwide services warehouse or a rewrite of search is not required to prove the slice. Persist only fields needed by those consumers; bound headline payloads and measure real long/urban-route encounter growth before choosing physical layout.
+
+## Field Notes and privacy
+
+Use public place evidence and authorized private rider layers as separately scoped inputs. A note that mentions water is not a verified potable-water venue. Keep note kinds, service capabilities, route cues and hazards distinct; no services field participates in Safety Score. [src/lib/field-notes/field-note-library.ts:1-74](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-library.ts#L1-L74); [src/lib/field-notes/field-note-model.ts:23-57](https://github.com/dminner/lanterne/blob/dba59183414f8747c9aa55fdebb2dd64e3720627/src/lib/field-notes/field-note-model.ts#L23-L57).
+
+Counts, mile markers and density can reveal private note locations even without text. A public route profile must exclude private notes, account drafts, private route amendments/endpoints and device imports unless a separate existing permission explicitly permits the derived disclosure. Saving a route or adding collection membership never changes note audience. An owner-private overlay may compose with the public profile on read, but every cached projection must retain that scope. Account switches, revocation, deletion and existing retention must invalidate derived data as well as details. Do not copy private data into a public rollup and hope lazy loading protects it.
+
+Known imported categories use deterministic mappings retaining raw type/provenance; unknown categories remain explicit. Optional free-text suggestions require existing consent and review and cannot change privacy, retention or route geometry. No rider data export, new retention policy, external AI processing or activation is part of this assessment.
+
+## Smallest useful next implementation slice
+
+Start offline with sanitized retained candidates and one saved-axis profile: water capability plus hotel/hostel/campground. Use tiny dense and sparse equivalent geometries, an out-and-back, and a barrier/unknown-access case. Establish the following before introducing a persisted writer:
+
+- Correct the three reproduced seams with focused tests and preserve intentional search ranking, water-source suppression and distance-policy differences.
+- Compare complete candidate membership and segment projection with Pre-Ride Review and the equivalent complete #836 water window **before** top-15/suppression, rather than requiring identical ranked display lists. Cover exact quarter-mile edges, antimeridian, loops, dedupe, typed/untyped identity, restrictive/conflicting water evidence and unknown hours/access.
+- Assert distinct places versus repeated encounters and multi-capability totals. Demonstrate known-empty versus missing tiles, cap/paging completeness, stale input, axis revision and source/policy invalidation. Serialize the manifest/profile, validate round trip and benchmark bytes/computation on representative larger retained fixtures.
+- Test owner-private versus public profiles, route attachments far from the line, actor switch and deletion/revocation. Confirm no count/density leaks when details are hidden.
+- Mount the actual saved-route consumer: compatible summary paints without provider requests; details load only when requested; partial data is labelled. Check mouse, keyboard and touch using existing shared surface defaults. Do not build the profile from the bounded displayed Stops list.
+- Prove publication/projection version agreement and rollback in a disposable local store. Then reconcile schema/access and introduce an authorized async writer as a separately reviewed change; no production scan starts as part of this assessment.
+
+Success is one honest immediately readable card/profile, with measured size/load benefit and explainable parity. Collection filtering can follow from that same admitted version. Keep geometry-first saves, search interactivity and production queues independent.
+
+## Verification receipt and limits
+
+Read-only assessment plus disposable tests: **eight suites / 129 tests passed** (126 existing tests covering intent, need words, need search, review corridor, tile cache, identity and hours; three diagnostic reproductions above). Global `fetch` was blocked. Existing dependencies were reused; committed `tz-lookup@6.1.25` package integrity was checked against the lockfile. No source code or fixtures were changed in the repository.
+
+Diagnostic recipe retained here: sparse two-point meridian plus on-line midpoint fixture; untyped cafe id 42 through canonical identity versus `rankStopsExplore`; same typed water id 33 with one private observation and one named/addressed unknown-access observation through dedupe then `waterEvidence`. Disposable runner/fixtures were under `/tmp/lanterne-services-assessment/` and are not durable repository dependencies. Promote these into regression tests with the respective repairs.
+
+No new browser entry-point test, provider-quality comparison, current production cache/schema audit, serving-SHA verification, full-route live scan, storage benchmark, job activation, migration, deployment or Mac operation was performed. Source coverage is not real-world completeness. This document preserves a proposed opportunity and verified prerequisites, not a finished feature.
 
 
 ---
