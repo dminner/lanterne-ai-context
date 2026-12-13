@@ -76764,29 +76764,6 @@ Diagnostic recipe retained here: sparse two-point meridian plus on-line midpoint
 No new browser entry-point test, provider-quality comparison, current production cache/schema audit, serving-SHA verification, full-route live scan, storage benchmark, job activation, migration, deployment or Mac operation was performed. Source coverage is not real-world completeness. This document preserves a proposed opportunity and verified prerequisites, not a finished feature.
 
 
-## Retained product clarification: corridor, detour and a future spoken request
-
-Derek clarified the direction after this assessment. The first repair is to restore an independent **as-the-crow-flies route corridor** (approximately 100 yards through 25 miles on each side), with visual left/right flanks, while retaining Detour and explicit Add to route. A map viewport is a rendering window, not the route search's geographic scope. Existing server-cached Stops should answer ordinary category/radius changes; do not recreate an unbounded public Overpass crawl. Missing cache coverage must remain visible. A geometric round-trip estimate is distinct from an actual bicycle-routing result.
-
-The eventual rider request is “water in the next five miles,” potentially spoken through Walkie. This is retained direction, **not a voice feature delivered by this repair**. Its contract needs separate values:
-
-- **Forward route window:** progress from the rider's current route occurrence to the possible departure point, bound to route geometry/direction and a sufficiently current rider position. A loop/out-and-back must not silently use the wrong pass.
-- **Lateral corridor:** crow-flight proximity used to find candidates, with the preferred limit and any explicitly broader request stored separately.
-- **Actual detour path and net change:** departure route position, bicycle path through the stop, rejoin route position, full path length and the distance of the original route segment replaced. Net added distance is path length minus replaced route length; it can differ from an out-and-back, and may be negative. Unknown/unavailable routing cannot be reported as zero. Never substitute twice the lateral offset for these routed facts.
-
-For example, a stop may require a two-mile path yet add only three-quarters of a mile because it rejoins farther along the original route. A stop at mile five may be on route; the assistant must not assume that the rider always prefers it to an earlier off-route option. Preserve departure, stop and rejoin positions rather than compressing all three into one mile marker.
-
-Normal Stops rendering should honor the chosen corridor. A future explicit request may separately search a bounded broader corridor when no in-bound option is found, and label alternatives clearly: “No mapped option found within your quarter-mile limit in the next five miles; this option is a mile off route, reached by leaving in two miles.” That definitive in-bound absence requires adequate source coverage; otherwise say the data is incomplete. Broader candidates must not appear as in-bound results, change saved settings, activate routing or start unbounded provider work. Keep their source evidence, access, potability and hours uncertainty. Any routing path/net-distance statements require an actual qualified routing response; a lateral-only candidate can be offered with routing explicitly unknown.
-
-Future audio/intent work should reuse the same candidate, projection and evidence contracts as the visual UI, with explicit request/route/actor ownership and cancellation. It must preserve existing microphone consent, note audience and retention. No microphone capture, speech processing or voice-assistant activation is authorized by recording this direction.
-
-The first corridor prerequisite shipped in [PR #838](https://github.com/dminner/lanterne/pull/838), reviewed at `17d05c95c897f77d20277ba72de4ab61e6e0daeb`: independent 100yd–25mi crow-flight radius, separate optional geometric detour estimate, cached full-route acquisition and explicit partial coverage. The [maintained QA/implementation receipt](../../qa/stops-radius/README.md) records the following Drink capability repair and its verification limits. These repairs do not implement the saved-route services artifact, a forward-window voice assistant or bulk cache population.
-
-## Authorized implementation follow-up, December 13
-
-Derek asked to verify the merged prerequisite and start the future work. The [live verification and first forward-search receipt](../04-execution/reports/stops-live-verification-and-forward-search-20261213.md) records actual controls/count changes, explicit coverage limits, a popup occlusion repair and the first typed forward-distance query slice. It preserves the separate corridor, forward window and unknown routed-access contracts. It does not accept a physical summary schema, activate a saved-route writer or add voice processing. Wide route-window acquisition, explicit farther alternatives, qualified net detours and the compact saved-route profile remain the next increments under the boundaries above.
-
-
 ---
 
 ## Source File: docs/migrations/2026-03-21-canonical_boostrap.md
