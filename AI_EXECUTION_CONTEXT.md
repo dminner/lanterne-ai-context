@@ -76782,10 +76782,6 @@ Future audio/intent work should reuse the same candidate, projection and evidenc
 
 The first corridor prerequisite shipped in [PR #838](https://github.com/dminner/lanterne/pull/838), reviewed at `17d05c95c897f77d20277ba72de4ab61e6e0daeb`: independent 100yd–25mi crow-flight radius, separate optional geometric detour estimate, cached full-route acquisition and explicit partial coverage. The [maintained QA/implementation receipt](../../qa/stops-radius/README.md) records the following Drink capability repair and its verification limits. These repairs do not implement the saved-route services artifact, a forward-window voice assistant or bulk cache population.
 
-## Authorized implementation follow-up, December 13
-
-Derek asked to verify the merged prerequisite and start the future work. The [live verification and first forward-search receipt](../04-execution/reports/stops-live-verification-and-forward-search-20261213.md) records actual controls/count changes, explicit coverage limits, a popup occlusion repair and the first typed forward-distance query slice. It preserves the separate corridor, forward window and unknown routed-access contracts. It does not accept a physical summary schema, activate a saved-route writer or add voice processing. Wide route-window acquisition, explicit farther alternatives, qualified net detours and the compact saved-route profile remain the next increments under the boundaries above.
-
 
 ---
 
