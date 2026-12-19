@@ -55848,10 +55848,36 @@ The form is the account registration flow at `/auth?mode=signup`, Step 2 (`src/c
 
 ## Still open
 
-- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it.
+- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it. *Resolved 2026-12-19: the form now offers Randonneuring (see the amendment below).*
 - **More than one answer.** Riding styles is multi-select. Which profile wins when a rider picks several (for example Commuting and Gravel)?
-- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around.
+- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around. *No longer asked as of 2026-12-19: the form offers Ultra Racing, not Racing (see the amendment below).*
 - Rider-facing wording for the free tier and for "Protect the magic" as a public line.
+
+## Amendment — 2026-12-19 (PR #949): twelve riding types at registration
+
+Derek, 2026-12-19: Lanterne is no longer only for long-distance riding, so short fatbike, gravel and recumbent rides count too. He replaced the registration riding question's options with his own list and asked for this ADR to say so.
+
+- **The question.** Registration Step 2 and Account → Rider profile now ask "What type of riding do you do? Check all that apply." It stays multi-select and is still saved to `user_metadata.rider_profile.ridingStyles` (profile version 1).
+- **The options**, in order: Road, Gravel, Randonneuring, Ultra Racing, Bike Touring, Bikepacking (Road), Bikepacking (Offroad), Commuting (City), Commuting (Suburbs), Commuting (Rural), Enduro MTB, Fatbiking.
+- **The old options are retired, not mapped.** Commuting, Local cruising, Local fitness, Racing, Ultra-distance, Touring / bikepacking and Other are never offered or saved again. A profile that holds one keeps its states and interests and asks the riding question again in Rider profile. Gravel stayed, so a Gravel-only answer still stands.
+- **The mapping table above is superseded.** Its answers no longer exist. Proposed mapping for the twelve, for the implementing ticket to confirm:
+
+| Registration answer | Profile |
+| --- | --- |
+| Road | Road |
+| Gravel | Gravel |
+| Randonneuring | Rando |
+| Ultra Racing | Ultra |
+| Bike Touring | Touring/Bikepacking |
+| Bikepacking (Road) | Touring/Bikepacking |
+| Bikepacking (Offroad) | Touring/Bikepacking |
+| Commuting (City), (Suburbs), (Rural) | Road |
+| Enduro MTB | Open: no profile covers it |
+| Fatbiking | Open: Gravel is the nearest |
+| No answer (legacy accounts, skipped step, retired answers not yet replaced) | Road |
+
+- **Still open:** which profile wins when a rider picks several, and whether Enduro MTB and Fatbiking need a profile of their own.
+- **Separate from this:** the opening picture picker's three labels became Bikepack/Touring, Rando/Adventure and Road/Gravel in the same PR. That picker is display-only and never sets the profile.
 
 
 ---
