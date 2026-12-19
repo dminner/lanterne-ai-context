@@ -550,6 +550,14 @@ A rider who stops for sleep, powers down their phone, or opens the app twelve ho
 
 Expedition state is durable. Live session state is transient. These are different things and must not be conflated.
 
+---
+
+## 9. Keep map context when opening information
+
+When a lower information window occupies up to half the map, keep the route in view above it. If it covers the visible route and an upward translation reveals more of that route, gently pan the map at the rider's current zoom. Coordinate the movement with a short entrance of the information window. Opening or expanding a window is the trigger. Closing it and subsequent panning or zooming belong to the rider. The positioning of active navigation, map edits, map search, and explicit camera requests remains authoritative.
+
+Expanded explanatory details should offer an explicit Listen action for riders who prefer to hear the information.
+
 
 ---
 
