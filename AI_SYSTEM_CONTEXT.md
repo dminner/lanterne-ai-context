@@ -52515,6 +52515,41 @@ Warnings and repairs are separate downstream layers:
 7. Repair options must be explicit and reversible. They are not silent corrections to the canonical identity cut.
 8. Bike-unknown or bike-prohibited footways, pedestrian ways, stairs, and tunnels may be literal route identity, but they must remain unknown/other safety semantics unless bicycle access or facility tags prove safe-path treatment.
 
+### 2026-12-20 clarification: access and physical road exposure
+
+Missing bicycle-access tags do not by themselves disqualify a route interval from risk scoring.
+The independently certified, exact source owner still determines the physical road domain and
+available risk inputs. A standalone mapped cycleway or a path/footway/pedestrian way or track with
+explicit motor-vehicle exclusion may establish separated physical exposure without affirmative
+bicycle permission, subject to the existing source facility rules and absence of contrary motor
+access evidence. The motor-exclusion-based facility admission requires the same singleton owner
+and complete evidence coverage on that interval. Unknown permission, a generic footway tag,
+or adjacency to a protected path cannot manufacture motor exclusion or zero risk. Crossing risk
+remains independently assessed.
+
+This physical-risk assessment grants no legal riding certification. Specific affirmative bicycle
+access takes precedence over a generic access/vehicle restriction. Confirmed bicycle prohibitions
+remain access advisories and prevent scoring of the prohibited interval; conditional or
+direction-dependent access requires its own adjudication. A permission-limited access tag (such as
+`private`, `permit`, `destination`, or `customers`) remains advisory and does not invalidate
+independently proven physical motor exclusion. A conditional motor-vehicle exception may make
+the physical exposure itself unresolved. Unresolved physical ownership or risk
+inputs remain unresolved. A legal routing alternative is a separate proposed route repair and
+must preserve the original GPX/collection route.
+
+For a newly checked route with confirmed unconditional restrictions, attempt local alternatives
+through the bicycle router before offering a repair. Group nearby restrictions and check up to twelve
+groups per route activation. Each candidate replaces at most two miles of original course with at
+most one added mile, with ordered approach and exit waypoints, no skipped controls, and no
+straight-line fallback. If the mapped restricted track is still encountered or a local repair cannot
+be made, display the exact access advice. Independent repairs can be reviewed in succession.
+During the active session, advice over exact unchanged ordered prefix/suffix geometry is carried
+to the modified course for the next review. It remains display-only prior evidence.
+Permission-limited tags are warnings rather than automatic avoidance requests. The proposed
+detour uses the existing personal-route review; the submitted route stays intact. A proposed
+bicycle route is not a legal certification or risk score. Current-run source receipts and any
+access-only partial paint are live evidence; historical artifacts cannot reconstruct this warning.
+
 ------
 
 ## Silver Lake Reference Behavior
@@ -56174,4 +56209,150 @@ Planning is paid and free during early access (ADR-069). All voice input is free
 4. **Kinds: start open, police later.** *"We can always police it and shut it down if it gets out of hand … I'd like to start open."* The list gains a General kind, a general Hazard kind, Busy road and Dangerous intersection, and the 140-character text limit is lifted. DS-069 §3 is revised.
 5. **Voice is the primary way to make a note on the bike, but pull-down is universal input.** *"Typing is basically worthless on the bike."* Record-and-submit with transcription in the background is preferred over live dictation, so the rider never looks down to check the words. The 2026-10-24 owner amendment makes pull-down a command-first input that may become a Field Note, correction, supported question, or nothing. **Add note** presets Field Note intent. DS-069 §7 is revised. This does not change the note's place anchor, lifecycle, access, or ADR-040 boundary.
 6. **Phase 1A is author-only and additive.** It has no pre-action confirmation, uses an exact ten-second post-action undo, and keeps mute actor-scoped across reload, new rides, and logout/login until explicit unmute. Fixed confirmations and eligible live readback use Speechify, with device speech only as the availability fallback and with external provider evidence still required. The server dispatcher may enable available `pg_net` only through a new additive Phase 1A migration; the landed Field Notes migration is never edited or replayed, and production deployment remains separately gated.
+
+
+---
+
+## Source File: docs/03-adrs/adr-071-numerical-exact-node-seam-budget.md
+
+# ADR-071 — Numerical exact-node seam adjustments
+
+**Status:** Implemented in the Camden coverage investigation on 2026-12-20, pending independent review and release validation.
+
+## Context
+
+The ordered exact-node closure policy has a budget of one apex adjustment per certified complete path. It protects against accumulating real rounded turns when the route axis differs materially from source geometry. In the captured Camden GPX, independent source-node handoff certificates sometimes required two centimetre-scale axis corrections in the same path. The v19 policy counted them as two rounded turns and vetoed the entire parent interval.
+
+The captured route contains repeated road visits. A count exception based solely on correction distance could admit ambiguous occurrences, so a seam must retain every existing source identity, node, geometry, competitor, path consensus, and direction eligibility proof. ADR-067 continues to govern the sealed owner overlay and its remaining owner gaps.
+
+## Decision
+
+The default ordered exact-node closure policy becomes `prehydrated-p7-ordered-exact-node-owner.v25`. The existing budget of one rounded or otherwise non-numerical apex adjustment remains. A separate numerical seam budget applies only to fully certified handoffs that meet all of these conditions:
+
+- The existing canonicalization mode is `near_coincident_exact_node_at_most_1m`, with one independent raw projection occurrence and one certified candidate apex.
+- Each signed axis adjustment, absolute axis magnitude and association gap is at most 50 mm, measured in the existing canonical millimetre receipt coordinates.
+- Numerical seams have distinct exact source nodes across all handoffs in the complete path. Their raw projection distances, apex distances and route vertex indices increase in route order.
+- Each complete path has at most two numerical seams, with at most 100 mm total axis movement and at most 100 mm total association gap.
+
+The existing full handoff and adjustment receipts remain part of the closure proof. The additional `routeApexAdjustmentBudget` explicitly identifies the numerical entries by index and reports their count, two totals and the count of other adjustments. A path exceeding either budget still triggers the existing `route_apex_handoff_adjustment_bound` refusal. The scoped material experiment retains its historical v24 policy digest and legacy adjustment behavior. Persisted route artifacts continue to carry their original policy-set provenance.
+
+The live sealed exact-topology overlay independently projects raw shared source nodes inside their
+ordered sample gap. Its v14 policy retains the v13 source, family, competitor and direction laws,
+while treating two projections as one numerical route occurrence only when they lie on exactly two
+adjacent, non-reversing route segments sharing a real vertex, one tied projection is that vertex,
+the vertex is within 1 m of the exact source node, and the tied projection measures and any
+adjustment span no more than 50 mm. The two tied distances and chosen vertex are retained in the
+overlay receipt. A third tied segment, a distant repeated pass, a reversal leg, or an unresolved
+source handoff still fails closed. The v12 scoped experiment retains its prior projection behavior.
+
+The v15 overlay additionally accepts a numerically indistinguishable occurrence at the common
+vertex of two near-collinear route segments (turn at most 15 degrees). Both tied projections
+must bracket that vertex, with a combined route-measure span of at most 50 mm. The independently
+computed offset at the vertex must remain within the ordinary 30 m exact-node projection limit
+and within 50 mm of the best projection offset. This covers tied projections that are both on
+their segment interiors, including centimetre-scale differences at a genuine route vertex
+that is offset from the source road centreline. The overlay records the `collinear_equivalent_vertex`
+law, both tied projection measures, the chosen vertex and the measured source offset. All exact
+source identity, admissibility, blocker, competitor and directional gates remain in force. No
+new authorization is provided for repeated route occurrences or physical reversals.
+
+## Evidence and limits
+
+A read-only replay of the captured Camden GPX and exact source material isolated five earlier budget refusals. The first two independently certified corrections in each affected parent were:
+
+| Parent distance (m) | Exact source node seams | Signed adjustments (m) | Association gaps (m) |
+| --- | --- | ---: | ---: |
+| 3320–4650 | 13069893001, 13069879300 | −0.039, −0.031 | 0.050, 0.048 |
+| 13140–13950 | 6166767312, 6631783066 | +0.040, −0.012 | 0.040, 0.012 |
+| 26040–27360 | 13069879300, 13069893001 | +0.031, +0.039 | 0.048, 0.050 |
+| 29180–30500 | 13069893001, 13069879300 | −0.039, −0.031 | 0.050, 0.048 |
+| 53150–53220 | 13069879299, 13069893001 | −2.372, +0.039 | rounded turn, numerical seam |
+
+After the numerical seam repair, three large parents produced ordinary complete-path closure receipts, each with 70 mm numerical axis movement and 98 mm association gap. The 13140–13950 m parent retained its refusal after a third numerical seam appeared in a complete path. The 53150–53220 m parent advanced to `gap_boundary_carrier_not_unique` and retained its unresolved status. The captured owner coverage rose from 36,270.198 m before this policy change to 40,418.263 m out of 56,538.771 m. The combined coverage investigation also changed other owner and scoring paths, so changes in scored distance are attributable to the combined candidate.
+
+A subsequent read-only Camden replay isolated 81.558 m of newly resolved exact-topology
+seam coverage from the v15 near-collinear rule. The result uses the same route axis and source
+material. Recovered ownership is still subject to the independent scoring evidence requirements.
+
+The replay used the same captured material responses with no missing responses. Full-route certification remained blocked because unresolved owner intervals remained. Partial owner and risk-paint provenance retained their existing display-only boundaries. No access-direction rule, real rounded-turn limit or source geometry was changed.
+
+The v27 ordered closure raises the distinct numerical seam count to three per certified complete path while retaining the same 50 mm individual bound, both 100 mm cumulative bounds, all distinct-node and monotonic occurrence constraints, and the one nonnumerical adjustment limit. The third seam is another representation correction under the same cumulative physical budget. The historical v25 and scoped v19/v24 policy identities remain unchanged. The exact Camden counterfactual for the parent at 13,140–13,950 m used three distinct numerical seams totaling 67 mm of axis movement and 67 mm of association gaps, with no rounded adjustment. It recovered 780.000 m of independently owned route and 759.222 m of score on the captured source material. The physically shadowed 820 m parent at 42,580–43,400 m advanced to the existing all-complete-path certification guard (only nine of fifteen paths completed certification) and remained unresolved. A fourth numerical seam, three seams above the cumulative cap, repeated route/source occurrences, and multiple genuine rounded adjustments remain refusals.
+
+
+---
+
+## Source File: docs/03-adrs/adr-072-exact-owner-bicycle-access-advisories.md
+
+# ADR-072 — Exact-owner bicycle access and local repair
+
+**Status:** Static access implementation and the bounded physical-direction follow-up under review in the Camden route-coverage investigation, 2026-12-20.
+
+## Static access
+
+ADR-053 requires route geometry to remain the literal travelled road, including a physically known road that a rider cannot legally use. An access restriction must therefore be evaluated after road identity, from that exact source object and occurrence. A nearby forbidden way cannot become a warning or invalidate an independently identified road.
+
+The `p7-exact-owner-static-bicycle-access.v1` policy consumes P7's already validated material and either its complete exact-owner partitions or authenticated resolved partial-owner atoms. Each receipt binds the route axis and generation, material and object digests, owner evidence, canonical millimetre interval, specific access tags and reason. It does not modify owner selection or authorize a source candidate.
+
+- Ordinary missing or uncertain bicycle-access evidence leaves existing risk selection available. Specific affirmative bicycle access takes precedence over generic access restrictions. Conditional or directional overrides are unresolved by this static rule.
+- Explicit `bicycle=no` or an unconditional generic `vehicle=no` / `access=no` applicable to bicycles excludes the interval from cycling risk. Explicit `bicycle=dismount` likewise excludes cycling risk and identifies a walking requirement.
+- Permission or purpose restrictions such as `access=private` receive a distinct advisory. They do not independently exclude road-exposure scoring and do not trigger automatic rerouting.
+
+The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings.
+
+The same immutable access receipt is admitted for current-generation warning and local repair. It is validated and frozen when the current compile commit is minted. A changed generation, geometry, receipt, source or owner binding rejects access notices and access-only partial paint. Restricted-permission advisories are distinguishable from no-cycling and dismount notices.
+
+## Camden evidence
+
+The captured material and current exact owner proof yielded 14 static receipts on six source ways. Cycling prohibition covered 39.999 m, dismount required 153.126 m, and restricted permission 109.941 m. The 193.125 m of explicit no-riding was retained as grey. The restricted-permission interval was eligible for the same physical risk score it otherwise had. These values describe the captured OSM tags and exact matched route intervals.
+
+A complete-owner mixed-access regression uses a roughly 400 m route with 300 m of ordinary roadway and 100 m explicitly prohibited. The physical owners remain complete. Tests verify that risk calculation and live map paint retain the allowed portion, the prohibited portion is grey, overall canonical score is blocked, and stale geometry, forged receipt identity and compiler paint that colors forbidden distance are rejected. Missing access and affirmative specific bicycle access remain scored. Restricted permission remains independently scorable.
+
+## Direction-specific advisory and repair
+
+The v25 ordered closure still excludes direction-forbidden complete paths, including certified flanks. A full-parent `no_direction_eligible_ordered_path` refusal does not establish that each metre of its interval is illegal. For Camden, 44 such parents total 10,338.032 m. Some refusals arise exclusively from a direction-forbidden flank even where the interior is on a different road.
+
+A scratch-only physical proof experiment retained the original refusal for every normal consumer and separately considered all material directions as physical competitors in the existing full geometry/competitor/handoff/partition proof. Of the 44 parents, 12 reached full physical partition proof over 1,670 m. Within those, approximately 1,110 m of exact parent-interior partitions shared the authenticated direction-forbidden source traversal, with a further 4.676 m in a certified flank. Thirty-two parents remained refused under existing geometric or work laws (14 unprojectable handoffs, 12 nonunique boundary carriers, 4 boundary collapses, 1 sustained material competitor and 1 apex-adjustment cap). This is diagnostic evidence for an isolated future advisory capability. It does not make those shadow certificates legal owner or scoring authority.
+
+The implemented `p7-physical-direction-proof.v1` authority is kept separate from ordinary legal-direction closure. When a parent has zero legal direction candidates, the v26 ordered closure retains its original refusal and tries a physical-only proof over all already enumerated material candidates. All complete paths must certify the same ordered source sequence and handoffs under the existing geometry, competitor, node and work laws. Physical attempts have their own cumulative route budget under the existing work ceilings, at most 64 attempts per route. Their additional counters cannot consume the ordinary owner solver's later budget.
+
+The proof carries directional source-node sequences, authenticated source object and geometry digests, v6 direction evaluations, and the intersection of raw and positional source partitions clipped to the refused parent. Additional unadjudicated direction-specific access or mode exception tags are retained in the receipt and prevent both a definite wrong-way advisory and the new retained-direction child exception for that occurrence. The historical v6 evaluator remains unchanged. New source-tag semantics, such as bicycle-only one-way values, need a separately validated policy before admission. The physical occurrence also preserves its base bicycle, vehicle and access tags, relevant qualified exceptions and the existing static-access classification. A wrong-way receipt may permit geometric screening of an opposite-direction alternative only if that authenticated evidence contains no definite or purpose-limited restriction, unadjudicated direction exception, or explicit unknown mode-access value. This flag is reconstructed during current-generation admission. It does not certify a turn or legal route.
+
+For retained-direction children the sealed overlay admits only a complete scoped atom independently corroborated by a singleton sealed run with the same source and direction and direct high/medium family membership. Source and receipt digests remain independent. The parent veto continues over all other scopes, including prohibited occurrences, unresolved seams, competing material, and the 32 physical-proof failures. Child corrections carry the original diagnostic, physical parent proof and occurrence receipt identities. Historical scoped-policy digests remain bound to their original laws.
+
+The captured production replay returned 12 physically certified parents and 49 conservatively clipped occurrences. It independently admitted 388.853 m of retained-direction child ownership. Thirty exact wrong-way receipt intervals totaled 1,110.000 m, all covered by still-unresolved parent-veto atoms. All 30 were admitted in the actual current-generation compile commit and their intersection with colored compiler paint was zero. The receipt block is source/material/axis-bound, digest-checked and validated against the authenticated partial owner projection at commit admission. Cloned diagnostic lookalikes cannot supply child authority, and a changed generation, geometry or receipt cannot trigger a rider notice or repair proposal. A separate legal alternative remains a proposal and does not overwrite the original or claim legal certification.
+
+For an actual confirmed no-riding occurrence, a reasonable local bicycle-routed alternative can be proposed with exact ordered departure and rejoin occurrences, preserving the published or imported original. The existing bicycle detour resolver and local fragment analysis are the normal integration path. The dedicated GraphHopper Draw connector has its own route and access bounds and cannot be treated as a general legal detour service. A failed, unavailable or unreasonable alternative leaves the exact warning and unavailable risk where applicable.
+
+## Physical proof boundary representation follow-up
+
+The v27 ordered closure corrects two representation errors in the physical-only branch. The ordinary owner and historical scoped closure rules remain unchanged. If a singleton carrier and an equivalent exact-node envelope select the identical directed source-piece key, they agree on boundary identity. Every path's raw carrier certification remains in the physical path receipt and every clipped positive source piece, direction and projected source endpoint must still agree. A different selected source piece remains a refusal.
+
+An exact projected source-node seam at the canonical parent boundary leaves a zero-length outside flank in the half-open parent interval. With the existing sampling authority and all-complete-path consensus, the physical closure can receipt this as a zero-movement flank trim and omit the flank from the positive partition. The original ownership partition never changes. Raw and positional partitions both retain their monotonicity, count and clipping checks. Interior zero-length seams remain refusals.
+
+The captured v26 replay reproduced all 32 previous physical refusals. The two corrections independently certified six additional parents totalling 1,144.196 m. Of those, 220.005 m gained existing independently corroborated legal child scoring and the exact admitted wrong-way notices increased from 30 to 48. Total scored distance increased from 39,670.754 m to 39,890.759 m on the same 56,538.771 m route, with all 269 captured source replies and live application admission. Different directed carrier identities, distinct fully rounded apex turns, and genuine material competitors remain unresolved.
+
+The v27 physical branch also corrects a cropped-anchor representation. A corridor-clamped anchor can place a sampled route boundary on the endpoint of a later or earlier source segment belonging to the same directed way. The full candidate has a unique actual interior source projection within 50 mm, all other carriers are clamped outer endpoints on its simple source way and direction, and no other heading-compatible material segment lies within the tight boundary tolerance. All complete paths must independently pass the existing geometry and handoff laws. Every clipped candidate must be an exact contiguous subchain of one fully certified containing itinerary, with identical retained source endpoints. Any omitted prefix or suffix is restricted to the simple matching boundary way and direction. Every original path, its raw boundary certifications and clipped traversal bind the containment-set digest on the private physical path receipt. Full original material competition still executes on the contained itinerary. All additional projected comparisons and path/certificate work use the existing ceilings. No ordinary owner or legal direction rule gains this authority.
+
+The local public-road geometry regression contains two captured OSM source ways and nine route points. Its 21 complete path realizations disagree on where to clamp the beginning of the same directed way. The new physical proof succeeds and preserves the original refusal, while a shifted trace without the tight interior match or a distinct material competitor remains unresolved.
+
+The physical branch's same-way boundary continuation envelope now includes clipped right-anchor completion associations from the original complete-path enumerator in addition to regular graph transitions. Both sets retain the same exact directed segment key, node incidence, ordinal, occurrence-band and single-continuation checks. The captured Ben Franklin Bridge Walkway (South) case had consecutive segments 8:f and 9:f via OSM node 462752880, with a 14.7 mm interior projection on segment 8 and a clipped terminal association on segment 9. The latter had been absent from the regular graph. Correcting this representation certified the 1,190 m physical parent, recovered 985.137 m of independently scored route, and identified one precise 12.360 m wrong-way occurrence. Full competing material coverage and original owner refusal remain intact.
+
+A separate physical-only numerical junction law permits an existing exact source-node seam at a multi-arm junction when both selected target ways and every other incident physical source way have simple geometry, the single raw occurrence, route vertex offset, axis adjustment and association gap all satisfy the 50 mm numerical bound, and every additional incident directed source segment is incompatible with the applicable incoming or outgoing half-open route heading. The law examines both directions on all material, including context-only and direction-prohibited objects, and records all rejected directed segments, their side and heading delta in the apex receipt. Any additional compatible direction, repeated/looping source geometry, tied projection or full material competitor retains the refusal. All complete paths and existing cumulative numerical budgets still apply. The ordinary and historical scoped near-coincident laws retain their original two-way incidence requirement. The stricter source geometry and both-direction proof are exercised by a perpendicular third-arm test and inbound/outbound compatible branch refusals.
+
+
+---
+
+## Source File: docs/03-adrs/adr-073-exact-owner-static-source-donors.md
+
+# ADR-073 — Exact-owner static source donors
+
+**Status:** Implemented in the Camden class investigation on 2026-12-20, pending independent review and release validation.
+
+An authenticated P7 owner interval can be longer than its redundant source-geometry projection, especially when a short way or a route reversal falls between projection samples. The exact source object may nevertheless carry invariant road class, general posted speed, or physical path-domain tags. Discarding those already-available tags leaves avoidable gaps in scoring.
+
+The additive `p7-exact-owner-static-source.v1` binding admits only an uncovered subinterval of an independently certified high-confidence singleton owner way, from the exact validated material object. Its source revision, material and object digests, geometry digest, owner authority and origin receipts, interval bounds, and normalized source semantics are all recorded. The binding is minted in the current runtime and checked against the same ownership snapshot before selection. The existing geometric projection receipt remains separate and retains its actual outcome.
+
+This is limited to the invariant `road_context`, unqualified explicit posted `maxspeed`, and `path_domain` semantics. Missing units, direction/conditional/lane-specific speed terms and conflicting immutable source values are not eligible for the static repair. Measured traffic, side-specific facility/shoulder evidence and dynamic observations are not extended. Existing calibrated class-based estimates may then use admitted road context as usual. No owner gap is filled and no ownership confidence is raised by a static source fact.
+
+An exactly owned pedestrian concourse with explicit motor exclusion, `indoor=yes`, and `tunnel=yes` or `location=underground` can prove a physically separated motor-free domain even when bicycle permission is unrecorded. The distinct `enclosed_corridor_motor_vehicles_prohibited` classification is recorded by source normalization v4 and is admitted only by exact-owner path-domain and facility selection v3 (runtime route surface truth v6). Runtime raw-envelope normalization v2 carries the additional enclosure tags; previous raw-envelope and selection policy digests keep their existing rules. Independent bicycle-access advisories still apply; generic corridors, anonymous footways and unproven street-side sidewalk separation remain unresolved. Crossing risk remains a separate input.
 
