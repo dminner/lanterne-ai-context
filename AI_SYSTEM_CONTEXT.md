@@ -3382,7 +3382,7 @@ Route Safety Score must remain:
 | ADR-001 | Route Acquisition Model | Accepted | Self-contained |
 | ADR-002 | Vault Concept | Accepted | Self-contained |
 | ADR-003 | Mode-Aware Vault Filtering | Accepted | Self-contained |
-| ADR-004 | Rider Field Notes (Deferred) | Deferred — post-alpha | DS-016 (not yet written) |
+| ADR-004 | Rider Field Notes (Deferred) | Deferred — post-alpha; lifted by ADR-070 (proposed) | DS-069 |
 | ADR-005 | Route Analysis Model | Accepted | See DS-001, DS-007 |
 | ADR-006 | Safety Definition | Accepted | Self-contained |
 | ADR-007 | Index Families | Accepted | Self-contained |
@@ -3406,7 +3406,7 @@ Route Safety Score must remain:
 | ADR-025 | Fatigue Index as Extensible Model Family | Accepted | Self-contained |
 | ADR-026 | Canonical Route Identity | Accepted | DS-005, DS-006, DS-009 |
 | ADR-027 | Lantern Screen Model | Accepted | DS-011, DS-012 |
-| ADR-028 | Field Note Confirmation Model | Accepted | DS-016 (not yet written) |
+| ADR-028 | Field Note Confirmation Model | Accepted | DS-069 (was DS-016, never written; number claimed elsewhere) |
 | ADR-029 | Ride-Time Situational Awareness Mode | Proposed | DS-011, DS-012 |
 | ADR-030 | Ride Mode Display, Power, and Sensor Architecture | Proposed | DS-012 (partial); power/sensor specs not yet written |
 | ADR-031 | Multi-Day Events as Ordered References onto Canonical Geometry | Proposed | DS-014 (not yet written) |
@@ -3420,6 +3420,8 @@ Route Safety Score must remain:
 | ADR-057 | Hourly Temporal Motor-Vehicle Risk Model | Accepted for hourly architecture and detached kernel; scenario/scoring integration deferred | DS-062, DS-063 accepted projection contract, DS-064 accepted component-adaptation contract |
 | ADR-058 | Viewport Road Data Plane and Overlay Ownership | Proposed | DS-061 |
 | ADR-059 | Single Route Truth And Score Ledger Pipeline | Accepted | DS-067 |
+| ADR-069 | Modes by Views Grid and Plan Mode | Proposed, recorded from owner direction 2026-10-22 | DS-068 |
+| ADR-070 | Ride Plans and Field Notes as Rider-Authored Layers | Proposed 2026-10-23 | DS-069, DS-070 |
 
 ---
 
@@ -3479,6 +3481,9 @@ Route Safety Score must remain:
 | DS-063 | Hourly Temporal Scenario Projection Contract | ADR-055, ADR-057, DS-031, DS-056, DS-058, DS-062, EXEC-055, EXEC-056 | Accepted for headless prepared-input projection implementation; runtime not yet implemented |
 | DS-064 | Motor-Vehicle Temporal Component Adaptation And Coverage Contract | ADR-055, ADR-057, DS-015, DS-031, DS-056, DS-058, DS-062, DS-063, EXEC-055, EXEC-056 | Accepted for temporal component-adaptation contract only; runtime not implemented; preview, score, presentation, storage, and production deferred |
 | DS-067 | Single Route Truth And Score Ledger Pipeline Spec | ADR-059, ADR-045, ADR-054, DS-015, DS-029, DS-031, DS-032, DS-055 | Accepted for authority closure |
+| DS-068 | Ride Plan Record and Mode/View Registry Spec | ADR-069, ADR-027, ADR-029, ADR-055, ADR-068, DS-059, DS-060, DS-063 | Draft for planning |
+| DS-069 | Field Notes: Schema, Confirmation, Lifecycle and Route Projection | ADR-070, ADR-028, ADR-004, ADR-040, ADR-046, DS-068 | Draft for planning |
+| DS-070 | Ride Plan Persistence, Load and Application | ADR-070, ADR-069, ADR-055, DS-056, DS-068, DS-069 | Draft for planning |
 
 ---
 
@@ -5592,6 +5597,96 @@ mph
 ```
 
 **Sizing rule:** The smaller the conceptual payload, the larger it can appear. Speed and temperature can be huge. Route progress and ETA are smaller.
+
+---
+
+## Mid-ride ergonomics
+
+**Added:** 2026-11-21 (RIDE-ERGONOMICS-01).
+
+While a ride is **recording or paused**, ride mode behaves like a bike computer: the rider has one hand free, often gloved, on a moving phone, and glances rather than looks. Every touch target grows; nothing changes colour, material or order. Outside a ride every surface keeps its planning size. The numbers live in one place, `src/lib/presentation/ride-ergonomics.ts`.
+
+| Surface | Planning | Mid-ride |
+|---------|----------|----------|
+| Route segment tap width (touch) | 56px | **72px** |
+| Off-route road tap width (speed layer) | the painted core, 4–6px | **44px** transparent line, in a pane below every route pane |
+| Ride strip buttons (Start/Stop, Lap, Pause, Save, Cues) | 44px on phones, 16px glyphs, 10px labels | **56px**, 22px glyphs, 12px labels, 6px gaps |
+| Map control row (six controls beside the lantern) | 40px | **48px** where the row keeps ≥4px between controls, else **44px**, else 40px |
+| Ride computer value | `clamp(56px, 16vw, 120px)` | `clamp(64px, 19vw, 140px)` (always; the screen only shows in ride mode) |
+| Ride computer label | 12px | 14px |
+| Ride computer swipe zone | the numerals only | at least 176px wide, padded |
+
+**Rules:**
+- The route always wins. The widened road lines sit in `rideRoadHitPane` (z 378), below bike inspection (380), the interactive route core (390) and the route hitboxes (400). A road's own painted core keeps its planning tap target, so a tap directly on a road behaves exactly as before; the ride line only catches the near miss.
+- Map controls never grow at the cost of buttons that touch or of the lantern's own target. A narrow phone keeps 40px.
+- Bigger is not denser. No tile, control or metric is added.
+
+**Panes.** The ride computer screen is built from two explicit panes, `top` and `bottom` (`RideComputerPane`). A pane owns where its content sits; the host decides what it shows. "Panes and tiles" below says what each pane shows and how it is changed.
+
+---
+
+## Panes and tiles
+
+**Added:** 2026-11-21 (RIDE-TOP-PANE-01, second pass after owner review). Decisions the build made where this spec was open. Where this section and the Interaction Grammar or Edit Model above differ, this section is the current build.
+
+**Model.** Two panes, top and bottom, centred on the screen's top and bottom thirds. Each pane shows one **theme** (this spec's category: Time, Speed, Distance, Elevation, Route) as one value or two side by side (`HalfLayout` single / double). Both panes work the same way; either can split.
+
+**Themes are an open registry** (`tile-categories.ts`, `RIDE_PANE_CATEGORIES`). A theme is an id, a name, its metrics in order, and whether it needs a route. Adding one (Energy, say) is one entry there plus its metrics in the metric registry; the edge-swipe order, the pane dots and the picker's PANE gear all read that list.
+
+**Each theme keeps its own values.** A pane that turns from Distance to Elevation and back finds Distance as the rider left it: the same figures, one or two. The two panes share this memory, so Distance looks the same in either pane.
+
+**First run.** Time on top showing elapsed time, Speed below showing current speed: the screen riders already had. The four-tile default above waits on owner review. After any change `customized` is true and the rider owns the layout.
+
+**Three places, three jobs** (owner decision, 2026-11-21). The map pans by swipe, a value changes by swipe, and a whole pane changes by swipe, so each owns its own part of the screen:
+
+| Where the finger starts | Gesture | Action | Turn |
+|-------------------------|---------|--------|------|
+| On a value | Tap, or swipe left or up | Next figure of the pane's theme | Follows the finger (`rotateX` / `rotateY`) |
+| On a value | Swipe right or down | Previous figure | Follows the finger |
+| On a value | Long press (550ms, finger still) | Open the picker | None |
+| Screen-edge zone beside a pane | Swipe inward from the right edge | Whole pane to the next theme | Pane turns sideways |
+| Screen-edge zone beside a pane | Swipe inward from the left edge | Whole pane to the previous theme | Pane turns sideways |
+| Anywhere else, including the gap between two values and the dots | Anything | The map's: pan, zoom, tap as before | — |
+| Mouse, keyboard or assistive technology on a value | Click, Enter or Space (it is a native button) | Next figure, once, like a tap | Vertical |
+| Keyboard on a value | ↑ / ↓, Page Down / Page Up | Next / previous figure, next / previous theme | As above |
+| Mouse on a value | Right click | Open the picker | None |
+| Keyboard or screen reader | "Choose what the … pane shows" (hidden until focused) | Open the picker | None |
+
+- **A touch keeps the place it started in.** One that starts on a value or an edge zone never reaches the map wherever it travels; one that starts on the map stays the map's even when it crosses a pane. The ride computer is a fixed overlay outside the map element with `pointer-events: none`; only the values and edge zones take touches (`pointer-events: auto`, `touch-action: none`), so the map's own gestures are untouched everywhere else.
+- **Edge zones** are 52px wide strips at each side of the screen, as tall as their pane plus 12px above and below, inside the safe area. A faint 3px handle at each side marks them; the dots under the pane say which theme of the list it is on. Values stay clear of the zones (a pane is at most the screen width less both zones).
+- **The phone's own edge gestures** claim the outer edge first: iOS back (in Safari, and in the app shell, which enables WKWebView's back and forward swipes) when there is a page to go back to, and Android's gesture-navigation back, about 20 to 32px wide by default. 52px leaves a glove-sized band inside them. A swipe that starts at the very edge may still go Back on iOS when there is history; starting a finger's width in is reliable.
+- Only an inward, mostly sideways swipe at an edge turns a pane. A tap, an outward drag or a vertical drag there does nothing.
+- A theme with one figure (Elevation today) has nothing to turn to: a swipe on its value changes nothing and does not turn. Two values never show the same figure: turning one skips the other's.
+- Route is offered only while a route is engaged (ADR-029 "Mode visibility"). A pane left on Route shows the next theme until a route is engaged again, then Route comes back.
+- Thresholds (`tile-gesture.ts`): swipe 30px, tap slop 14px, long press 550ms. Drift past the slop cancels a long press, and the release after a long press is not also a tap.
+- The click a browser sends after a touch is ignored for 800ms, so a tap, swipe or hold turns a value once and never again on release.
+
+**Picker.** A long press on a value opens it, in the Lanterne gear menu's style (the same reference stage, scrim, gear drawing, red selected slice, upright labels, mono captions and disc controls):
+
+- the **PANE** gear chooses the pane's theme; themes not offered now are blank slices;
+- the **VALUE** gear chooses what the pressed value shows, from that theme;
+- **1 VALUE / 2 VALUES** discs choose one value or two (two is greyed out for a one-figure theme);
+- the readout at the top shows the pressed value live, its name, and which pane and side it is.
+
+Every choice applies at once; Done, a tap on the dark around the gears, or Escape closes it. This replaces "blind" swiping as the way to see every option at once: the swipes stay as the quick way.
+
+**Figures today.** Only metrics the registry resolves: Time (elapsed, moving, time of day), Speed (current, average), Distance (ridden, remaining), Elevation (gain), Route (progress, next turn). Distance remaining and route progress share one basis (distance ridden against route length). Next turn needs a route with a next cue. Elevation gain is not measured during a ride yet, so it shows `--`, never a false zero. The other V1 figures join their theme when their resolvers exist.
+
+**Turn animation.** A value turns 220ms (`rotateX` for vertical swipes and taps, `rotateY` for sideways swipes) from 90° to flat, the new face arriving from the side the old one left toward. A whole pane turns 260ms `rotateY`. None under `prefers-reduced-motion`.
+
+**Sizes.**
+
+| | One value | Two values |
+|-|----------|-----------|
+| Value | `clamp(64px, 19vw, 140px)` | `clamp(30px, 8.5vw, 96px)` |
+| Label | 14px | 14px |
+| Touch zone | ≥176px wide, ≥96px tall | ≥120px wide each, ≥96px tall, 12px apart |
+| Edge zone | 52px wide, pane height + 24px | same |
+| Picker controls | labels ≥56px, discs 56px, Done 168 × 56px | same |
+
+**Persistence.** The same local record (`lanterne-ride-computer-layout`), now `version: 2`: `panes` (theme per pane), `categoryPanes` (each theme's layout and two values), and `customized`. `topMetric` and `bottomMetric` are kept equal to each pane's first value so an older build reads it. Records from before panes (`{ topMetric, bottomMetric }`) and from the first top-pane build (`{ topPane }`) open on the same figures; unknown themes and metrics fall back to defaults. Account sync is still later.
+
+**Theme.** No card, panel or backdrop on the ride screen. Same Georgia numerals, theme text colour and halo as the rest of the ride computer; the dots and edge handles use the same colour and halo.
 
 ---
 
@@ -8121,11 +8216,57 @@ Most crossing events use standard severity context:
 An `uncontrolled_left_across` rider-facing marker and severity context exist only when all of the following are true:
 
 - the event occurs at an accepted ordered route-path handoff or equivalent canonical route-ownership transition
-- smoothed route bearings classify the maneuver as `left` or `sharp_left`
+- smoothed route bearings classify the maneuver as `left` or `sharp_left`, or the maneuver is a source-confirmed left-across under the narrow exception below
 - `fromFamilyKey !== toFamilyKey` under the road-family identity policy, including same-name/same-ref continuation handling
 - the crossed or entered road is motor-road domain
 - no governing traffic signal or stop control applies to the rider's incoming approach
 - control status is resolved as `uncontrolled`; unresolved control remains `unknown`
+
+**Source-bound shared-ref sharp-left rule (2026-11-13):** a
+shared route `ref` alone is not proof that a source-bound sharp left is a non-event.
+Admitting such a crossing requires the selected distinct source ways and adjacent owner
+intervals at the exact shared node **and** complete enough junction-arm geometry to
+prove an opposing-traffic conflict. For a split through road, the continuing arm must
+carry a source road identity shared with exactly one selected road, extend within 30°
+of straight opposite the rider's approach/exit arm, and appear in a complete local
+terminal-adjacency row. An interior-node through way can prove its own opposed arms.
+The through arm is bidirectional only when `oneway` is absent or explicitly `no`,
+`false`, or `0`; reversible, alternating, and unrecognized values cannot prove it.
+Different road names and a measured left of at least 45 degrees are insufficient by
+themselves; a road can change name at a sharp bend. A near-straight continuation,
+ambiguous or unresolved owner-way pair, or unproved opposing arm remains excluded. The proposed
+exception does not infer governing control: unknown control keeps standard severity
+and an explicit `unknown` label. Candidate rejection reasons should remain inspectable
+in diagnostic receipts where available. The reviewed P7 source rule applies these
+requirements during compilation; an already published route artifact retains its
+previous score until a separately authorized replacement is published and read back.
+
+**Source-confirmed left-across exception (LEFT-OBS-01, issue #444; pending Derek's human gate).** The generic geometry requirement above is unchanged: a measured `slight_left` (under 45°) is never an `uncontrolled_left_across` by angle alone, and missing OSM stop/signal tags are never proof of absence. The only exception is an administrator-verified turn observation approved as an audited source (ADR-040 `admin_approved`; ADR-043 `observed`). The record states only what its source establishes about the observer's basis; a first-hand ride through the junction is asserted only once the observer confirms it. The record must name the observer and approval reference, observation date, exact OSM node, ordered source way IDs, road names, highway classes, refs, and road-family keys, direction of travel, the measured leftward geometry window, and the control observed on the rider's incoming approach. One shared selector applies it to the existing-scoring adapter and the P7 entered-road path. It confirms the movement only on an owned, ordered route-path handoff at that node, from that way to that way, with distinct motor-road families, no same-ref continuation, no source drift, and incoming, outgoing, and signed bearings within the record's tolerance. Opposite travel, the reverse handoff, same-road continuation, nearby geometry, another node or way, and unresolved ownership do not qualify. Only then may the selected input carry `left_across` with the record's evidence ID. Control becomes `uncontrolled` only when the shared scan of sealed P7 stop/signal material covers the junction and finds no mapped stop or signal within 30 m of the node.
+
+Precedence when a mapped control conflicts with the reviewed observation: mapped stop/signal evidence always wins over the observation's `uncontrolled`. The event stays one ordinary `left_across` with the path's own resolved control (`stop_controlled`, `signalized`, or `unknown`) and `standard` severity, with no `left_turn` marker. The conflicting controls are listed in the observation match receipt. A missing scan, or a sealed hazard-material gap within 60 m of the node, also leaves control at the path's own value (normally `unknown`). The first approved record is Indian Mills Road (way 11609171) → Grassy Lake Road (way 11595979) at node 103415544, signed delta −37.8° (`slight_left`). New records require the same admin approval and human gate. This exception changes neither the 2.25 factor nor the crossing eligibility rule.
+
+**Crossed-road inputs for a source-confirmed left-across (LEFT-OBS-01 Revision 2; pending Derek's human gate).** For a movement the approved record confirms, §9.1 eligibility and the §9.2 speed, traffic and width inputs use the road whose traffic the rider crosses. The record names that road. For the first record it is the departed Indian Mills Road (way 11609171): the rider leaves it to the left across its opposing lane before entering Grassy Lake Road. The record carries no speed, traffic or lane value. Each path selects the crossed way's own route evidence. The existing-scoring adapter uses the draft ridden into the junction, only when that draft is owned solely by the crossed way. The P7 path reads the same selected speed and traffic sets at the last route millimetre of the crossed way's resolved owner atom, which ends exactly at the handoff. Both the traffic interval and the speed fact must be owned by that way. Proxy inputs keep their proxy provenance. If the crossed road cannot be bound, the gap stays explicit: the adapter excludes the event with no marker, and P7 blocks it with typed missing components. The entered road's input is never substituted. This binding follows movement confirmation, so it also applies when mapped control suppresses the uncontrolled assertion; that event is then an ordinary `standard` left across the crossed road. Every other left-across keeps its existing entered-road inputs. The P7 crossing-input policy version is unchanged, and the binding is receipted per event.
+
+**Whole-route-ready selection of a source-confirmed left-across (LEFT-OBS-01 Revision 3; pending Derek's human gate).** ADR-059 makes the ActiveScoreLedger the only rider-facing score truth, so the approved event must be selected and scored on the ordinary complete-owner route, not only by the existing-scoring adapter. On a whole-route-ready P7 route (complete, gap-free owner and owner-capability equivalence ready), the crossing set is the generic `crossing-risk-input-selection.v1` set, which reads `junction_context` evidence only. The P7 entered-road junction builder therefore also runs on that complete owner, restricted to handoffs that an approved record confirms. It reads the authenticated owner partitions and exact handoffs; it does not mint a partial display projection. Its facts are selected by the same P7 selector, with the crossed-road binding above, and bound to the complete-owner selection snapshot. They are then composed onto the generic set, once, under the set policy `crossing-risk-input-selection.v1+approved-left-across-whole-route-composition.v2`. Without an approved event the generic set is unchanged. Every composed fact must be an approved `left_across` with either the original uncontrolled-observation match or an exact reviewed rider-facing stop match. If the generic set already has an event within 30 m, the approved fact is not added: the set carries an explicit `ambiguous_event` blocker instead of a second crossing. A blocked approved fact blocks the set, so the route is not score-ready over an unscored approved crossing. The RigidScoreLedger alone computes its risk under the unchanged §9 formula. The `left_turn` marker for the original approved uncontrolled movement is placed only from exactly one such canonical fact at its node, with a score-bearing RigidScoreLedger trace of positive risk and an ActiveScoreLedger bound to that ledger revision. A reviewed rider-facing stop uses the ordinary stop-control factor and projects a stop marker only from its selected canonical left fact and matching occurrence receipt. The adapter conflict remains compatibility and diagnostic output; it neither places nor withholds the approved marker (LEFT-OBS-01 Revision 4). The marker sits at the record's source node and is placed only when that node projects within 10 m of the canonical fact's route measure; otherwise it is omitted with an explicit diagnostic. When no canonical selected fact exists, there is no marker.
+
+**Serving-source port (LEFT-OBS-PROD-PORT-01; amended by UNMAPPED-CONTROLS-UNKNOWN, issue #430; pending Derek's human gate).** On this source a record has effect only when it is `uncontrolled_confirmed`. That outcome alone admits the measured `slight_left` and selects the crossed-road inputs, the uncontrolled 2.25 context and the marker. When mapped control or an incomplete scan contradicts the record, no angle exception is given, so a measured slight left is not a crossing event; a left at a generic angle keeps the path's own resolved control from the next paragraph, with `standard` severity and no marker (the precedence paragraph above). The whole-route builder (complete owner, approved movements only) adds no fact for a contradicted record.
+
+**P7 source-bound road-change amendment (Batsto Middle Road; Derek's scoring direction, 2026-11-13).** For the P7 partial crossing builder, a `slight_left` of at least 15° is an ordinary left-across candidate when a sealed exact shared-node handoff changes between distinct motor-road families, the source ways differ, their route refs do not overlap, and one bidirectional motor road has a through arm at the junction while the other way ends there. A straight or unproved fork, one-way or divided through arm, two through arms, same family/ref continuation, and nonmotor destination remain excluded. If the departed road is through, it supplies the crossing exposure; if the entered road is through, that road supplies it. The selected speed, traffic, and width must belong to the corresponding owner atom immediately before or after the junction, sealed by a per-event binding receipt. This changes movement recognition, never control proof: absent rider-facing control evidence, the event is `unknown` (1.025) with standard severity (1.00), not uncontrolled (2.25). A `direction=backward` stop on the forward-traveled outgoing way is neither a rider-governing stop nor a straight control crossing or map stop for that visit. The P7 hazard point projection now retains `direction`, `stop`, `stop:direction`, and `traffic_signals:direction` under projection policy v2. Old v1 material remains readable but cannot prove a direction. Explicitly opposite control is rejected only with an unambiguous source-way order and route heading. A generic unknown-control marker is projected only from a positive-risk, scored canonical crossing at the same handoff and says control is unverified; it never claims uncontrolled. The exact Indian Mills approved observation and its 2.25 context remain separate. The complete-owner composition path admits exact approved uncontrolled observations and exact reviewed rider-approach stops; broad whole-route movement parity remains a follow-up gate.
+
+**Generic left-across control on the serving source (UNMAPPED-CONTROLS-UNKNOWN, issue #430; pending Derek's human gate).** Neither active path (existing-scoring adapter, P7 entered-road junction builder) derives `uncontrolled` (canonical `none`) from the absence of a mapped stop or signal, whatever the hazard coverage. No current source contract supplies an auditable proof that no control governs, so outside an approved observation the `uncontrolled_left_across` class is not produced. A left that otherwise qualifies (proven handoff, `left`/`sharp_left`, distinct motor-road families, no same-ref continuation, motor-road destination) is kept as one ordinary `left_across` crossing with `standard` severity (1.00) and no `left_turn` marker. Its control is resolved as follows:
+
+- a signal on the shared junction node → `signaled`
+- a stop or signal proven on the rider's incoming approach and proven to face the rider (P7 path only, see below) → `signed` or `signaled`
+- everything else → `unknown` (ControlFactor 1.025, §9.4)
+
+A stop on the shared node alone stays `unknown`. The P7 v2 point projection retains `direction`, `stop`, `stop:direction`, and `traffic_signals:direction`. An explicit `highway=stop` + `stop=all` on the sealed shared junction node proves all-way stop control when the incoming and entered source ways and ownership are bound; a bare `direction=both` at a multiply incident node does not. A control on another approach is never assigned to the rider.
+
+Approach proof differs by path:
+
+- **P7 path:** the control node is within 30 m of the junction, on the rider's arrival arm of the incoming way (sealed node membership and incidence, at most 30 m along that way with no intervening known junction, at most 10 m off the route line, before the handoff), and on no entered way. Location is not facing. On a uniquely incident approach point, `direction=forward|backward|both` or the corresponding control-specific direction proves facing only with unambiguous source-way node order and rider heading. A direction-less point on a two-way road remains unproved because it may face opposing traffic at a preceding junction; proximity is insufficient. A direction-less point can instead be proven on an incoming one-way traveled in the permitted direction with no directional exception. Any other `oneway*` key, `busway` key, direction-specific access/lane key, cycleway one-way key, or `opposite`/`contraflow` value defeats that fallback proof. A control point with any `crossing` tag governs that crossing and is never assigned. A signal the hazard producer excludes as pedestrian/crosswalk infrastructure (`hazards.ts` `isHazardPedestrianSignalNode`) never governs the left. Other unproven approach controls remain separate straight crossings. A non-pedestrian signal on the junction node governs every approach. Stop-plus-signal conflicts remain `unknown`; a reviewed stop observation cannot override that mapped conflict.
+- **Existing-scoring adapter:** none. Its route handoffs list only the junctions where the rider changes road; a side street ridden straight through produces no handoff, and the adapter has no sealed way node lists or per-node incidence. It therefore cannot prove that no junction lies between an off-node control and the turn: a stop 5 m before a side street that is itself 5 m before the turn governs the side street, not the left. Route proximity (formerly a route-indexed control within 8 m, or a sealed P7 control within 30 m with no other route handoff between) is not proof of governance. The adapter assigns only a signal on the junction node itself with a proven boundary (a route-indexed signal on the handoff node, or a P7 signal whose sealed shared node is the handoff node and whose incidence includes both the incoming and entered ways). Every other left is `unknown`, and an off-node control keeps its own straight crossing. Consequence: where the P7 path proves an approach control governs the left (rider-direction one-way only), the adapter reports the same left as `unknown` plus a separate straight controlled crossing. The adapter is compatibility and diagnostic output; the P7 path is authoritative for this proof.
+
+The P7 selector (`p7-entered-road-crossing-inputs.v6`) scores `unknown` control with the §9.4 factor instead of blocking on it. Its input receipt carries an explicit `p7-unknown-control-ds015-factor.v1` component and the `p7-left-junction-control-resolution.v8` receipt (v8 records a central mapped stop that passes the likely-stop checks as `junction_node_mapped_stop_likely_unconfirmed` with control `unknown` and a display-only likely-stop receipt, never signed control; v7 additionally binds the source bodies used for split-way incidence and distinguishes a mapped junction stop with unresolved rider applicability; v6 includes the reviewed-control outcome and source-bound likely-stop receipt while retaining the earlier facing, contraflow and pedestrian-signal rules). Missing speed, traffic, width or road identity still block the event. Crossing-risk confidence stays `unresolved`/`partial` (§9A). A left represents the controls at its own junction occurrence (on the shared node, or proven on the incoming approach and proven to face the rider). Their straight controlled-node crossings are not scored again only when that left is itself score-bearing; the left's receipt then carries a `p7-represented-junction-control.v1` component. A below-threshold or blocked left represents nothing, so the straight control keeps its own selection and score. A straight crossing of the same node on another visit of the route is never represented. Other controlled crossings are unchanged. The existing-scoring adapter applies the same rule to its junction-node controls only (the handoff node, within 30 m of that occurrence): only a score-eligible left suppresses them. It dedupes lefts by node within one route occurrence (30 m), so a later visit to the same node is its own left. The generic `crossing-risk-input-selection.v1` selector, used when the server-compiler P7 crossing builder does not run, still treats unknown control as a missing component; this amendment does not change it.
 
 This factor is applied after the crossing-likelihood cap. It represents residual operating-speed/severity context at confidently uncontrolled left-across locations, not an additional claim about crash likelihood. Do not multiply it into `MovementFactor`, `ControlFactor`, or both.
 
@@ -8601,6 +8742,56 @@ Before freezing this as production canon:
 - Version every calibration table and cache output.
 
 The desired launch state is not a prettier display. It is one score-bearing contract with traceable inputs, explicit projections, and enough provenance to explain why the system believes what it believes.
+
+
+### Local candidate: physical control incidence (2026-11-17)
+
+A control node shared by source ways is not automatically a branching junction. Two distinct,
+opposing physical road arms can form a continuous corridor across an OSM way split. When every
+declared incident way is available, each has a unique occurrence of the node and valid geometry,
+and there are exactly two opposing motor-road arms, `direction=both` may govern both corridor
+traversals. `forward`/`backward` additionally requires consistent source node order across every
+incident segment. Missing incidence, loops, duplicate arms, real branches, conflicting direction
+and pedestrian spurs do not gain this exception. The incoming approach must still satisfy the
+existing distance, route arm and occurrence checks. Proof receipts bind all contributing way bodies.
+
+A central mapped `highway=stop` with compatible generic or stop-specific `both` direction can
+support **inferred rider applicability**, not verified all-way control. The new rule requires complete
+declared motor-way incidence, coherent shared-node geometry, three or four distinct well-separated
+arms with a through pair (two opposing pairs for four arms), and a unique arrival and departure arm
+bound to the route. Missing incident material, pedestrian spur, minor-road stop, restrictive or
+contradictory direction, crossing-specific control, nearby signal conflict, loop, duplicate arm,
+roundabout or grade-separated way receives no inference. `direction=both` alone is insufficient.
+
+**Correction (Derek via architect, 2026-11-18): likely-stop inference is display-only.** An
+accepted inference does **not** select `stop_controlled` and does not receive the signed factor 1.0.
+A generic central stop tagged `direction=both` is not proof that every approach is controlled (the
+mapper may mean both directions of the minor road only). Unconfirmed control therefore keeps canonical
+`unknown` with ControlFactor 1.025 and unresolved confidence, under resolution basis
+`junction_node_mapped_stop_likely_unconfirmed` (`p7-left-junction-control-resolution.v8`). The only
+output is a display-only `p7-mapped-junction-likely-stop.v1` receipt (bound to source revision, route
+occurrence, node body and incident way bodies; `scoreControl: unknown`) that labels the rider's
+left marker "Likely stop · sign unverified" with the question-mark stop icon; the popup says crossing
+risk retains the unknown-control factor. It is never an uncontrolled marker and never a plain stop
+sign. No canonical fact, receipt component or calculation detail carries inferred control; persisted
+calculation detail with `evidenceBasis`/`inferenceReceiptId` is rejected, and a hazard event claiming
+`control_evidence_source=mapped_junction_inference` is not drawn as a stop sign. Signed control still
+comes only from explicit `stop=all`, a stop proven on and facing the rider's own approach, a
+non-pedestrian junction signal, or an exact, independently reviewed rider-approach record. The
+reviewed record list contains one candidate-only record: Derek's Carranza four-way stop, bound to
+Batsto's exact rider approach at node `103526319`, visit `87179009` mm, source revision, route
+axis and incident way bodies. Its immutable evidence and candidate-only approval are recorded in
+`docs/04-execution/reports/evidence/carranza-observation-20261118/`. On that exact bound visit,
+the candidate source selects `stop_controlled` with factor 1.0. It is not yet production scoring
+authority: a corrected compile, independent release gate, merge, publication and readback remain.
+Derek's corrected Airport-to-Nesco physical stop is a known report, not scoring evidence; it has
+no reviewed rider-approach record. The earlier unpublished candidate (`ce7eda09b`) that scored
+generic inferences at 1.0 is superseded and its artifact must not be published.
+
+When these applicability checks fail, the mapped junction remains explicitly unresolved and retains
+the unknown factor 1.025. Missing control evidence likewise remains unknown and does not block an
+otherwise eligible crossing. The exact Carranza record is the sole location-specific stop override
+in this candidate; no general junction inference receives that authority.
 
 
 ---
@@ -11621,6 +11812,8 @@ Route creation must be allowed to suspend background overlay hydration when nece
 
 Reason:
 - route creation analysis should not compete with non-critical overlay prewarm right before analysis begins
+
+Scope (DRAW-OVERLAYS-01, 2026-11-17): only background prewarm is suspended (no overlay button on). An overlay the rider has switched on keeps its source and keeps acquiring while they draw and pan. An unaccepted draft does not leave free Explore for overlay source selection. While drawing, a tap on overlay paint places a waypoint and opens no road card.
 
 ## 10. Separation of Duties
 
@@ -16282,7 +16475,9 @@ hazards until a trusted user-report, feed, or detector source exists.
 | Dynamic Hazards | `loose_dog` | Loose dog | No - planned | Rider reports | Reported loose dog or recurring dog chase location. | Time-sensitive unless repeatedly confirmed; must attach to route point/segment. | Non-scoring display/report toggle. |
 | Dynamic Hazards | `pedestrians` | Pedestrians | No - planned | Rider reports; future land-use / trail conflict feeds | Known pedestrian conflict area that affects cycling line choice or speed. | Bounded interval or point cluster; should avoid flagging ordinary pedestrian presence. | Non-scoring display/report toggle. |
 | Dynamic Hazards | `parked_door_swing` | Parked door swing | No - planned | Rider reports; parking lane / curbside activity feeds where available | Report or feed identifies repeated door-zone exposure on the route. | Interval-based; needs persistence or repeated confirmation. | Non-scoring display/report toggle. |
-| Conflict Points | `left_turn` | Uncontrolled left turn | Yes - crossing model | Canonical `uncontrolled_left_across` crossing/conflict evidence | A genuine left turn across traffic between distinct route-owned roads without a governing stop sign or traffic signal. | Requires accepted ordered route-path handoff/equivalent ownership transition, `left`/`sharp_left` geometry, distinct canonical road family, motor-road conflict, and resolved `control=uncontrolled`. Unknown control does not qualify. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. Stop/signal markers take presentation precedence at the same conflict location. |
+| Conflict Points | `left_turn` | Uncontrolled left turn | Yes - crossing model | Canonical `uncontrolled_left_across` crossing/conflict evidence | A genuine left turn across traffic between distinct route-owned roads without a governing stop sign or traffic signal. | Requires accepted ordered route-path handoff/equivalent ownership transition, `left`/`sharp_left` geometry, distinct canonical road family, motor-road conflict, and resolved `control=uncontrolled`. Unknown control does not qualify. Narrow exception (DS-015 §9.6, LEFT-OBS-01): a measured `slight_left` qualifies only at a handoff that an administrator-approved observation confirms, for its exact node, ordered ways, and direction. The marker is derived only from that selected crossing input and carries its evidence ID; it is never added in the UI. For that approved movement the marker appears only when the event's crossing inputs are bound to the record's crossed road (DS-015 §9.6), and it names that binding and the event's scoring disposition. The approved marker is placed only from exactly one canonical selected crossing fact at its node that the RigidScoreLedger scored and the ActiveScoreLedger binds (LEFT-OBS-01 Revision 3); it carries that fact, selection receipt, rigid trace and ledger revision IDs. The adapter conflict neither places nor withholds it (Revision 4); with no canonical scored fact (for example, a route whose whole-route owner solve is incomplete) the marker is absent and a diagnostic names the missing authority. A mapped stop/signal near the node suppresses it. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. Stop/signal markers take presentation precedence at the same conflict location. |
+
+The P7 partial crossing amendment in DS-015 §9.6 adds a second rider-facing use of this toggle: a scored source-bound left with `unknown` control. Its popup explicitly says control is unverified. The legend label is **Left turn across traffic**, covering both this case and a separately confirmed uncontrolled left. A direction-tagged stop or signal explicitly facing away from the rider is omitted from that route visit's scoring and map controls only when source-way order and route heading prove the mismatch. The old row above continues to describe the stricter uncontrolled subtype.
 | Conflict Points | `signed_crossing` | Signed crossing | Yes - detector/crossing evidence | Current `stop_crossing`; owned OSM road corridor | Explicit hazard node with `highway=stop`, represented as a displayable signed crossing/control. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Conflict Points | `signaled_crossing` | Signaled crossing | Yes - detector/crossing evidence | Current `signal_crossing`; owned OSM road corridor | Explicit hazard node with `highway=traffic_signals`, excluding pedestrian-only / crosswalk-signal patterns. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Pinch Points | `tight_guardrail` | Tight guardrail | No - planned | Rider reports; future roadway edge/barrier feeds | Report identifies a guardrail pinch with little escape room or poor passing margin. | Point or interval; must attach to route and carry confirmation/freshness. | Non-scoring display/report toggle. |
@@ -18035,6 +18230,27 @@ For `highway_area_baseline` speed:
    urbanicity
 3. if no area-context value exists, fall to `highway_baseline`
 
+The generic motor-road link speed table `link_v4` extends the previous track-v3
+speed ladder. For an exact authenticated motor-road link class without a stronger
+speed value, use a low-confidence estimate (confidence anchor 40), pinned to the
+maximum of the three existing US area-context priors in `src/lib/speed-utils.ts`.
+These values conservatively estimate motor traffic speed without assuming a local
+posted limit, country or urbanicity. All values are internal mph.
+
+| Exact source class | Generic speed (mph) |
+|---|---:|
+| `motorway_link` | 50 |
+| `trunk_link` | 40 |
+| `primary_link` | 35 |
+| `secondary_link` | 30 |
+| `tertiary_link` | 30 |
+
+Direct posted speeds, explicit metric values normalized to mph, and stronger
+admissible ladder evidence retain their precedence. Missing, conflicting or
+unsupported source highway class remains unresolved. Retain the exact `_link`
+lookup key, table identity and version in the selected fact and rationale. The
+older speed table versions remain immutable.
+
 ### H.2 Traffic class proxy order
 
 For traffic baseline:
@@ -18249,6 +18465,83 @@ AADT**.
   integration SHA `347e1a6289b6fd15d9b7ef62770b90941cfb06a5`
   (`src/shared/scoring/ds015-contract.ts`). The code is evidence of the previously
   implicit table; this amended DS-029 appendix is the authority.
+
+#### L.4.1 Proposed track-baseline amendment (human gate pending)
+
+The v1 table above remains immutable. The proposed
+`ds015-highway-class-proxy-effective-right-lane-aadt.v2` copies all fourteen v1
+rows unchanged and adds exactly `highway=track` at **20 effective right-lane
+vehicles/day**. This is a low-confidence model input, not a traffic count, posted
+limit, or claim that every track receives that volume. It is chosen as a
+nonzero working estimate below the previously discussed 100/day;
+the existing DS-015 traffic-factor floor makes both values score identically.
+The companion last-resort speed baseline is **10 MPH** under
+`selected-speed-input.ds029-ladder.track.v2`, also an estimate rather than a
+posted speed. The previous speed ladder remains unchanged. Higher-precedence
+source measurements still win. The
+proposed traffic policy is `traffic-selection.track-designation.v5`, with the
+v2 table as its model/producer identity. Existing v1–v3 policies retain the
+v1 table and do not admit a track traffic candidate. The v4 preview policy
+remains an immutable comparison artifact; v5 adds the source-bound designation
+gate described below.
+
+Only source-bound `highway=track` may receive these baselines. A track with
+motor access permitted or unspecified remains in the motor-road risk domain;
+however, an explicit `motor_vehicle=designated` means motor vehicles are
+specifically intended to use the way, not that only official vehicles may use
+it. On a route interval bound to that exact OSM way (system, record type, ID,
+and version), v5 withholds the 20/day low-traffic track proxy. This includes
+path-domain evidence whose geometry projection is unresolved when P7 still
+proves the owner way; an ID collision from another source cannot veto it.
+The road context and name remain available;
+stronger measured traffic may still be selected. If no traffic rung resolves,
+the interval stays unscored/grey rather than receiving green from the proxy.
+This does not infer a higher traffic count from the tag alone.
+The 10 MPH speed estimate may still be selected on such a track, so the road
+card can show that estimate while risk paint remains grey for missing traffic.
+Whether motor designation should also weaken the speed estimate remains a
+human-gate model question.
+See the [OSM tag definition](https://wiki.openstreetmap.org/wiki/Tag:motor_vehicle%3Ddesignated).
+An explicit `motor_vehicle=yes` does not make the track a separated path and
+does not by itself prove its actual traffic volume; the 20/day value remains
+subject to Derek's human gate even for that case.
+Only an explicit `motor_vehicle=no` plus no bicycle/access prohibition may establish
+the existing separated path/MUP domain and its blue style. `bicycle=no` or
+forbidden general access blocks that path classification. No model input may
+create route ownership, fill an owner gap, or override a source prohibition.
+This is a rider-facing scoring/safety change and requires Derek/ChatGPT gate
+approval before merge or deployment.
+
+#### L.4.2 Proposed low-exposure track policy (human gate pending)
+
+This proposal supersedes v5 as the **live** track policy while preserving v1–v5
+unchanged for receipt replay and comparison. The versioned
+`ds015-highway-class-proxy-effective-right-lane-aadt.v3` table copies all
+fourteen v1 rows and sets `highway=track` to **5 effective right-lane
+vehicles/day**. `selected-speed-input.ds029-ladder.track.v3` sets a last-resort
+track speed of **8 MPH**. Both values are product model assumptions, not
+measurements or universal claims about track access or safety. The live runtime
+selects `traffic-selection.track-low-exposure.v6` and the v3 speed ladder.
+Higher-precedence observed evidence wins; a selected speed over 10 MPH or
+effective right-lane traffic over 20/day cannot receive the low-exposure track
+paint. An exact source-bound `highway=track` owner is required. A designation
+tag alone is not a measured vehicle count and no longer vetoes the class proxy.
+Explicit motor prohibition continues to use the existing separated-path rule;
+`bicycle=no` or forbidden access does not establish path proof.
+
+A motor-accessible track with accepted owner, selected low exposure inputs,
+and a `low` computed risk token receives **dashed blue** route paint. This is
+the track low-exposure presentation category; **solid blue** remains the
+separated-path category. The track is still scored in the motor-road domain:
+its road risk is **positive**, its miles enter total scored distance, and its
+risk contributes to total risk and risk per mile. No presentation token changes
+the scoring formula or promotes a partial display owner into certified route
+truth. Unresolved owner gaps remain grey and cannot dilute a whole-route
+average. In the current DS-015 traffic-factor table, positive values from 1 to
+500 share the same factor floor. The change from 20 to 5 therefore changes the
+modeled input and provenance, but does not by itself lower the numeric score.
+The dashed-blue category is a distinct, explicitly modeled rider presentation,
+not a claim of observed traffic or a zero-risk path.
 
 ### L.5 Highway Baseline identity (separately typed)
 
@@ -40910,6 +41203,756 @@ inputs exist.
 
 ---
 
+## Source File: docs/02-architecture/design/ds-068-ride_plan_record_and_mode_view_registry_spec.md
+
+# DS-068 - Ride Plan Record and Mode/View Registry Spec
+
+**Status:** Draft for planning, 2026-10-22
+**ADR Parent:** [ADR-069](../../03-adrs/adr-069-modes_by_views_grid_and_plan_mode.md)
+**Related:** ADR-027, ADR-029, ADR-055, ADR-068, DS-056, DS-059, DS-060, DS-063, EXEC-058, P13/P14 conditions grammar
+
+---
+
+## 1. Purpose
+
+Two things ADR-069 decides need a concrete shape before a phase ticket can be cut:
+
+1. the **mode/view registry** that replaces the two unrelated lantern axes, and the **cell resolver** that turns `(mode, view)` into a surface;
+2. the **ride plan record**, the delta a rider saves over a route artifact.
+
+This spec defines shapes and rules. It implements nothing and authorizes no runtime wiring, scoring change, storage migration or default-on behaviour.
+
+---
+
+## 2. Mode/View Registry
+
+### 2.1 Vocabulary
+
+```ts
+type LanternMode = 'account' | 'route' | 'analyze' | 'plan' | 'ride' | 'inspect' | 'dev' | 'test';
+type LanternView = 'safety' | 'weather' | 'traffic' | 'speeds' | 'hazards' | 'stops' | 'controls' | 'cues' | 'map_layers' | 'ride_computer' | 'field_note';
+type ViewTreatment = 'fullscreen' | 'bottom_surface' | 'map_overlay';
+type LanternRestAction = 'universal_voice_capture';
+```
+
+`universal_voice_capture` is deliberately not a `LanternView`. It is a bounded action available only from a fresh downward gesture beginning at rest with nothing to dismiss. Its eligibility and entitlement are separate from whether the rider has the Field Notes view enabled.
+
+`map_layers` is the existing `controls` level (labelled "layers"), renamed so that `controls` can mean brevet controls. The rename is a migration item, not a behaviour change.
+
+### 2.2 Registry entry
+
+```ts
+interface LanternViewDef {
+  id: LanternView;
+  label: string;                                    // glanceable centre text
+  direction: 'up' | 'down';                         // which side of home it sits on
+  /** Rider profiles this view is offered to by default; undefined = every profile. */
+  profiles?: RideProfileId[];
+  cells: Partial<Record<LanternMode, {
+    treatment: ViewTreatment;
+    isAvailable: (ctx: LanternScreenContext) => boolean;
+  }>>;
+}
+
+interface LanternScreenContext {
+  gpsActive: boolean;
+  routeEngaged: boolean;
+  /** From account preferences (§2.6): views and functions the rider has on. */
+  enabledViews: ReadonlySet<LanternView>;
+  enabledModes: ReadonlySet<LanternMode>;
+}
+```
+
+Rules:
+
+- A view appears in a mode's stack only when it has a cell for that mode and the cell's predicate is true. Thresholds are computed from the filtered stack, as `buildDownStack` does today; no manual threshold math.
+- `safety` is always available in `analyze`, `plan` and `ride`, but it is a selectable view rather than a preselected home cell. Each mode lands on its own unselected rest surface, as amended by ADR-069's 2026-10-22 owner revision.
+- A view is filtered out of every stack when it is not in `ctx.enabledViews`; a mode is filtered out of the horizontal order when it is not in `ctx.enabledModes`. `controls` carries `profiles: ['rando']` and so is off by default for every other profile (ADR-069 §6).
+- `ride_computer` and `cues` have cells only in `ride`. `ride_computer` keeps its GPS predicate. `cues` replaces the former horizontal `cues` function (ADR-069 §7). `field_note` has Route, Analyze, Plan and Ride cells and sits in the upward stack.
+- `route` has overlay cells for `weather`, `traffic`, `speeds`, `hazards`, `stops` and `controls`, and no `safety` cell: its rest position is the clean map. `traffic` and `speeds` are the existing route paint lanes, registered as views so the vertical gesture can swap them; elevation is a later addition.
+- `account`, `inspect`, `dev`, `test` have no view cells. Their stacks are empty and the vertical gesture does nothing there.
+- Pulling down while a view, drawer or card is open keeps dismiss/step-to-rest behavior. Only the next gesture that begins at rest and crosses the deliberate threshold dispatches `universal_voice_capture`. The capture state machine is owned by the Phase 0 voice contract, not by the pure cell resolver.
+
+### 2.3 Cell resolver
+
+```ts
+function resolveLanternCell(mode: LanternMode, view: LanternView | null, ctx: LanternScreenContext): LanternCell
+// LanternCell = { mode, view: resolved view, treatment, surface: SurfaceKey }
+```
+
+- `view === null` resolves to the mode's unselected rest surface.
+- A view with no cell in `mode` resolves to that rest surface, and the resolver reports `fellBack: true` so the lantern can clear the carried view's label.
+- The resolver is pure. It owns no React state. `Index.tsx` holds `(mode, view)` as the single selection authority, replacing today's separate `lanternFunction` and lantern `lockedMode` plus the `selectLanternScreen` tab mapping.
+
+### 2.4 Treatment per mode
+
+| Mode | Treatment | Rule |
+|---|---|---|
+| route | `map_overlay` | Paint along the whole route plus overlay typography. No cards, no drawers, no modals. |
+| analyze | `fullscreen` | The cell may take the screen. The map is not required to stay visible. |
+| plan | `bottom_surface` | Map stays visible; the surface may ask for a decision (direction, time, dial). |
+| ride | `map_overlay` | As `route`, and never covers the position indicator (ADR-029). `cues` is the one Ride cell that may expand to a full sheet. |
+
+### 2.4a Weather anchor by mode (ADR-069 §1)
+
+| Mode | Anchor | Inputs |
+|---|---|---|
+| analyze | The route's actual start point, at the forecast's nearest hour to now | route axis point 0 |
+| plan | The scenario: moves with start time, direction, start offset, and the search window (a day, the next week) | sealed `RidePlanScenarioContext` + sweep window |
+| route, ride | Along the whole route on route-time checkpoints; never one point | forecast adapter checkpoints; in Ride, bound to actual progress |
+
+### 2.5 What each view shows, by subject
+
+The subject is the same in every mode; the treatment and the inputs differ.
+
+| View | Route (overlay) | Analyze (stable artifact) | Plan (sealed scenario) | Ride (overlay, now) |
+|---|---|---|---|---|
+| safety | — | Summary, Method, Receipts, Review, Audit, unchanged | Planned Ride Risk, scenario-labelled, Baseline Risk Per Mile beside it; start, direction, time, pace; optimal-X sweeps | Risk of the stretch ahead |
+| weather | Forecast paint along the route (P14 grammar) | Forecast report at the route start | Forecast for this scenario; the conditions dials | Paint along the route plus `WeatherOverlay` |
+| traffic, speeds | Existing route paint lanes | — | — | Existing paint lanes |
+| hazards | Hazard markers | Every hazard on the route with mile; "few hazards" is an honest state | Same, with the plan's arrival clock time | Existing `HazardOverlay` |
+| stops | Stop markers | Stops the route passes, with mile and distance-off-route | Assigned stops, dwell, push transitions (EXEC-058 rules) | Existing `StopsOverlay` |
+| controls (rando) | Control markers | Controls with distance | Controls with arrival time and window | Next control |
+| cues | — | — | — | Current cue; expands to the full cue sheet (§2.7) |
+| field_note | Map markers; open note at bottom | Running list from route start | Same rows re-measured in plan frame | Map markers; current note and Add/manage surface |
+
+The bottom controls drawer keeps its hazards and stops **settings** tabs. They decide what paints on the map; they are not cells and are not opened by the vertical gesture any more.
+
+### 2.6 Account preferences: views and functions
+
+Account preferences gain a section listing every registered view and mode with an on/off switch. Defaults come from the rider's profile (ADR-068: Road, Rando, Ultra, Gravel, Touring/Bikepacking) through each view's `profiles` field; a rider may turn anything on or off afterwards. The registry filter reads the result through `LanternScreenContext`. The `randonneurEnabled` argument threaded through `useRideModeStore` is removed once this lands; no second switch stays beside it.
+
+### 2.7 One set of rows per view, read three ways (owner, 2026-10-22)
+
+> "When you're in Analyze and you have field notes selected, it should have a running list of all the people's field notes with mile markers tied to the start of the route. If you're in Plan … it should show basically the same field notes rearranged to the mile markers based on that starting point. And then if you go to Ride … it should be an overlay on the map, and markers that you can click, and then you see the field note down at the bottom. Same thing for safety, weather, stops and hazards."
+
+Every view's content is one list of rows on the route artifact's axis, each carrying `artifactDistM` measured from the artifact's own start. The mode decides how the list is read:
+
+| Mode | Reading | Frame |
+|---|---|---|
+| Analyze | A running list, mile markers from the route's start | `artifactFrame(totalDistM)` |
+| Plan | The same rows, re-measured from the plan's start point and direction, in riding order | the plan's `direction`, `startOffsetDistM`, closed-loop flag |
+| Ride (and Route) | Markers on the map; tapping one shows that row at the bottom | the plan frame if a plan is loaded, else the artifact frame |
+
+`projectViewRows(rows, frame)` in `src/lib/lantern-view-rows.ts` owns the re-measuring. A closed loop wraps past its end; an open route started part-way returns the rows behind the start as `notRidden`, which the Plan list shows separately and never silently drops. The rule applies to field notes, safety, weather, stops and hazards alike.
+
+### 2.8 The cue sheet shows what the map shows, and the rider picks which
+
+The cue sheet carries a row of toggles at its top: **Hazards, Stops, Weather, Field notes**. Everything is on by default; the rider switches kinds off, and the choice is remembered per viewer (`src/lib/cue-sheet-views.ts`). Each kind's rows merge into the cue list by distance, read in the same frame as the Plan list. A kind that has no rows on the cue sheet yet is shown disabled, never as a switch that does nothing. As of 2026-10-22 only Hazards merges; the others join as their rows exist.
+
+Field Note schema, lifecycle and route projection are defined by DS-069. The current read adapter/list is implemented; map markers, universal voice routing and later playback remain separately phased.
+
+---
+
+## 3. The standard conditions objective
+
+A DS-059 `ScenarioObjectiveProfile`, family `conditions`, id `conditions.standard.v1`:
+
+| preferenceId | preferenceKind | default weight | rider control |
+|---|---|---|---|
+| `no_rain` | minimise precipitation probability and amount at checkpoints | 1.0 | 0 to 2, or off |
+| `no_snow` | minimise snow / freezing precipitation at checkpoints | 1.0 | 0 to 2, or off |
+| `tailwind` | maximise rider-relative wind coefficient summed over the route (positive = at the back) | 1.0 | 0 to 2, or off |
+| `temperature_near_70f` | minimise mean absolute deviation from 70°F (21°C) at checkpoints, apparent temperature preferred | 1.0 | 0 to 2, or off; the target may move |
+
+- "Off" removes the preference from the profile (a non-variable). The profile digest changes, so a ranked result carries the dials it was ranked under.
+- Wind is rider-relative at the checkpoint's route bearing, per the P14 grammar; where bearing is unavailable the coefficient for that checkpoint is `unavailable` and the receipt says so. It is never raw wind speed.
+- Hard constraints: none in v1. Safety is not a preference here; a conditions ranking is only ever shown beside the plan's Planned Ride Risk, and a plan ADR-055's gates have not cleared is shown as blocked, not ranked lower.
+- Output per candidate: the four component scores, the combined score, the dials used, the forecast generation time, and the limitations list from the forecast adapter. All display-only; never a Safety Score input.
+
+Sweep dimensions a Plan surface may request (DS-060 candidate generation): start time over a bounded window, direction `forward | reverse`, start offset over the axis for closed loops. Pace is held fixed per sweep.
+
+---
+
+## 4. Ride Plan Record
+
+### 4.1 Shape
+
+```ts
+export const RIDE_PLAN_RECORD_SCHEMA_VERSION = 'ride_plan_record.v1' as const;
+
+interface RidePlanRecordV1 {
+  schemaVersion: 'ride_plan_record.v1';
+  planId: string;                       // UUID
+  planRevision: number;
+  name?: string;
+  routeRef: {
+    routeId: string;                    // saved-route UUID; the authority
+    routeAxisDigest: string;            // SavedRouteAxisV1 digest the plan was made against
+  };
+  direction: 'forward' | 'reverse';
+  startOffsetDistM: number;             // 0 unless the route is a closed loop
+  plannedStartTimeIso?: string;
+  clockContext?: ScenarioClockContext;  // ADR-055
+  pace?: PaceProfile;                   // ADR-055; speed is part of the plan
+  stops: PlannedStop[];
+  objective?: {
+    objectiveId: string;                // e.g. conditions.standard.v1
+    dials: Record<string, number | 'off'>;
+  };
+  derivations: PlanDerivation[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PlannedStop {
+  stopId: string;
+  axisDistM: number;                    // on the artifact axis, in artifact order
+  ref?: { kind: 'poi' | 'control'; id: string };
+  dwellSec: number;
+  scope: 'in_push' | 'push_transition'; // EXEC-058: > 3 h defaults to push_transition, rider override wins
+  note?: string;
+}
+
+type PlanDerivation =
+  | { kind: 'detour'; derivationId: string;
+      replaces: { fromDistM: number; toDistM: number };   // span on the artifact axis
+      axis: SavedRouteAxisV1;                             // the detour's own geometry
+      reason?: string }
+  | { kind: 'road_fact'; derivationId: string;
+      atDistM: number; fact: string; observedAt: string }; // rider observation, overlay evidence (ADR-040), never truth
+```
+
+### 4.2 Rules
+
+- **The artifact is never rewritten.** A plan references the route by id and digest. If the route's axis digest changes, the plan is `stale` and every distance-bound field is shown as needing confirmation; nothing is silently remapped.
+- **Distances are in artifact order.** `direction: 'reverse'` is applied by `ScenarioRouteTransform` at load, so a stop at 40 km of a 100 km route is at 60 km of the reversed ride. Storing in artifact order keeps one stop one row whichever way the rider goes.
+- **A detour is a span, not a new route.** It carries its own axis so its slices can be analysed; the plan's impact line is computed by subtracting the replaced span's contribution and adding the detour's. This is scenario-specific and never enters stable route truth or the score ledger (ADR-059).
+- **Impact is computed, not stored as truth.** Distance, elevation gain, Planned Ride Risk and Baseline Risk Per Mile are shown as `artifact → plan` pairs, each with the receipt of what produced the plan-side value. A stored copy may exist as a cache and must say it is one.
+- **Road facts are overlay evidence** under ADR-040. They sit on the plan, are shown to the rider who recorded them, and never promote to canonical truth.
+- **Identifiers only.** No forecast values, no scores and no analysis output are stored in the record. Everything derivable is re-derived from the artifact plus the record.
+- **Saved routes list.** A plan is listed beside its route, named for the plan, and loading it loads the route then applies the record. When a route has more than one plan, loading it opens a menu and the rider picks; nothing is applied until they do (ADR-069 §8). A route with no plan loads as the bare artifact.
+
+### 4.3 Storage
+
+Specified in [DS-070](ds-070-ride_plan_persistence_and_application_spec.md) under ADR-070. A `road_fact` derivation is a reference to a private field note ([DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md)). Originally: deferred to the implementing phase. The record is small (stops and derivations aside) and belongs beside the saved route it references, with the same ownership and the same resume rules as `saved-route-resume-store.ts` (server record is the authority; any local copy is a non-authoritative accelerator).
+
+---
+
+## 5. Phasing
+
+Each phase is one cell or one contract, with a builder report and an independent review (AGENTS.md).
+
+1. Registry, cell resolver, `plan` in the function order with an empty shell, `cues` moved to a Ride view. Analyze·safety unchanged. Tests: resolver fallbacks, threshold computation, carried view across modes, `map_layers` rename, profile and preference filtering.
+2. Account preferences for views and functions, seeded from profile; retire `randonneurEnabled`.
+3. Route and Ride overlay views on the existing paint lanes (traffic, speeds), then weather paint along the route.
+4. Analyze·weather at the route start, read-only.
+5. Plan·safety on one sealed scenario (DS-063 projection), Planned Ride Risk labelled, Baseline beside it.
+6. Ride plan record v1: save, list, load, stale detection. No derivations yet.
+7. Plan·weather with `conditions.standard.v1` and the dials; single-scenario evaluation, no sweep.
+8. Plan·stops and Plan·controls.
+9. Sweeps: start time, direction, start offset.
+10. Derivations: detours and road facts.
+
+---
+
+## 6. Deferred and out of scope
+
+- Automatic stop inference and POI-derived stops (EXEC-058 keeps these as later Push Intelligence work).
+- Any change to scoring, truth selection, evidence acquisition or the score ledger.
+- Rider-facing wording for the dials and for "optimal" (human gate).
+- Multi-day plans beyond the push-transition rule already in EXEC-058 (ADR-068 §5).
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md
+
+# DS-069 - Field Notes: Schema, Confirmation, Lifecycle and Route Projection
+
+**Status:** Draft for planning, 2026-10-23
+**ADR Parent:** [ADR-070](../../03-adrs/adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md); implements [ADR-028](../../03-adrs/adr-028-field_note_confirmation_model.md) and lifts [ADR-004](../../03-adrs/adr-004-rider_field_notes_deferred.md)
+**Related:** ADR-040, ADR-046, ADR-069, DS-068 §2.7–2.8, substrate signal registry (`20260601000100_substrate_signal_registry.sql`)
+**Replaces:** the "DS-016 (Field Note Schema)" pointer in ADR-004 and ADR-028. DS-016 keeps its other uses.
+
+---
+
+## 1. Purpose
+
+Define what a field note is, where it is stored, who can see and change it, how confirmations work, when it stops showing, and how a note on the map becomes a row with a mile marker on any route. The initial schema, capture, read list and reactions have landed. The 2026-10-24 voice amendment below is a contract for additive follow-up work; it does not authorize rewriting the applied migration.
+
+## 2. What a field note is
+
+A short structured observation about **a place**, made by a rider, that other riders can confirm or clear.
+
+```ts
+type FieldNoteKind =
+  | 'general'
+  | 'hazard'
+  | 'general_hazard'
+  | 'busy_road'
+  | 'intersection'
+  | 'dog'
+  | 'surface'
+  | 'construction'
+  | 'closure'
+  | 'debris'
+  | 'water'
+  | 'food'
+  | 'restroom'
+  | 'shelter'
+  | 'bike_service';
+
+interface FieldNote {
+  noteId: string;                         // substrate_signals.signal_id, 'fn_' + uuid
+  kind: FieldNoteKind;                    // §3
+  severity?: 'info' | 'inconvenience' | 'unsafe';   // subset of the ledger enum
+  text?: string;                          // optional, plain text, ≤ 2,000 characters (abuse ceiling only, not a product limit)
+  voice?: {
+    privateObjectRef: string;             // never returned as a public storage path
+    originalDurationSec: number;          // receipt measurement; original bytes normally are not retained
+    trimmedDurationSec?: number;          // absent only on the approved isolation-failure path
+    admittedDurationSec: number;          // server-verified metering/limit authority
+    speechIsolationOutcome: 'trimmed' | 'approved_untrimmed_fallback';
+    speechDetectorPolicyVersion: string;
+    transcriptionState: 'queued' | 'transcribing' | 'complete' | 'failed';
+    transcriptQuality: 'unassessed' | 'usable' | 'suspect' | 'author_confirmed' | 'moderator_confirmed';
+    recordingQuality?: 'good' | 'poor' | 'unknown';
+  };
+  point: { lat: number; lon: number };    // the anchor
+  bearingDeg?: number;                    // optional: the note applies to one direction of travel
+  wayRef?: { osmWayId: number; confidence: 'high' | 'medium' | 'low' };   // snapped road, when known
+  observedAt: string;                     // when the rider saw it
+  visibility: 'private' | 'public';
+  provenance?: { routeId: string; routeAxisDigest: string; distM: number; mode: 'ride' | 'analyze' | 'plan' };
+  media?: { kind: 'photo'; storagePath: string }[];   // at most one in v1
+}
+```
+
+Transcription processing and word quality are not one enum. `queued` or `transcribing` pairs only with `unassessed`; `complete` pairs with `usable`, `suspect`, `author_confirmed`, or `moderator_confirmed`; `failed` pairs with `unassessed` and has no publicly eligible text. Any applied migration's older `transcriptStatus` field is historical storage evidence and needs an additive compatibility/backfill contract rather than being relabelled in place.
+
+**Not stored on a note:** mile markers on any route (computed, §6), author identity in any public read (§5), scores or truth (ADR-040).
+
+## 3. Kinds
+
+Revised 2026-10-23 on the owner's direction to start open and police later. Fourteen, grouped so the Hazards and Stops views pick up their own. Labels are drafts for the human gate.
+
+| Kind | Group | Default freshness | Rider label (draft) |
+|---|---|---|---|
+| `general` | — | 60 days | General |
+| `hazard` | hazard | 60 days | Hazard (anything: a metal-grate bridge, a blind bend) |
+| `busy_road` | hazard | 365 days | Busy road |
+| `intersection` | hazard | 365 days | Dangerous intersection |
+| `dog` | hazard | 90 days | Dogs |
+| `surface` | hazard | 60 days | Rough surface |
+| `construction` | hazard | 30 days | Construction |
+| `closure` | hazard | 14 days | Road closed |
+| `debris` | hazard | 7 days | Debris |
+| `water` | stop | 365 days | Water |
+| `food` | stop | 180 days | Food |
+| `restroom` | stop | 180 days | Restroom |
+| `shelter` | stop | 365 days | Shelter |
+| `bike_service` | stop | 365 days | Bike help |
+
+`driver_behaviour` from the first draft folds into `busy_road`; `other` becomes `general`. The applied schema's `hazard` value remains a Phase 1A private compatibility value. Before public playback, an additive schema contract introduces the owner-approved distinct `general_hazard` kind for a credible threat that does not fit a named kind; this document does not rewrite the landed migration. Initial playback direction is owner-approved by kind: `dog`, `construction`, `closure`, `intersection`, `general_hazard`, and all social/place kinds are direction-agnostic; `surface` and `debris` are direction-sensitive. Future sand/gravel, lane, shoulder, and traffic observations are also direction-sensitive. Derek classified `busy_road` as a hazard playback class but did not assign it a direction policy in the approved matrix, so it is not eligible for automatic playback until that later playback gate chooses one. A direction-sensitive record without usable bearing is `direction_unknown`: it does not auto-play and may corroborate a colocated bearing cluster without inheriting that cluster's direction.
+
+Open categories mean language will be rough. Swearing is allowed; what is removed is in §8.
+
+## 4. Confirmation and lifecycle (ADR-028)
+
+### 4.1 Reactions
+
+```sql
+create table public.field_note_reactions (
+  id uuid primary key default gen_random_uuid(),
+  signal_id uuid not null references public.substrate_signals(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  reaction text not null check (reaction in ('still_there', 'gone')),
+  created_at timestamptz not null default now(),
+  unique (signal_id, user_id)            -- one standing reaction per rider; a change is an update
+);
+```
+
+- The author cannot react to their own note (enforced by policy, §5). The report is not a confirmation.
+- A rider's later reaction replaces their earlier one (`gone` after `still_there` counts as `gone`).
+- Only that non-author rider's first `still_there` event may extend freshness. Later changes to or repetitions of the same rider's standing reaction never advance `lastSeenAt`; the durable schema/receipt must preserve enough first-event evidence to enforce this independently of mutable `updated_at`.
+
+### 4.2 Derived counts
+
+Read model per note: `confirmations` = riders whose standing reaction is `still_there`; `clears` = riders whose standing reaction is `gone`; `lastSeenAt` = the latest of `observedAt` and each eligible non-author rider's first `still_there`. Displayed as ADR-028 specifies: *reported · +3*.
+
+### 4.3 Status
+
+| Status | Rule | Shown |
+|---|---|---|
+| `active` | within freshness of `lastSeenAt`, and `clears ≤ confirmations` | yes |
+| `disputed` | `clears > 0` and `clears = confirmations` (as many gone as still-there; from §4.4, was one more gone) | yes, marked *may be gone* |
+| `cleared` | `clears > confirmations`, so one lone gone is enough (from §4.4, was two more gone) | no (author still sees it) |
+| `stale` | past freshness of `lastSeenAt` | no in lists and markers; reachable through *show older notes* |
+| `hidden` | author deleted, or admin hid it | no |
+
+Status is computed at read time from counts and dates. It is never stored as truth and never feeds scoring.
+
+### 4.4 Amendment, 14 Dec 2026 (FIELD-NOTE-DECAY-01, migration `20261214000100`)
+
+Owner prompt: a porta potty by Beach 3 in Medford Lakes was removed, and its note should drop off on its own. Defaults proposed to Derek and built (any one can be changed): the §3 freshness table stands; hidden and stale notes are archived, never deleted.
+
+- **A lone rider's `gone` counts** (Derek, 3 Dec 2026). In remote areas one rider may be the only user, and a rule that waits for others to agree means their input never shows, so they stop giving it. More `gone` than `still_there` hides a note or place; as many each way is *may be gone*. One `gone` with no `still_there` is enough, and a `still_there` from anyone brings it back. The author's "saw it again" sets aside `gone` votes cast before it, and an admin's restore of a place stands as one `still_there`, so neither can be undone by a single new `gone`. Replaces the original one-more / two-more rule, for rider notes (`field_note_status`) and imported places alike.
+
+- **First `still_there` only.** `field_note_reactions.first_still_at` records each rider's first `still_there`, and only it moves `lastSeenAt`. Flipping to `gone` and back no longer refreshes a note. Rows from before the migration take their `created_at`.
+- **The author saw it again.** `field_note_author_seen(note_id)` sets `substrate_signals.author_seen_at`, which moves `lastSeenAt` but is never a `+1`. `field_note_react` still refuses the author (ADR-028).
+- **Imported places take votes too.** Ride with GPS points of interest (the RUSA compendium and a rider's own imports, keyed `rwgps:poi:<id>`) have their own `place_note_reactions`, written by `place_note_react` (signed in) and read by `place_note_votes` (anyone, counts only). They carry no date, so they never turn stale; votes hide them from the map, cues and audio with the same rule, while the Library still lists them, marked and open to votes. Taking a vote back keeps the row, so it never resets a rider's first `still_there`. An admin can retire a place, or restore one (retired or voted gone), which sets aside the `gone` votes cast before it (`place_note_admin_retire`, kept in `place_note_retirements`). Vote times are readable signed out only to the day.
+- One daily limit of 200 covers both kinds of vote. Safety notes stay readable by every rider as kind and place (20261123000200); votes stay overlay evidence only.
+
+## 5. Access
+
+On `substrate_signals`, for `family = 'field_note'` only:
+
+| Who | Read | Write |
+|---|---|---|
+| Anyone signed in | public notes with status `active` or `disputed`, through the read function in §6 (never the raw row: `source_record_id`, author and raw payload are not returned) | — |
+| The author | all their own notes | insert with `source_actor_type = 'rider'` and their own `user_id`; update text, kind, severity, visibility; delete (sets `hidden`) |
+| Admin | everything | hide, unhide |
+
+On `field_note_reactions`: a signed-in rider may insert or update their own reaction on a public note they did not author; nobody reads another rider's reaction rows directly, only the counts.
+
+**Author identity is never returned for a public note.** The author's own reads mark their notes as theirs.
+
+Validated existing non-voice Field Notes retain their governed public-by-default behavior. Every Phase 1A voice-canary result is forced author-only, irrespective of requested visibility. New voice-originated text cannot become public until the separate Phase 1B intake, privacy, clustering, and public-text gate passes.
+
+**Home privacy** (ADR-070 owner answer 2, amended 2026-10-24): use the rider's global home point and chosen account privacy distance, not saved-route start points. The default and non-disableable minimum are 300 m; the rider may expand the radius to 1,600 m; zero is invalid. If no usable home point exists, otherwise-public-eligible content remains author-only. No per-note confirmation or client flag may bypass the effective zone or minimum. Every create, private→public transition, public/cluster read, and original-audio authorization recomputes the policy server-side without exposing the home point or suppression reason.
+
+**Rate limit:** at most 30 notes and 200 reactions per rider per day, enforced in the write function.
+
+## 6. Route projection: how a note gets a mile marker
+
+```sql
+-- Returns the field notes visible to the caller along a saved route, with distances on that route's axis.
+create function public.field_notes_along_route(p_route_id uuid, p_corridor_m numeric default 30)
+returns table (
+  note_id text, kind text, severity text, text text, status text,
+  confirmations int, clears int, last_seen_at timestamptz, observed_at timestamptz,
+  is_mine boolean, artifact_dist_m numeric, offset_m numeric, has_photo boolean
+) ...
+```
+
+1. Build the route line from the saved axis (`route_history.points_json`, the `route_axis_digest` the caller holds).
+2. Candidate notes: `ST_DWithin(point, line, p_corridor_m)` on geography, visible to the caller per §5.
+3. `artifact_dist_m = ST_LineLocatePoint(line, point) × length`. For a route that passes the same place twice (an out-and-back, a figure eight), the note is returned once per pass within the corridor, each with its own distance.
+4. A direction-sensitive note with `bearingDeg` is returned for a playback-compatible pass only if the route's bearing at that distance is within 60° of it. A direction-sensitive note without bearing remains available to its author and for governed corroboration as `direction_unknown`, but never auto-plays. Direction-agnostic kinds do not acquire a direction merely because capture supplied bearing.
+5. Results ordered by `artifact_dist_m`.
+
+The client turns each row into a `ViewRow` (`view: 'field_note'`, `artifactDistM`) and reads it per DS-068 §2.7: Analyze as is, Plan through `projectViewRows` with the plan's frame, Ride as markers. Hazard- and stop-group notes are also emitted as rows for those views.
+
+For a route not yet saved (an unsaved import being analysed), the same function takes the axis as a GeoJSON LineString parameter instead of a route id; nothing is cached.
+
+**Cache:** results are keyed by `(route_axis_digest, notes_watermark)` where the watermark is the latest `updated_at` among field notes inside the route's bounding box. Ride mode fetches once at route load and holds the list for the ride.
+
+## 7. Capture
+
+- **Ride:** the Field note view's bottom sheet offers *Add note here*: kind first (one tap), then optional severity, text and photo. Position and bearing come from GPS; provenance records the route and distance.
+- **Analyze, Plan, Route:** long-press on the map, or *Add note* in the Field note view, places the point; no bearing unless the rider sets one.
+- **A note is saved locally first** and synced when signed in and online, so a rider with no signal at a dog does not lose it.
+
+### 7.1 Voice (owner, 2026-10-23: "typing is basically worthless on the bike")
+
+Voice is the primary capture on the bike. **Record and submit**, not live dictation, but a recording is a voice command before it is a Field Note:
+
+1. Pull-down from rest records an unresolved private `VoiceCommandV1`. **Add note** inside the Field Notes view uses the same recorder with Field Note intent preset. Position and bearing are taken at recording start, not at the end, because the rider keeps moving while talking.
+2. The completed clip is processed on the phone as §7.1b requires. A no-speech result is not uploaded and creates nothing.
+3. The one admitted clip and private command envelope are queued durably. That clip is normally the trimmed recording; only the closed failure-only path in §7.1b may use the unchanged original. No `substrate_signals` Field Note row exists yet.
+4. In the background, the server transcribes, checks transcript quality, and either validates the preset Field Note action or resolves the universal command. A Field Note is created only after usable transcription, valid Field Note intent, intake, authorization, visibility, and home-privacy checks.
+5. Phase 1A forces every resulting note author-only, regardless of requested visibility. Public eligibility is a later gate and never follows merely from completed transcription.
+6. The retained note audio is the admitted recording: normally trimmed, or the specially labelled unchanged original only after an eligible isolation failure. It lives for as long as the note exists unless the author deletes the audio sooner. Deleting the note must enqueue durable server-owned Storage cleanup; the note is hidden/retracted and audio marked `delete_pending` atomically, and deletion is complete only after the fenced worker verifies physical object absence.
+
+Live dictation (the phone's own keyboard) stays available in the form for riders off the bike.
+
+### 7.1a Universal pull-down recorder (owner revision, 2026-10-24)
+
+> "To record them, it should be as easy as hitting the lantern … pull the lantern down and it's record … you can even have a setting. People that know what they're doing, they just pull the lantern down and it starts recording."
+
+- **Pulling the lantern down at rest starts universal voice input in every route mode.** It does not select Field Notes and does not create a Field Note. Nothing sits below rest; universal voice is a rest action, not a view. Field Notes remains its own upward-stack view and cue-sheet toggle (ADR-069 amended).
+- **Pulling down with something open still closes it**, as before. Recording happens only when there is nothing to dismiss, so the two never compete.
+- **Crossing the deliberate downward threshold starts recording.** Release before the initial remotely configurable 350 ms crossover latches the recording. Holding beyond 350 ms enters momentary mode with a second short haptic, and release submits. A latched recording stops on a tap of the active recorder or a second quick pull-and-release. Neither interaction is privileged.
+- **Both forms use one cap and stop-and-submit at it.** Derek requires enough time for a winded rider who is not speaking in shorthand and approved two minutes, a tone at 1:45, a large white-on-grey ten-second countdown beginning at 1:50, then stop-and-submit at 2:00.
+- **Capture survives ordinary UI interruption.** Recorder ownership is at the app root so in-app navigation and normal backgrounding do not stop it. Pointer cancellation after the threshold moves to the obvious latched state. Microphone/permission loss or unexpected teardown stops and discards with **Try again** and no success state. After durable admission, server processing survives browser close.
+- **One recorder has two entries.** Pull-down leaves intent open. **Add note** presets Field Note intent and skips open-ended classification, but does not bypass transcript health, intake, authorization, visibility, or privacy.
+- **The old Pull to record preference stops controlling capture.** Phase 1A stops reading and writing `lanterne:field-note-capture:v1`, ignores a stale value for one compatibility release, and does not delete it. If mounted tests show the 350 ms distinction is unreliable, a new preference may favor momentary or latched behavior without removing either.
+
+### 7.1b On-device speech isolation and audio lifecycle (owner Decision 7, 2026-10-24)
+
+Before upload:
+
+- use an on-device speech detector/VAD, not a loudness gate;
+- remove leading and trailing non-speech;
+- shorten internal non-speech longer than 2,000 ms to 1,000 ms, preserving natural separation between words;
+- upload nothing and create no product record when no speech is detected; play the local failure phrase instead;
+- retain no original/untrimmed copy on the normal path;
+- record original seconds, trimmed seconds, detector version, trim-policy version, and result in the private processing receipt;
+- test wind, road noise, gloves on the microphone, heavy breathing, and a soft word following a breath on a mounted phone.
+
+The detector class remains a gated technical choice. The 2,000/1,000 ms pause values are owner-approved and policy-versioned. The owner-approved Phase 1A exception admits one original clip only for `vad_load_unsupported_or_failed`, `audio_decode_unsupported_or_failed`, or `audio_reencode_unsupported_or_failed`, after the Phase 0 final gate accepts the contract. It remains capped at two minutes, author-only, remotely disableable, marked `approved_untrimmed_fallback`, fully metered, and unable to bypass transcript, privacy, cost, or action validation. `no_speech`, microphone loss, corrupt/digest-mismatched or over-cap media, authorization failure, and quota/circuit-breaker rejection are never eligible. The client never uploads both original and derived copies and never treats a generic exception as eligible.
+
+The one admitted object begins as ephemeral command audio. If validated resolution creates a Field Note, ownership transfers atomically and idempotently to the note before command cleanup. A no-note command still unresolved 24 hours after capture becomes `failed_resolution`, can never act later, and loses its audio; its minimized transcript and receipts remain for 30 days. Persistent transcription failure follows the same 24-hour audio ceiling. Note audio follows the note's lifecycle unless the author, moderator, or retention policy deletes it sooner. Redacted learning phrases live 90 days with rider opt-out. Cleanup failure is operator-only: no cleanup-status language is shown or spoken to the rider, and the command is not reported fully settled until transfer/delete settlement succeeds.
+
+The local queue is durable or capture fails closed; an in-memory-only fallback is prohibited. Admission-pending audio expires after 24 hours, remains isolated to its originating actor across logout/login, and is neither visible nor processable by another account. Cancel deletes it; only a durable admission receipt allows local deletion. Quota exhaustion is visible and either refuses capture or uses an explicitly receipted oldest-item expiry policy whose failure is shown to the same actor on return. Preferred media is WebM/Opus with MP4/AAC for Safari/iOS. Reserved command uploads use the protected `<actor-id>/_voice-command-reserved/<reservation-id>/<clip-id>.<ext>` prefix in the private `field-note-audio` bucket, whose hard object ceiling is 5,242,880 bytes (5 MiB). Server admission bounds the read at that ceiling plus one byte, rejects oversize before an unbounded parse, and verifies bytes, MIME/container, digest, and decoded duration against the tested allowlist.
+
+Phase 1A performs no pre-action confirmation. A valid supported action commits once and exposes an exact ten-second undo bound to the server action receipt; an in-window request wins through pre-commit cancellation or idempotent post-commit compensation. Failed compensation remains unsettled for operator attention rather than being reported complete.
+
+### 7.2 Transcription provider (owner, 2026-10-23)
+
+Lanterne now has OpenAI speech-to-text in `supabase/functions/field-note-transcribe`, including retry and transcript-health logic. It is still coupled to an already-created Field Note and invoked fire-and-forget, so it is evidence to reuse rather than the durable universal-command processor:
+
+- **Keep the product boundary.** Rider audio remains in Lanterne's service/storage and uses Lanterne credentials and billing; no Of Me data path is shared.
+- **Make processing durable.** A server-owned queued job survives browser close, claims work with a lease, distinguishes retryable and terminal failures, and writes idempotent transcription/resolution/action/cleanup receipts. Missing credentials or provider failure cannot strand a note as pending forever.
+- **Name the recovery authority.** Supabase Cron runs a guarded due-work dispatcher at least once per minute; the SQL dispatcher uses `pg_net` plus a server-only credential from Supabase Vault to invoke the Edge worker. A security-definer claim RPC takes bounded rows with `FOR UPDATE SKIP LOCKED`, writes expiring fenced leases, and rejects stale-worker writes after another generation claims the job. A browser wake is a latency optimization only. The linked-project preflight found `pg_cron` and Vault installed and `pg_net` available but absent; Derek authorized Phase 1A to enable it only through a new additive migration, with non-production verification before rider enablement and a separately gated production deployment. No landed migration is edited or replayed.
+- **Keep transcript quality separate from intent confidence.** Empty, filler, repeating, or implausibly thin output becomes suspect/failed rather than public text. The slow-speech threshold is deliberately loose for winded riders.
+- **Model by configuration and minimize input.** OpenAI remains the initial transcription provider. The intent fallback is a separate provider-neutral adapter using the cheapest current Haiku-class model that passes the corpus. It receives only normalized transcript, enabled-intent names, and coarse mode—never raw audio, precise coordinates, route IDs, or unneeded identity/context—and returns only the enabled strict schema. A model never writes a Field Note directly.
+- **Delete command audio at the correct terminal boundary.** Successful transcription alone is not enough if resolution/action still needs the clip transferred to retained note audio; cleanup follows the lifecycle in §7.1b.
+
+### 7.3 Confirmation voice and future rider-audio playback
+
+Fixed Phase 1A confirmations use the selected Speechify voice, pre-rendered and cached on the phone. Eligible variable text uses live Speechify when available and device TTS only when Speechify cannot be reached. Instant mute is actor-scoped and persists across remount, reload, a new ride, and logout/login until that actor explicitly unmutes; another account does not inherit it. Speechify API access, voice choice, billing/terms, permitted runtime, asset provenance, and refresh behavior are not evidenced in this repository and remain a Phase 1A enablement gate rather than permission to substitute a device-only design.
+
+For later playback to another rider, a trusted transcript plus current share consent plus good recording quality may play the trimmed rider recording. **Share my voice** is account-wide and controls future authorization for both new and previously recorded notes; turning it off makes eligible text use Speechify moving forward. A later per-note control may narrow consent. New riders are audio-eligible on day one; after one warning, confirmed abuse may trigger a 30-day voice ban that any admin may remove. Moderation may delete stored audio and Lanterne promises neither retention nor replay. “Bad reception” means network reachability, addressed by bounded encrypted prefetch; it is not a recording-quality label. A suspect transcript remains unspoken until author/moderator confirmation; polished synthesis does not make uncertain words true. A verified personal clone and standard Speechify voice are equal selector choices, with device TTS as availability fallback. Public playback is not part of Phase 1A.
+
+## 8. Boundaries
+
+- Never an input to truth resolution, Route Safety Score, Planned Ride Risk, the score ledger, or heatmap colour (ADR-040).
+- Never a thread: no replies, no comments, no author profile.
+- **Removed on report or by review:** another person's identity (names, plates, addresses), threats, slurs aimed at people, spam and advertising. A note reported by three riders is hidden pending review. Swearing about a road is not removed.
+- A note never promotes itself to a POI or a hazard detection. Promotion, if ever, is a reviewed act under ADR-040's `admin_approved` path.
+
+## 9. Historical phases and current follow-up state (see also §10)
+
+The original plan below is retained as provenance, not a claim that all phases are still future:
+
+| Original phase | Current state on the 2026-10-24 baseline | Follow-up boundary |
+| --- | --- | --- |
+| Schema and write path | Landed in `20261024000100_field_notes.sql` with the defects recorded in VOICE-WALKIE-00 | Repair only through a new additive migration; use the global account home policy, not the obsolete saved-route-start rule |
+| Read path | Route read adapter and Field Notes list landed with contract gaps | Enforce transcript eligibility, direction compatibility, and effective visibility; verify every mode/cue host separately |
+| Ride capture | Recorder, private audio and offline queue concepts landed in a note-first form | VOICE-WALKIE-01A replaces note-first pull ownership with the shared command recorder; route markers/surfaces remain evidence-driven follow-up |
+| Reactions | `still_there` / `gone`, counts and derived status landed; same-rider freshness repaired and author refresh added (§4.4) | Rider notes from others are not yet read in the app, so their votes are reachable only once that read is wired |
+| Hazards and Stops grouping | Not certified as complete | Later public-text phase after intake, clustering, privacy and moderation gates |
+| Plan remeasurement | Not certified as complete; depends on DS-070 phase 1 | Later plan phase; no Phase 1A scope |
+
+## 10. Free or paid: resolved owner policy
+
+**All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
+
+- **The cost that scales is not expected to be transcription alone.** The earlier estimate used 20-second notes and a 30-note/45-second cap, but that cap is superseded by the 2026-10-24 long-clip decision. Recalculate provider cost from measured trimmed seconds, retry rates, and the owner-approved hard cap before making a budget or membership claim. Phase 1A must set explicit per-rider seconds, command, fallback-call, and cost pause thresholds.
+- **The cost that scales is moderation**, and that is driven by volume and openness, not by price. Reports, auto-hide and a review queue are needed whether or not notes are paid.
+- **Charging to contribute starves the layer.** A note's value is to the next rider, not the author; a paywall on voice or tap input removes the riders whose notes would make the free tier useful, and ADR-068 holds that underlying safety is never paid.
+- **The paid line that fits ADR-068:** read-aloud and enhanced cue-sheet delivery ahead of a note, spoken social offers, notes in Plan rows and arrival times, and offline packs for a whole route. The hazard record and core visual warning remain free; entitlement copy must describe speech/cue-sheet delivery as convenience rather than imply that free riders lack safety information.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-069a-field_note_applicability_addendum.md
+
+# DS-069 addendum A: Field Note applicability and current-route projection
+
+**Status:** Phase design for FN-APP-PROJECTION-01, protected preview only. It does not rewrite DS-069 or any applied SQL.
+**Parent:** [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) §3 and §6, ADR-070.
+
+## Why
+
+DS-069 makes notes place-anchored and route mileage derived. It does not say how a note's kind of claim differs from its browse tags. Some notes are claims about a road. Others describe a place that is useful on any route passing near it. A rigid topic enum cannot prove either one, and tags overlap.
+
+## Model
+
+A note is one durable place record. Three things stay separate:
+
+| | Holds | Stored on the note? |
+|---|---|---|
+| Tags | Overlapping browse labels | Yes. Never evidence of applicability. |
+| Applicability | `route_segment`, `nearby_place` or `unresolved`, with `explicit`, `inferred` or `unknown` status, the basis, and direction sensitivity | Yes |
+| Projection | Passes on the current route, with distance, offset and per-pass eligibility | No. Derived per route geometry revision. |
+
+Own notes, imports and any future community read use the same projection and keep their own source, visibility and access bounds.
+
+## Inference from Ride with GPS
+
+Inference suggests a scope and proves nothing. The status shows it was inferred.
+
+1. A caution stays route-bound, whatever else its words or tags say.
+2. A routing instruction stays route-bound.
+3. Condition words on a place-typed note are a real conflict, so it is `unresolved`, direction-sensitive and silent.
+4. Condition words on anything else make it route-bound and direction-sensitive.
+5. Place types and place topics become `nearby_place`.
+6. Anything else is `unresolved`.
+
+The condition word list is deliberately broad, because a false match only loses autoplay. Example: "Webb's Mill Bog" is a park whose text says it is flooded, so it is `unresolved`.
+
+## Evidence for a route-bound note
+
+Only a supplied road association proves a route-bound note applies: a `wayRef` of high or medium confidence, within the DS-069 30 m corridor, on a way the route uses at that distance.
+
+Distance is never evidence. Neither is the note's attachment to the same route geometry: an RWGPS POI is not snapped to a segment, and a report on a parallel road can sit metres from the line it was attached to. Source attachment only keeps a note visible, as attribution. Bearing cannot create a match. It only selects among passes once a road match exists (DS-069 §6, 60°).
+
+## Eligibility per pass
+
+One decision, read by pins, cue rows and audio.
+
+| State | Means | Cue row | Autoplay |
+|---|---|---|---|
+| `on_route` | Road matched, direction fits or does not matter | Route order | Yes |
+| `direction_unknown` | Road matched, direction-sensitive, no bearing | Route order, labelled | No |
+| `opposite_direction` | Road matched, bearing does not fit this pass | None | No |
+| `unconfirmed_nearby` | Route-bound with no road match | Separate section | No |
+| `nearby_place` | Place within the rider's radius | Route order, as its own row | Yes |
+| `attached_beyond_radius` | Place this route's author attached, outside the radius | Separate section | No |
+| `unresolved` | Scope unknown | Separate section | No |
+| `out_of_range` | Not shown on this route | None | No |
+
+## Radius
+
+Nearby discovery defaults to 500 m and is adjustable from 50 m to 5 km in Account Preferences. **This is a provisional preview default, not approved safety policy.** It is not a home privacy radius, a route-condition tolerance or an approach distance, and only `nearby_place` reads it. Unconfirmed and unresolved reports use a fixed 500 m display window, so widening the radius cannot promote one.
+
+## Passes
+
+Passes come from the full loaded route axis, never a thinned line or the source route's mileage. Identity is `<axis digest>:<note key>:<rounded distance>`, so a reversed or edited route cannot reuse one.
+
+Walking the route in order, a new pass needs the route to really leave:
+
+- The offset must rise at least `max(30 m, half the offset)`. Polyline vertices supply that rise, so detection does not depend on sampling density: a three-vertex out-and-back gives two passes.
+- Within 1 km along the route, the rise must also be at least a quarter of the gap. An out-and-back rises half its gap, and a wobble in one approach far less. Apple Pie Hill's 52 m approach and its 19 m summit spur are one pass.
+- Leaving the 5 km scan window always separates passes.
+
+A pin and the default detail lead with the **nearest** pass, the earlier on a tie. All passes stay in route order for cues and audio. A note attached to the route keeps visibility only at its nearest pass.
+
+## Approach
+
+Approach is measured along the route to the occurrence, from the rider's current route progress, so a place 400 m off the line is spoken as the rider nears its route mile. Progress reads the app's one GPS owner. If earlier progress or a course cannot settle which leg an out-and-back fix is on, progress is unknown and nothing auto-plays. The 160 m approach is a preview heuristic, not rider safety truth.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-070-ride_plan_persistence_and_application_spec.md
+
+# DS-070 - Ride Plan Persistence, Load and Application
+
+**Status:** Draft for planning, 2026-10-23
+**ADR Parent:** [ADR-070](../../03-adrs/adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md), [ADR-069](../../03-adrs/adr-069-modes_by_views_grid_and_plan_mode.md)
+**Related:** ADR-055, DS-056, DS-059, DS-060, DS-063, DS-068 §3–4, DS-069, EXEC-058 (stops and pushes), `saved-route-axis.ts`, `saved-route-resume-store.ts`
+
+---
+
+## 1. Purpose
+
+DS-068 §4 defined the `RidePlanRecordV1` shape. This spec gives it tables, access rules, a save/load/apply flow, the mapping into the scenario engine, and the line between what a plan can show today and what waits for the transform extension.
+
+## 2. Tables
+
+```sql
+create table public.ride_plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  route_id uuid not null references public.route_history(id) on delete cascade,
+  route_axis_digest text not null,                  -- the axis the plan was made against
+  schema_version text not null default 'ride_plan_record.v1',
+  revision integer not null default 1,
+  name text not null check (char_length(name) between 1 and 80),
+  direction text not null default 'forward' check (direction in ('forward', 'reverse')),
+  start_offset_dist_m numeric not null default 0 check (start_offset_dist_m >= 0),
+  planned_start_at timestamptz,                     -- null = no time chosen yet
+  time_zone text,                                   -- IANA, required when planned_start_at is set
+  pace jsonb,                                       -- PaceProfile (ADR-055)
+  objective jsonb,                                  -- { objectiveId, dials } (DS-068 §3)
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz,
+  check ((planned_start_at is null) = (time_zone is null))
+);
+create index ride_plans_user_route_idx on public.ride_plans (user_id, route_id) where deleted_at is null;
+
+create table public.ride_plan_stops (
+  id uuid primary key default gen_random_uuid(),
+  plan_id uuid not null references public.ride_plans(id) on delete cascade,
+  axis_dist_m numeric not null check (axis_dist_m >= 0),   -- artifact order, artifact start
+  ref_kind text check (ref_kind in ('poi', 'control', 'field_note')),
+  ref_id text,                                             -- 'osm:node/123', route_controls.id, or a field note id
+  ref_snapshot jsonb,                                      -- name, lat, lon at the time of picking; display only
+  dwell_sec integer not null default 0 check (dwell_sec between 0 and 172800),
+  scope text not null default 'in_push' check (scope in ('in_push', 'push_transition')),
+  note text check (char_length(note) <= 140),
+  sort_key integer not null default 0
+);
+
+create table public.ride_plan_derivations (
+  id uuid primary key default gen_random_uuid(),
+  plan_id uuid not null references public.ride_plans(id) on delete cascade,
+  kind text not null check (kind in ('detour', 'road_fact')),
+  replaces_from_m numeric,                                  -- detour: span on the artifact axis
+  replaces_to_m numeric,
+  detour_axis jsonb,                                        -- detour: SavedRouteAxisV1, ≤ 5,000 points
+  field_note_id text,                                       -- road_fact: a private field note (DS-069)
+  reason text check (char_length(reason) <= 140),
+  created_at timestamptz not null default now(),
+  check ((kind = 'detour' and replaces_from_m is not null and replaces_to_m > replaces_from_m and detour_axis is not null)
+      or (kind = 'road_fact' and field_note_id is not null))
+);
+```
+
+**Access:** row-level security on all three; a rider reads and writes only rows whose plan `user_id` is theirs. No public, shared or admin read in v1. Sharing a plan is a later decision.
+
+**Not stored:** forecasts, Planned Ride Risk, Baseline Risk, impact numbers, cue sheets, or anything else derivable from the artifact plus the record (DS-068 §4.2).
+
+**Rules carried from DS-068 and EXEC-058:**
+- Every distance is on the artifact axis, measured from the artifact's start, whatever the plan's direction or start.
+- A stop with `dwell_sec > 10800` defaults to `push_transition`; the rider's choice wins.
+- A plan referencing a POI keeps a display snapshot, because Overpass ids are not durable; a missing POI shows the snapshot marked *may have changed*.
+
+## 3. Closed loop
+
+A route is a closed loop when its first and last axis points are within 200 m. Computed from the axis on load, never stored. Only a closed loop may carry a non-zero `start_offset_dist_m`; for an open route a start offset is rejected on save in v1 (the rider is starting part-way, which is a different route).
+
+## 4. Save, list, load
+
+**Save.** Plan state lives in the client while the rider works. *Save plan* writes `ride_plans` and replaces its stops and derivations in one transaction (a database function), bumping `revision`. Saving needs a saved route; an unsaved import asks the rider to save the route first. Entitlement check `planning` in the function; during early access it passes for every signed-in rider (ADR-069).
+
+**List.** The saved routes list shows each plan beside its route, by name. A route with plans shows a count.
+
+**Load** (ADR-069 §8):
+
+```
+load route R
+  → fetch plans for (user, R)
+  → 0 plans: load the bare artifact
+  → 1+ plans: show the menu (plans by name, newest first, plus "No plan")
+  → rider picks: apply the plan (§5); nothing is applied before the pick
+```
+
+**Stale.** If the plan's `route_axis_digest` differs from the route's current digest, the menu marks it *route changed* and applying it opens Plan with every stop and derivation flagged for the rider to confirm or move. Distances are never silently remapped.
+
+**Local copy.** The last applied plan is mirrored in the resume store beside the route snapshot as a non-authoritative accelerator; the server row is the authority, as for saved routes.
+
+## 5. Applying a plan
+
+| Plan field | What it drives | Available now |
+|---|---|---|
+| direction, start offset | `PlanFrame` for `projectViewRows`: stops, field notes, hazards, cue sheet in riding order (DS-068 §2.7) | **yes** |
+| stops | Plan·stops list; cue sheet rows; map markers in Ride | **yes** |
+| pace, planned start | `RouteTimeBinding` arrival clock times on rows | yes for `forward` and offset 0; otherwise *Not ready* |
+| objective and dials | Plan·weather ranking (DS-068 §3) | after DS-068 phase 7 |
+| Planned Ride Risk | Plan·safety (ADR-055) | forward and offset 0 only, until §6 |
+| detour derivation | route impact line; analysed detour span | after DS-068 phase 10 |
+| road fact derivation | the private field note shows on this plan's rows | with DS-069 phase 2 |
+
+## 6. The transform extension (gated)
+
+`ScenarioRouteTransform` today authorizes only `direction = forward` and `startOffsetDistM = 0` (`scenario-route-transform.ts`, `forward_start_zero_transform.v1`). A plan that reverses or re-starts a loop can be saved, loaded and displayed, but cannot be evaluated for Planned Ride Risk or planned weather until a new transform model version authorizes both:
+
+- **reverse:** axis points reversed; each slice's per-direction evidence (turn side, crossing side, climb sign, wind relative bearing) must be read for the reversed direction, not reused;
+- **start offset on a closed loop:** axis rotated at the offset point, slices re-cut at the seam.
+
+Because this transform feeds Planned Ride Risk, the change goes through the human gate (AGENTS.md: scoring changes and safety semantics) as its own ticket with replay evidence. Until then, Plan·safety shows **Not ready** with the receipt line for those plans.
+
+## 7. Mapping to the scenario engine
+
+`RidePlanRecordV1 → RidePlanScenarioDraft`: `direction`, `startOffsetDistM`, `plannedStartTimeIso`, `clockContext {kind: 'fixed_time_zone', timeZone}`, `expectedPaceProfile` from `pace`, `stopModel` from stops (`none` when empty; `fixed_elapsed_penalty` summing dwell until EXEC-058's route-positioned stop model lands), `objectiveProfile` from `objective`, `source: 'manual_user_input'`. Validation errors are shown as the receipt line, never hidden.
+
+## 8. Phases
+
+1. Tables, access rules, save/replace function; save, list, menu-on-load, stale marking. Plan·stops list re-measured through `projectViewRows`.
+2. Pace and planned start: arrival times on rows for forward, offset-0 plans.
+3. Transform extension ticket (§6), gated.
+4. Objective and dials stored and applied (with DS-068 phase 7).
+5. Detours (with DS-068 phase 10).
+
+
+---
+
 ## Source File: docs/02-architecture/design/focus-overlay-ux.md
 
 # Focus Overlay UX
@@ -41408,7 +42451,7 @@ The Vault should feel like it understands what kind of riding you are planning. 
 **Date:** 2026
 
 **Related ADRs:** ADR-028 (Field Note Confirmation Model)  
-**No companion DS required** — DS-016 will cover implementation when deferred status is lifted.
+**Companion DS:** DS-069, under ADR-070 (proposed 2026-10-23), which proposes lifting the deferral.
 
 ---
 
@@ -41849,7 +42892,7 @@ Lanterne can predict this condition for any route given a start time and pace, b
 
 ## Decision
 
-Lanterne will detect and flag **sun glare risk windows** along the route based on the intersection of:
+Lanterne will detect and flag **sun glare risk windows** along the route based on the combination of:
 
 1. **Solar position** — sun azimuth and elevation computed per slice using rider estimated arrival time and slice location
 2. **Rider bearing** — direction of travel on each slice
@@ -41857,12 +42900,11 @@ Lanterne will detect and flag **sun glare risk windows** along the route based o
 
 **Glare risk is flagged when all three conditions are met:**
 - Sun elevation is between approximately **0° and 6° above the horizon** (peak blind-driver zone)
-- The sun azimuth is within approximately **±30° of the rider's direction of travel** (driver approaching from behind is facing the sun) or within **±30° of the opposite bearing** (oncoming traffic is sun-blinded)
+- The sun azimuth is within approximately **±30° of the rider's direction of travel** (driver approaching from behind is facing the sun)
 - The rider is estimated to be on that slice during the relevant glare window
 
 **Output per slice:**
 - `glare_flag` boolean
-- `glare_direction` — `behind` (drivers overtaking) / `oncoming` / `both`
 - `glare_severity` — based on sun elevation within the window and bearing alignment tightness
 
 ---
@@ -41911,6 +42953,18 @@ These values may be tuned based on real-world validation. The 6° upper bound is
 ## Design Principle
 
 Sun glare is a driver behavior problem that creates a cyclist safety problem. Lanterne can predict it. Flag it.
+
+---
+
+## Amendment (Nov 22, 2026): no oncoming case
+
+Derek ruled the oncoming case out: a driver ahead of the rider doesn't hit them because of glare.
+
+The oncoming-traffic case (the Sun within ±30° of the opposite bearing) and the `glare_direction` output are removed. Glare is flagged only for drivers behind the rider, which is what the app has always computed (`sky-light.ts`). The lower bound in the app is the visible horizon (−0.8333°, allowing for refraction and the Sun's disk) rather than exactly 0°. Current values and where they live: `docs/weather.md`, section 4.
+
+## Amendment (Nov 24, 2026): 20° window, clear skies only
+
+Derek: "within 20 degrees of where the sun is. right now it's 30 and i think that's too much", and "it shouldn't fire on cloudy/overcast days. the only time its an issue is clear skies full sun". The bearing window is now ±20° of the direction of travel. Glare is flagged only where that stretch's checkpoint forecast is current and clear (under 30% cloud, weather code missing, clear or mainly clear); an overcast, foggy, wet or unknown sky flags none, replacing the earlier "flag potential glare, note cloud cover unknown" fallback. The 6° height stays: Derek floated 10° and then asked to keep 6° if it is better, and nothing since has argued for a wider band. Current values: `docs/weather.md`, section 4.
 
 
 ---
@@ -44113,6 +45167,8 @@ ADR-027 — Lantern Screen Model
 
 Status: Accepted
 Date: 2026
+Revision: 2026-11-09 — two-axis selector decision
+Revision: 2026-12-06 — mobile-first plain hold opens the big menu
 
 Companion specs: DS-011 (Ride-Time Situational Awareness Interface),
                  DS-012 (Ride Computer Tile System)
@@ -44129,11 +45185,13 @@ layers (e.g., hazards, cues, stops, weather).
 As the interaction evolved, the lantern became a mode selector driven by gesture,
 displaying large center text confirmation rather than chip buttons.
 
-Because the lantern selector no longer occupies fixed UI slots, the constraint of equal
-layer counts across ride modes is no longer necessary.
+An earlier design assumed different modes could expose different numbers of layers.
+The 2026-11-09 amendment below replaces that assumption with separate mode and layer
+axes and a shared layer list.
 
 Different ride contexts (e.g., randonneuring, commuting, bikepacking) require different
-sets of glanceable information.
+glanceable content. The selected layer can adapt its content to the mode without changing
+the shared selector list.
 
 Additionally, riders are accustomed to configuring screens on cycling head units
 (Garmin, Karoo), though those systems typically expose raw data fields rather than
@@ -44143,12 +45201,66 @@ meaningful riding views.
 
 Decision
 
-Lantern selector items will represent Lantern Screens, not fixed map layers.
+### Amendment — independent mode and layer axes (Derek, 2026-11-09)
 
-A Lantern Screen represents a glanceable riding view optimized for a single type
-of information.
+This amendment supersedes the earlier decision that Lantern Screens are arranged in
+mode-specific, user-overridable Lantern Stacks. The lantern navigation model now has
+two independent axes:
 
-Examples include:
+- **The long-hold horizontal mode gear cycles through the four primary modes:** Route,
+  Analyze, Plan, and Ride.
+- **Vertical selects a layer or supplemental screen.** Starting at None, moving upward
+  selects Hazards, Stops, Weather, Field notes, then Layer settings. Moving downward
+  selects Walkie-talkie. None remains the no-layer choice; Walkie-talkie also has a
+  dedicated record control.
+
+The layer axis is shared across modes. The former promises of mode-specific default
+stacks, per-mode overrides, and variable stack lengths do not define this selector.
+They may be reconsidered in a future product decision, but must not be assumed by an
+implementation.
+
+**Per-mode customization lives in the bottom buttons (Derek, 2026-11-09).** Main
+navigation stays the same in every mode. What differs by mode belongs to that mode's
+bottom buttons, not to the lantern. For example, Cues is a bottom button in Ride mode,
+and the cue sheet's view toggles live inside Cues. This supersedes ADR-069's
+modes-by-views grid.
+
+The long-hold selector opens the two-axis chooser. The hold's release ends finger
+control but does not commit a selection. The rider confirms by tapping a mode or layer
+choice, the record control, or the lantern's open action. An empty-area tap or Escape
+dismisses without changing the active selection.
+
+The existing short-gesture path remains available. Its horizontal movement uses the
+context- and access-filtered function order (which can include Account, Help, or admin
+functions), previewing and committing on release; it is broader than the four-mode
+gear. Upward movement previews the shared layer order and commits on release; the
+downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
+vertical movement instead control the four-mode gear and shared layer axis together.
+
+**Mobile-first plain hold (Derek, decided 2026-12-05; amendment 2026-12-06).** In the
+mobile-first look ("Lanterne, mobile first", screen 10: "Changing mode … Holding the
+Lantern opens one menu of big tiles … and the drag shortcuts still work"), a long hold
+whose finger lifts in place, without having driven the chooser, closes the two-axis
+chooser and opens the big-tile menu of modes, layers, Account and help, and the
+walkie-talkie. Tapping the mode name opens the same menu. The contract:
+
+	•	Scope: only while the mobile-first look is active (phone-sized viewport, shared
+		bottom sheet presentation, no tour lesson running). Everywhere else the accepted
+		long-hold behaviour above is unchanged.
+	•	A hold that moves keeps the two-axis chooser exactly as above: its release ends
+		finger control, commits nothing, and the rider confirms by tapping.
+	•	Only a release opens the menu. A hold abandoned by pointer cancellation, lost
+		pointer capture, window blur, the page being hidden, or a new gesture opens
+		nothing and changes no selection.
+	•	The short-gesture path (horizontal functions, upward layers, downward
+		Walkie-talkie) and the keyboard keys are unchanged.
+	•	Choosing in the menu selects through the same function and screen actions as the
+		Lantern; dismissing it returns focus to the control that opened it.
+
+### Screen content
+
+A layer/screen is a glanceable riding view or map layer that presents one type of
+information. Examples include:
 	•	hazards
 	•	cues
 	•	controls
@@ -44159,18 +45271,9 @@ Examples include:
 	•	traffic metrics
 	•	filtered POI types (e.g., food, toilets)
 
-Lantern Screens are organized into a Lantern Stack.
-
-The Lantern Stack is:
-	•	defined by ride mode defaults
-	•	user-overridable per mode
-	•	variable length
-	•	ordered by importance for quick glance interaction
-
-The lantern gesture interaction itself remains mode-agnostic:
-	•	pull upward to scroll through screens
-	•	center text confirms selection
-	•	release activates the selected screen
+The selector's available layer/screen choices are presented on the vertical axis
+regardless of the selected mode. A screen may still adapt its content to the current
+mode, but mode does not change the selector's layer list or order.
 
 ⸻
 
@@ -44182,20 +45285,23 @@ Advantages:
 	•	the system can support future screen types without redesigning the lantern control
 
 Tradeoffs:
-	•	lantern thresholds must be computed dynamically from stack length
-	•	UI must support configuration of Lantern Screens per ride mode
+	•	the two selector axes must remain visually and interactively distinct
+	•	layer/screen content can adapt to mode, while the selection list remains shared
+	•	tapping confirms a long-hold selection after the fingers release the chooser
+
+The earlier dynamic-threshold and per-mode configuration tradeoffs are superseded
+for this selector by the amendment above. Proposed ride-time documents that still
+describe a mode-specific Lantern Stack must be reconciled before they are accepted or
+used as implementation authority.
 
 ⸻
 
 Future evolution
 
-The Lantern Screen model enables future customization such as:
-	•	user-configured screen ordering
-	•	filtered POI screens (e.g., food vs toilets)
-	•	multi-metric riding screens
-	•	traffic and environmental intelligence views
-
-These capabilities are not required for initial implementation.
+Future product decisions may change the shared layer list, adapt screen content by
+mode, add filtered POI screens (e.g., food vs toilets), or introduce multi-metric,
+traffic, and environmental intelligence views. User-configured or mode-specific
+screen lists are outside this decision and require an explicit ADR revision.
 
 ⸻
 
@@ -44215,7 +45321,7 @@ ADR-028 — Field Note Confirmation Model
 Status: Accepted
 Date: 2026
 
-Pending spec: DS-016 (Field Note Schema and Confirmation Model) — not yet written
+Pending spec: DS-069 (Field Notes: Schema, Confirmation, Lifecycle and Route Projection), under ADR-070. The earlier DS-016 pointer was never written and that number is used elsewhere.
 Related ADRs: ADR-026 (Canonical Route Identity)
 
 Note: This ADR is self-contained at the decision level.
@@ -47745,6 +48851,8 @@ A crossing event enters score math when at least one of the following is true:
 - the movement is **left across traffic** on a road that is either **≥ 30 mph** or **≥ 2,000 AADT/day/lane**
 
 Signalized and stop-controlled crossings may still be counted and reported even when not every one is score-bearing.
+
+**2026-11-13 source-bound handoff clarification.** A route number is an administrative identity, not proof that a rider continues straight or avoids an opposing-lane conflict. A shared `ref` does not alone erase a measured sharp left when sealed source ways, adjacent route-owner intervals, complete local junction incidence, and a unique continuing motor-road arm prove the opposing-traffic conflict. The continuing arm must match the crossed road's source identity and oppose its selected arm within 30° of straight; an interior-node through road can supply both arms directly. Bidirectional proof accepts absent `oneway` or explicit `no`, `false`, or `0`; reversible, alternating, and unrecognized values fail closed. Different road names and a sharp angle do not establish the conflict: a named road can change at a bend. Missing complete arm-incidence, owner, node, or turn-angle proof leaves the exception unavailable. Unknown stop/signal control stays unknown with standard crossing severity. This source rule does not certify any junction as uncontrolled. Publication of a replacement route artifact remains a separate gate.
 
 ### 5. Route-level crossing share is diagnostic, not a score cap
 The older V3.1 route-level crossing-share cap is superseded.
@@ -51428,6 +52536,41 @@ Warnings and repairs are separate downstream layers:
 7. Repair options must be explicit and reversible. They are not silent corrections to the canonical identity cut.
 8. Bike-unknown or bike-prohibited footways, pedestrian ways, stairs, and tunnels may be literal route identity, but they must remain unknown/other safety semantics unless bicycle access or facility tags prove safe-path treatment.
 
+### 2026-12-20 clarification: access and physical road exposure
+
+Missing bicycle-access tags do not by themselves disqualify a route interval from risk scoring.
+The independently certified, exact source owner still determines the physical road domain and
+available risk inputs. A standalone mapped cycleway or a path/footway/pedestrian way or track with
+explicit motor-vehicle exclusion may establish separated physical exposure without affirmative
+bicycle permission, subject to the existing source facility rules and absence of contrary motor
+access evidence. The motor-exclusion-based facility admission requires the same singleton owner
+and complete evidence coverage on that interval. Unknown permission, a generic footway tag,
+or adjacency to a protected path cannot manufacture motor exclusion or zero risk. Crossing risk
+remains independently assessed.
+
+This physical-risk assessment grants no legal riding certification. Specific affirmative bicycle
+access takes precedence over a generic access/vehicle restriction. Confirmed bicycle prohibitions
+remain access advisories and prevent scoring of the prohibited interval; conditional or
+direction-dependent access requires its own adjudication. A permission-limited access tag (such as
+`private`, `permit`, `destination`, or `customers`) remains advisory and does not invalidate
+independently proven physical motor exclusion. A conditional motor-vehicle exception may make
+the physical exposure itself unresolved. Unresolved physical ownership or risk
+inputs remain unresolved. A legal routing alternative is a separate proposed route repair and
+must preserve the original GPX/collection route.
+
+For a newly checked route with confirmed unconditional restrictions, attempt local alternatives
+through the bicycle router before offering a repair. Group nearby restrictions and check up to twelve
+groups per route activation. Each candidate replaces at most two miles of original course with at
+most one added mile, with ordered approach and exit waypoints, no skipped controls, and no
+straight-line fallback. If the mapped restricted track is still encountered or a local repair cannot
+be made, display the exact access advice. Independent repairs can be reviewed in succession.
+During the active session, advice over exact unchanged ordered prefix/suffix geometry is carried
+to the modified course for the next review. It remains display-only prior evidence.
+Permission-limited tags are warnings rather than automatic avoidance requests. The proposed
+detour uses the existing personal-route review; the submitted route stays intact. A proposed
+bicycle route is not a legal certification or risk score. Current-run source receipts and any
+access-only partial paint are live evidence; historical artifacts cannot reconstruct this warning.
+
 ------
 
 ## Silver Lake Reference Behavior
@@ -53442,6 +54585,18 @@ Old semantic authority must not be labeled deprecated and left executable. It mu
 - ActiveTruthView is a mechanical projection, not a ledger, selector, scorer, cache, or independent read-model authority.
 - Presentation panes subscribe and render only.
 
+------
+
+## Proposed narrow amendment for blocked personal partial routes (2026-11-06)
+
+**Status: proposed for Derek/ChatGPT human safety and architecture gate on PR #378; not an accepted broad exception.** The already-serving Field Notes source `72e5fe2c6` has one additional call to `compileActiveTruthRouteExperience` in `p7-personal-partial-accounting.ts`. The original first-paint sole-consumer guard therefore fails on that source. This amendment records the behavior and its precise allowable boundary rather than calling the red guard green.
+
+When both the runtime and the rigid ledger are **blocked**, and the same-source partial owner projection, terminal core, truth bundle, and route axis match, the worker may run this second compiler call to obtain heatmap truth-segment geometry and selected ActiveTruth detail for certified partial intervals. Those details and the existing rigid-ledger trace feed a validated `riskAccounting` receipt for certified intervals. This is not merely diagnostic: its **provisional risk per scored mile and scored percentage can appear in the rider's private History**. Unknown intervals remain excluded and must not be presented as known risk. No new scoring formula or owner inference is authorized.
+
+This blocked-only result is distinct from the current-route canonical compiled commit. The worker must not return or persist the supplemental `compileResult`, route analysis, or canonical score. The receipt carries `canonicalScoreReady: false`, `routeTruthReady: false`, and `activeTruthReady: false`; the main-thread admission revalidates it against the current geometry and terminal core. Private History persistence requires the same owner, saved route axis, null canonical score/grade/risk columns, validated receipt, and compare-and-swap readback. It may publish provisional accounting only under those limits, never claim full-route or canonical score readiness, and never authorize public route or route-cache truth.
+
+The exception is exactly one additional consumer file, not permission for a second route-truth pipeline or for a presentation pane to compute risk. Ready and failed runtimes, or a ready rigid ledger, must not invoke the supplemental compiler or mint this receipt. The structural guard enumerates the three allowed compiler references and the false-ready boundaries; a runtime boundary test covers those rejected states. Any expanded consumer, changed readiness, changed accounting inputs, or public use requires a new human gate. The long-term consolidation target is a single compiled experience per route generation once blocked partial accounting can obtain certified interval details without this worker-local second compile.
+
 
 ---
 
@@ -54618,4 +55773,863 @@ The source digest checks bind evidence to the trusted owner-published material r
 Claude's [independent review](https://github.com/dminner/lanterne/pull/93#issuecomment-6101252232) found modern contraflow evidence omitted from the shared evaluator. The bounded correction adds `cycleway:oneway` and `cycleway:left/right/both:oneway` to its exact receipted tag set. A value of `-1` or `no` retains the traversal as a bicycle exception; these permissions must not let car-only `oneway` evidence remove a competitor. Modern [contraflow tagging](https://wiki.openstreetmap.org/wiki/Tag:cycleway:left:oneway%3D-1) replaces deprecated `opposite*` tags. Unsupported or malformed present values, and `yes` conflicting with general `oneway=-1`, retain the traversal as uncertain. Explicit matching `yes` still permits the existing wrong-way exclusion. Unevaluated conditional evidence and failed source authentication keep their existing precedence.
 
 Version the evaluator/evaluation identities to v6, the closure to v19 and its audit to v6. Audit rows preserve the actual retained bicycle-exception evaluations and tags as well as the existing counts and conditional rows. This is matching eligibility, not time-specific permission or a legality certification. All subsequent geometry, completeness, bound, sealed-owner and positional-overlay proofs remain unchanged. Repeat the 18 matched attempts and preserve the prior packages, observations and historical review. This correction supplies implementation evidence for re-gate; it does not authorize merge or activation.
+
+
+---
+
+## Source File: docs/03-adrs/adr-068-canadian-dense-postmaterial-runtime-budget.md
+
+# ADR-068 — Finite post-material runtime budget for the Montréal route profile
+
+**Status:** Accepted by the ChatGPT architecture gate for the exact scoped execution policy below. Deployment, source adoption and rider acceptance remain separately gated.
+**Date:** 2026-11-07
+**Related:** ADR-064, ADR-065, PR #403, P7 Canadian route handoff.
+
+## Context
+
+ADR-064 set a 480-second whole-route acquisition wall inside 510-second worker and 525-second caller walls. Those remain the ordinary route budgets. The protected Montréal route canary on 2026-11-07 completed all 113 source leaves and 177 requests with no transport validation error. The browser recorded 401,653 ms of material acquisition, entered RuntimeActiveTruth threading around 475 seconds, then hit the 525-second caller wall. It showed “Analysis unavailable.” The browser did not produce an accepted score or partial route result, and the shared Canadian source was restored. A prior Node replay of the same route and source finished threading in 47,973 ms and the full engine in 436,552 ms. The local packet replay finished threading in 49,430 ms. These observations show that the existing 30-second worker headroom after the maximum 480-second source wall is insufficient for this dense profile.
+
+An offline Chrome replay of the exact 113 retained packets made 177 fixture calls and no live P7 calls. It measured 51,198 ms of material reconstruction, 88,237 ms of RuntimeActiveTruth threading, and 203,104 ms for the full engine. Material acquisition is a separately bounded wall; the browser needs roughly 152 seconds of post-material work for this route. If a source read consumes the full allowed 480 seconds, the measured composition needs about 632 seconds before GC and scheduling margin.
+
+The live browser used about 2.4 GB while loading this route. That is a release gate concern; a longer timer is not evidence of mobile viability.
+
+## Proposed decision
+
+1. Keep ADR-064's ordinary 480/510/525-second ladder unchanged, including every US route.
+2. Admit a separate finite worker/caller pair only when the compiled client explicitly carries `p7-ca-route-local-context.ca-dense.v8` and every route point is inside the existing reviewed Montréal rectangle. The source itself independently checks the same profile and its frozen revision. A missing policy, an invalid point, or a crossing route uses the ordinary budget.
+3. The admitted profile gets a **720-second worker deadline and 735-second caller deadline**. The Canadian source acquisition remains capped at 480 seconds, with unchanged per-window, request, byte, geometry, ownership, source-revision, and scoring gates. The 720-second worker wall gives about 88 seconds beyond the measured worst-source-wall composition; the caller remains 15 seconds outside the worker. Cancellation and fail-closed terminal behavior remain mandatory.
+4. Record the selected budget in the caller and worker diagnostic traces. These diagnostics cannot confer source, route, or score authority.
+
+## Gate evidence required
+
+- Offline replay of the exact 5,825-point route against the 113 retained source packets, without a live P7 read, including browser processing and memory observations.
+- Tests for ordinary US, policy absent, invalid/crossing geometry, and eligible Canadian routes; strict acquisition < worker < caller ordering; timeout/cancel behavior in both caller and worker.
+- The original protected app already passed all 113 source leaves before the old caller timeout. After the deadline-only correction and offline browser proof, a separately gated public saved-route acceptance may use the existing signed-in `www.lanterne.io` session instead of repeating the 113-leaf protected download. Require the rider-visible result, normal owned save/readback, and unchanged stored geometry. A partial result must remain labeled partial; canonical readiness cannot be inferred from colored display. Roll back the public candidate if this acceptance fails.
+- Resource and US control readbacks, current-public-descendant source comparison, independent review, and a separate final public adoption gate.
+
+## Alternatives
+
+Increasing all routes' deadlines would affect unrelated US loads. Removing canonical threading or accepting display paint as a score would change route truth. Both are outside this decision. Reducing duplicated post-material work is preferred if the offline profile identifies a safe, material improvement; any such code requires its own review.
+
+
+---
+
+## Source File: docs/03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md
+
+# ADR-068 — Safety First: Lanterne Is a Bike Safety Brand, the Everyday Rider Is the Default, and Lanterne Is the Check Between Planning and Riding
+
+**Status:** Accepted, 2026-10-19, by Derek at the owner gate (PR #182 merged; accepted in words the same day). Rider-facing and public wording that follows from it still goes through the human gate (AGENTS.md).
+
+**Owner statement this records:** "Protect the magic." Don't strip riders of the night ride, the long day, the thing they love. Shave the risk off inside it.
+
+**Related:** PROD-001 (Positioning), PROD-003 (Rider Archetypes), PROD-006 (Anti-Features), ADR-003 (Mode-Aware Vault Filtering), ADR-006 (Safety Definition), ADR-031 (Multi-Day Events, Proposed), ADR-034 (Master Route Expeditions, Draft), ADR-044 (Profile-Based Routing), `src/config/modes.ts`
+
+---
+
+## Context
+
+The product documents position Lanterne for long-distance riders. PROD-001 says the factors Lanterne reveals "matter deeply for long-distance cyclists" and lists the rider as one who travels far, rides alone, rides through the night and plans multi-day routes. PROD-003 names four archetypes (randonneur, bikepacker, endurance soloist, nocturne rider) and says Lanterne is not optimized for casual riders or short recreational loops. Earlier strategy sessions pushed the positioning further in the same direction, toward "long ride intelligence".
+
+Three things changed that framing.
+
+1. **"Long ride intelligence" is the narrow frame, not the broad one.** It speaks to the endurance minority. Route risk speaks to anyone who has had a car come up too fast behind them, which is everyone on a bike. The safety question PROD-001 already names — "What kind of road am I committing to?" — has no distance in it.
+2. **Build effort has followed the owner's own riding.** A disproportionate share of recent work serves randonneuring (brevet tooling, support-gap emphasis, American Randonneur surfaces, long-route windowing). That work is good and stays. It is not where the next hours should go.
+3. **The distribution path is physical and local.** Lanterne is going to reach riders through local bike shops and races (a countertop display of reflective ankle bands; red lanterns for the last finisher at local events), with the free safety check as what those riders download. That audience is everyday riders and commuters first.
+
+The code already has the mechanism this needs. `src/config/modes.ts` defines `normal`, `randonneuring` and `bikepacking` as a pure interpretation layer, with `DEFAULT_MODE = 'normal'`, and the `normal` lens already emphasises traffic exposure, speed environment, bike infrastructure and hazards.
+
+## Decision
+
+1. **Lanterne is a bike safety brand.** Safety is the identity. The app is one expression of it, not an app category. Route intelligence, routing, pacing and long-ride planning are capabilities inside a safety product, never the headline. Physical products (reflective gear, formerly the separate Eye Catcher brand) are a Lanterne product line; they live outside this repository and are named here only so the positioning documents stay consistent with them.
+
+2. **The everyday rider is the default user.** The default experience assumes no knowledge of brevets, controls or randonneuring vocabulary. **Road** is the default ride profile and the one every new rider-facing feature is designed for first. (Owner, 2026-10-19: "Road not normal." The code's `normal` mode is renamed by the implementing ticket.)
+
+   **This is the beginning of the profile-aware ride experience.** The profile set is **Road, Rando, Ultra, Gravel, and Touring/Bikepacking**. Today `src/config/modes.ts` has three of them (`normal`, `randonneuring`, `bikepacking`); Ultra and Gravel are to be added. Profiles remain a pure interpretation layer.
+
+3. **Randonneuring and bikepacking are advanced lenses, and their build-out pauses.** Existing work in those modes is kept, not removed. New work in them is limited to defects and to keeping them working as the shared pipeline changes. A new mode-specific feature needs a fresh owner decision. The profile selector stays **visible**. The rider's profile is set from the type of riding they give at registration (page 2 of the registration form), and they can change it.
+
+4. **Lanterne is the safety check between planning and riding, not an end-to-end planner.** Riders plan in the tools they already use (Ride with GPS, Komoot, Strava, Garmin), bring the route to Lanterne to see how risky it is and where, adjust, then navigate wherever they navigate. Lanterne does not compete on route drawing, turn-by-turn navigation or ride recording. This restates PROD-001's "intelligence layer above the map" and makes it a scope rule.
+
+5. **Multi-day excursion tracking is deprioritized, not withdrawn.** ADR-031 and ADR-034 remain as they are (Proposed and Draft) and are not advanced now. The near-term requirement is only that the single-route safety check works on a route that happens to be long or span days; owning a multi-day planning and tracking experience waits for a later owner decision.
+
+6. **Product tiers: the line is pre-computed versus calculated on the fly, and safety is never paid.** (Refined by Derek on 2026-10-13; restated by him on 2026-10-19.)
+   - **Free:** the **safety map for exploring local roads** (street, traffic and hazard data), and the **full safety route analysis on pre-computed routes**: library routes such as RUSA's, and community-submitted local routes. A submitted route is computed once and stored as an artifact, so the free library grows at near-zero marginal cost.
+   - **Paid:** features **calculated on the fly**: bringing one's own route (GPX, Ride with GPS and similar imports), custom routing; plus **convenience, pacing and ride-time features**.
+   - **Guardrail:** the free tier must feel complete, never like safety is being held hostage. The paywall is "I've outgrown the free tier", not "they're hiding the danger".
+   - **Water is free** on every route: on a long ride it is a safety need, not a comfort. (Set 2026-10-13; confirmed by Derek 2026-10-19.)
+
+   This is product intent, not a pricing decision. "Free" and any price are public claims that must be gated before they appear anywhere a rider can read them.
+
+## Consequences
+
+The PROD-001 and PROD-003 revisions are drafted in the same PR as this ADR (2026-10-19), so the owner gate reviews the decision and its wording together. The PROD-006 rule is held back (owner, 2026-10-19: "not yet").
+
+- PROD-001 is to be revised: the rider Lanterne serves is any cyclist choosing a road, with long-distance riders as a served advanced audience rather than the definition.
+- PROD-003 is to be revised: add an everyday/commuter archetype first; remove or rewrite "Who Lanterne Is Not Designed For", which currently excludes short recreational loops.
+- PROD-006 is to gain a rule that Lanterne does not build route-drawing, turn-by-turn or ride-recording features to compete with the planning tools it sits beside. Not yet: held by the owner on 2026-10-19.
+- The implementing ticket renames `normal` to Road, adds the Ultra and Gravel profiles, and sets the profile from the registration answer.
+- Rider-facing copy written for the old frame (the onboarding page's "Intelligence for riders who go the distance", "Distance exposes what short rides don't") is out of step with this decision. Changing it is rider-facing language and goes through the human gate.
+- Phase planning uses one test: does this serve the everyday safety default? Work that only serves an advanced lens needs an explicit reason.
+- Nothing in the truth lane, scoring or evidence pipeline changes. Mode remains an interpretation layer (`modes.ts` architectural rule).
+
+## Alternatives considered
+
+- **"Long ride intelligence" as the headline.** Rejected: it narrows the market to the endurance minority and frames Lanterne as a feature set that can be out-featured.
+- **End-to-end planner and navigator.** Rejected: it competes with mature tools on their strengths and spreads effort away from the one question they don't answer.
+- **Removing the randonneuring and bikepacking modes.** Rejected: the work is sound and serves real riders; the decision is about priority and defaults, not deletion.
+
+## Owner answers, 2026-10-19
+
+- **Selector visibility:** visible. The type of riding asked at registration (form page 2) drives the selection.
+- **Free versus paid:** free is the safety map for exploring local roads plus full safety analysis on pre-computed routes; paid is anything calculated on the fly (GPX, Ride with GPS, etc.) plus convenience, pacing and ride-time features. Recorded in Decision 6.
+- **Default label:** Road, not Normal. The profiles are Road, Rando, Ultra, Gravel, and Touring/Bikepacking.
+- **Water:** stays free.
+- **Status:** accepted.
+
+## The registration question that drives the profile
+
+The form is the account registration flow at `/auth?mode=signup`, Step 2 (`src/components/auth/RiderPreferencesStep.tsx`, options in `src/lib/account/rider-profile-options.json`, saved to `user_metadata.rider_profile.ridingStyles`). As of 2026-10-19 it is on the release line (`codex/rollback-map-identity-release` and the Golden18 branches), not yet on `main`. "Riding styles" is multi-select. Proposed mapping, for the implementing ticket to confirm:
+
+| Registration answer | Profile |
+| --- | --- |
+| Commuting | Road |
+| Local cruising | Road |
+| Local fitness | Road |
+| Racing | Road (open, see below) |
+| Ultra-distance | Ultra |
+| Gravel | Gravel |
+| Touring / bikepacking | Touring/Bikepacking |
+| Other | Road |
+| No answer (legacy accounts, skipped step) | Road |
+
+## Still open
+
+- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it.
+- **More than one answer.** Riding styles is multi-select. Which profile wins when a rider picks several (for example Commuting and Gravel)?
+- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around.
+- Rider-facing wording for the free tier and for "Protect the magic" as a public line.
+
+
+---
+
+## Source File: docs/03-adrs/adr-069-modes_by_views_grid_and_plan_mode.md
+
+# ADR-069 — Modes by Views: the Lantern Is a Grid, Not Two Unrelated Axes, and Plan Sits Between Analyze and Ride
+
+**Status:** Superseded by ADR-027's 2026-11-09 amendment (Derek, 2026-11-09). Never accepted. Owner amendments recorded 2026-10-22 and 2026-10-24.
+
+> **Superseded (2026-11-09).** The lantern's main navigation is the same in every mode: four modes on the gear and one shared layer list (ADR-027). The per-mode customization this ADR wanted lives in each mode's **bottom buttons** instead, so main navigation stays consistent and simple. For example, Cues is a bottom button in Ride mode, and the cue sheet's Hazards / Stops / Weather / Field notes toggles stay inside Cues. Plan mode (between Analyze and Ride) is carried by ADR-027. The per-mode view registry, the Safety view and pulling the lantern down to record were not carried; Walkie-talkie is the only pull-down. The text below is kept as the historical record.
+
+**Companion DS:** [DS-068](../02-architecture/design/ds-068-ride_plan_record_and_mode_view_registry_spec.md)
+
+**Related:** ADR-027 (Lantern Screen Model), ADR-029 (Ride-Time Situational Awareness), ADR-055 (Ride Plan Scenario Engine), ADR-068 (Safety First), DS-056, DS-059, DS-060, DS-063, exec-058, `src/lib/lantern-functions.ts`, `src/lib/lantern-interaction.ts`, `src/lib/lantern-screen-stack.ts`, `src/pages/Index.tsx`
+
+---
+
+## Context
+
+### What the lantern does today
+
+The lantern carries two gestures.
+
+- **Left and right** choose a *function*: `account`, `route`, `analyze`, `ride`, `cues`, `inspect`, `dev`, `test` (`src/lib/lantern-functions.ts`). Each function opens its own bottom surface: Route opens the top drawer, Analyze opens the Analyze function surface, Cues opens the cues drawer, and so on (`selectLanternFunction` in `src/pages/Index.tsx`).
+- **Up and down** choose a *screen*: `hazards`, `stops`, `weather`, `controls` (labelled "layers") upward, `ride_computer` and `field_note` downward (`LANTERN_LEVELS` in `src/lib/lantern-interaction.ts`, `DOWN_SCREEN_REGISTRY` in `src/lib/lantern-screen-stack.ts`).
+
+The two gestures are two unrelated pieces of state. `lanternFunction` and the lantern's `lockedMode` never read each other. A committed screen selection goes through `selectLanternScreen`, which maps `hazards`, `stops` and `controls` to a tab of the bottom controls drawer and ignores `weather` entirely, whatever function is open. The Analyze surface (`src/components/analyze/AnalyzeFunctionSurface.tsx`) has one fixed action strip, Summary, Method, Receipts, Review, Audit, and does not take the screen as an input at all.
+
+So the rider's experience is the one the owner described:
+
+> "If I'm in Analyze, there's just one section, and if I pull up and down, it goes through hazards, field note, all that sort of stuff. But it doesn't actually change either the menu or the information in the Analyze screen. It's really just static and disconnected. It's almost like worthless."
+
+ADR-027 anticipated this. It said screens are content and the lantern is the selector, and that the stack is "defined by ride mode defaults". It did not say what a screen means inside a function, because at the time the horizontal functions did not exist. The hazards phase ticket (`docs/04-execution/lantern-hazards-selection-phase-ticket.md`) wired the first vertical destination and explicitly deferred horizontal state. This ADR is the piece that joins them.
+
+### What already exists underneath
+
+- **A scenario engine without a room.** ADR-055 accepted the `RidePlanScenario` architecture: the same route, from a start point, in a direction, at a start time, at a pace, under assumptions. `src/lib/ride-plan-scenario/` holds sealed contexts, transforms, time bindings, hourly temporal projection and the long-route temporal axis. DS-059 defines objective adapters (families `safety`, `access`, `logistics`, `conditions`, `fatigue`, `climbing`) and DS-060 defines bounded sweeps. None of it is reachable from the lantern. There is no function whose job is "decide how to ride this".
+- **Weather along the route, display-only.** `src/lib/conditions/open-meteo-client.ts` fetches the approved hourly variables and `route-forecast-conditions-adapter.ts` maps them onto route-time checkpoints. The P14 conditions grammar (`docs/04-execution/reports/p14-conditions-display-grammar-decision.md`) already fixes the paint and the rider-relative wind rule. The `WeatherOverlay` ride component exists. None of these are the weather *view* the owner describes; the Weather screen today opens nothing.
+- **A saved route is geometry.** `saved-route-axis.ts` persists the ordered route axis behind a UUID. Nothing persists the rider's chosen direction, start point, pace, or stops. Reloading a saved route reloads "the non-directional, non-optimized general route artifact".
+
+### The owner's direction, 2026-10-22
+
+> "You move left and right, and that puts you into modes, and then up and down is kind of like views and functions inside of those modes."
+
+> "When you pull up Analyze, the first thing it has always is safety. That's the main menu. … But then if I pull up and I go to weather, … that menu should change, and it should be about weather."
+
+> "Between Analyze and Ride, there needs to be a plan mode. And that's where you're actually deciding how you, in advance, want to go about the ride."
+
+> "Their version of the route, after they lock in the plan, save the plan, is the one that they can load from their saved routes file … we wouldn't want to have to resave the entire artifact. We would just want to save direction, starting point, maybe speed, … the stops that they assign, and any sort of derivations from the main route."
+
+## Decision
+
+### 1. The lantern is a grid: modes across, views up and down, and the cell decides what is shown
+
+A **mode** is what the rider is doing with the route. A **view** is what the rider is looking at. The surface the lantern opens is the **cell** at their intersection, and both the menu and the content of that surface come from the cell, never from the mode alone.
+
+```text
+                  Safety     Weather    Hazards    Stops      Controls*  Cues       Ride computer  Field note
+  Route           —          Ro·weather Ro·hazards Ro·stops   Ro·controls —          —              Ro·note
+  Analyze         A·safety   A·weather  A·hazards  A·stops    A·controls  —          —              A·note
+  Plan            P·safety   P·weather  P·hazards  P·stops    P·controls  —          —              P·note
+  Ride            R·safety   R·weather  R·hazards  R·stops    R·controls  R·cues     R·computer     R·note
+
+  * Controls cells exist only for riders whose profile includes randonneuring (§6).
+```
+
+Route and Ride share one treatment: the view is a **map overlay**, painted along the whole route the way road colours are painted today. Weather, traffic and speeds first; elevation later. Owner, 2026-10-22: *"you can swipe up and down and actually see the overlays of things like weather and traffic and speeds."* 
+
+- **Safety is present in every route mode but is not a preselected home.** The 2026-10-22 owner revision below amended the original home-cell proposal: entering a mode lands on that mode's own unselected rest surface, and Safety is a selectable view whose content remains governed by ADR-068.
+- **The view carries across modes.** Moving left or right keeps the current view where the target mode has that cell. A rider looking at weather in Analyze who moves to Plan is looking at weather in Plan. Moving to a mode that lacks the cell lands on that mode's unselected rest surface and reports the fallback; it does not silently select Safety.
+- **A cell declares its own treatment.** Analyze cells fill the screen. Route and Ride cells are overlays on the map: paint along the route plus the typography of `ride-overlays/`, with its rule of "no cards, no drawers, no modals" (ADR-029). Plan cells are a bottom surface with the map still visible, because the rider is reading the route while choosing. The content for a view is the same subject everywhere; what changes is how much of the screen it may take and whether it can ask for a decision.
+- **Weather is anchored by mode.** Owner, 2026-10-22: *"the default for analyze on weather location is the start of the route. Whenever you get into planning, then that changes. The ride, the route view, are all kind of throughout."* So: Analyze anchors on the route's actual start. Plan anchors on the scenario, and moves as the rider changes start time, direction or the window being searched (a day, the next week). Route and Ride paint the forecast along the whole route on its route-time checkpoints, never pinned to one point.
+- **Views are a registry, not constants.** `LANTERN_LEVELS` becomes the view registry that ADR-027 asked for: a list of view ids, each with the modes it is available in, an availability predicate (today's `isAvailable(ctx)`), and the treatment per mode. Thresholds stay computed from the filtered list, as `buildDownStack` already does. The up stack and the down stack become one list. `ride_computer` and `cues` are available only in Ride; `field_note` has Route, Analyze, Plan and Ride cells in the upward stack.
+
+What this replaces: `selectLanternScreen` mapping a screen to a bottom controls tab regardless of function, and the Analyze surface ignoring the screen. The bottom controls drawer's hazards and stops tabs remain the *settings* owners for those views (what to show on the map); they are not the cells.
+
+### 2. Plan is a mode, between Analyze and Ride
+
+The order becomes `account`, `route`, `analyze`, `plan`, `ride`, `inspect`, `dev`, `test`. Cues leaves the horizontal order and becomes a Ride view (§7). Plan is where the rider decides, in advance, how to ride a route they have already analyzed. It is the room ADR-055's scenario engine was built for.
+
+Plan's cells, by view:
+
+- **Safety.** Planned Ride Risk for the current plan, labelled scenario-based and receipt-backed exactly as ADR-055 requires, with Baseline Route Risk Per Mile still visible beside it. Start point, direction, start time, pace. The "optimal" controls live here: optimal start time, optimal direction, optimal start point, each a bounded sweep (DS-060) ranked by an objective adapter (DS-059).
+- **Weather.** The forecast along the route for *this* plan's start time, direction and pace, on the route-time checkpoints the forecast adapter already produces. This is the cell the owner's "standard optimal" dials belong to.
+- **Hazards.** Every hazard the route passes, in plan order, with the mile and the clock time the plan reaches it. A route with few hazards says so.
+- **Stops.** Planned stops: which POIs or controls the rider assigns, at what mile, with what dwell. Exec-058's manual planned stops and its push-transition rule (a stop over three hours defaults to a push transition) apply unchanged.
+- **Controls.** For routes that have them, each control with its distance, the plan's arrival clock time, and the window.
+
+### 3. The standard objective, and the dials
+
+The default conditions objective is the owner's: **no rain, no snow, wind at the rider's back, and temperature as close to 70°F as the day allows.** In DS-059 terms it is one `conditions`-family objective profile with four soft preferences, each weighted, and the rider may:
+
+- turn a preference up or down,
+- or remove it as a non-variable ("I don't care about wind"),
+
+and the ranked plan changes. The tailwind preference is a rider-relative coefficient over the route, so a loop can be ranked by direction, not only by hour. Wind is always rider-relative and never raw, per the P14 grammar. Safety stays a separate objective family and a hard floor: a conditions sweep never ranks a plan above one that ADR-055's gates have not cleared.
+
+Everything the sweep answers is a modeled result under stated assumptions and receipts, never advice. DS-059 says this already; it is repeated here because the Plan surface is the first place a rider will read it.
+
+### 4. The saved plan is a delta over the route artifact, never a second route
+
+A plan is saved as a **ride plan record** that points at the route and carries only what the rider decided:
+
+```text
+RidePlanRecord
+  routeRef          saved-route UUID + routeAxisDigest (the artifact it is a plan for)
+  direction         forward | reverse
+  startOffsetDistM  where on the axis the ride starts (loops), 0 by default
+  plannedStartTime  ISO + clock context
+  pace              a PaceProfile (ADR-055), speed is part of the plan
+  stops[]           assigned stops: axis distance, POI/control ref if any, dwell, scope
+  objective         the conditions objective and the rider's dial settings
+  derivations[]     anything that departs from the artifact: a detour (its own axis
+                    span and the span it replaces), a road fact the rider recorded
+  impact            computed, not stored as truth: distance, elevation, Planned Ride
+                    Risk and Baseline Risk Per Mile, each as artifact → plan
+```
+
+The route artifact is not rewritten. A saved plan appears in the rider's saved routes beside the route it belongs to, and loading it loads the route and applies the plan. A derivation that changes geometry (a detour) is held as a span over the axis with its own analysis, so the plan can be reconstructed from the artifact plus the record, and the impact line can say what the departure cost or saved. DS-068 carries the schema. Reversing a route or starting it elsewhere is a `ScenarioRouteTransform` (ADR-055), which already exists for exactly this.
+
+### 5. What does not change
+
+- The truth lane, scoring, evidence pipeline and `RouteIndexedTruthCache` are untouched. A view reads; it never recomputes. This is the `modes.ts` rule (mode is a pure interpretation layer) extended to the grid.
+- Ride profiles (Road, Rando, Ultra, Gravel, Touring/Bikepacking per ADR-068) are orthogonal. A profile may set which views a mode offers by default, as ADR-027 intended; it does not add cells.
+- Forecast data stays display-only and never a Safety Score input (P13/P14 boundary).
+- ADR-068 §4 still holds: Plan decides how to ride a route Lanterne was handed. It does not draw routes or navigate.
+
+## Consequences
+
+- `src/lib/lantern-functions.ts` gains `plan`. `src/lib/lantern-interaction.ts` and `src/lib/lantern-screen-stack.ts` merge into one view registry keyed by mode. `selectLanternScreen` in `Index.tsx` is replaced by a cell resolver that takes `(mode, view)` and returns the surface to mount. The Analyze, Plan and Ride surfaces take the view as a prop.
+- The **Weather view gets content for the first time**: in Analyze, the forecast report at the route's start; in Plan, the forecast for the scenario as the rider moves it; in Route and Ride, paint along the whole route with the existing typography overlay.
+- **Cues** leaves `LANTERN_FUNCTION_ORDER` and the right drawer; its surface becomes the Ride·cues cell. The cue-sheet owner gains optional columns fed by the view registry.
+- **Account preferences** gain a views-and-functions section seeded from the rider's profile. `randonneurEnabled` in `useRideModeStore` is retired into it.
+- **All planning is paid.** Owner, 2026-10-22: *"All planning should be paid."* Every Plan cell, the dials, the sweeps and saved plans sit on the paid side of ADR-068 §6. During early access, planning is included for free; that is a launch-period allowance, not a tier line. Analyze on a pre-computed route stays free. This is product intent, not a public claim.
+- **Naming collision resolved.** The existing `controls` view is labelled "layers" and opens map layer settings; it is renamed `map_layers` so `controls` means brevet controls (owner confirmed 2026-10-22).
+- Implementation is phased, one cell at a time, each with a builder report and an independent review per AGENTS.md. Suggested order: the registry and cell resolver with Analyze·safety unchanged; Analyze·weather; the Plan mode shell with Plan·safety on a sealed single scenario; the plan record; Plan·weather with the standard objective; Plan·stops; sweeps.
+
+## Alternatives considered
+
+- **Keep two axes and make the Analyze strip longer.** Rejected: it keeps the view meaningless and pushes every subject through one strip.
+- **Make Plan a tab inside Analyze.** Rejected: planning changes the inputs (time, direction, pace) and Analyze must keep showing the stable artifact so riders can compare routes. ADR-055 draws the same line between Baseline Route Risk and Planned Ride Risk.
+- **Save the plan by re-saving the route.** Rejected by the owner: it duplicates the artifact, breaks the route's identity, and loses the ability to say what the plan changed.
+
+### 6. Controls follow the rider's profile, and the profile decides which views and functions exist
+
+Controls (the brevet kind) appear only for a rider whose profile includes randonneuring, as set at registration and changeable afterwards (ADR-068 §2). Owner, 2026-10-22: *"we should only be showing controls if somebody has self-identified as a randonneur."*
+
+This generalises: **account preferences carry which rider-type views and functions a rider wants to see.** The profile sets the default; the rider can turn individual views and functions on or off. The registry (DS-068 §2) reads that preference when it filters a mode's stack, so an everyday Road rider never meets a brevet control and a randonneur never has to hunt for one.
+
+The existing `randonneurEnabled` switch in `src/hooks/useRideModeStore.ts` is what this replaces. Owner: *"it's super janky. It was built for the old system. It hasn't been ported over and cleaned up for the new UI."* It is ported into the preference, not kept beside it.
+
+### 7. Cues is a Ride view, and the cue sheet shows what the map shows
+
+Cues stops being a horizontal function. In Ride it is a view in the bottom stack: tap it and it shows the cue the rider is on; expand it and it is the full cue sheet. Owner: *"it really is a ride mode thing."*
+
+The cue sheet is also where everything a view can paint on the map becomes a column the rider can turn on: stops, hazards, weather, and later sun and moon conditions. Owner: *"anything that would be visible theoretically on the map in terms of swiping up and down … should be visible in, and customizable in, the cue sheet."* One registry feeds both: a view's per-checkpoint rows are what the map paints and what the cue sheet lists.
+
+### 8. Several plans on one route: ask, never choose
+
+When a rider loads a route that has more than one saved plan, a menu asks which plan to apply. Nothing is selected on their behalf. Owner: *"We don't just automatically tell them which one's going to get selected."*
+
+## Owner revision, 2026-10-22 (after phase 1b)
+
+*"I do think field notes should be visible in all modes. In fact I think all the current layers should; they should just show stuff for that mode. Change layers to settings, and drop the speed icon, because that really should be in a new vertical category called safety, which then has buttons … that show all road speeds as overlay, traffic as overlay, risk/mi as overlay."*
+
+This amends §1. Route, Analyze, Plan and Ride carry the same views: safety, hazards, stops, weather, settings and Field Notes in the upward stack, with cues and ride computer added below in Ride. **Safety is a view, not a pre-selected home**: it is a bottom strip of overlay switches for road speeds, traffic and risk/mi, and every mode rests on its own surface until a view is chosen. "Layers" is renamed **Settings** and loses its Speed switch to Safety. See the [phase 1c report](../04-execution/reports/modes-views-phase1c-safety-settings-20261022.md).
+
+## Owner revision, 2026-10-24 — universal voice below rest
+
+A fresh downward pull that begins at lantern rest, with nothing to dismiss, is the universal voice entry point. It does not select Field Notes and does not create a Field Note. The bounded clip first becomes a private `VoiceCommandV1` envelope. Only validated intent and the destination adapter may turn it into a Field Note, a rider correction, a supported question, or no product record.
+
+Universal voice is a rest action, not a `LanternView` and not a cell in the mode/view grid. Pulling down while a surface is open keeps dismiss or step-to-rest behavior. Only a new gesture beginning at rest may arm capture.
+
+The gesture supports two equally valid forms. Crossing the deliberate threshold starts recording. Release before the initial remotely configurable 350 ms crossover latches recording; holding beyond it enters momentary mode and release submits. A latched recording stops on the active control or a second quick pull-and-release. Both forms share the owner-approved two-minute cap, a tone at 1:45, a large white-on-grey countdown from 1:50, and stop-and-submit at 2:00.
+
+Field Notes remains a separate upward-stack view in Route, Analyze, Plan and Ride, with the mode-specific readings in DS-068 §2.7, and remains a separate cue-sheet toggle. **Add note** inside that view invokes the same recorder with Field Note intent preset; it does not redefine the global pull-down action or bypass transcript, intake, authorization, visibility, or privacy checks.
+
+This revision supersedes §1's original Ride-only Field Note entries and DS-068 wherever they say `field_note` has a cell only in Ride. It also supersedes DS-069 §7.1a only as to assigning pull-down directly to Field Note creation. It does not supersede ADR-040's evidence/truth boundary, ADR-068's product boundary, or ADR-070/DS-069's Field Note anchor, lifecycle, access, and route-projection rules.
+
+## Owner answers, 2026-10-22
+
+Recorded the same day the ADR was drafted, in reply to its four open questions.
+
+- **Weather anchor:** by mode. Analyze at the route start; Plan moves with the scenario; Route and Ride along the whole route. Decision §1.
+- **Cues:** a Ride view, with the cue sheet as the place to customise what the map paints. Decision §7.
+- **Several plans:** a menu; never automatic. Decision §8.
+- **Controls:** rider-profile dependent, through account preferences for views and functions; port and retire the old toggle. Decision §6.
+- **Tier:** all planning is paid, free during early access. Consequences.
+
+## Rider-facing wording, approved at the human gate
+
+Derek, 2026-10-22: *"I approve all."* This is the wording a rider reads; any change to it goes back through the gate (AGENTS.md).
+
+**The dials** (Plan · weather). Four rows, each a slider with an off switch. Slider ends read *Nice to have* and *Matters a lot*; no numbers are shown (the 0 to 2 weights stay underneath).
+
+| Dial | Label | Sub-label | Off state reads |
+|---|---|---|---|
+| `no_rain` | **Dry** | Avoid rain | Rain doesn't matter |
+| `no_snow` | **No snow or ice** | Avoid snow and freezing precip | Snow doesn't matter |
+| `tailwind` | **Wind at your back** | Favor tailwind over the ride | Wind doesn't matter |
+| `temperature_near_70f` | **Comfortable temperature** | Closest to 70°F, adjust the target | Temperature doesn't matter |
+
+**"Optimal" is not used in the interface.** It promises a verdict; DS-059 says these are ranked results under stated assumptions.
+
+- Section title **Best windows**, with the line: *Ranked for your dials from the forecast. Conditions change; check again before you roll.*
+- Buttons: **Best start time**, **Best direction**, **Best start point** (closed loops only).
+- Each result card: the plan's values first (start, direction, arrival), then one short reason in words (*dry, tailwind most of the way, 64 to 72°F*), then Planned Ride Risk labelled *for this plan* beside *route baseline*. A plan ADR-055's gates have not cleared reads **Not ready** with its receipt line; it is never shown as a lower rank.
+
+**Preferences screen.** Under Account, a section titled **What you see**.
+
+- Lead line: *Lanterne shows the views and tools that fit how you ride. Turn any of them on or off.*
+- **Riding**: the profile chips (Road, Rando, Ultra, Gravel, Touring/Bikepacking), with the note *Changing this resets the switches below to that profile's defaults.*
+- **Views**: Safety (always on, no switch), Weather, Traffic, Speeds, Hazards, Stops, Controls, Cues, Ride computer, Field note. Controls carries the note *Brevet checkpoints. On by default for Rando.*
+- **Tools**: Route, Analyze, Plan, Ride, Inspect. Plan carries a **Paid** tag with *Free during early access.*
+
+Two alternatives were offered and not taken, recorded so they are not re-derived: **Checkpoints** in place of Controls as the view label (removes the settings ambiguity, loses the brevet term), and **No rain** in place of Dry (Dry is calmer; the variable underneath is precipitation probability).
+
+## Still open
+
+- The mode/view questions recorded in the 2026-10-22 owner answers are settled. The later owner gate fixes the universal-voice cap at two minutes, with a tone at 1:45 and visual countdown from 1:50. Every implementation phase still requires its builder report, independent review, and final gate.
+- Whether the map-overlay views in Route mode are free or paid under ADR-068 §6. Weather and traffic on the free safety map read as free; along a rider's own imported route they are calculated on the fly.
+
+
+---
+
+## Source File: docs/03-adrs/adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md
+
+# ADR-070 — Ride Plans and Field Notes: Two Rider-Authored Layers Over the Route, Anchored Differently
+
+**Status:** Proposed, 2026-10-23. Drafted at Derek's request ("we do need to design the architecture of this next phase: especially the planning data and field notes"). The historical owner questions at the foot are answered and recorded; acceptance still requires the Derek/ChatGPT final gate (AGENTS.md).
+
+**Companion DS:** [DS-069 Field Notes](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md), [DS-070 Ride Plan Persistence](../02-architecture/design/ds-070-ride_plan_persistence_and_application_spec.md)
+
+**Related:** ADR-004 (Field Notes Deferred), ADR-028 (Field Note Confirmation Model), ADR-040 (User Observations as Overlay Evidence), ADR-046 (Cyclist Mobility Substrate), ADR-055 (Ride Plan Scenario Engine), ADR-068 (Safety First), ADR-069 (Modes by Views), DS-068 (Mode/View Registry and Ride Plan Record)
+
+---
+
+## Context
+
+### Historical proposal-time baseline — 2026-10-23
+
+ADR-069 and DS-068 settled how the rider moves (modes across, views up and down) and how one view's rows read in each mode: Analyze from the route start, Plan from the chosen start and direction, Ride as map markers (DS-068 §2.7). At the time this ADR was proposed, two kinds of rider-authored data needed homes and did not yet have the implementations described below:
+
+- **Ride plans.** DS-068 §4 sketched the record (route ref, direction, start offset, time, pace, stops, derivations). There is no table, no load flow, and the scenario engine refuses the two things a plan most often changes: `scenario-route-transform.ts` rejects any direction but `forward` and any start offset but `0`.
+- **Field notes.** ADR-004 deferred them post-alpha with three principles (structured, optional mile marker, no threads). ADR-028 accepted report-plus-confirmation and pointed at "DS-016" for the schema. DS-016 never got written, and the number is now claimed three ways: the existing file is the Experience Policy layer, the design index reserves it for Predicted vs Observed Conditions, and ADR-004 and ADR-028 point to it for field notes. The substrate signal registry already carries a `field_note` family with point geometry, way attachments, media and visibility, but nothing writes to it and its access rules admit only admins and route owners.
+
+The owner's example fixes the field note requirement: *"a running list of all the people's field notes with mile markers tied to the start of the route"* in Analyze, *"the same field notes rearranged to the mile markers based on that starting point"* in Plan, and markers that open the note at the bottom in Ride.
+
+### Current repository baseline — 2026-10-24
+
+Repository evidence now includes the additive `20261024000100_field_notes.sql` migration with the Field Note ledger extension, reaction/report tables, create/update/delete/react/report functions, route/GeoJSON read functions, and private audio-bucket policies. The client also includes a Field Notes view, recorder, local queue/sync path, author management controls, and route-read surfaces; `field-note-transcribe` and its shared transcript checks provide the repository's server-side OpenAI transcription boundary.
+
+This is a source-code baseline, **not evidence that any migration, bucket, function, secret, or deployment is live in a particular Supabase project**. Universal voice-command authority, durable voice processing, later public-audio playback, moderation/clustering, and any widened read or write authority remain additive work. They must not be inferred from the existing Field Note surfaces or introduced by editing or replaying the landed migration.
+
+## Decision
+
+### 1. A plan belongs to a route; a field note belongs to the world
+
+The two layers look alike (rider-authored, sit over a route, carry a mile marker) and must be anchored differently.
+
+- **A ride plan is anchored to a route artifact.** It is meaningless without one, it is private to its rider, and every distance in it is measured along that artifact's axis (DS-068 §4.2).
+- **A field note is anchored to a place.** A dog at a farm gate is at that gate whichever route passes it, in either direction, from any start. The note stores a point (and, when it can be snapped, the road it is on). **Mile markers are never stored on a field note; they are computed at read time** by projecting the note onto whichever route is being looked at. That is what makes "all the people's field notes" appear on a route none of them rode, and what makes the Plan reordering free: project once onto the artifact, then `projectViewRows` re-measures for the plan.
+
+A note made while riding records the route and distance it was made on as **provenance**, never as its anchor.
+
+### 2. Field notes are overlay evidence in the substrate signal ledger
+
+A voice command is not a Field Note. Universal pull-down and the **voice recorder inside Add note** create or queue a private command envelope first; that recorder entry merely presets the Field Note destination. A voice-originated `substrate_signals` Field Note exists only after usable transcription, validated Field Note intent, intake, visibility, and home-privacy checks. Existing off-bike text/photo Field Note creation remains governed by its own validated create path and does not require a fake voice command. Once created, every note remains the place-anchored evidence object governed here. Universal voice changes input routing, not Field Note identity, anchor, lifecycle, truth status, or route projection.
+
+- **Storage:** each field note is one `substrate_signals` row of family `field_note` (ADR-046's ledger already models point geometry, way attachments, media, visibility and consumers), plus a new `field_note_reactions` table for confirmations. DS-069 carries the schema, kinds, lifecycle and access rules.
+- **Structured, not freeform** (ADR-004): a fixed kind list, an optional severity, an optional short line of text, an optional photo. No threads, no replies.
+- **Report plus confirmation** (ADR-028): the author's report is not a confirmation. Other riders add *still there* (+1) or *gone*. Status is derived from those reactions and from a per-kind freshness window, never voted into truth.
+- **Never truth** (ADR-040): field notes never enter canonical truth resolution, scoring, the score ledger or heatmap colour. A hazard-kind note appears in the Hazards view as *rider-reported*, visually distinct from detected hazards.
+- **Account required to write or react.** ADR-040 allowed guest observations; confirmations are only honest if one rider counts once, which needs an identity.
+- **Public by default, with explicit voice and privacy gates; author never shown.** A validated existing non-voice note may follow the governed public default and reads "a rider, 12 days ago"; the author can always see and delete their own. Every Phase 1A voice-canary result is forced author-only. New voice-originated text cannot become public until the separate Phase 1B intake, privacy, clustering, and public-text gate passes. The account home zone may also force any otherwise-public note author-only.
+
+### 3. Ride plans are their own tables, private, delta-only
+
+- **Storage:** `ride_plans`, `ride_plan_stops`, `ride_plan_derivations`, keyed to `route_history.id` and the route's `route_axis_digest`. Owner-only access. DS-070 carries the schema.
+- **Delta only** (DS-068 §4.2): the artifact is never rewritten; no forecast, score or analysis output is stored on a plan.
+- **A rider's own road fact on a plan is a private field note.** DS-068's `road_fact` derivation becomes a reference to a field note with `visibility: private`. One kind of rider observation, one table, and the rider can later make it public without retyping it.
+- **Stale is visible:** if the route's axis digest changes, the plan is shown as needing confirmation, never silently remapped.
+- **Several plans open a menu** (ADR-069 §8); none is applied without the rider's pick.
+
+### 4. Applying a plan needs the scenario transform to grow, and that is gated
+
+A plan can be saved, listed and loaded, and its rows re-measured for display (DS-068 §2.7), without the scenario engine. But Planned Ride Risk and planned weather for a reversed or re-started route need `ScenarioRouteTransform` to authorize `reverse` and non-zero start offsets. That transform feeds Planned Ride Risk, so extending it is a scoring-adjacent change under the human gate (AGENTS.md). Until it lands, a reversed or re-started plan shows its stops, notes and hazards re-measured, and shows Planned Ride Risk as **Not ready** with the receipt line (ADR-069's approved wording).
+
+### 5. Tiers
+
+Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
+
+## Consequences
+
+- DS-069 replaces DS-016 as the field note spec. ADR-004 and ADR-028's pointers and the design index are updated; DS-016 keeps its existing file and its conditions reservation is untouched.
+- At proposal time, the expected migrations covered `field_note_reactions`, rider read/write policies on `substrate_signals` for family `field_note`, a route projection function, `ride_plans`, and its two child tables. The Field Note portion has since landed in the repository as `20261024000100_field_notes.sql`; this ADR itself neither proves nor performs its application. Ride-plan persistence remains separate work.
+- Any later voice-command, moderation, public-audio, clustering, or authority change uses a new additive migration and preserves the existing migration as history.
+- The cue sheet's Field notes toggle (DS-068 §2.8), the Field Note view, capture/queue/sync, private/public route reads, reactions, and transcription now have repository surfaces. Their presence does not certify a live deployment or authorize later public/voice behavior.
+- The Plan list in DS-068 §2.7 becomes real once DS-070 phase 1 lands; its risk and weather numbers wait for the transform extension (§4).
+
+## Alternatives considered
+
+- **Anchor field notes to the route they were made on.** Rejected: a note would vanish from every other route through the same place, and reversing a route would need every note re-entered.
+- **A dedicated `field_notes` table outside the substrate ledger.** Viable and simpler to read; rejected because the ledger already has point geometry, way attachment, media, visibility and consumer routing, and a second home would split rider evidence (ADR-046).
+- **Store plans as a JSON blob on `route_history`.** Rejected: plans are per rider, a shared or library route has many riders, and stops need to be queryable.
+
+## Historical owner questions
+
+1. **Field note visibility default.** Proposal: public, author never shown, author can delete. The alternative is private by default with a per-note *share* step, which keeps the layer thin early.
+2. **Start-point privacy.** A public note near where a rider's rides usually start can reveal their home. Proposal: a public note within 300 m of the start of any of the author's saved routes is held private until the author confirms it.
+3. **Field notes free to read and write.** Proposal: yes, both.
+4. **Kinds list.** DS-069 §3 proposes twelve kinds. Add, cut or rename before they become rider-facing wording.
+
+## Owner answers, 2026-10-23, amended 2026-10-24
+
+1. **Visibility: governed public-by-default with staged voice carveouts.** Existing validated non-voice creation retains the public default, subject to effective privacy and moderation. Phase 1A voice output is always author-only; Phase 1B is the separate public-text gate. The author can make any note private, and the public read never exposes the author.
+2. **Privacy distance is a global account setting, not a field-note rule.** The rider gives their home address and chooses a distance from 300 m through 1,600 m; 300 m is the default and non-disableable minimum, and zero is invalid. It applies to everything Lanterne would otherwise show near home: public field notes, recorded rides, shared routes and plans. When no usable home point exists, otherwise-public-eligible content remains author-only. No per-note confirmation or client flag may bypass the zone or minimum. Asking for the address carries a **separate, optional** consent to occasional mailed goodies (for example reflectors from the Lanterne product line, ADR-068 §1); the privacy use never depends on that consent. Wording goes through the human gate.
+3. **Free or paid: resolved.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
+4. **Kinds: start open, police later.** *"We can always police it and shut it down if it gets out of hand … I'd like to start open."* The list gains a General kind, a general Hazard kind, Busy road and Dangerous intersection, and the 140-character text limit is lifted. DS-069 §3 is revised.
+5. **Voice is the primary way to make a note on the bike, but pull-down is universal input.** *"Typing is basically worthless on the bike."* Record-and-submit with transcription in the background is preferred over live dictation, so the rider never looks down to check the words. The 2026-10-24 owner amendment makes pull-down a command-first input that may become a Field Note, correction, supported question, or nothing. **Add note** presets Field Note intent. DS-069 §7 is revised. This does not change the note's place anchor, lifecycle, access, or ADR-040 boundary.
+6. **Phase 1A is author-only and additive.** It has no pre-action confirmation, uses an exact ten-second post-action undo, and keeps mute actor-scoped across reload, new rides, and logout/login until explicit unmute. Fixed confirmations and eligible live readback use Speechify, with device speech only as the availability fallback and with external provider evidence still required. The server dispatcher may enable available `pg_net` only through a new additive Phase 1A migration; the landed Field Notes migration is never edited or replayed, and production deployment remains separately gated.
+
+
+---
+
+## Source File: docs/03-adrs/adr-071-numerical-exact-node-seam-budget.md
+
+# ADR-071 — Numerical exact-node seam adjustments
+
+**Status:** Implemented in the Camden coverage investigation on 2026-12-20, pending independent review and release validation.
+
+## Context
+
+The ordered exact-node closure policy has a budget of one apex adjustment per certified complete path. It protects against accumulating real rounded turns when the route axis differs materially from source geometry. In the captured Camden GPX, independent source-node handoff certificates sometimes required two centimetre-scale axis corrections in the same path. The v19 policy counted them as two rounded turns and vetoed the entire parent interval.
+
+The captured route contains repeated road visits. A count exception based solely on correction distance could admit ambiguous occurrences, so a seam must retain every existing source identity, node, geometry, competitor, path consensus, and direction eligibility proof. ADR-067 continues to govern the sealed owner overlay and its remaining owner gaps.
+
+## Decision
+
+The default ordered exact-node closure policy becomes `prehydrated-p7-ordered-exact-node-owner.v25`. The existing budget of one rounded or otherwise non-numerical apex adjustment remains. A separate numerical seam budget applies only to fully certified handoffs that meet all of these conditions:
+
+- The existing canonicalization mode is `near_coincident_exact_node_at_most_1m`, with one independent raw projection occurrence and one certified candidate apex.
+- Each signed axis adjustment, absolute axis magnitude and association gap is at most 50 mm, measured in the existing canonical millimetre receipt coordinates.
+- Numerical seams have distinct exact source nodes across all handoffs in the complete path. Their raw projection distances, apex distances and route vertex indices increase in route order.
+- Each complete path has at most two numerical seams, with at most 100 mm total axis movement and at most 100 mm total association gap.
+
+The existing full handoff and adjustment receipts remain part of the closure proof. The additional `routeApexAdjustmentBudget` explicitly identifies the numerical entries by index and reports their count, two totals and the count of other adjustments. A path exceeding either budget still triggers the existing `route_apex_handoff_adjustment_bound` refusal. The scoped material experiment retains its historical v24 policy digest and legacy adjustment behavior. Persisted route artifacts continue to carry their original policy-set provenance.
+
+The live sealed exact-topology overlay independently projects raw shared source nodes inside their
+ordered sample gap. Its v14 policy retains the v13 source, family, competitor and direction laws,
+while treating two projections as one numerical route occurrence only when they lie on exactly two
+adjacent, non-reversing route segments sharing a real vertex, one tied projection is that vertex,
+the vertex is within 1 m of the exact source node, and the tied projection measures and any
+adjustment span no more than 50 mm. The two tied distances and chosen vertex are retained in the
+overlay receipt. A third tied segment, a distant repeated pass, a reversal leg, or an unresolved
+source handoff still fails closed. The v12 scoped experiment retains its prior projection behavior.
+
+The v15 overlay additionally accepts a numerically indistinguishable occurrence at the common
+vertex of two near-collinear route segments (turn at most 15 degrees). Both tied projections
+must bracket that vertex, with a combined route-measure span of at most 50 mm. The independently
+computed offset at the vertex must remain within the ordinary 30 m exact-node projection limit
+and within 50 mm of the best projection offset. This covers tied projections that are both on
+their segment interiors, including centimetre-scale differences at a genuine route vertex
+that is offset from the source road centreline. The overlay records the `collinear_equivalent_vertex`
+law, both tied projection measures, the chosen vertex and the measured source offset. All exact
+source identity, admissibility, blocker, competitor and directional gates remain in force. No
+new authorization is provided for repeated route occurrences or physical reversals.
+
+## Evidence and limits
+
+A read-only replay of the captured Camden GPX and exact source material isolated five earlier budget refusals. The first two independently certified corrections in each affected parent were:
+
+| Parent distance (m) | Exact source node seams | Signed adjustments (m) | Association gaps (m) |
+| --- | --- | ---: | ---: |
+| 3320–4650 | 13069893001, 13069879300 | −0.039, −0.031 | 0.050, 0.048 |
+| 13140–13950 | 6166767312, 6631783066 | +0.040, −0.012 | 0.040, 0.012 |
+| 26040–27360 | 13069879300, 13069893001 | +0.031, +0.039 | 0.048, 0.050 |
+| 29180–30500 | 13069893001, 13069879300 | −0.039, −0.031 | 0.050, 0.048 |
+| 53150–53220 | 13069879299, 13069893001 | −2.372, +0.039 | rounded turn, numerical seam |
+
+After the numerical seam repair, three large parents produced ordinary complete-path closure receipts, each with 70 mm numerical axis movement and 98 mm association gap. The 13140–13950 m parent retained its refusal after a third numerical seam appeared in a complete path. The 53150–53220 m parent advanced to `gap_boundary_carrier_not_unique` and retained its unresolved status. The captured owner coverage rose from 36,270.198 m before this policy change to 40,418.263 m out of 56,538.771 m. The combined coverage investigation also changed other owner and scoring paths, so changes in scored distance are attributable to the combined candidate.
+
+A subsequent read-only Camden replay isolated 81.558 m of newly resolved exact-topology
+seam coverage from the v15 near-collinear rule. The result uses the same route axis and source
+material. Recovered ownership is still subject to the independent scoring evidence requirements.
+
+The replay used the same captured material responses with no missing responses. Full-route certification remained blocked because unresolved owner intervals remained. Partial owner and risk-paint provenance retained their existing display-only boundaries. No access-direction rule, real rounded-turn limit or source geometry was changed.
+
+The v27 ordered closure raises the distinct numerical seam count to three per certified complete path while retaining the same 50 mm individual bound, both 100 mm cumulative bounds, all distinct-node and monotonic occurrence constraints, and the one nonnumerical adjustment limit. The third seam is another representation correction under the same cumulative physical budget. The historical v25 and scoped v19/v24 policy identities remain unchanged. The exact Camden counterfactual for the parent at 13,140–13,950 m used three distinct numerical seams totaling 67 mm of axis movement and 67 mm of association gaps, with no rounded adjustment. It recovered 780.000 m of independently owned route and 759.222 m of score on the captured source material. The physically shadowed 820 m parent at 42,580–43,400 m advanced to the existing all-complete-path certification guard (only nine of fifteen paths completed certification) and remained unresolved. A fourth numerical seam, three seams above the cumulative cap, repeated route/source occurrences, and multiple genuine rounded adjustments remain refusals.
+
+## Production integration
+
+The continuing production branch independently introduced the direct-terminal handoff proof at whole-route overlay v13, with scoped overlay v14. The preview separately introduced the physical-direction and numerical seam policies through whole-route v16. Their combined whole-route policy is v17, which binds both original policy digests. A strict unique sample projection and a separately verified direct-terminal handoff can still certify a displaced sample seam under the production law. An adjacent numerical vertex tie remains a distinct proof and cannot extend the direct-terminal search. The directed physical-road and all-material vetoes stay in force. The production scoped v14 policy and v24 closure digest are preserved, and the scoped handoff binds the original production v13 digest.
+
+
+---
+
+## Source File: docs/03-adrs/adr-072-exact-owner-bicycle-access-advisories.md
+
+# ADR-072 — Exact-owner bicycle access and local repair
+
+**Status:** Static access implementation and the bounded physical-direction follow-up under review in the Camden route-coverage investigation, 2026-12-20.
+
+## Static access
+
+ADR-053 requires route geometry to remain the literal travelled road, including a physically known road that a rider cannot legally use. An access restriction must therefore be evaluated after road identity, from that exact source object and occurrence. A nearby forbidden way cannot become a warning or invalidate an independently identified road.
+
+The `p7-exact-owner-static-bicycle-access.v1` policy consumes P7's already validated material and either its complete exact-owner partitions or authenticated resolved partial-owner atoms. Each receipt binds the route axis and generation, material and object digests, owner evidence, canonical millimetre interval, specific access tags and reason. It does not modify owner selection or authorize a source candidate.
+
+- Ordinary missing or uncertain bicycle-access evidence leaves existing risk selection available. Specific affirmative bicycle access takes precedence over generic access restrictions. Conditional or directional overrides are unresolved by this static rule.
+- Explicit `bicycle=no` or an unconditional generic `vehicle=no` / `access=no` applicable to bicycles excludes the interval from cycling risk. Explicit `bicycle=dismount` likewise excludes cycling risk and identifies a walking requirement.
+- Permission or purpose restrictions such as `access=private` receive a distinct advisory. They do not independently exclude road-exposure scoring and do not trigger automatic rerouting.
+
+The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings.
+
+The same immutable access receipt is admitted for current-generation warning and local repair. It is validated and frozen when the current compile commit is minted. A changed generation, geometry, receipt, source or owner binding rejects access notices and access-only partial paint. Restricted-permission advisories are distinguishable from no-cycling and dismount notices.
+
+## Camden evidence
+
+The captured material and current exact owner proof yielded 14 static receipts on six source ways. Cycling prohibition covered 39.999 m, dismount required 153.126 m, and restricted permission 109.941 m. The 193.125 m of explicit no-riding was retained as grey. The restricted-permission interval was eligible for the same physical risk score it otherwise had. These values describe the captured OSM tags and exact matched route intervals.
+
+A complete-owner mixed-access regression uses a roughly 400 m route with 300 m of ordinary roadway and 100 m explicitly prohibited. The physical owners remain complete. Tests verify that risk calculation and live map paint retain the allowed portion, the prohibited portion is grey, overall canonical score is blocked, and stale geometry, forged receipt identity and compiler paint that colors forbidden distance are rejected. Missing access and affirmative specific bicycle access remain scored. Restricted permission remains independently scorable.
+
+## Direction-specific advisory and repair
+
+The v25 ordered closure still excludes direction-forbidden complete paths, including certified flanks. A full-parent `no_direction_eligible_ordered_path` refusal does not establish that each metre of its interval is illegal. For Camden, 44 such parents total 10,338.032 m. Some refusals arise exclusively from a direction-forbidden flank even where the interior is on a different road.
+
+A scratch-only physical proof experiment retained the original refusal for every normal consumer and separately considered all material directions as physical competitors in the existing full geometry/competitor/handoff/partition proof. Of the 44 parents, 12 reached full physical partition proof over 1,670 m. Within those, approximately 1,110 m of exact parent-interior partitions shared the authenticated direction-forbidden source traversal, with a further 4.676 m in a certified flank. Thirty-two parents remained refused under existing geometric or work laws (14 unprojectable handoffs, 12 nonunique boundary carriers, 4 boundary collapses, 1 sustained material competitor and 1 apex-adjustment cap). This is diagnostic evidence for an isolated future advisory capability. It does not make those shadow certificates legal owner or scoring authority.
+
+The implemented `p7-physical-direction-proof.v1` authority is kept separate from ordinary legal-direction closure. When a parent has zero legal direction candidates, the v26 ordered closure retains its original refusal and tries a physical-only proof over all already enumerated material candidates. All complete paths must certify the same ordered source sequence and handoffs under the existing geometry, competitor, node and work laws. Physical attempts have their own cumulative route budget under the existing work ceilings, at most 64 attempts per route. Their additional counters cannot consume the ordinary owner solver's later budget.
+
+The proof carries directional source-node sequences, authenticated source object and geometry digests, v6 direction evaluations, and the intersection of raw and positional source partitions clipped to the refused parent. Additional unadjudicated direction-specific access or mode exception tags are retained in the receipt and prevent both a definite wrong-way advisory and the new retained-direction child exception for that occurrence. The historical v6 evaluator remains unchanged. New source-tag semantics, such as bicycle-only one-way values, need a separately validated policy before admission. The physical occurrence also preserves its base bicycle, vehicle and access tags, relevant qualified exceptions and the existing static-access classification. A wrong-way receipt may permit geometric screening of an opposite-direction alternative only if that authenticated evidence contains no definite or purpose-limited restriction, unadjudicated direction exception, or explicit unknown mode-access value. This flag is reconstructed during current-generation admission. It does not certify a turn or legal route.
+
+For retained-direction children the sealed overlay admits only a complete scoped atom independently corroborated by a singleton sealed run with the same source and direction and direct high/medium family membership. Source and receipt digests remain independent. The parent veto continues over all other scopes, including prohibited occurrences, unresolved seams, competing material, and the 32 physical-proof failures. Child corrections carry the original diagnostic, physical parent proof and occurrence receipt identities. Historical scoped-policy digests remain bound to their original laws.
+
+The captured production replay returned 12 physically certified parents and 49 conservatively clipped occurrences. It independently admitted 388.853 m of retained-direction child ownership. Thirty exact wrong-way receipt intervals totaled 1,110.000 m, all covered by still-unresolved parent-veto atoms. All 30 were admitted in the actual current-generation compile commit and their intersection with colored compiler paint was zero. The receipt block is source/material/axis-bound, digest-checked and validated against the authenticated partial owner projection at commit admission. Cloned diagnostic lookalikes cannot supply child authority, and a changed generation, geometry or receipt cannot trigger a rider notice or repair proposal. A separate legal alternative remains a proposal and does not overwrite the original or claim legal certification.
+
+For an actual confirmed no-riding occurrence, a reasonable local bicycle-routed alternative can be proposed with exact ordered departure and rejoin occurrences, preserving the published or imported original. The existing bicycle detour resolver and local fragment analysis are the normal integration path. The dedicated GraphHopper Draw connector has its own route and access bounds and cannot be treated as a general legal detour service. A failed, unavailable or unreasonable alternative leaves the exact warning and unavailable risk where applicable.
+
+## Physical proof boundary representation follow-up
+
+The v27 ordered closure corrects two representation errors in the physical-only branch. The ordinary owner and historical scoped closure rules remain unchanged. If a singleton carrier and an equivalent exact-node envelope select the identical directed source-piece key, they agree on boundary identity. Every path's raw carrier certification remains in the physical path receipt and every clipped positive source piece, direction and projected source endpoint must still agree. A different selected source piece remains a refusal.
+
+An exact projected source-node seam at the canonical parent boundary leaves a zero-length outside flank in the half-open parent interval. With the existing sampling authority and all-complete-path consensus, the physical closure can receipt this as a zero-movement flank trim and omit the flank from the positive partition. The original ownership partition never changes. Raw and positional partitions both retain their monotonicity, count and clipping checks. Interior zero-length seams remain refusals.
+
+The captured v26 replay reproduced all 32 previous physical refusals. The two corrections independently certified six additional parents totalling 1,144.196 m. Of those, 220.005 m gained existing independently corroborated legal child scoring and the exact admitted wrong-way notices increased from 30 to 48. Total scored distance increased from 39,670.754 m to 39,890.759 m on the same 56,538.771 m route, with all 269 captured source replies and live application admission. Different directed carrier identities, distinct fully rounded apex turns, and genuine material competitors remain unresolved.
+
+The v27 physical branch also corrects a cropped-anchor representation. A corridor-clamped anchor can place a sampled route boundary on the endpoint of a later or earlier source segment belonging to the same directed way. The full candidate has a unique actual interior source projection within 50 mm, all other carriers are clamped outer endpoints on its simple source way and direction, and no other heading-compatible material segment lies within the tight boundary tolerance. All complete paths must independently pass the existing geometry and handoff laws. Every clipped candidate must be an exact contiguous subchain of one fully certified containing itinerary, with identical retained source endpoints. Any omitted prefix or suffix is restricted to the simple matching boundary way and direction. Every original path, its raw boundary certifications and clipped traversal bind the containment-set digest on the private physical path receipt. Full original material competition still executes on the contained itinerary. All additional projected comparisons and path/certificate work use the existing ceilings. No ordinary owner or legal direction rule gains this authority.
+
+The local public-road geometry regression contains two captured OSM source ways and nine route points. Its 21 complete path realizations disagree on where to clamp the beginning of the same directed way. The new physical proof succeeds and preserves the original refusal, while a shifted trace without the tight interior match or a distinct material competitor remains unresolved.
+
+The physical branch's same-way boundary continuation envelope now includes clipped right-anchor completion associations from the original complete-path enumerator in addition to regular graph transitions. Both sets retain the same exact directed segment key, node incidence, ordinal, occurrence-band and single-continuation checks. The captured Ben Franklin Bridge Walkway (South) case had consecutive segments 8:f and 9:f via OSM node 462752880, with a 14.7 mm interior projection on segment 8 and a clipped terminal association on segment 9. The latter had been absent from the regular graph. Correcting this representation certified the 1,190 m physical parent, recovered 985.137 m of independently scored route, and identified one precise 12.360 m wrong-way occurrence. Full competing material coverage and original owner refusal remain intact.
+
+A separate physical-only numerical junction law permits an existing exact source-node seam at a multi-arm junction when both selected target ways and every other incident physical source way have simple geometry, the single raw occurrence, route vertex offset, axis adjustment and association gap all satisfy the 50 mm numerical bound, and every additional incident directed source segment is incompatible with the applicable incoming or outgoing half-open route heading. The law examines both directions on all material, including context-only and direction-prohibited objects, and records all rejected directed segments, their side and heading delta in the apex receipt. Any additional compatible direction, repeated/looping source geometry, tied projection or full material competitor retains the refusal. All complete paths and existing cumulative numerical budgets still apply. The ordinary and historical scoped near-coincident laws retain their original two-way incidence requirement. The stricter source geometry and both-direction proof are exercised by a perpendicular third-arm test and inbound/outbound compatible branch refusals.
+
+## Geometry-first roadway conflicts with selected sidewalks
+
+The legal topology graph omits opposite-direction edges on mapped one-way roads. An imported course can therefore acquire a high-confidence nearby sidewalk even though its actual GPX follows the roadway centerline in the prohibited direction. This violates ADR-053's literal geometry requirement. The v16 sealed overlay uses a separate `p7-geometry-first-roadway-occurrence-proof.v1` on selected ordinary sidewalks only. It does not change legal topology or invent a sealed-run or family owner.
+
+The independent physical proof evaluates positive route cells at most two metres long, split at every original route vertex. Every cell projects monotonically onto one raw directed source segment, within 0.75 m and 12 degrees of the roadway's heading. Consecutive cells must follow the same ordered raw segment or an adjacent segment of the same exact source way at its shared node. At least 20 m of sustained correspondence is required. Repeated raw nodes, duplicate or self-intersecting geometry, incompatible grade/bridge/tunnel/level context, an insufficiently displaced sidewalk, or an alternative aligned physical carrier within the conservative competition margin refuse the proof. The sidewalk must be at least three metres farther throughout the cell than the roadway. Every direction of all material, including context-only and prohibited source ways, remains a geometric competitor; ordinary sideways infrastructure deliberately excludes known bicycle-designated or cycleway facilities. Work counters bound source indexing, simplicity checks, projected comparisons, cells and proof count.
+
+Only after the physical correspondence is established is the authenticated direction evaluated. A proven wrong-way occurrence without unadjudicated source exceptions supersedes the mistaken sidewalk with an explicit `source_geometry_direction_conflict` gap, even when the prior owner attempt covered the entire route. Its separate proof binds raw roadway and sidewalk objects, the current source/material and route-axis generation, local contender-set digests, exact GPX cell coordinates, source ordinals, projected endpoints and directed source-node sequence. The current compiler recomputes the source authentication, geometry fit, cell boundaries and actual submitted route points at admission. This source proof enters the v2 direction-advisory block; historical ordered-path proof and v1 block identities are preserved. New proofs exclude already unresolved ranges, and an overlapping new advisory cannot erase an independently admitted older warning.
+
+The conflict remains grey in both live and historical display paths; neither short-gap presentation bridging nor scoring can treat it as an ordinary recoverable owner seam. When an entire previously assigned route is contradicted, an advisory-only all-unresolved projection may display the verified original geometry as neutral grey, with no canonical score or owner facts. Mixed routes keep their independently certified colored portions. The existing exact local bicycle-router repair can consume the newly admitted wrong-way interval without modifying imported or published geometry.
+
+The Camden capture verified five exact reverse-direction roadway occurrences totaling 414.060 m previously assigned to separate sidewalks. North Front Street and both Race Street locations matched the roadway within centimetres while their selected sidewalks lay roughly five to seven metres away. The 269 captured material responses replayed exactly, admitted the five new wrong-way receipts, withdrew the erroneous sidewalk ownership and preserved the prior score-bearing distance. The stronger competition margin retains a small unresolved intersection interval rather than claiming an unsupported occurrence there. End-to-end regressions cover complete previously assigned wrong-way geometry, mixed scored roadway and wrong-way geometry, current-generation/geometry admission, old/new overlap, genuine sidewalks, dedicated paths, adjacent or duplicate source backtracks, nearby distinct material, grade separation and insufficient support.
+
+## Identical physical apex geometry with different path-local material exemptions
+
+The v28 ordered closure retains every original complete-path certificate and every substantive exact handoff field. In a physical-only parent, two fully certified paths can share identical source-node, raw occurrence, route apex, adjustment and geometry evidence while reporting different candidate-set digests solely because their clipped outer source pieces differ. The original v27 comparison refused even when each complete path had independently found no sustained competing material.
+
+The new law accepts that representation disagreement only after reconstructing and checking each original path's eligible material count and digest, intersecting the original certified owner exemption sets, and independently running the existing full sustained route-apex competitor search on the resulting union of eligible material across both exact original audit ranges. Any genuine competitor or work limit retains the parent refusal. Every original path and handoff digest, original eligibility count/digest, non-unanimously exempted source segment, union candidate count/digest, original audited ranges and zero-qualifying-competitor result bind the new physical proof. Substantive handoff differences, unresolved source traversal or carrier identity, and the later full-parent material competition remain unchanged. Ordinary owner and historical scoped closure rules are unaffected.
+
+In the captured Camden bridge approach at 24,830–26,030 m, the only non-unanimously exempted source segment was the adjacent walkway source segment 712972684:9. Reintroducing it into the full union competition found no sustained alternative. The subsequent exact source-path and independently corroborated legal child proofs admitted 1,051.816 m of newly scored roadway, plus 12.359 m of authenticated wrong-way exposure that remained unavailable for score. The exact local public-road geometry regression retains two complete physical path realizations and rejects an independent sustained material competitor.
+
+## Independently recovering missing physical road identity
+
+The sealed owner result can refuse a route interval because its legal topology has no eligible
+complete path, a family owner omits an exact source occurrence, or no sealed owner reaches a
+gap. That refusal need not imply absent source geometry. The independent `p7-geometry-first-unresolved-owner.v1` proof uses the existing complete
+authenticated source material and the original route chords. It binds the original sealed
+overlay receipt and exact eligible unresolved atom inventory to the current route and source
+generation. It evaluates source identity before bicycle direction. Every cell is at most two
+metres long, split at original route vertices, and requires a unique close
+source fit, positive directed progress along the original source segment and an independent
+screen of the full local material, including prohibited and context-only geometry. Serial
+extensions must share exact source nodes. Distinct or stacked competing carriers, unresolved
+topology handoffs, declared material gaps, and explicit sustained competing-material vetoes
+remain unavailable. The proof is bounded and does not change the route geometry or its
+canonical owner readiness.
+
+The default sustained source correspondence requires at least 20 m. A shorter proof may
+cover an entire independently eligible original gap when the same screened, ordered source
+chain also traverses at least two metres of each immediately adjacent certified owner flank.
+The support is measured on the actual submitted route. Positive authority is clipped to the
+original gap. Partial short islands, terminus extensions and nonadjacent support cannot use
+this exception.
+
+When no single raw source segment fits an original route cell, an omitted source node may
+subdivide the unchanged chord at its actual local projection, within 0.75 m of that chord
+and at least 80 mm from the cell endpoints. Distinct almost-coincident projected source
+nodes refuse subdivision. The resulting cells must independently pass the same alignment,
+progress, full material competition and exact ordered source transition requirements. This
+recovers source segmentation absent from the GPX without inventing a new route vertex or
+shortening a corner.
+
+The partial display projection records the original eligible unresolved scopes, neighboring
+certified support when needed, source/material and generation binding, source geometry,
+cell correspondence, continuity and independently adjudicated access evidence. Recovered
+retained-direction source intervals can supply exact-owner road input evidence on the literal
+course. Confirmed wrong-way intervals produce separately bound access advisories and remain
+grey. The direction advisory uses the historical v6 evaluator only when its proven denial
+has no unadjudicated source qualifiers. Explicit current-traversal denials outside that
+evaluator, such as unsupported one-way aliases, a bicycle prohibition with an
+opposite-direction-only exception, or an applicable directional vehicle/access prohibition
+without bicycle override, remain unavailable under `source_geometry_direction_unadjudicated`
+pending independent adjudication. Unknown or conditional applicable bicycle permission
+alone does not block source-supported risk. A source-proven static prohibition is independently assessed using the existing exact-owner
+access rule. Missing permission by itself does not establish a prohibition. Previously
+admitted wrong-way notices and protected source seams remain intact. The current route
+compiler verifies the proof against its actual canonical route axis before admitting the
+display. This partial authority cannot convert the original incomplete sealed owner result
+into a canonical publishable route score.
+
+### Conservatively estimated exposure on a genuine mapped sidewalk
+
+An exact sidewalk owner can remain a sidewalk while its surrounding motor traffic contributes a
+conservative estimate of continuous-road risk. This estimate requires the actual route to remain
+within two metres of the exact source sidewalk and a uniquely parallel, same-grade motor road
+within 15 metres for at least 30 metres. The complete retained material is screened in cells at
+most three metres long, including otherwise ineligible competing carriageways. A competing
+carriageway within three metres of the best candidate, a source-proven bike prohibition or
+required dismount, a dedicated path designation, a source grade mismatch, or an unresolved
+owner keeps this exposure unavailable. Neither the physical owner nor the submitted geometry
+changes.
+
+The adjacent roadway supplies its independently selected source-bound speed and traffic inputs.
+Exact mapped speed must belong to the donor way. An explicit selected class baseline is permitted
+as an estimate of the donor's class, and measured AADT/lane candidates require exact certified
+geometry association to the donor throughout the scored interval. A separate immutable receipt
+records the actual donor way, source and owner receipts, route interval and selected source
+values. The regular Rigid formula consumes these inputs with no shoulder or facility protection
+credit. It cannot mix a direct one-family input with an adjacent donor, and the ordinary road
+risk and path/MUP branches stay unchanged. The estimate is displayed separately with its donor
+name and source provenance. It conveys no new access permission or assertion of posted speed on
+the sidewalk. The receipt's runtime authority is process-local; transport verifies the contents
+and their independent route/owner/source binding rather than recreating selection authority.
+
+On the captured Camden replay, this policy established 683.329 metres of separate adjacent
+exposure in 17 scored intervals. All traffic inputs were explicitly selected road-class
+baselines, with 15 mapped speed rows on the exact road and two selected speed-class baselines.
+
+The same independent geometry and donor-input proof may also support a `highway=footway`
+with no `footway` subtype and no affirmative or qualified bicycle-access tag. Its receipt records
+`roadside_footway` instead of `mapped_sidewalk`. A name or reference alone does not prove a separate facility. A crossing, designated bicycle
+facility, isolated path, or generic path with explicit bicycle permission does not enter this conservative
+roadside class. Permission-limited or unknown access may be estimated, with any separately established restriction retained. Positive owner and donor source rows are both checked against the authenticated
+material; a source-proven prohibition or required dismount still blocks riding risk.
+
+The successor `p7-sidewalk-adjacent-road-exposure.v2` additionally recognizes a
+serial split in the same independently screened motor roadway. A distinct raw
+donor way must share exactly one unique terminal node, with unchanged named/ref
+corridor, highway class, grade and one-way identity, and opposing outward terminal
+rays at least 160 degrees apart. The route occurrence must pass within three
+metres longitudinally of the shared node on both terminal source pieces. At a
+cell, another road is exempt from the competing-carriageway check only when its
+nearest projection clamps to that exact shared terminal and it has no interior
+midpoint projection. The exempted road must be an actual adjacent member of the
+complete supported chain. Other material keeps the original competition margins.
+
+The original 30 m sustained continuous support requirement applies to the whole
+serial chain, and the usual local distance, bearing, owner and physical exposure
+limits apply to every cell. Each underlying raw donor retains its own interval,
+authenticated source body, speed and traffic selection; no dynamic measurement
+is transferred to a neighbor. The bounded serial support receipt carries each
+source interval and exact terminal witness, source binding and total support.
+Existing v1 contexts and their receipt identities remain intact, and only new
+donor intervals disjoint from those contexts may add exposure authority. On the
+captured Camden course, this geometry proof identified 82.156 additional metres
+of independently supported adjacent exposure along two repeated Market Street
+sidewalk traversals. Scoring still requires the independent donor inputs.
+
+The separate `p7-geometry-first-unresolved-owner-literal-reversal.v1` proof handles a
+literal reversal on one authenticated raw source segment. It is attempted only after the
+ordinary unresolved-owner proof, on an otherwise eligible original gap of at most 50 m
+with at least two metres of immediately adjacent certified support on each side from the
+same exact source way. The entire gap and both flanks independently pass the unchanged
+0.75 m offset, positive ordered progress, source authenticity and full local material
+competition laws, with cells at most one metre long. A reversal must occur at an original
+route vertex inside the gap, with at least 170 degrees of route heading change and the
+same projected source position in the opposite traversal. The preceding and following
+runs retain separate directions and therefore separate access evaluations. A nearby
+parallel carrier, unproven handoff, source material gap or partial flank cannot establish
+this proof. Its distinct policy and receipt preserve historical proof identities; the
+compiler rechecks the literal vertex and source correspondence on the current route axis.
+
+The captured Camden original course turns back on source cycleway 772512473 at two
+interior route vertices. The proof established an additional 59.589 m of literal source
+ownership, carrying the existing explicit `bicycle=dismount` restriction. It added four
+access receipts and no score-bearing metres. This is a rider access correction rather
+than an assumption that the cycleway can legally be ridden.
+
+### Independently verified standalone physical paths
+
+A raw, authenticated `highway=path` or outdoor generic `highway=footway` with no affirmative or
+unadjudicated motor access can separately establish the absence of ordinary continuous motor
+exposure on its exact owner interval. This requires sustained agreement between the submitted
+course and the original source geometry, within two metres and with matching local headings.
+The acquired motor-road material, including unnamed roads, service roads and tracks, is screened
+against the entire continuous tested course. A path requires a verified 15-metre clearance for at
+least 30 metres. A generic footway requires a verified 20-metre clearance for at least 50 metres.
+The screen uses cells at most three metres long and subtracts the source offset and the maximum
+unsampled distance before certifying clearance. Different layers require explicit distinct layer
+or corroborated bridge/tunnel evidence, and different indoor levels require explicit levels.
+An exact shared source node takes priority over contradictory layer hints in its vicinity;
+co-located parallel traces with grade tags alone cannot prove a separate corridor.
+
+A mapped sidewalk, crossing, dedicated sidepath, covered/indoor generic footway, definite bicycle
+prohibition, dismount requirement or unresolved access-direction/condition cannot enter this
+class. At-grade junction approaches and transitions within the clearance bound remain outside the
+standalone proof. No bike permission is inferred from the absence of motor traffic. Exact owner,
+source material, source body, route identity, measured source support and the complete screened
+local motor material are bound in a versioned receipt.
+
+Only an existing unknown path-domain fact with the same independently certified singleton owner
+may be upgraded to the physical path domain by this new authority. Facility selection validates the
+same proof before emitting its existing path/MUP continuous-road treatment, and the surface and
+Rigid scorer validate its receipt again. Missing posted speed and traffic remain non-score-bearing
+for this interval, with zero ordinary continuous-road contribution. Existing explicit path-domain
+and motor-road evidence remain intact; separate crossing/event selection is unchanged and cannot
+use the newly upgraded unknown path-domain fact to change crossing movement or control treatment.
+The analysis retains the separate standalone receipt and explains both the physical exposure
+basis and that cycling permission has not been established. Geometry-only paths count toward
+physical road-risk coverage; their cycling infrastructure status remains unknown.
+Known crosswalks retain their separate classification and require separately selected crossing
+inputs. This standalone proof does not fill missing crosswalk events.
+
+### Mapped bicycle-permitted paths with independently verified physical separation
+
+An exact source `highway=path` or outdoor `highway=footway` with affirmative mapped bicycle
+access (`yes`, `designated` or `official`) may have a separately proved path exposure where
+its original route lies away from ordinary motor roads. The dedicated
+`p7-bicycle-permitted-path-exposure.v1` receipt retains the actual affirmative source tag and
+`mapped_allowed` permission provenance. It does not establish legal permissions beyond the
+mapped source or override separately adjudicated route access restrictions.
+
+This rule requires continuous verified motor-road clearance of at least seven metres for at
+least 30 metres of the same exact owner. This guarantees approximately 23 feet of clearance
+for the approximately 25-foot separated bicycle path class. Both source alignment and the
+full motor-road material screen retain the ordinary standalone-path safeguards, including
+up to two metres of source offset, interpolation and numerical deductions, source grade and
+shared-node restrictions, explicit or qualified motor-access evidence, and all crossing and
+sidewalk exclusions. Only numerically undecided close-threshold cells are subdivided to at
+most 0.25 m. Clearly too-close cells remain excluded. The extra bounded geometry check
+applies to source-indeterminate or permission-only paths that lack a stronger independently
+established physical path proof. Earlier unknown-permission 15/20 m clearance thresholds and
+historical receipts remain valid independently of this new policy. The current opt-in evaluates
+those thresholds with the same expanded known motor-mode evidence as the new proof, including
+ATV and snowmobile access and qualified motor modes. The historical opt-out producer retains
+its original source policy.
+
+A single authenticated named bicycle trail may corroborate the same path where the source
+ways share an exact unique terminal node in the same grade context, with opposing terminal
+rays of at least 160 degrees. The named trail reference and actual source geometry witness
+remain optional. It cannot replace motor-road clearance, exact route ownership, or the
+sustained support requirement. A source-proven mapped bicycle path still retains separate
+crossing events, and its physical exposure claim cannot supply missing crossing evidence.
+
+The Camden source-path replay identified 93.738 m of additional continuous physical path
+coverage across two traversals of way 477198292. The exact affirmative `bicycle=yes` way
+connects to Boxers' Trail at raw shared node 4705872825. Its departure/approach portions
+without a sustained conservative clearance proof remain unresolved. The strong existing
+standalone proof contexts were retained.
+
+### Explicit mapped crosswalk conflict events
+
+The mapped crosswalk selector independently binds the exact owner, authenticated raw source
+path and shared node, and a single through motor road (one raw way or two authenticated
+collinear same-family terminal arms). A route that traverses both sides of the through road
+uses DS-015's existing signed path-crossing treatment. An exact mapped path-to-road join or
+exit with independently owned, aligned motor-road continuation uses the existing join/exit
+movement and unknown-control treatment. Coincident or competing motor arms, unknown geometry,
+qualified access and contradictory source topology cannot establish continuous path exposure.
+Mapped crossings and source-proven joins/exits retain separate event and selected-input receipts.
+The selector does not infer a governing signal solely from the adjacent motor road.
+
+The independent donor selector uses the crossed road's own authenticated geometry and the existing
+DS-029 speed and traffic selection ladders. Short complete raw donor ways may use the scoped
+static exact-source projection policy; measured traffic keeps the prior geometry-binding
+requirements. A split road's two arms must agree in selected exposure. Each raw source and its
+selected receipts remain bound; no nearest-road donor, lane summation across longitudinal splits,
+or route-geometry change is authorized. A selected default lane count is an explicit width proxy.
+
+When an exact mapped crosswalk's previously unknown continuous path domain is credited, every
+conflict linked by the mapped crosswalk exposure receipt must be selected and counted by the same
+Rigid calculation and partial assessment. The original named serialized receipt field is retained
+for compatibility; its discriminated schema distinguishes standalone geometry proof, mapped
+crosswalk proof, and explicit mapped cycling permission. A mapped crosswalk does not establish
+cycling permission. Existing independent path-domain evidence stays intact and unresolved
+crossing events stay explicit.
+
+
+---
+
+## Source File: docs/03-adrs/adr-073-exact-owner-static-source-donors.md
+
+# ADR-073 — Exact-owner static source donors
+
+**Status:** Implemented in the Camden class investigation on 2026-12-20, pending independent review and release validation.
+
+An authenticated P7 owner interval can be longer than its redundant source-geometry projection, especially when a short way or a route reversal falls between projection samples. The exact source object may nevertheless carry invariant road class, general posted speed, or physical path-domain tags. Discarding those already-available tags leaves avoidable gaps in scoring.
+
+The additive `p7-exact-owner-static-source.v1` binding admits only an uncovered subinterval of an independently certified high-confidence singleton owner way, from the exact validated material object. Its source revision, material and object digests, geometry digest, owner authority and origin receipts, interval bounds, and normalized source semantics are all recorded. The binding is minted in the current runtime and checked against the same ownership snapshot before selection. The existing geometric projection receipt remains separate and retains its actual outcome.
+
+This is limited to the invariant `road_context`, unqualified explicit posted `maxspeed`, and `path_domain` semantics. Missing units, direction/conditional/lane-specific speed terms and conflicting immutable source values are not eligible for the static repair. Measured traffic, side-specific facility/shoulder evidence and dynamic observations are not extended. Existing calibrated class-based estimates may then use admitted road context as usual. No owner gap is filled and no ownership confidence is raised by a static source fact.
+
+An exactly owned pedestrian concourse with explicit motor exclusion, `indoor=yes`, and `tunnel=yes` or `location=underground` can prove a physically separated motor-free domain even when bicycle permission is unrecorded. The distinct `enclosed_corridor_motor_vehicles_prohibited` classification is recorded by source normalization v4 and is admitted only by exact-owner path-domain and facility selection v3 (runtime route surface truth v6). Runtime raw-envelope normalization v2 carries the additional enclosure tags; previous raw-envelope and selection policy digests keep their existing rules. Independent bicycle-access advisories still apply; generic corridors, anonymous footways and unproven street-side sidewalk separation remain unresolved. Crossing risk remains a separate input.
+
+## Literal roadway identity at a parallel sidewalk
+
+A legal graph can select a connected sidewalk even when an imported track precisely follows a different road. The geometry-first physical occurrence evidence governed by ADR-072 compares the original ordered route geometry against the complete validated local material, including direction-prohibited competitors. It can support a local legal-road correction only when the existing sidewalk has been displaced by a uniquely superior source-bound roadway occurrence, the road direction and access have no known or unadjudicated prohibition, and both independent source-node flanks match the original route's local vertices and geometry. Explicit bicycle-facility or qualified-access semantics on the selected sidewalk cannot be silently discarded.
+
+The correction has its own `p7-geometry-first-legal-owner-repair.v1` receipt, carrying the authenticated occurrence proof, original displaced owner atoms, exact shared source nodes and flank source objects, route and material binding, and corrected interior bounds. It is admitted only inside the original sidewalk scope. Existing exact source donor and partial scoring rules then apply on that independently certified interior. Worker and main-thread commit validation bind the correction to the original axis and its raw source geometry. The remaining boundary is explicitly unresolved and is never filled by visual seam interpolation. A previously complete owner solve must withhold whole-route canonical readiness if this correction leaves any independent boundary uncertainty. No old sealed family or handoff receipt is impersonated by the new owner.
 
