@@ -54980,6 +54980,36 @@ for every donor row. The builder now validates its full content once before issu
 object-identity capability. Serialized content validation remains intact and clones cannot acquire
 that capability. This changes validation cost, not the projection, ownership law or digest.
 
+### Amendment: source-acquisition sampling of sparse recorded tracks
+
+The original Camden GPX has 3,015 vertices, including a 507 m recorded straight segment
+near Philadelphia. Its original point-index request was bisected to that one segment and
+refused for the material object bound. Replaying the same physical line with intermediate
+vertices succeeded. Material delivery bounds are useful safeguards and remain unchanged.
+
+For whole-route material acquisition, query geometry is derived deterministically from the
+original ordered coordinates, inserting points only along their existing segments to target
+50 m spacing and retaining every original vertex. When the total point bound would be
+exceeded, the finest uniform spacing permitted by the bound is used. The source service still
+seals each query against its actual sampled geometry and current route identity. Canonical
+admission independently checks that the queried course is either the original exact geometry
+or its exact deterministic subdivision. Material-window refusal intervals are projected onto
+the original linear reference by occurrence order and fractional source segment position, so
+an unavailable sampled leaf cannot mask a different original route index. Historical exact
+geometry receipts remain valid.
+
+Route geometry, GPX elevation and source identifiers, controls, saved route identity, and the
+canonical score's route axis are independent of acquisition sampling. The sampling step
+does not reroute a rider or infer a road identity, direction, bicycle permission, traffic value,
+or crossing event. Existing bounded material refusal and immutable source protections apply.
+
+The separately versioned local-footprint acquisition still verifies every source receipt
+against its sampled request. For local proof admission, its occurrence indices and proof
+intervals are rederived and mapped through the corresponding source and original segment
+chainages. The raw coverage set and digest remain intact; the certified same-course
+projection is bound to sampled-only scoped owner evidence. This also applies to the
+on-demand saved-route compiler's local material profile.
+
 
 ---
 
@@ -55782,6 +55812,17 @@ The whole-route sealed overlay v18 retains an already certified direct ordered o
 A separate `p7-geometry-first-unresolved-owner-dual-flank.v1` display-only proof can recover a complete original unresolved scope of at most 50 m between immediate independently certified 2 m flanks. Each unmodified GPX chord is subdivided into cells of at most 750 mm, with only the existing raw source-node splits permitted. All nearby aligned material (including direction-forbidden and non-target competitors) can survive as physical candidate states. Entry and exit orientation follows the GPX chord heading, independently of riding legality. Intermediate source node connections within a 6 m seam disk are undirected and conservatively include even zero-length raw connections. Opposite access tags confer no competitive preference. There must be exactly one surviving wider-material state at every cell reachable from both exact flanks. That state must independently satisfy the original source-fit, positive progress, authenticated simple geometry and exact ordered handoff requirements. A remaining competitor, unknown material, wrong flank, or work-bound refusal leaves the gap unresolved. A source-bound wrong-way or static access prohibition still prevents a cycling-risk score. The proof binds scope, flank receipts, original material binding, per-cell candidate counts and graph digest. Prior ordinary and literal-reversal policy identities and validators remain unchanged.
 
 Exact offline Camden replay through all 269 captured source responses retained 114.388 m of previously certified direct owner across two approaches to the same bridge. The complete local flank proof independently recovered 103.433 m of owner coverage across 11 scopes, including an additional mapped dismount restriction. Combined actual scored distance rose from 47,894.913 m to 48,102.167 m over 56,538.771 m; 6,614.590 m still lacks an admitted owner and 8,436.604 m remains unscored for all reasons. The route remains display-only partial, with all previous direction notices retained. The live-crosswalk runtime v11 identity makes stale saved results eligible for the existing demand-on-open refresh.
+
+
+### Uncontested children of a complete local flank chain (2026-12-21)
+
+The dual-flank consensus policy (`p7-geometry-first-unresolved-owner-dual-flank-consensus.v1`) retains the full preceding dual-flank material scan, physical candidate graph, 50 m scope, immediate certified 2 m support on both sides, original-route cells, source-fit limits and directed raw-node order. The entire original scope and both flanks must have one strict source fit at every cell and a continuous, fully authenticated, simple source path in route order. Wider material paths may nevertheless disagree locally. Only contiguous child intervals of at least 2 m with exactly one surviving wider-material state at every cell are admitted. The strictly fitted complete path is existence evidence stored separately from admitted owner runs; disputed sibling cells retain their previous unresolved state. The transport validator remeasures the complete strict path and every admitted child against original route/source geometry, rebuilds the child selection from the recorded viable state counts, and verifies the separate support path and overall receipt digests. Bicycle direction and access adjudication continue on admitted physical runs under the existing law. The prior dual-flank proof remains unchanged when every cell in the complete parent path is uniquely viable.
+
+The captured Camden replay (all 269 exact source responses) recovered 131.848 m of additional ownership, of which 121.917 m passed the existing scoring evidence gates. At unchanged source coverage, the new scored distance was 48,224.084 m of 56,538.771 m, and all 28 static and 124 direction notices remained. Wider competitors still prevent the disputed siblings from being scored.
+
+A separate sustained literal reversal proof (`p7-geometry-first-unresolved-owner-sustained-literal-reversal.v1`) resolves an ordinary at-grade source occurrence even without preassigned owner flanks when at least 20 m of contiguous strict material-screened geometry straddles exactly one original GPX reversal of at least 170 degrees, with at least 5 m on each leg. The raw source way is the same authenticated simple way throughout and the reversal occurs on the same directed source segment with mirrored projection parameters. The original unresolved scope is at most 50 m. Only ordinary surface road/path classes are eligible: covered, bridged, tunnel, indoor, corridor, nonzero or unknown layer/level and other structural hints refuse this independent reversal proof. Competing material is still examined across all grades. The proof grants physical identity and respective direction, subject to existing cycling access. It does not infer surface or underground routing from a two-dimensional overlap.
+
+In the same exact Camden replay, Spring Garden Street's 28.916 m literal return was verified as the same physical source. The allowed 18.404 m leg received a score and the 10.512 m forbidden direction remained grey with a new source-bound warning. Two underground concourse return candidates remained unresolved under the grade gate. Together the two new matching classes increased scored distance from 48,102.167 m to 48,242.488 m, with 125 exact directional notices and 28 static access notices.
 
 
 ---
@@ -56618,6 +56659,24 @@ for compatibility; its discriminated schema distinguishes standalone geometry pr
 crosswalk proof, and explicit mapped cycling permission. A mapped crosswalk does not establish
 cycling permission. Existing independent path-domain evidence stays intact and unresolved
 crossing events stay explicit.
+
+A mapped crossing shared node may fall exactly on an owner-interval boundary, or within
+0.10 m of that boundary because the measured occurrence and source ownership use different
+canonical rounding. The current boundary exposure receipt associates the original event with
+its actual containing half-open neighboring owner without relocating it. Both raw ways must
+share the unique source node at the same physical location, the route must be within 0.25 m
+of that node, and the neighboring independently certified source interval must be contiguous.
+An exact join or exit can use an internal node of a crosswalk way where the cyclist turns onto
+the motor road and leaves the remainder of that raw crossing unused. A serial crosswalk split
+requires a shared source endpoint and ordinary rooted crosswalk receipt on the adjoining way.
+The original ready event, selected movement, crossing cost and selection receipt remain intact.
+The exact neighboring road fact must independently contribute to the same score with the event;
+serial boundary receipts cannot mutually establish authority. Saved canonical and partial
+accounting revalidate the included neighbor and its carried source identity. The current policy
+also accepts a proven mapped-crosswalk receipt over medium-confidence bicycle permission alone
+because the independent crossing proof establishes physical exposure; historical policy behavior
+remains unchanged. Known cycling restrictions and missing independently selected owner identity
+remain unresolved. No route geometry or cycling legality is inferred or changed by this policy.
 
 
 ---
