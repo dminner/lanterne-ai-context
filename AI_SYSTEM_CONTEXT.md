@@ -56678,6 +56678,14 @@ because the independent crossing proof establishes physical exposure; historical
 remains unchanged. Known cycling restrictions and missing independently selected owner identity
 remain unresolved. No route geometry or cycling legality is inferred or changed by this policy.
 
+## Displaced restriction owners and deliberate walking (2026-12-21)
+
+A source-bound cycling restriction requires defensible physical ownership. A restricted way that stays materially displaced from a sustained, nearly exact competing alignment becomes an unresolved ownership conflict. This screen is negative evidence only. The existing independent owner proof must establish any replacement, including its local connectivity. An exact two-dimensional overlap between grades is still insufficient to identify the elevated or underground occurrence.
+
+Draw first requests a bicycle route. A provider route explicitly containing walking steps triggers a cycling alternative request. An out-and-back return prefers the bicycle graph through the original anchors, and a substantially longer return offers an explicit trace choice with an access warning. A rider may select a manual walking connection, with pedestrian access left subject to the actual location.
+
+Walking intent is retained in private route normalization metadata as an incoming-edge range. The confirmed overlap of that intent and mapped, excluded cycling restrictions contributes zero to cycling risk and is accounted separately from scored riding distance. Walking intent itself cannot establish access, grant roadway ownership, or change a shared route artifact or its score.
+
 
 ---
 
