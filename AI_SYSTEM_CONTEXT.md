@@ -55824,6 +55824,16 @@ A separate sustained literal reversal proof (`p7-geometry-first-unresolved-owner
 
 In the same exact Camden replay, Spring Garden Street's 28.916 m literal return was verified as the same physical source. The allowed 18.404 m leg received a score and the 10.512 m forbidden direction remained grey with a new source-bound warning. Two underground concourse return candidates remained unresolved under the grade gate. Together the two new matching classes increased scored distance from 48,102.167 m to 48,242.488 m, with 125 exact directional notices and 28 static access notices.
 
+### Literal surface and grade-aware context disambiguation (2026-12-22)
+
+The V15 independent short exact and bounded corridor proofs remain unchanged. Three later policies can fill eligible residual gaps using the same authenticated material and original route axis.
+
+- `p7-geometry-first-unresolved-owner-literal-surface.v1` requires a continuous ordinary surface source within 0.10 m, at least 8 m of support, and either at least 20 m of continuous support or a distinctive change of at least 8 degrees across supported 2 m route legs. Aligned ordinary surface competitors remain screened within 1.5 m, with all structural, indoor, and other uncertain competitors retaining the full 5 m short-exact screen. Keep 0.5 m unproved at either end of an independent scope.
+- `p7-geometry-first-unresolved-owner-context-corridor.v1` examines 12 m of original route geometry on each side of a gap of at most 150 m. The full continuous path must fit the context within 0.75 m and the interior within 5 m. Each side needs at least 4 m of contiguous uniquely viable owner/direction support. All aligned material, including forbidden and non-target ways, competes within 8 m. The minimum possible distance along candidate edge endpoints plus the direct distance between their raw nodes must be within a 3 m seam allowance plus twice their summed lateral offsets. The wider material graph keeps uncertain paths and considers physical direction independently of bicycle legality. Only contiguous uncontested children within the original gap are admitted.
+- `p7-geometry-first-unresolved-owner-literal-context.v1` tightens the complete context fit to 0.15 m. It retains the 8 m rival screen whenever a potential source or rival has uncertain or structurally separated grade. Where the literal candidate and rival are both ordinary surface ways, it uses the 1.5 m surface screen.
+
+For the two context proofs, a raw node identifier shared by an explicitly subterranean pedestrian corridor and a surface roadway is separated into its two strata when the authenticated material contains no incident way with uncertain grade or a potential transition. A same-node direct jump between those explicit strata cannot certify the strict path. Mapped steps, ramps, uncertain-grade ways, ordinary tunnel-road portals and other possible connectors remain available to the physical graph. This is evidence about source connections and geometry; it does not infer elevation from a 2D overlap. Unresolved competing or unsupported level transitions remain unresolved. Existing verified owner receipts and per-occurrence access/direction adjudication remain authoritative over their original intervals. The V16 route surface policy enables the established demand-on-open refresh.
+
 
 ---
 
@@ -56677,6 +56687,14 @@ also accepts a proven mapped-crosswalk receipt over medium-confidence bicycle pe
 because the independent crossing proof establishes physical exposure; historical policy behavior
 remains unchanged. Known cycling restrictions and missing independently selected owner identity
 remain unresolved. No route geometry or cycling legality is inferred or changed by this policy.
+
+## Displaced restriction owners and deliberate walking (2026-12-21)
+
+A source-bound cycling restriction requires defensible physical ownership. A restricted way that stays materially displaced from a sustained, nearly exact competing alignment becomes an unresolved ownership conflict. This screen is negative evidence only. The existing independent owner proof must establish any replacement, including its local connectivity. An exact two-dimensional overlap between grades is still insufficient to identify the elevated or underground occurrence.
+
+Draw first requests a bicycle route. A provider route explicitly containing walking steps triggers a cycling alternative request. An out-and-back return prefers the bicycle graph through the original anchors, and a substantially longer return offers an explicit trace choice with an access warning. A rider may select a manual walking connection, with pedestrian access left subject to the actual location.
+
+Walking intent is retained in private route normalization metadata as an incoming-edge range. The confirmed overlap of that intent and mapped, excluded cycling restrictions contributes zero to cycling risk and is accounted separately from scored riding distance. Walking intent itself cannot establish access, grant roadway ownership, or change a shared route artifact or its score.
 
 
 ---
