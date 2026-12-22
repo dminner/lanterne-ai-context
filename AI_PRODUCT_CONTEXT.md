@@ -550,6 +550,14 @@ A rider who stops for sleep, powers down their phone, or opens the app twelve ho
 
 Expedition state is durable. Live session state is transient. These are different things and must not be conflated.
 
+---
+
+## 9. Keep map context when opening information
+
+When a lower information window occupies up to half the map, keep the route in view above it. If it covers the visible route and an upward translation reveals more of that route, gently pan the map at the rider's current zoom. Coordinate the movement with a short entrance of the information window. Opening or expanding a window is the trigger. Closing it and subsequent panning or zooming belong to the rider. The positioning of active navigation, map edits, map search, and explicit camera requests remains authoritative.
+
+Expanded explanatory details should offer an explicit Listen action for riders who prefer to hear the information.
+
 
 ---
 
@@ -834,9 +842,196 @@ These constants came from the audited legacy implementation. They are retained h
 
 ---
 
+## Source File: docs/05-product/list-leader-interaction-contract.md
+
+# List-leader interaction contract
+
+Status: durable design spec. Introduced by issue #420 (Library).
+
+## What it is
+
+For a map-linked list, the row at the **top of the actually visible list** supplies passive scroll
+focus by default. It gets a shared visual treatment, and the map emphasizes that item's exact place.
+As the rider scrolls and a different row becomes the visible leader, the focus follows it.
+
+An explicit choice by tapping a row or a map item takes visual focus immediately, regardless of its
+rank in the list. Layout, resize, rerender, and observer callbacks may update the measured leader,
+but they must not steal focus from that explicit choice. A later genuine user scroll that changes
+the visible leader returns focus to scroll-following. Choosing the same item again is still a new
+explicit focus action, even when its ID did not change. A surface may instead let a second tap on the
+chosen row release it (the shared `clear`); then nothing is focused until the rider scrolls the list to
+a new leader or chooses again. The Field Notes Library does this, keeping its earlier behaviour.
+
+The shared *focus* is presentation state. It is not:
+
+- explicit row selection;
+- opening, expanding or navigating into a row;
+- loading a route, starting an analysis or changing what is "active";
+- choosing a truth, scoring or evidence result.
+
+Focus is distinct from item identity, result-window membership, camera framing, and open/detail state.
+Explicit selection may take focus, but it does not silently add map-preview membership, change camera
+ownership, open a row, load a route, or enter details. A focused item without exact displayed map
+geometry stays focused in the list and produces no map paint; the map must not fall back to a different
+row or fabricate an approximation. Opening a row never changes focus unless that interaction also
+explicitly selects it.
+
+## Rules every consumer must keep
+
+1. **Actually visible rows only.** The passive leader comes from measured, clipped row rectangles inside every
+   scrolling/clipping ancestor and below sticky occluders. Mounted overscan, spacers and off-screen
+   recycled nodes are never evidence. A row that still has any visible pixels at the top is still the
+   leader (partial clipping). If no row is visible, there is no leader.
+2. **Exact domain identity.** Each row carries the exact identity of its domain record
+   (`data-result-list-item-id`). The consumer resolves the leader to map geometry only through that
+   identity and the record's own persisted facts, such as route IDs or saved route-distance
+   bounds. It never matches by display text, such as a road or route name.
+3. **Bound to one source.** The leader belongs to one exact source generation, such as a collection,
+   filter and sort, or a saved calculation identity. When the source changes, the previous leader
+   and explicit focus are cleared before any new leader binds. The old focus is never carried over,
+   even when IDs coincide. An item removed from the active source also loses explicit focus.
+4. **Never stale.** The map paint is removed when the surface unmounts, the source changes, the
+   route is replaced, or the effective focused item has no exact mapped geometry. "No exact geometry" stays
+   explicit as no paint. It is never approximated.
+5. **Same focus identity.** Row emphasis and map emphasis resolve from the same effective focus ID.
+   Do not style one row while highlighting another route.
+6. **Input provenance.** Only an actual user scroll from this list or one of its clipping/scrolling
+   ancestors that changes the visible leader resumes scroll focus. The gesture must start after the
+   latest explicit focus action, and its measured scroll event must come from the same scroll chain.
+   A completed scroll measurement that leaves the leader unchanged consumes that gesture; later
+   resize, layout, rerender, mutation, and observer measurements cannot borrow it to clear focus.
+7. **Read-only.** Following the leader reads already-presented data. It must not mutate route truth,
+   scoring, evidence authority, caches, history or saved calculations.
+8. **Shared mechanics, domain-owned semantics.** All consumers use the shared visible-list
+   primitives. Each consumer keeps its own small adapter that maps its domain identity to its domain
+   geometry. Do not write a widget-specific scroll listener. Do not write a generic adapter that
+   erases domain identity, for example one that turns everything into "a lat/lng box" chosen by name.
+
+## Shared primitives
+
+| Primitive | File | Role |
+| --- | --- | --- |
+| `readVisibleResultItems` / `resultListViewport` | `src/hooks/useResultListScroll.ts` | Measures clipped row rectangles and returns the leading (and trailing) item ID. |
+| `useResultListScroll` | `src/hooks/useResultListScroll.ts` | Observes the list's clipping/scrolling ancestors, resize, visual-viewport and focus changes. Coalesces work to one frame and reports whether a changed leader followed a fresh gesture from that scroll chain or a layout measurement. An explicit-focus boundary prevents earlier gestures from being reused. The `generation` key restarts it for a new source. |
+| `resultListFocusReducer` / `resolveResultListFocus` | `src/hooks/useResultListFocus.ts` | Shared focus state machine: passive leader by default, explicit choice override, scroll hand-back, and source/item reset. Its monotonic selection revision fences stale scroll intent and same-ID reselects. |
+| `useResultListFocus(scopeKey, itemIds)` | `src/hooks/useResultListFocus.ts` | Packaged consumer wiring for the reducer (issue #464): dispatches the source and item resets, and returns `focusedItemId`, `leadingItemId`, `explicit`, `focusBoundary`, `onLeadingItemChange` and `select`. Hand `focusBoundary` and `onLeadingItemChange` to `useResultListScroll`. Consumers use this instead of re-wiring the reducer. Library (Vault), Field Notes and Analyze Receipts all use it. |
+| `useResultListPage` / `ResultListRowWindow` | `src/hooks/useResultListPage.ts` | Optional bounded row window for long lists (Library uses it). |
+| Shared row focus presentation | `src/index.css`, `src/components/RouteFunctionSurface.css` | Full-width rows add `.result-list-row` and toggle `.is-leading` on the effective focused row (Library's expanded rows carry both `.vault-map-route-row` and `.result-list-row`). Analyze Receipts road rows also carry `.result-list-row`. Compact rows (`.compact-vault-row`, used by compact Library and Field Notes) mark the effective focused row with `data-focused-result="true"`. |
+
+Row markup carries `data-result-list-item-id="<exact id>"`. `data-leading-result="true"` reports
+the passive measured leader only. `data-focused-result="true"` (or `.is-leading`) marks the effective
+focused row, which may differ from that measured leader after an explicit choice.
+
+## Adopters
+
+### Current
+
+- **Library** (issue #420). Rows are saved routes, identified by `routeId` within the collection,
+  filter and sort generation. The top visible route is the passive focus; an explicit row or map-item
+  selection takes visual focus regardless of rank. Focus does not change the result window or camera.
+  The controller (`src/hooks/useVaultBrowserPanelController.ts`) uses `useResultListFocus` with the
+  exact preview generation as scope and the exact visible route IDs as items. A map-item focus request
+  becomes `focus.select` only after its generation matches exactly and its route ID is visible; it never
+  opens or selects the route. Row leader reports reach `focus.onLeadingItemChange` with their cause.
+  The bounded result window, hydration and camera still follow the controller's separate
+  generation-stamped leading result, not the focus.
+- **Analyze Receipts** (issue #426, adopted on the #464 line). Rows are the saved road visits in the
+  calculation receipts (`src/components/analyze/tabs/CalculationReceipts.tsx`). Identity is the saved
+  visit ID (`visit:<saved visit index>`) within the saved calculation `sourceIdentity` (canonical: the
+  ActiveTruthView id; partial: the accounting digest). The source generation is that `sourceIdentity`
+  plus the list's current sort, filter and page: a re-sort, filter or page change drops the old focus
+  before a new row binds. Focus comes from `useResultListFocus`, and the leader from `useResultListScroll`.
+  The geometry is the visit's copied saved `startDistM`–`endDistM` interval along the loaded route
+  (`src/domain/analyze/receipts/receiptLeaderSpan.ts`), never the road name or mile text. It is painted
+  in the existing selected-section map pane, and the map pans to it without zooming in
+  (`src/hooks/useReceiptLeaderSpanPaint.ts`). A visit without a usable saved interval stays focused in the
+  list and paints nothing. Unmount, a source change, a route-axis change (id or revision), or no visible
+  row clears the paint. Product behaviour (specified by Derek): as the rider scrolls, the top actually visible receipt
+  stays live and highlighted, and the map pans its frame to that receipt's exact saved interval. This is
+  the receipts surface's camera policy; it is not an open question. Receipts have no explicit focus
+  surface, and none is to be invented: expanding a road row is "open", which neither takes nor moves
+  focus, and focus never opens a row. Only the bottom Analyze sheet is wired.
+- **Field Notes Library** (issue #464). Rows are the notes in the open collection (All, My notes,
+  Saved). Identity is the Library item key: `own:<note id>`, `import:<imported place key>`,
+  `compendium:<source key>` for a public route-library place in All notes, or `saved:<ref>` for a saved
+  reference that cannot be read here. A route-library place is drawn as its own browsing pin,
+  `lib:compendium:<source key>`, and is never a route pin, cue, audio or score input. Its source is the
+  same collection source; a new route-library search replaces its rows, so a focused place that is not
+  in the new results loses focus and does not regain it if it returns later. The source is the collection, the
+  contribution kind, every filter, and the loaded route's `routeAxisDigest`
+  (`src/lib/field-notes/field-note-library-focus.ts`). The geometry is the record's own stored point,
+  drawn as the record's own pin: `lib:<item key>` for an overlay point, or an on-route imported pin's
+  own key. A row without a stored point, a deleted own note, another account's note, or an unresolved
+  saved reference has no pin, so it can be focused in the list but produces no map emphasis. Focus
+  highlights the pin and never pans. An explicit row tap, pin tap, or "Show on map" may reveal the point
+  through the existing reveal path, which pans without zooming. A second tap on the chosen row releases
+  it: no row or pin is emphasised, and the map goes back to the view it had before the reveal unless the
+  rider moved it. Opening Details, Save, Attach, and
+  comments are independent of focus. The list keeps its own window-and-paging measure for map framing
+  and older-page reads (result-window membership), separate from focus.
+
+### Future (not implemented)
+
+These surfaces are named here so that, when they are built, they adopt this contract. As of issue #464,
+none has an eligible list. The exact missing product surface is recorded for each.
+
+- **Hazards.** The leader should resolve by the hazard's persisted identity and its saved location or
+  route interval, never by hazard label. *Missing surface (audited #464):* no list of hazard instances
+  exists. Hazards appear only as optional rows (`hazard:<id>`, at `distM`) inside the mixed cue-sheet
+  timeline (`src/components/CueSheet.tsx`). That timeline is a navigation list of cues, hazards, and Field
+  Note rows that GPS auto-scrolls. Its hazard rows have no map link today, only a card flip. The events
+  are derived from the current route presentation surface and are not persisted hazard records. A
+  hazard-instance list with a map emphasis would be a new rider-facing safety presentation, which needs
+  the human gate.
+- **Weather measurement points.** The leader should resolve by the measurement's persisted identity
+  and its saved sample position or time. It must not resolve by a displayed place name. *Missing
+  surface (audited #464):* no scrolling map-linked list of weather points exists.
+  - The Weather details' "Captured checkpoints" control (`WeatherVisualDetails.tsx`) is a choice group
+    of explicit buttons and is already map-linked through `selectCheckpoint`. It is not a scroll list.
+  - `RouteForecastConditionsSummary` lists checkpoint rows in the scenario panel, but has no map
+    emphasis.
+  - `RouteWeatherSummary`'s checkpoint list is not mounted by any host.
+
+  Adopting either would mean adding a new map paint for a forecast row.
+
+Each future consumer must preserve exact identity, keep the active state presentation-only, and
+use the shared focus state machine rather than reimplementing scroll, tap, and reset behavior. The
+domain adapter still owns how an exact item maps to route geometry or a measurement; the shared model
+does not decide hazard semantics, weather calculations, or Field Note meaning.
+
+## Known limits (Analyze Receipts)
+
+- Saved receipt metres and the map's haversine walk the same ordered route points but may use
+  slightly different earth models. A span whose end exceeds the displayed route length by more than
+  0.5% (+1 m) is treated as unmapped. Within that slack, the end is clamped to the route end.
+- The span paints only on its exact route axis. It carries the `routeAxisId` + `routeAxisRevision`
+  copied from the saved calculation: canonical receipts copy them from the same ActiveTruthView, and
+  partial v2 receipts from the accounting's `parent`. It paints only while both fields equal the map's
+  current axis. A receipt without that axis authority (legacy or unavailable) never paints. The span is
+  also shown only while its `sourceIdentity` is the calculation the sheet currently formats. Binding
+  generations follow the exact axis value plus the expected saved-calculation source, not the GPX
+  array, so a rehydrated route with the same axis and calculation keeps its leader. An axis or source
+  that changes and later returns does not revive an older binding.
+- Only the bottom Analyze surface is wired. The legacy side-drawer Receipts tab does not follow
+  scrolling.
+- Camera policy is per surface; the list rules above are shared. Receipts: passive focus pans the map
+  (without zooming in) to the focused receipt's exact interval, as Derek specified. Field Notes: passive
+  focus highlights the record's own pin and never pans; an explicit reveal pans through its existing
+  path. Library: focus changes neither the result window nor the camera.
+- Receipts have no explicit row or map selection, and this work adds none (expanding a row is not focus).
+  If one is ever added, it must use the shared `select` override rather than reusing the expand toggle.
+- Not yet verified in a protected full-app preview or a real browser.
+
+
+---
+
 ## Source File: docs/05-product/prod-001-positioning.md
 
 # Product Positioning
+
+> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+
+Lanterne is a bike safety brand. The app is one expression of it.
 
 Lanterne occupies a unique position within the cycling ecosystem.
 
@@ -854,7 +1049,7 @@ Instead, it sits **alongside them**.
 | RideWithGPS  | route planning and sharing             |
 | Garmin       | device ecosystem and ride recording    |
 | Komoot       | recreational route discovery           |
-| **Lanterne** | route intelligence and safety analysis |
+| **Lanterne** | route safety: the check between planning and riding |
 
 ------
 
@@ -885,13 +1080,19 @@ It reveals things that are otherwise invisible:
 • fatigue accumulation
 • descent risk
 
-These factors matter deeply for long-distance cyclists but are rarely modeled.
+These factors matter to anyone choosing a road, and they compound on long rides. They are rarely modeled.
+
+Lanterne is the **safety check between planning and riding**. Riders plan in the tools they already use, bring the route to Lanterne to see how risky it is and where, adjust, then navigate wherever they navigate.
 
 ------
 
 ## The Rider Lanterne Serves
 
-Lanterne is designed for riders who:
+Lanterne serves any cyclist choosing a road.
+
+The default rider is the everyday rider: commuting, riding errands, doing a weekly loop, and not necessarily knowing what a brevet is. Every new rider-facing feature is designed for this rider first.
+
+Long-distance riders are a served advanced audience, not the definition. Lanterne also serves riders who:
 
 • travel far from home
 • ride alone frequently
@@ -899,7 +1100,7 @@ Lanterne is designed for riders who:
 • explore unfamiliar terrain
 • plan multi-day routes
 
-For these riders, route choice is not trivial.
+For every one of these riders, route choice is not trivial.
 
 It can be the difference between a great ride and a dangerous one.
 
@@ -978,13 +1179,42 @@ Cyclists deserve to understand these differences before committing to hundreds o
 
 # Rider Archetypes
 
-Lanterne is optimized for a specific set of cyclists.
+> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+
+Lanterne serves any cyclist choosing a road. The everyday rider is the default; the other archetypes are advanced lenses on the same safety check.
 
 Understanding these riders helps guide product decisions.
 
 ------
 
-## 1. The Randonneur
+## 1. The Everyday Rider
+
+The default rider. Commutes, runs errands, does the same local loop, rides with family. Assumes no knowledge of brevets, controls or randonneuring vocabulary.
+
+Typical characteristics:
+
+• short and medium rides, often from home
+• routes repeated week after week
+• riding at whatever hour the day allows
+
+Needs from Lanterne:
+
+• which roads are fast and busy, and where
+• where bike infrastructure and shoulder actually are
+• the crossings that matter on a familiar route
+• how the same road changes by the hour
+
+Served by the default **Road** profile.
+
+------
+
+## Advanced lenses
+
+The archetypes below are served through the other ride profiles: Rando, Ultra, Gravel, and Touring/Bikepacking. A rider's profile comes from the type of riding they give at registration, and they can change it. Existing work for these profiles stays; new profile-specific build-out is paused (ADR-068).
+
+------
+
+## 2. The Randonneur
 
 The randonneur rides extremely long distances under time limits.
 
@@ -1003,7 +1233,7 @@ Needs from Lanterne:
 
 ------
 
-## 2. The Bikepacker
+## 3. The Bikepacker
 
 The bikepacker travels for days or weeks across varied terrain.
 
@@ -1021,7 +1251,7 @@ Needs from Lanterne:
 
 ------
 
-## 3. The Endurance Soloist
+## 4. The Endurance Soloist
 
 This rider pushes extreme personal challenges.
 
@@ -1039,7 +1269,7 @@ Needs from Lanterne:
 
 ------
 
-## 4. The Nocturne Rider
+## 5. The Nocturne Rider
 
 Many endurance cyclists ride heavily at night.
 
@@ -1059,14 +1289,13 @@ Needs from Lanterne:
 
 ## Who Lanterne Is Not Designed For
 
-Lanterne is not optimized for:
+Lanterne does not try to serve these needs:
 
-• casual fitness riders
-• short recreational loops
 • group ride coordination
 • social activity tracking
+• performance training
 
-Those riders are well served by existing apps.
+Existing apps serve those well. Lanterne sits beside them.
 
 ---
 
@@ -1156,6 +1385,12 @@ The interface should feel stable and trustworthy.
 
 Avoid novelty that distracts from riding.
 
+## Say It Directly
+
+Use plain language in all rider-facing writing, including narration. Say what happens, why it happens and what the rider can see or do. Spell out the connection between facts. A rider should understand it on the first read or listen.
+
+Lead each Field Note with the practical information and any limits on access or availability. In the Cyclist’s Almanac, keep the interesting history and explain how it connects to the place today. Include a cycling connection when it helps explain the story. An illustration should never be needed to understand the text.
+
 ------
 
 ## Visual Before Numeric
@@ -1189,6 +1424,7 @@ Information must be readable at a glance.
 The goal is not to overwhelm riders with data.
 
 The goal is to help them make **better route decisions**.
+
 
 ---
 
@@ -1691,7 +1927,13 @@ Decorative variation is avoided.
 
 # 2. Day / Night Mode Rule
 
-Lanterne uses a strict rule for theme inversion.
+## Backgrounds across Lanterne
+
+Use **warm paper** (`#faf6ec`) wherever a light background is needed across the app and website. This includes pages, panels, dialogs, cards and forms. Avoid pure white backgrounds. Use dark ink for text on paper. Preserve the established colors for risks, alerts and map data.
+
+In Dark mode, keep backgrounds black throughout loading, opening, switching and closing. A rider who has adjusted to the dark should never see a flash of a light page. Auto follows the app's effective appearance.
+
+The Field Note peek stays black with Lanterne's red edge in both modes. Tapping the title or swiping up reveals the practical details and any Almanac story on one continuous surface. Use paper in Light and black in Dark. The title bar stays black when expanded. Opening a note never changes the map's lighting.
 
 ## Neutral Interface Elements
 
