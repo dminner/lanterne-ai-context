@@ -1920,7 +1920,13 @@ Decorative variation is avoided.
 
 # 2. Day / Night Mode Rule
 
-Lanterne uses a strict rule for theme inversion.
+## Backgrounds across Lanterne
+
+Use **warm paper** (`#faf6ec`) wherever a light background is needed across the app and website. This includes pages, panels, dialogs, cards and forms. Avoid pure white backgrounds. Use dark ink for text on paper. Preserve the established colors for risks, alerts and map data.
+
+In Dark mode, keep backgrounds black throughout loading, opening, switching and closing. A rider who has adjusted to the dark should never see a flash of a light page. Auto follows the app's effective appearance.
+
+The Field Note peek stays black with Lanterne's red edge in both modes. Tapping the title or swiping up reveals the practical details and any Almanac story on one continuous surface. Use paper in Light and black in Dark. The title bar stays black when expanded. Opening a note never changes the map's lighting.
 
 ## Neutral Interface Elements
 
