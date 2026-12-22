@@ -1385,6 +1385,12 @@ The interface should feel stable and trustworthy.
 
 Avoid novelty that distracts from riding.
 
+## Say It Directly
+
+Use plain language in all rider-facing writing, including narration. Say what happens, why it happens and what the rider can see or do. Spell out the connection between facts. A rider should understand it on the first read or listen.
+
+Lead each Field Note with the practical information and any limits on access or availability. In the Cyclist’s Almanac, keep the interesting history and explain how it connects to the place today. Include a cycling connection when it helps explain the story. An illustration should never be needed to understand the text.
+
 ------
 
 ## Visual Before Numeric
@@ -1418,6 +1424,7 @@ Information must be readable at a glance.
 The goal is not to overwhelm riders with data.
 
 The goal is to help them make **better route decisions**.
+
 
 ---
 
@@ -1920,7 +1927,13 @@ Decorative variation is avoided.
 
 # 2. Day / Night Mode Rule
 
-Lanterne uses a strict rule for theme inversion.
+## Backgrounds across Lanterne
+
+Use **warm paper** (`#faf6ec`) wherever a light background is needed across the app and website. This includes pages, panels, dialogs, cards and forms. Avoid pure white backgrounds. Use dark ink for text on paper. Preserve the established colors for risks, alerts and map data.
+
+In Dark mode, keep backgrounds black throughout loading, opening, switching and closing. A rider who has adjusted to the dark should never see a flash of a light page. Auto follows the app's effective appearance.
+
+The Field Note peek stays black with Lanterne's red edge in both modes. Tapping the title or swiping up reveals the practical details and any Almanac story on one continuous surface. Use paper in Light and black in Dark. The title bar stays black when expanded. Opening a note never changes the map's lighting.
 
 ## Neutral Interface Elements
 
