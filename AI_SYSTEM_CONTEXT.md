@@ -27204,7 +27204,7 @@ In tiers 1 to 3 every motor road competes, including service roads, tracks and r
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v11`. They measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27470,6 +27470,17 @@ A total and a lane count form a traffic basis only when they describe the same t
 - The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
 - A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
 - Turn lanes, parking lanes and shoulders are not through lanes.
+
+**Known limit: a two-lane count on a road that has widened.** The line of a two-way, two-lane count can run onto a stretch the map shows as divided, with two or more lanes each way. The total is then divided by too few lanes, so the figure per lane is too high. This affects 80 m of the four long recorded Greenway sections. With current OpenStreetMap geometry, the matching step also accepts a two-lane count over 5.3 km of US 17. Its effect on scoring has not been confirmed.
+
+Refusing the count in that case was tested on 2026-12-23 and not adopted. A hand check of 1,236 m of refusals found 224 m where refusing was right. On the rest, the road splits briefly at a junction (408 m), runs on two separate streets (344 m) or opens into a passing zone (260 m). There the count is sound or cannot be shown to be wrong, and the replacement was a road-type estimate.
+
+Correcting the lane count instead would need all of the following. None of it is built.
+
+- Lane evidence for both sides of the road, not one side's tag.
+- Proof that the wider road is continuous, not a junction split, a passing zone or a pair of one-way streets.
+- Proof that the road was already that wide in the count's year, from the agency's own lane inventory or a dated map.
+- A receipt that shows the agency's lane count, the corrected one and the reason.
 
 ## 19. Functional System / Road Class Semantics
 
@@ -42759,21 +42770,20 @@ Rollback removes the selection step. Existing events, road risk and stored recei
 
 ## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
 
-**Status: approved, and live with the release of pull request #1105.** ADR-059's amendment of the same
-date records the approval.
+**Status: approved, not live yet.** ADR-059's amendment of the same date records the approval.
 
 ### 18.1 The problem
 
 A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
-complete total (DS-015 §5.2.2). Before this rule, what the rider then saw depended on something unrelated:
+complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
 
-| Route | Result before this rule |
+| Route | Result today |
 | --- | --- |
 | Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
 | All of the route is matched to a road | No score and no estimate |
 
-The better-matched route got the worse result, because the partial estimate was admitted only when
-road matching was incomplete. A blocked mapped crosswalk was enough to cause this. Crossings from
+The better-matched route gets the worse result, because the partial estimate is admitted only when
+road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
 motor movements (§17) would cause it more often.
 
 ### 18.2 The rule
@@ -57137,7 +57147,7 @@ route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
 ## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
 
-**Status: approved by Derek on 2026-12-23, and live with the release of pull request #1105.** The amendment of 2026-11-06 above requires a
+**Status: approved by Derek on 2026-12-23, not live yet.** The amendment of 2026-11-06 above requires a
 new human gate for changed accounting inputs, and this changes them. Derek's words, as the coordinator of
 this work passed them on:
 
