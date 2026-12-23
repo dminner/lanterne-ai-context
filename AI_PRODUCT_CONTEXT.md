@@ -5426,6 +5426,8 @@ A correction can change tomorrow’s advice without rewriting yesterday’s memo
 
 **Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. Payment terms, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
 
+For a new city or refresh, start with [SYS-011 · City research and publication](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md).
+
 ## Review a change
 
 Walk it once from a map pin and once from a byline. Check the failure path with no signal, no permission, stale evidence or a missing picture. Verify useful information stays legible with the story closed, and that opening a story never alters the route. Try a second author, a second branch of a shop and a second pass through a place. A new version should make it easier to help another rider without rewarding attention, speed or distance.
