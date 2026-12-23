@@ -42201,6 +42201,16 @@ Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a write
 - Make the cause or connection clear on one hearing. Name the thing and explain what happens. Let the reader decide how to feel. A well-placed fact can end a card. Cut the last sentence if it only supplies a lesson.
 - Let humor come from the situation. Keep people’s dignity intact. Never invent dialogue, motives, sights, sounds or a first-person experience. Distinguish the narrator’s comparison from a documented cause or a claim about what someone thought.
 
+### What a community can recognize together
+
+Sometimes two people each know half a story. A rider remembers finding cold water at a rest stop on a brutally hot day. A volunteer remembers hauling ice there before dawn. Imagine reading those accounts side by side. For the first time the rider can see what it took to get that water there. The volunteer gets to hear what that cold drink meant to someone.
+
+That is an example of what to look for, never an anecdote to publish. Ask what becomes visible only when the accounts meet. Follow a place through different years, or read a route designer’s explanation beside a rider’s experience. Look for the people whose work a visitor could easily miss.
+
+- Verify what the accounts actually share. A matching pin alone cannot establish the same event, an encounter or a person’s identity. If only the place is shared, say so. Leave conflicting memories distinct.
+- Use material cleared for the intended audience and purpose. Credit each teller separately and link back where permitted. Respect the boundaries on [sharing a story](ds-071-ride_journals_and_the_writing_community_spec.md). Never identify a private person from clues or infer permission to publish a location.
+- State the supported connection plainly. Let the people involved and the reader decide what it means. A card can stand on one good observation. Never require a second account, manufacture a revelation or promise the same help will be there tomorrow.
+
 ### Reviewing the writing
 
 Before a batch, read the public examples below and a few neighboring cards. Include every new or revised card, even one drafted before the current pass. These are two readings by the editor within the existing publication process.
