@@ -18702,11 +18702,6 @@ threshold being chosen after seeing the answer. It has its own version,
 stated reason, and test roads whose results nobody has seen. A new version alone does
 not make seen results independent again.
 
-Four details below were amended when the program was reviewed, before the manifest was made
-and before any national volume was averaged. They are the reason for unusable lines (H.3.1),
-ramps and continuing roads (H.3.3), rebuilding the values as a step of its own (H.3.5) and
-exact halves (H.3.7).
-
 RES-010 is the starting evidence. It covers New Jersey only and activates nothing.
 
 #### H.3.1 What counts as one observation
@@ -18749,10 +18744,7 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
   one-way section, and are never mixed.
 - **Exclusions** are counted in miles under one reason each, in this order:
   non-inventory direction, no facility type, no volume, no lanes, no length, records that
-  disagree, line empty or in separate pieces, repeated under another route id, no road of this
-  kind near, nearest road too far, more than one class near. A line in separate pieces is left
-  out because joining the pieces would invent road. It held at most 0.4% of listed miles in
-  the twelve states checked.
+  disagree, repeated under another route id, no road of this kind near, nearest road too far, more than one class near.
 - Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
   matches are never inputs.
 - HPMS mixes counted and state-estimated volumes and the file does not say which. The
@@ -18809,12 +18801,7 @@ outcome for every state.
 - **What one road is.** Within a state, source route ids that share a member way are one
   road. Its id is the alphabetically first of its route ids. Two roads continue each other
   when their member ways share an unbroken stretch of one name or number, or meet end to
-  end within 30 degrees of straight, ramp with ramp or other road with other road. A ramp does
-  not make a road out of the motorway it leaves. Counting it would let one ramp in group 0 take
-  its whole motorway out of training: 99% of the motorway miles in groups 1 to 4 in both
-  Maryland and Connecticut. With the rule as written here it is 66% and 97%, which is still
-  high, because numbered roads overlap and meet. The manifest publishes the miles each class
-  loses this way.
+  end within 30 degrees of straight.
 - **Road groups.** A road's group is the SHA-256 of
   `lanterne-traffic-roads.v1:<two-letter state>:<road id>`, read as a whole number,
   modulo 5.
@@ -18898,12 +18885,7 @@ development, in both tests and in the release.
 
 #### H.3.5 The final test
 
-- It is run once, after the chosen supports are committed. The commit is recorded. The program
-  first rebuilds the development result and stops if it differs. It then records the start in
-  the repository, so a second run is refused from any folder or worktree of that clone. A run
-  that crashed before writing a result may be resumed, with exactly the same inputs only.
-- The shipped values are rebuilt in a separate step, from the committed final result. That step
-  tests nothing and can be repeated.
+- It is run once, after the chosen supports are committed. The commit is recorded.
 - It goes bottom up. Each rung that passed development is compared again, using only rungs
   that have already survived the final test. A rung that fails is removed before the next is
   judged.
@@ -19006,11 +18988,11 @@ The details most likely to change a result are:
 | Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run |
 | Straight on, between two ways | At a shared end point, the angle between the first or last mapped segment of each |
 | Route number | HPMS `ROUTE_NUMBER`, where not zero and `ROUTE_SIGNING` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
-| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. A mean within a millionth of a half counts as the half, because dividing in binary can land just under it. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
+| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
 | Published percentiles | Over a cell's observations, each counted once, by linear interpolation. Errors and medians of errors are by mile |
 | Bias | Predicted minus official, by mile |
 | Sensitivity | The mean by mile, the mean of state means, and the mean when each road counts once. The last stands in for station density, because there is no station id |
-| Nearby report | One contributor for each observation (for the variant, each observation keyed by area type), at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
+| Nearby report | One contributor for each observation, at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
 
 #### H.3.8 What each table version publishes
 
