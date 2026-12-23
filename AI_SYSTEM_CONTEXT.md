@@ -44194,7 +44194,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+5. Only commission art when it adds something. The text stands on its own. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
 
 ## How the Almanac sounds
 
@@ -44273,28 +44273,7 @@ In *Ride of My Life*, the Caldwell Drive drawing lets the new owner’s sequoia 
 
 Would the reader miss these letters if they vanished? Strip small background text, map labels, labels on props, stray numbers and filler writing when the answer is no. Ask for blank surfaces in the brief. An intact clock face, the scale on a tape measure and the tag on a room key can make an object recognizable. Prefer accurate ticks to made-up measurements. A sign can be the subject. “Trail CLOSED” and “Sandcastle” work because the words are the point. Recognizable details such as FLO on the rims and Mountain Dew on the can may stay when they help tell the story and read correctly. Check every retained word, numeral and logo against the source at full size and again on a phone. Inspect for invented destinations, gibberish and incorrect distances. Text recognition can flag candidates but a human reading takes precedence. If uncertain, simplify. Keep captions and essential information in the accessible page text. Leave the original photograph or document intact.
 
-Inspect drawings at full size as well as on a phone. Avoid floating fragments, distorted lettering and invented hardware.
-
-### The machine has to work
-
-A cyclist who knows the equipment should recognize it and believe it would work. Interpret what the ride meant. Get the mechanics right. This review covers every picture in the Journal, the [Almanac](ds-076-cyclists_almanac_spec.md) and a rider’s completed expedition, including gear in the background and cropped fragments.
-
-1. **Look at the original first.** Open the photograph at full size next to its passage, the author’s caption and the literal description. Name what is actually there before writing a brief. A description, a file name or a prompt is a claim about the photograph. It is never a substitute for it. Settle any contradiction in the source record before drawing. Include unusual cycles, adaptive equipment and personal modifications as they are. Consider a recumbent, a velomobile or a handcycle on its own terms and never redraw one as a road bike.
-2. **Find a reference for anything added.** An object that is not in the photograph needs a reference for that mechanism. For a distinctive machine use the photograph itself.
-3. **Try to use it.** Ask how the rider would clip in, pedal, steer, brake and reach the controls. Then follow each of these with a finger. The details below describe a conventional bicycle. A tricycle or velomobile has more tracks than one, a handcycle often has parallel cranks, and other adaptive machines differ again. Check those against the pictured machine or a reference for that model.
-   - Wheels are round, on the ground and held by the frame or fork. On a bicycle they are in line. Tires, rims and spokes agree.
-   - The chain runs over the chainring and a cog on the same side. On a bicycle the cranks are opposite each other, with a pedal on each.
-   - Brakes and cables reach something. Bars, extensions and levers point where hands and arms can use them.
-   - Two-bolt cleats sit across the sole with the bolts side by side and the nose toward the toe. Three-bolt cleats point their single front bolt at the toe.
-   - Bags, lights, computers and bottles are attached to something that could carry them.
-   - Shadows, weight and rider position agree with one another.
-4. **Ask whether a reader gets it.** Read the passage, then look. A drawing may leave the photograph behind when the connection is clear from the writing. When a particular machine is the story, keep the details that identify it. Never infer which gear a rider used from a prop somebody drew.
-5. **Decide.** Keep it, fix the description or caption, redraw it, or hold the drawing and show the author’s original. When a detail cannot be verified, change the angle, simplify, or draw something else from the passage. A questionable drawing leaves the reader until it is corrected.
-6. **Look again after rendering, in both directions.** Compare the result with the photograph and the brief at full size and at phone width, on paper and on black. Then read both descriptions without the pictures. The description on the front has to match the drawing and the description on the back has to match the photograph.
-
-Record the photo ID, the revisions of the photograph and drawing, what was seen, the reference used and the decision. A changed story, crop, caption or image reopens the check. Lanterne pays for correcting its own drawings. A rider’s allowance never does.
-
-Two corrections show why. A photograph of Bill in his white Bülk velomobile was described at import as an overturned portable toilet, and a drawing made from that description showed one. An invented cycling shoe carried its cleat a quarter turn off, on a page about stamping a brevet card at an old time clock. Both had passed checks of file names, captions and image loading. Nobody had compared the drawing with the photograph.
+Inspect drawings at full size as well as on a phone. Check that gear could actually work, including where bags attach, how a wheel joins the frame and how the bars point. Avoid floating fragments, distorted lettering and invented hardware. If a detail looks wrong, simplify the composition or show the original photograph.
 
 An editorial illustration never supplies map evidence or licenses publication of private coordinates.
 
@@ -44319,7 +44298,7 @@ Derek’s examples show the range. “Dawntawn” lets you hear Pittsburgh. “T
 
 ## Acceptance
 
-Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch. Read the accessible name on both faces and compare it with what that face shows.
+Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
 
 Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md). The black title bar stays visible on place sheets. Expand onto warm paper by day and black by night. Keep the map appearance unchanged. No appearance picker inside the story. Check loading, error and return states for bright flashes.
 
