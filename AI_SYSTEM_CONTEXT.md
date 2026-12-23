@@ -42187,11 +42187,53 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
 5. Only commission art when it adds something. The text stands on its own. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
 
+## How the Almanac sounds
+
+Write for someone who pulled over for a minute and might tell a friend about this place at dinner. The practical Field Note comes first and works with the story closed. The Almanac gets to linger. Keep the same curious, observant narrator from city to city. A funny story can be funny. A quiet one can stay quiet.
+
+Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a writer notices, how long they stay with it and when they let the reader in on the joke. Use the public examples below. This standard stands on its own. Keep private records, family anecdotes, personal language and unpublished work out of research prompts and copy. Give the narrator no borrowed memories. A rider’s own account keeps its voice, byline and [original context](ds-072-linking_passages_places_and_routes_spec.md).
+
+### Finding the story
+
+- Begin close enough to point. A steel spiral, a shop tool, a name on a bridge or the curious choice of a ride start can give a rider a question. A place can be ordinary and the encounter there extraordinary. A famous address earns no automatic card.
+- Follow the detail that made you curious. If the outcome is funny or surprising, let the reader discover it in the order that makes it work. A hundred years may need a sentence. A decision someone made in ten seconds may deserve the whole card. Keep the detail a tidy summary would lose. Never delay a warning for the sake of a reveal.
+- Follow the clue into history, art, nature, science, music, local culture or a rider’s account when it changes what someone sees here. Explain an unfamiliar reference in everyday words. A documented cycling connection is welcome. The reader already has a reason to be here.
+- Make the cause or connection clear on one hearing. Name the thing and explain what happens. Let the reader decide how to feel. A well-placed fact can end a card. Cut the last sentence if it only supplies a lesson.
+- Let humor come from the situation. Keep people’s dignity intact. Never invent dialogue, motives, sights, sounds or a first-person experience. Distinguish the narrator’s comparison from a documented cause or a claim about what someone thought.
+
+### What a community can recognize together
+
+Sometimes two people each know half a story. A rider remembers finding cold water at a rest stop on a brutally hot day. A volunteer remembers hauling ice there before dawn. Imagine reading those accounts side by side. For the first time the rider can see what it took to get that water there. The volunteer gets to hear what that cold drink meant to someone.
+
+That is an example of what to look for, never an anecdote to publish. Ask what becomes visible only when the accounts meet. Follow a place through different years, or read a route designer’s explanation beside a rider’s experience. Look for the people whose work a visitor could easily miss.
+
+- Verify what the accounts actually share. A matching pin alone cannot establish the same event, an encounter or a person’s identity. If only the place is shared, say so. Leave conflicting memories distinct.
+- Use material cleared for the intended audience and purpose. Credit each teller separately and link back where permitted. Respect the boundaries on [sharing a story](ds-071-ride_journals_and_the_writing_community_spec.md). Never identify a private person from clues or infer permission to publish a location.
+- State the supported connection plainly. Let the people involved and the reader decide what it means. A card can stand on one good observation. Never require a second account, manufacture a revelation or promise the same help will be there tomorrow.
+
+### Reviewing the writing
+
+Before a batch, read the public examples below and a few neighboring cards. Include every new or revised card, even one drafted before the current pass. These are two readings by the editor within the existing publication process.
+
+1. **Evidence.** Reopen the [sources](ds-073-local_sources_and_contributor_relationships_spec.md). Match each claim to this place, time and speaker. Check the link between facts as carefully as the facts themselves. Write in original language. Preserve uncertainty, give credit and respect reuse limits. A recollection can support a story. Check any present-day service, access or safety claim separately.
+2. **Reading.** Read the card aloud on its own, without a picture, map, earlier card or footnote. What will a rider notice now? What would they tell a friend? Could the same paragraph be pasted onto a different pin? Compare it with the source. Restore the telling choice, surprise or humor lost in compression. Read adjacent cards together and vary repeated openings, rhythms and endings.
+
+When another writer already told it well, ask what this telling adds. A new observation, an unexpected relationship or a way to see the original scene from the saddle can earn the space. If a shorter version loses the point, link to the credited account where appropriate and leave the card out. If the facts hold but the writing falls flat, revise or hold the card. The useful stop stays available.
+
+### A worked example
+
+“A 60-foot steel sculpture on the waterfront” identifies [River Soundings](https://www.lanterne.io/almanac?place=C0015). A rider can get more out of the same stop with this explanation, drawn from [the artists’ account](https://haddad-drugan.com/river-soundings/).
+
+> Look for the weights hanging at different heights inside the steel spiral. To find out how deep the water was, sailors used to lower a weight on a marked rope until it hit bottom. Now picture the top of the sculpture as the surface of the Delaware. Follow the weights with your eye and you can see the shape of the riverbed.
+
+The last sentence gives the rider something to do with the story. The cables represent individual depth measurements. The overall height of the artwork alone cannot tell you how deep the water is today. This is an editorial example, separate from the published card.
+
 ## Acceptance examples from the edition
 
 - [Dilworth Park](https://www.lanterne.io/almanac?place=P068) connects the steam pump to the mist. The reader learns how to tell when a trolley is passing underneath.
 - [Liberty Bell](https://www.lanterne.io/almanac?place=C0021) supports several distinct cards, related journal passages and a practical outside viewing tip. A reader can tell who is speaking.
-- A fuel stop with useful hours and no supported story is complete.
+- [Bilenky Cycle Works](https://www.lanterne.io/almanac?place=P044) puts a bike race in the salvage yard next door. The fun is in how the riders had to steer around the scrap. No invented spectator or punch line is needed.
+- A fuel stop with useful hours and no supported story is complete. If a rider later publishes a remarkable encounter there, consider the account on its merits. Keep the practical assessment independent.
 
 [Reader](../../../src/city-guide/ReadingRoom.tsx) · [Plain writing](../../05-product/prod-005-ux_principles.md) · [Edition tests](../../../src/city-guide/edition.test.ts)
 
