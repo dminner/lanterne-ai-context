@@ -1452,15 +1452,13 @@ Segment chasing encourages risky riding behavior.
 
 ## No Social Feed
 
-Riders can find one another’s writing through a byline, a route or a place. They choose what to read. Keep follower feeds, popularity rankings and pressure to post out of [Ride Journals and local knowledge](prod-016-ride_journals_and_local_knowledge.md).
+Lanterne is a tool, not a social network.
 
 ------
 
 ## No Kudos
 
 The platform does not exist to validate performance.
-
-A rider can mark a guide listing helpful. That mark belongs to the listing. It never rewards distance or speed and never counts as an independent confirmation. See [ADR-081](../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md).
 
 ------
 
@@ -5361,74 +5359,4 @@ Preserve prior child choices independently of parent visibility gates. Product r
 ## Color exploration
 
 The compact settings drawer uses neutral controls. A local preview compares small orange/red/blue/green icon accents across Hazards, Stops and Layers with white icons. Labels stay white on the common charcoal surface. Category accents identify controls, not assign severity or mark a route safe. The final category palette is undecided. Existing warning/acute hazard marker colors and scoring colors remain governed by their current contracts.
-
-
----
-
-## Source File: docs/05-product/prod-016-ride_journals_and_local_knowledge.md
-
-# Ride Journals and local knowledge
-
-**Product 016 · December 22, 2026**
-
-A rider gets home safely, savors the experience and goes as far as possible, in that order. Along the way they might learn something worth leaving for the next rider.
-
-Imagine stopping at a park because you need a restroom. You should know which door to try, whether it is likely to be open and what to do if it is closed. If you have time, you can learn why green mist moves across the fountain when a trolley passes underneath. You might find another cyclist’s account of the night they came through. Weeks later you might write about what happened to you there.
-
-That last step is voluntary. A reader who never posts deserves the whole experience. A rider who corrects the location of the door has contributed something valuable, even if they never publish an essay.
-
-## What makes this a community
-
-The place gives two strangers something in common. One rider might be thinking about the person who taught them to ride. The next might be reading those words on the same bench years later. Leave room for the part of a ride that never shows up in a track or a photograph.
-
-Start with the writer’s account. Let the writer choose which passages belong on the map. Let a reader find the full story, follow another account of that place or quietly move on. If the story mentions an unexpected place to fill a bottle, give a researcher enough context to check it. Once verified, the tip can help someone who never reads either story.
-
-## Choose the decision before changing the feature
-
-Read the paired decision for the reason and the living specification for behavior and acceptance examples. **Recorded** captures the direction and boundaries of this edition. It does not accept older proposals, authorize partner relationships or claim future work is running. Preserve the recorded decision. Supersede it explicitly if the direction changes. Update the companion spec when implementation changes.
-
-| When changing… | Decision | Specification |
-|---|---|---|
-| Journal authorship | [ADR-074 · Ride Journals and the writing community](../03-adrs/adr-074-ride_journals_and_the_writing_community.md) | [DS-071 · Writing, reading and publishing an edition](../02-architecture/design/ds-071-ride_journals_and_the_writing_community_spec.md) |
-| Places and routes | [ADR-075 · Linking passages, places and routes](../03-adrs/adr-075-linking_passages_places_and_routes.md) | [DS-072 · Finding a story on a ride and returning to the passage](../02-architecture/design/ds-072-linking_passages_places_and_routes_spec.md) |
-| Local sources | [ADR-076 · Local sources and contributor relationships](../03-adrs/adr-076-local_sources_and_contributor_relationships.md) | [DS-073 · Building a city reference directory and crediting contributors](../02-architecture/design/ds-073-local_sources_and_contributor_relationships_spec.md) |
-| Place research | [ADR-077 · Official Stops and practical Field Notes](../03-adrs/adr-077-official_stops_and_practical_field_notes.md) | [DS-074 · Screening, reconciling and researching places](../02-architecture/design/ds-074-official_stops_and_practical_field_notes_spec.md) |
-| Availability | [ADR-078 · Service hours and changes in access](../03-adrs/adr-078-service_hours_and_changes_in_access.md) | [DS-075 · Evaluating service hours and rechecking changes](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md) |
-| Almanac | [ADR-079 · The Cyclist’s Almanac](../03-adrs/adr-079-cyclists_almanac.md) | [DS-076 · Selecting, writing and presenting Almanac cards](../02-architecture/design/ds-076-cyclists_almanac_spec.md) |
-| Images and galleries | [ADR-080 · Illustrations and the original photographs](../03-adrs/adr-080-illustrations_and_original_photographs.md) | [DS-077 · Reversible images, galleries and reading in the dark](../02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md) |
-| Rider participation | [ADR-081 · Rider contributions and independent confirmation](../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | [DS-078 · Helpful marks, comments, private notes and corrections](../02-architecture/design/ds-078-rider_contributions_and_independent_confirmation_spec.md) |
-| Group rides | [ADR-082 · Group rides and meeting places](../03-adrs/adr-082-group_rides_and_meeting_places.md) | [DS-079 · Recurring rides, dated evidence and changes](../02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md) |
-| Local partners | [ADR-083 · Local shops, listing stewardship and partnerships](../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | [DS-080 · Shop profiles, listing claims and business relationships](../02-architecture/design/ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
-
-## How one ride connects to another
-
-1. Begin at [the hospital in Butler](https://www.lanterne.io/journal/derek-minner/ride-of-my-life-part-1). Turn over the drawing to see the bicycle outside. The author chose a ride about the places he lived. That choice gives a reader a story without making his homes destinations.
-2. Arrive at [the Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) from the map. Read the practical tip, find both chapters there and follow the [Almanac](https://www.lanterne.io/almanac?place=C0021) into local cycling history. Each kind of writing names its source.
-3. At [Point Pleasant, Ohio](https://www.lanterne.io/journal/places/point-pleasant), a different ride brings the reader to a different birthplace. The dimensions of a small house make sense in bicycle lengths. **Read from here** opens the relevant paragraph of *Kentucky Roulette*. The historical account, photograph and published course each answer a different question.
-4. A regional publication could add two more perspectives. [Julian Bender’s account](https://www.thetrellisphilly.com/reflections-on-the-jersey-devil-hunt-pt-1/) explains how he chose roads through the Pine Barrens. [Dan Powers’s account](https://www.thetrellisphilly.com/speak-of-the-devil/) describes riding a section. Link out with credit. A local writer can remain published elsewhere. This is an example of future curation.
-
-## What crosses a boundary?
-
-| From | What may carry over | What needs a separate decision or check |
-|---|---|---|
-| A story or photograph | An attributed memory, link or research lead | Publication rights, a public pin, service facts and present conditions |
-| An Official Stop | A facility, service and source | Rider-specific advice, access, hours, water quality and route relevance |
-| A practical Field Note | A useful observation with scope and date | An independent confirmation, editorial recommendation or Almanac story |
-| A guide listing | One discussion and helpful count across its cards | A private note, correction, ownership or new claim |
-| A club calendar | A sourced occurrence, place and role | Recurrence, tonight’s status, a return trip, parking or a business deal |
-| A course or a ride | A labeled connection to the writing | The rider’s precise track, an entrance, safe passage or a score |
-
-A correction can change tomorrow’s advice without rewriting yesterday’s memory. A new report about a damaged bridge belongs in the evidence process. A memoir of crossing it in the rain remains the author’s account. Keep [route and score authority](../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md), [independent confirmation](../03-adrs/adr-028-field_note_confirmation_model.md) and [observation boundaries](../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) intact.
-
-## Release boundary
-
-**Shipped in the December 22 edition.** One writer, 21 public entries, reversible galleries and two mapped landmarks. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
-
-**Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. Payment terms, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
-
-For a new city or refresh, start with [SYS-011 · City research and publication](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md).
-
-## Review a change
-
-Walk it once from a map pin and once from a byline. Check the failure path with no signal, no permission, stale evidence or a missing picture. Verify useful information stays legible with the story closed, and that opening a story never alters the route. Try a second author, a second branch of a shop and a second pass through a place. A new version should make it easier to help another rider without rewarding attention, speed or distance.
 
