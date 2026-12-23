@@ -3379,7 +3379,7 @@ Route Safety Score must remain:
 
 Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
 
-For the underlying Field Note schema see [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
+For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum for protected preview only](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
 ## ADR Inventory
 
@@ -41997,9 +41997,11 @@ Because this transform feeds Planned Ride Risk, the change goes through the huma
 | Writer | Stable handle at `/journal/{writer}`. Display names can change. Reserve `places` for landmark pages. |
 | Post | Writer and slug at `/journal/{writer}/{slug}`. Preserve title, byline, original date, paragraphs, emphasis, captions, links, reading order and source. |
 | Passage | A block in that post. Give reviewed passages fragments. Link back to the named writer and story. See DS-072. |
-| Edition | Reviewed collection of posts. The first has one writer. Other writers can be added by an editor. There is no public composer. |
+| Edition | Reviewed collection of posts. The first has one writer and no public composer. A second writer requires editorial and technical checks. |
 
-## Publishing another writer
+## Before publishing another writer
+
+The reader looks up posts by writer and slug. The magazine credit for *Halfway Done* still checks only the slug `halfway-done`. A second writer using that slug would get Derek’s credit. Require credits to match both writer and post before adding another writer. Check that writer’s own source, any series links and each image pairing as well.
 
 1. Record the intended pieces, rights, attribution, canonical originals, approved text, images and mapped landmarks separately. Keep the correspondence private. Check for collisions with existing handles, site paths and the shared photo directory before admitting a new writer. Where permission extends only to linking, use DS-073.
 2. Follow the [edition instructions](../../../scripts/journal/README.md). Compare the rendered copy with the original. Keep native video links, meaningful transcripts and article credits. Exclude drafts, subscriber data, private archive metadata and scripts.
@@ -42008,7 +42010,9 @@ Because this transform feeds Planned Ride Risk, the change goes through the huma
 
 ## Acceptance
 
-Two writers may choose the same title or slug. Opening either must show only that author’s text and credits. Unknown handles return an unavailable page. A reader without an account, location access or a loaded route can finish the essay. No following, reactions or submission to a feed are required.
+**First edition.** Unknown handles return an unavailable page. A reader without an account, location access or a loaded route can finish the essay. No following, reactions or submission to a feed are required.
+
+**Future multi-author test.** Give a second writer the same title and slug as *Halfway Done*. Open both links. Check each byline, source, gallery, transcript and credit. Only Derek’s edition should show his magazine credit.
 
 [Reader](../../../src/journal/Journal.tsx) · [Edition](../../../src/journal/edition.ts) · [Tests](../../../src/journal/edition.test.tsx)
 
@@ -42035,7 +42039,8 @@ Two writers may choose the same title or slug. Opening either must show only tha
 
 - Store writer, post, block and site together. Resolve a featured excerpt against the exact block and its picture against the same post. Withhold a stale feature. Recheck ordinal block IDs when text is inserted. Keep stable fragments for existing links.
 - The [public landmark list](../../../src/journal/places.ts) carries coordinates and labels. The [map hook](../../../src/journal/useJournalPins.ts) needs no article bodies, user history or photo locations. A guide ID joins the exact listing. A place can exist without one.
-- Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. A route-relative distance requires matched geometry, direction and occurrence under [DS-069a](ds-069a-field_note_applicability_addendum.md). Keep [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) authoritative.
+- Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) remains authoritative for route and score.
+- [DS-069a](ds-069a-field_note_applicability_addendum.md) describes a protected preview only. It derives nearby place mileage separately for each pass on the current route geometry. Proximity cannot establish that a road report applies. That requires evidence linking the report to the road used on that pass. Check direction only when it matters and only after matching the road. A journal pin supplies none of this evidence.
 
 ## Acceptance on the shipped examples
 
@@ -42098,7 +42103,7 @@ One publication can support many claims. Two accounts can describe one route wit
 
 ## Inputs and boundaries
 
-The [Philadelphia compiler](../../../scripts/city-guide/philadelphia.py) reads reviewed private inputs and emits a public edition. The [route importer](../../../src/lib/field-notes/rwgps-field-note-import.ts) separately converts provider observations to bounded facts. These paths share principles. They do not share every storage or visibility rule. [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and [DS-069a](ds-069a-field_note_applicability_addendum.md) govern rider notes and route applicability.
+The [Philadelphia compiler](../../../scripts/city-guide/philadelphia.py) reads reviewed private inputs and emits a public edition. The [route importer](../../../src/lib/field-notes/rwgps-field-note-import.ts) separately converts provider observations to bounded facts. These paths share principles. They do not share every storage or visibility rule. For background, [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) is the rider note planning draft. [DS-069a](ds-069a-field_note_applicability_addendum.md) describes a protected preview of route applicability. This guide changes neither status.
 
 ## Repeatable research pass
 
