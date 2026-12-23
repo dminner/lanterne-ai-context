@@ -42001,7 +42001,7 @@ Because this transform feeds Planned Ride Risk, the change goes through the huma
 
 ## Before publishing another writer
 
-The reader looks up posts by writer and slug. The magazine credit for *Halfway Done* matches both writer and post. Preserve this rule for every new credit. Check that writer’s own source, any series links and each image pairing as well.
+The reader looks up posts by writer and slug. The magazine credit for *Halfway Done* still checks only the slug `halfway-done`. A second writer using that slug would get Derek’s credit. Require credits to match both writer and post before adding another writer. Check that writer’s own source, any series links and each image pairing as well.
 
 1. Record the intended pieces, rights, attribution, canonical originals, approved text, images and mapped landmarks separately. Keep the correspondence private. Check for collisions with existing handles, site paths and the shared photo directory before admitting a new writer. Where permission extends only to linking, use DS-073.
 2. Follow the [edition instructions](../../../scripts/journal/README.md). Compare the rendered copy with the original. Keep native video links, meaningful transcripts and article credits. Exclude drafts, subscriber data, private archive metadata and scripts.
@@ -42042,10 +42042,6 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 - Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) remains authoritative for route and score.
 - [DS-069a](ds-069a-field_note_applicability_addendum.md) describes a protected preview only. It derives nearby place mileage separately for each pass on the current route geometry. Proximity cannot establish that a road report applies. That requires evidence linking the report to the road used on that pass. Check direction only when it matters and only after matching the road. A journal pin supplies none of this evidence.
 
-## Reading from a map pin
-
-Use the original flame wordmark on black. Keep it small on the map and centered above the selected passage. Preserve the writer, publication date and article on both sides of that paragraph. A matching illustration becomes the lead image for this arrival only, with its original photograph on the reverse. Keep a single instance of that image. Opening from the beginning restores the normal reading order. Offer a direct return to the pin.
-
 ## Acceptance on the shipped examples
 
 1. [Point Pleasant](https://www.lanterne.io/journal/places/point-pleasant) opens the Grant passage in *Kentucky Roulette*. Its [course overview](../../../scripts/journal/route.mjs) shows RUSA 4097. The historic sign is offset from the course. No invented turn, entrance, track or score.
@@ -42073,7 +42069,7 @@ The [Philadelphia sources page](https://www.lanterne.io/philly/sources) groups s
 
 ## Extending to another city
 
-Follow [SYS-011](../../04-execution/01_system_manuals/sys-011-city_research_and_publication.md) for publication discovery and private batch records. Start with a city, then follow the same clubs, paths and sources into the suburbs and rural areas. Reuse a regional source across boundaries without duplicating its claims. Maintain a private research record for the source URL, title, author, publisher, region, topics, publication or revision date, last check, supported claims, conflicting evidence and reuse scope. Keep public citations separate from private introductions, leads and permissions. Preserve unresolved dates as unknown.
+Start with a city, then follow the same clubs, paths and sources into the suburbs and rural areas. Reuse a regional source across boundaries without duplicating its claims. Maintain a private research record for the source URL, title, author, publisher, region, topics, publication or revision date, last check, supported claims, conflicting evidence and reuse scope. Keep public citations separate from private introductions, leads and permissions. Preserve unresolved dates as unknown.
 
 | Question | Start with | Check before publishing |
 |---|---|---|
@@ -42082,9 +42078,9 @@ Follow [SYS-011](../../04-execution/01_system_manuals/sys-011-city_research_and_
 | What happened here? | Local zines, ride reports, archives, historical societies, artists | Byline, date, original account and any corroboration the claim requires |
 | Where should we look next? | References in those works, maps, member directories and rider tips | Independent evidence for every new claim |
 
-## Philadelphia example
+## Worked example for future curation
 
-[The Trellis](https://www.thetrellisphilly.com/about/) is a publication named after a physical meeting place. The [directory](https://www.lanterne.io/philly/sources?q=trellis) links to its contributors, its publisher-listed Instagram profile and the [designer’s archive](https://www.julianbender.net/bikepacking). Its [calendar](https://www.thetrellisphilly.com/calendar/) already appears in the regional research. Treat the calendar, publication, contributors and location as related records with different jobs.
+[The Trellis](https://www.thetrellisphilly.com/about/) is a publication named after a physical meeting place. Its [calendar](https://www.thetrellisphilly.com/calendar/) already appears in the regional research. Treat the calendar, publication, contributors and location as related records with different jobs.
 
 [Julian Bender](https://www.thetrellisphilly.com/reflections-on-the-jersey-devil-hunt-pt-1/) describes designing the Jersey Devil Hunt around rail access. [Dan Powers](https://www.thetrellisphilly.com/speak-of-the-devil/) describes joining it at Hammonton. A reader at 30th Street Station could discover both. Check the [route steward’s revisions](https://jerseydevilhunt.com/route-map/) for route changes and the transit operator for current rules. These links illustrate research practice. They imply no agreement or hosted edition.
 
@@ -42217,7 +42213,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 ## Preparing an image
 
 - Bind the writer, post, photo ID, source revision, display file, caption, accessible description and treatment. Record permission to show the reverse separately from permission to draw or process it. Recheck source identity after reordering, replacing or withdrawing images. The first edition uses post number and ordinal. Prevent collisions across writers before admitting another import.
-- Choose an observed place, a meaningful object or a clearly identified imagined scene. Default to a place or object when people are in the photograph. Avoid drawing faces unless an accurate, flattering likeness has been reviewed and approved. Use a photographic print for portraits. Keep the original available. Favor spare black ink with an opaque light interior and transparent exterior. Keep distinctive objects recognizable. Preserve readable document pages. Do not reconstruct text that cannot be read.
+- Choose an observed place, a meaningful object or a clearly identified imagined scene. Favor spare black ink with an opaque light interior and transparent exterior. Keep distinctive objects recognizable. Preserve readable document pages. Do not reconstruct text that cannot be read.
 - If a drawing fails, use a print or authorized photograph. If printing fails, keep the photograph. Disable a missing reverse. Never fetch a private file as a fallback. Keep credit and captions available without animation.
 
 ## Acceptance
@@ -42314,7 +42310,7 @@ A Sunday pickup at the Trellis does not move a ride’s origin from Bok. The Wed
 
 ## Current experience
 
-A shop can have a practical listing, an independently researched [Almanac profile](https://www.lanterne.io/almanac?shops=1), ride associations and discussion. The [ownership disclosure](../../../src/components/field-notes/ListingOwner.tsx) explains future management. Show **I own this listing** only on a listing for an identified business. A guide entry needs a reviewed business ID. A map note needs an exact match to it. Independent restaurants and shops can qualify. Match a business in the meeting directory to its reviewed name and locality. Exclude chains, franchises and uncertain operators even when they have a dedicated business entry. Never show the invitation on a ride, public artwork, park, historical landmark, shared facility or unknown record. Opening it collects nothing and grants no authority. The [location links](../../../src/city-guide/Shared.tsx) offer external street imagery and maps. Imagery can be old, unavailable or at the wrong door.
+A shop can have a practical listing, an independently researched [Almanac profile](https://www.lanterne.io/almanac?shops=1), ride associations and discussion. The [ownership disclosure](../../../src/components/field-notes/ListingOwner.tsx) explains future management. Opening it collects nothing and grants no authority. The [location links](../../../src/city-guide/Shared.tsx) offer external street imagery and maps. Imagery can be old, unavailable or at the wrong door.
 
 ## Research and future stewardship
 
