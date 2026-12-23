@@ -25769,7 +25769,7 @@ HPMS records become route evidence only after their source geometry projects ont
 
 ## 2. Status
 
-Draft planning spec. This document defines policy and implementation boundaries. It does not implement runtime behavior, scoring changes, heatmap changes, receipt changes, source fetch changes, database writes, or UI changes.
+Draft planning spec. Sections 10B and 18.1 were added on 2026-12-23 and mark which of their rules are live. Outside those sections, this document defines policy and implementation boundaries. It does not implement runtime behavior, scoring changes, heatmap changes, receipt changes, source fetch changes, database writes, or UI changes.
 
 ## 3. Related Documents
 
@@ -25926,7 +25926,7 @@ The projection eligibility gate must evaluate:
 
 The policy must specifically prevent a short HPMS segment from being smeared across a long route span. It must also prevent nearby parallel roads from being accepted merely because they are spatially close or share a broad bbox.
 
-Required rejection reason taxonomy:
+Required rejection reason taxonomy for field projection. The outcomes now stored when an official count is tied to a road are listed in section 10B.3.
 
 - `projection_overlap_below_threshold`
 - `projection_coverage_below_threshold`
@@ -25947,6 +25947,95 @@ Required rejection reason taxonomy:
 - `conflicting_official_source_unresolved`
 
 Any selected score-driving HPMS field must retain the projection metrics and the accepted eligibility reason in trace/debug artifacts.
+
+## 10B. Associating an Official Count With the Rider's Road
+
+*Added 2026-12-23. Sections 10B.1 to 10B.3 describe behavior that is live on `main`. Section 10B.4 is an accepted rule that is **not live** until PR #1047 merges.*
+
+Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
+
+### 10B.1 Four separate steps
+
+| Step | Question it answers | Owner | It must not |
+| --- | --- | --- | --- |
+| Acquisition | Which agency rows exist near the route? | source clients and the HPMS read proxy | drop rows by a result cap without reporting it |
+| Road ownership | Which mapped road is the rider on? | route ownership (sealed snapshot) | read traffic evidence |
+| Association | Does this count describe that road? | `traffic-road-geometry-binding` during projection, then `official-traffic-owner-association` during candidate completion | choose, change or repair the owner |
+| Selection and fallback | Which complete candidate wins? | `selectStableTraffic(...)` over the completed set (DS-029 section 6.2, DS-055 section 6) | search for counts or relax association |
+
+A failure in one step is reported as that step's failure. A fetched count that is rejected here is not missing data, and a missing row is not a rejection.
+
+### 10B.2 Evidence that ties a count to a road (live)
+
+An interval first needs a resolved owner. If ownership is unresolved, no official count is used there. The count's own line must cover the whole interval. One declared reader then decides whether it describes the owner. Each count must match exactly one declared reader, by its feed and agency id. A count that matches none, or more than one, is refused.
+
+**Reader 1: decoded agency route identity.** The agency's own id decodes, under a declared feed schema, to the same signed route the owner way carries.
+
+- It applies to New Jersey mainline ids and Texas Park Roads. No New Jersey row falls back to geometry.
+- A match is dropped as projection noise when, along the count's continuous stretch, it overlaps the owner's signed road by 1 m or less and overlaps a differently signed owner by more than 1 m. The lane count from the same row is dropped with it. A short match with no competing owner stands.
+
+**Reader 2: unique road geometry.** A certificate issued in the same run shows that the count's own line follows one mapped road, and that road is the owner.
+
+- It applies to `HPMS_FULL` feeds outside New Jersey and Texas, to Texas mainline ids (`US`, `SH`, `FM`, `RM` or `IH`, four digits, an optional letter, then `-KG`, `-LG` or `-RG`), and to the Hawaii supplement `HDOT_HPMS_HI_2024`.
+- The owner must be a single OSM way, and the certificate must cover the interval without a gap in samples of 5 m or less. Either every sample touching the interval names the owner, or at least one sample has its midpoint inside the interval and all such samples name the owner.
+- The overlap with the owner must be more than 1 m.
+
+Reader 1 runs first. Within reader 2 the tiers run in this order, and a later tier runs only when no earlier one kept a total for that interval. Lane counts are judged at the tier that kept the total. When reader 1 has already matched a count on the interval, only the first two tiers may run.
+
+| Tier | What must hold at a sample |
+| --- | --- |
+| 1. Direct | exactly one motor road within 5 m and 20 degrees of the count's line |
+| 2. Route aligned | no road that close; the count's line is within 8 m of the track; the same single road is within 12 m of both |
+| 3. Bend | the same single road is within 18 m of both lines, and the lines are within 6 m of each other. A two-lane form of this tier allows 19 m for a two-way, two-lane record and a two-way way tagged `lanes=2`, when the lines are within 3 m and 3 degrees |
+| 4. Signed road | Hawaii only: the state's route number matches the way's sign, near both lines |
+| 5. State centerline | `HDOT_HPMS_HI_2024` only, under its own narrower proof |
+
+In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
+
+These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
+
+Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v6` and `official-traffic-owner-association.v9`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+
+### 10B.3 Why a count is not used (live)
+
+Each decision is stored as a source-association disposition with the count's id, the owner way, a reason and one outcome:
+
+| Outcome | Meaning |
+| --- | --- |
+| `retained_owner_match` | tied to the owner |
+| `rejected_owner_mismatch` | the reader found a different road, or geometry could not name the owner |
+| `rejected_owner_reference_unavailable` | reader 1 only: the owner has no signed route the reader can compare |
+| `rejected_projection_boundary_noise` | reader 1 only: a match of 1 m or less beside a mismatch of more than 1 m |
+| `rejected_geometry_owner_support_insufficient` | reader 2 only: the owner matches but the overlap is 1 m or less |
+| `rejected_source_identity_unverifiable` | the agency id is malformed, or the feed or provider cannot be verified |
+| `rejected_route_identity_decoder_unavailable`, `rejected_route_identity_decoder_ambiguous` | no declared reader for this feed, or more than one |
+| `rejected_lane_without_same_adapter_positive_aadt_owner_match` | a lane count with no matching total from the same reader |
+| `preserved_unparseable_source`, `preserved_no_positive_owner_match` | kept for diagnosis and not used |
+
+Reader 1 keeps its own reasons. Reader 2 gives `unique_road_geometry_binding_unavailable` when there is no certificate, `unique_road_geometry_owner_mismatch_or_ambiguous` when no tier names the owner, and `unique_road_geometry_owner_support_insufficient` for the short overlap.
+
+Known limits:
+
+- The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
+- Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
+- A divided highway drawn as two one-way ways usually fails. The agency line runs in the median or on the other side, so the tiers see no road, two roads or the opposite carriageway.
+
+### 10B.4 Divided highways (accepted, not live until #1047 merges)
+
+Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
+
+1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
+2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous pavement under that sign. A second same-direction carriageway that could also be the owner defeats the proof.
+3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two. A side too far from the track for the ordinary limit also needs item 6 to confirm the sign.
+4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other, and both sides are mapped at every place along it. A line that leaves the highway, or shifts across most of the width even while staying between the sides, belongs to another road. This failure refuses the whole record on that highway.
+5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. None of these roads ever receives the count.
+6. **The agency's id does not disagree.** Where the state's id layout is decoded, an id that names another road, a ramp, a frontage road or a spur defeats the proof.
+
+Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
+
+Accepted losses: a record that spans a ramp mouth, a fork, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+
+This rule will be versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
 
 ## 11. Field Governance Model
 
@@ -25977,7 +26066,7 @@ The following are current score-driving or score-adjacent candidates when projec
 | --- | --- | --- | --- |
 | `aadt` | `traffic_aadt` | `score_driving_now` | Official imported traffic value after projection. |
 | `speed_limit` | `speed_limit` | `score_driving_now` | Official speed value after projection and freshness/source checks. |
-| `through_lanes` | `lane_count` | `score_candidate_requires_policy` | Requires interpretation diagnostics for directionality and total lanes. |
+| `through_lanes` | `lane_count` | `score_driving_now` | The lane basis for a traffic total. Section 18.1 governs pairing with an official total. `local_area_predicted` also uses lane evidence tied to the target road. |
 | `shoulder_type` | shoulder / Bike Support evidence | `score_driving_now` | Day-one score-driving only when projected, code-table-valid, and policy-eligible. |
 | `shoulder_width_r` | shoulder width / Bike Support evidence | `score_driving_now` | Day-one score-driving only when projected and interpretation-valid. |
 | `f_system` | functional class / road class candidate | `score_candidate_requires_policy` | Does not become OSM highway identity. |
@@ -25990,7 +26079,7 @@ These fields are not score-driving without projection, field policy, and confide
 
 The following launch exclusions are diagnostic or future-layer until coverage, policy, side/direction semantics, and code tables are ready:
 
-- `facility_type`
+- `facility_type` (never a score input; road association reads it under section 10B)
 - `access_control`
 - `surface_type`
 - `iri`
@@ -26130,6 +26219,8 @@ vehicles_per_minute_directional = aadt / 1440 / 2
 
 The directional divisor is allowed only when bidirectional interpretation is justified. The trace must explain the divisor.
 
+These per-minute figures are for display. They never feed scoring, and a total that has been halved for display must not be passed on as `aadt`. Section 18.1 governs the lane basis that scoring uses.
+
 ## 17. Speed Limit Semantics and Precedence
 
 `speed_limit` is an official HPMS/DOT speed candidate. After route projection and policy checks, it may override weaker speed evidence such as OSM posted speed, same-road propagation, local prediction, regional prior, or highway baseline.
@@ -26155,6 +26246,18 @@ Estimated speeds must be labeled as fallback or predicted, not posted truth.
 - relation to managed/peak/counter-peak lanes
 
 Directionality fields remain diagnostic until policy defines score-driving use.
+
+### 18.1 Two-way lane basis (live, clarified 2026-12-23)
+
+A total and a lane count form a traffic basis only when they describe the same traffic.
+
+- On a two-way facility (`facility_type` 2), HPMS `aadt` covers both directions and `through_lanes` counts the through lanes of both directions. This holds on divided highways too ([HPMS Field Manual, chapter 4](https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page04.cfm)).
+- The lane count comes from the same source row as the total. If that row has any lane evidence, it decides, including when it conflicts with itself. If the row has none, one unanimous lane count may serve when it comes from the same feed, the same agency route id and the same valid year, is already tied to the same owner, and covers the interval. Sharing an owner and a year is not enough. Differing values are `conflicting_lane_basis`. No value is `incomplete_basis_missing_lane`. Neither is averaged or guessed.
+- Scoring makes the only conversion, once: `effective right-lane AADT = total AADT / through lanes` (DS-015 section 8.2, DS-067 section 16.2). For 9,100 vehicles a day over four two-way lanes the result is 2,275 per lane.
+- Nothing on the scoring path halves a two-way total. The display figures in section 16 are separate. Halving it and then dividing by the two-way lane count would report half the real traffic per lane.
+- The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
+- A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
+- Turn lanes, parking lanes and shoulders are not through lanes.
 
 ## 19. Functional System / Road Class Semantics
 
@@ -26450,14 +26553,14 @@ Sample HPMS payload:
 - query point near `39.71669, -74.7427`
 - distance from point: `189.12m`
 
-Expected behavior if the geometry projects to the route span:
+Expected behavior if the geometry projects to the route span. The traffic and lane values also need the owner match in section 10B:
 
 - `traffic_aadt` selected = `11380`
 - vehicles/minute all directions = `11380 / 1440 = 7.90`
 - vehicles/minute directional = `11380 / 1440 / 2 = 3.95` when the bidirectional divisor is justified
 - `speed_limit` selected = `50`
 - speed source label = `NJDOT / HPMS 2024` or a precise equivalent
-- `through_lanes=2` becomes lane count evidence/candidate with interpretation caveat
+- `through_lanes=2` becomes the lane basis for that total under section 18.1
 - shoulder fields are selected only if explicit projected HPMS shoulder values exist
 - `shoulder_width_l` is not required and must not be score-driving by default
 - `surface_type=7` is retained in debug / Surface Quality artifact, not Route Safety Score
@@ -26606,7 +26709,6 @@ Geometry / operating context:
 ## 29. Open Questions
 
 - Which HPMS code tables from RES-008 are sufficiently complete to normalize `facility_type`, `access_control`, `surface_type`, and `f_system` in the first implementation pass?
-- Should `through_lanes` initially populate lane count only when directionality is unambiguous?
 - What minimum projection overlap should be required for short HPMS segments on long route spans?
 - Should heavy vehicle fields become a separate route risk modifier or remain comparative context?
 - Which pavement/surface fields should ship first in lazy tire guidance versus remain long-term infrastructure diagnostics?
@@ -32437,6 +32539,9 @@ Candidate completion:
   `CompletedTrafficCandidateSet` (never written back to the ledger) and that exist
   **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be
   present before the selector executes;
+- DS-029 §6.2 is the authority for which classes are active. Completion may not construct any
+  other class, including `regional_prior` and `highway_area_baseline`, until DS-029 §6.2
+  records its activation, table identity and policy version;
 - may not fetch or discover new external source evidence (all external source
   evidence enters through source projection / ledger admission);
 - may not mutate the ledger;
@@ -32491,9 +32596,9 @@ and `junction_context` (junction / crossing / diverter context; DS-031 §3.3) ar
 source projection / admission, exactly like `road_context`, `traffic_aadt`, and
 `lane_count`. They obey the same no-leak invariant.
 
-- P03 `authoritative_inferred` traffic carry may **consume** the public `road_identity`
-  and `junction_context` ledger layers to evaluate same-road corridor continuity and
-  topology break boundaries (DS-029 Appendix N).
+- P03 `authoritative_inferred` traffic carry **consumes** certified connected-occurrence
+  identity for continuity and the public `junction_context` ledger layer for topology
+  break boundaries (DS-029 Appendix N). It may read `road_identity` for diagnostics.
 - P03 may **not** discover `road_identity` / `junction_context` itself, query
   OpenStreetMap, read source clients, read route-line internals, infer corridor
   identity from presentation labels / HPMS route name / geometry alone, or write either
@@ -32502,13 +32607,16 @@ source projection / admission, exactly like `road_context`, `traffic_aadt`, and
   never selected crossing risk, never a provider, never a score, and never presentation.
   `junction_context` is the planned spine-native substrate for DS-015 crossing events
   but is **not itself** crossing risk.
-- Missing or uncertified `road_identity` / `junction_context` where continuity is
-  required makes `authoritative_inferred` carry **unresolved / ineligible** for that
-  interval (it stops the carry; DS-029 §N.2). Unknown diverter significance stops the
+- A missing connected-occurrence certificate, or missing or uncertified `junction_context`
+  at a step, makes `authoritative_inferred` carry **unresolved / ineligible** for that
+  interval (it stops the carry; DS-029 §N.2). Missing `road_identity` alone does not,
+  because it is diagnostic. Unknown diverter significance stops the
   carry and is never silently treated as a non-diverter (DS-029 §N.3). Neither layer may
   invent, upgrade, or corrupt an authoritative direct traffic source fact.
-- Until both layers are implemented and certified, `authoritative_inferred` traffic is
-  **inactive / unavailable** (DS-029 §N.0); no tag-only, `broadHighwayClass`-only,
+- `authoritative_inferred` carry has been live since 2026-08-20. It needs an exact match of
+  certified connected-occurrence identity for the current route run, plus certified
+  `junction_context` at each step (DS-029 Appendix N). Names and refs in `road_identity`
+  never authorize a carry. No tag-only, `broadHighwayClass`-only,
   route-name-only, or geometry-only proxy carry is permitted as a substitute.
 
 ### 6.6 P04 RouteSurfaceTruthBundle package boundary (Amendment 2026-06-25 — P04A)
@@ -32548,6 +32656,23 @@ the no-leak invariant is enforced as follows:
   Risk is never published as Total Risk.
 - The Durable Source Evidence Substrate is a **source-fact cache/index**, not route truth and
   not a P05 input; only selected DS-015 scoring inputs carried in the P04 bundle reach P05.
+
+### 6.8 Official count association inside candidate completion (Amendment 2026-12-23)
+
+*Live on `main`. The evidence rules are in DS-043 section 10B.*
+
+For the rider's own route, production gives `completeTrafficCandidateSet(...)` a sealed ownership snapshot. Before it builds a posted candidate, completion ties each official count to the interval's sealed owner.
+
+- The geometric proof is made during source projection, stored on the projection receipt, and valid only in the run that made it. A copied, cached or deserialized receipt cannot authorize a count.
+- Completion reads the snapshot. It never picks, changes or repairs the owner. Where the owner is unresolved it uses no official count.
+- Every decision leaves a disposition with the source id, the owner way, the policy version and the outcome. A rejected count stays in those receipts.
+- A rejection applies to one count on one interval. There, the count cannot be a posted candidate, an anchor for `authoritative_inferred`, or a contributor to `local_area_predicted`. The same count may still serve an interval where it was tied to the owner.
+- A newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. A known valid year supersedes an unknown one.
+- Boundaries drawn from a geometry proof only divide an interval. They never lend a neighboring interval's count to an uncertain one.
+
+The selector sees the result only through `CompletedTrafficCandidateSet`.
+
+Adjacent and crossed roads are assessed separately, one road at a time, with no ownership snapshot (`adjacent-road-input-assessment`). A measured count may stand for such a road only when direct geometry samples, for both the total and the lane count, name that road over the whole interval without a gap. That assessment never changes the rider's road owner or fills the rider's posted traffic selection. Where a certified exposure receipt applies, such as riding a sidewalk beside the road, scoring may use the adjacent road's traffic as the exposure basis for that interval, with the receipt attached.
 
 ## 7. Stable Surface Truth Output
 
