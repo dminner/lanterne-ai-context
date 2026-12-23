@@ -15293,7 +15293,8 @@ question (is this cycleway street-side) and is not reused.
    Candidates that compete with each other form one group, and a group is one question. Each candidate lists every
    other candidate in its group and every other path that competes with it, with a reason. A path that is not shown is
    `access_not_verified` where a part of it lacks a fact, and otherwise `near_limit`. It is never suggested, and it still
-   prevents a pick. A path is never its own competitor, however far it carries on, and crossings alone are not a path.
+   prevents a pick. A candidate that carries on past its own stretch can compete with the next one. That leaves the next one
+   open, and not itself. Crossings with no path joined to them are not a path.
 11. **Budget.** Fixed ceilings on stations, index cells, comparisons and graph steps, charged before the
     work is done. Reading the line's own nodes, owners and other candidates counts as comparisons.
     Exceeding one yields `unavailable`, never a truncated answer presented as complete.
