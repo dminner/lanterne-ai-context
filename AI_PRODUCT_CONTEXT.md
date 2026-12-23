@@ -5403,7 +5403,7 @@ Read the paired decision for the reason and the living specification for behavio
 ## How one ride connects to another
 
 1. Begin at [the hospital in Butler](https://www.lanterne.io/journal/derek-minner/ride-of-my-life-part-1). Turn over the drawing to see the bicycle outside. The author chose a ride about the places he lived. That choice gives a reader a story without making his homes destinations.
-2. Arrive at [the Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) from the map. Read the practical tip, find both chapters there and follow the [Almanac](https://www.lanterne.io/almanac?place=C0021) into local cycling history. Each kind of writing names its source.
+2. Arrive at [the Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) from the map. Read the practical tip, read the finish of Part 2 there and follow the [Almanac](https://www.lanterne.io/almanac?place=C0021) into local cycling history. Each kind of writing names its source.
 3. At [Point Pleasant, Ohio](https://www.lanterne.io/journal/places/point-pleasant), a different ride brings the reader to a different birthplace. The dimensions of a small house make sense in bicycle lengths. **Read from here** opens the relevant paragraph of *Kentucky Roulette*. The historical account, photograph and published course each answer a different question.
 4. A regional publication could add two more perspectives. [Julian Bender’s account](https://www.thetrellisphilly.com/reflections-on-the-jersey-devil-hunt-pt-1/) explains how he chose roads through the Pine Barrens. [Dan Powers’s account](https://www.thetrellisphilly.com/speak-of-the-devil/) describes riding a section. Link out with credit. A local writer can remain published elsewhere. This is an example of future curation.
 
@@ -5422,7 +5422,7 @@ A correction can change tomorrow’s advice without rewriting yesterday’s memo
 
 ## Release boundary
 
-**Shipped in the December 22 edition.** One writer, 21 public entries, reversible galleries and two mapped landmarks. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
+**December 23 edition.** One writer, 21 public entries, 185 reversible illustrations and 15 mapped landmarks across two rides. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
 
 **Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. Payment terms, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
 
