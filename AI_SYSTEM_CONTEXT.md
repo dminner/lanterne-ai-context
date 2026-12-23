@@ -15107,9 +15107,7 @@ admitted OSM material ───── read only ───┴─► ParallelFacil
 
 - The analysis runs once per accepted analysis run, after owners are settled, on the material that run
   already admitted. It makes no network request of its own.
-- The run hands out a function, and the worker calls it only after the result has been sent. What it
-  returns is a copy, so the analysis never holds the run's own geometry and never delays the result.
-- It returns a plain record. It has no handle on the axis,
+- It receives copies or frozen inputs and returns a plain record. It has no handle on the axis,
   partitions, ledger, score or paint that it could write to.
 - Its record travels beside the route result in its own message. It is not a field of the
   route result, any receipt, any truth bundle or any saved artifact of the original route.
@@ -15225,11 +15223,9 @@ Direction is evaluated in this order:
    evaluator does not infer it and is not changed. A bicycle exception on the way still applies.
    `junction=circular` with no `oneway` tag can run both ways, so the movement is uncertain.
 2. Otherwise, a way with no direction tag has no mapped restriction and is open both ways.
-3. Direction tags that are conditional, that contradict each other or that the evaluator does not read make
-   the movement uncertain. This comes before any bicycle exception, so `oneway=yes` with
-   `oneway:bicycle=yes` and `cycleway=opposite_lane` is uncertain in both directions.
-4. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
+3. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
    `against_one_way`, and a bicycle exception is honoured.
+4. Direction tags that are conditional, conflict or cannot be read make the movement uncertain.
 
 ---
 
@@ -15241,14 +15237,12 @@ question (is this cycleway street-side) and is not reused.
 
 1. **Eligible ways.** `highway=cycleway`, or `path`, `footway`, `pedestrian`, `track` or `bridleway`
    with an explicit bicycle tag. Sidewalks count only when bicycle use is `designated` or `official`.
-   Crossing fragments can carry a chain and are never a facility by themselves. A bicycle lane tagged on
-   a motor road is never a parallel facility. A road never joins two facilities, whatever its bicycle tag.
+   Crossing fragments are never a facility by themselves. A bicycle lane tagged on a motor road is
+   never a parallel facility.
 2. **Search area.** Up to 50 m either side of the line, inside the 100 m corridor the run has already
    loaded. The Timucuan Trail's median offset of about 16 m is a useful test, not a cutoff.
 3. **Stations.** The line is measured every 10 m in travel order. At each station a facility supports
-   the candidate when its local heading agrees within 30 degrees and it lies beside the line. A station
-   speaks for its own 10 m of the line. Only the part of that certified on a road counts, summed in
-   millimetres, and a facility that begins or ends inside it counts only from there.
+   the candidate when its local heading agrees within 30 degrees and it lies beside the line.
 4. **Real connectivity.** Consecutive stations belong to the same chain only when the facility
    positions are joined through shared source nodes, moving forward along the facility, over no more
    than 1.5 times the distance travelled plus 60 m. Coordinates that merely touch do not join. A
@@ -15259,7 +15253,7 @@ question (is this cycleway street-side) and is not reused.
 6. **The rider is already there.** Where the certified owner is itself a bicycle facility, or the
    facility lies within 3 m of the line, there is nothing to suggest. Stations with no certified
    owner give no support. They are counted and reported as unresolved, and stay unresolved.
-7. **Occurrences.** A reversal, a second pass or another lap over the same ground is analysed separately.
+7. **Occurrences.** A reversal or a second pass over the same ground is analysed separately.
 8. **Boundaries.** Way, bridge, tile, chunk and push edges have no special meaning. Continuity comes
    from shared nodes. A candidate that reaches the end of the analysed line says so, because the
    facility may continue past it.
@@ -15268,10 +15262,9 @@ question (is this cycleway street-side) and is not reused.
    id. Chains are extracted longest first, and no station position belongs to two of them.
 10. **Competing candidates.** Two candidates share a stretch when their intervals overlap for at least
    half of the shorter one. Up to three are kept, longest support first. Any more are recorded as
-   `more_than_three`, and the stretch is then always treated as competing. Each candidate names its
-   competitors, including any withheld because the map lacks a fact about them.
-11. **Budget.** Fixed ceilings on stations, index cells, comparisons and graph steps, charged before the
-    work is done. Exceeding one yields `unavailable`, never a truncated answer presented as complete.
+   `more_than_three`, and the stretch is then always treated as competing.
+11. **Budget.** Fixed ceilings on indexed segments, station comparisons and graph steps. Exceeding one
+    yields `unavailable`, never a truncated answer presented as complete.
 
 ### 4.1 Rejections
 
@@ -15279,7 +15272,7 @@ A rejected chain is kept in the record with its interval, ways and one or more r
 can see why nothing was shown. The reasons are `too_short`, `low_support`, `route_on_facility`,
 `bicycle_prohibited`, `bicycle_dismount`, `bicycle_access_restricted`, `bicycle_access_conditional`,
 `bicycle_access_not_mapped`, `sidewalk_not_designated`, `wrong_direction`, `under_construction`,
-`owner_unresolved`, `owner_not_road`, `crossing_only` and `more_than_three`. Disconnected fragments appear as separate
+`owner_unresolved`, `owner_not_road` and `more_than_three`. Disconnected fragments appear as separate
 entries with their own intervals. The list is bounded, and the count of omitted entries is recorded.
 
 ---
@@ -15292,9 +15285,8 @@ different movements and are judged separately, each in the direction the rider w
 - **Entry** runs from the road to the facility.
 - **Exit** runs from the facility to the road.
 
-A one-way connector can serve one and not the other. The road end is a node of a certified road, not steps
-or a path, that this occurrence passes within 5 m. A connection that only reaches another pass, such as the
-far side of a hairpin, does not count. It has its own reason, `other_pass_only`, and is `uncertain`.
+A one-way connector can serve one and not the other. The road end is a node of a certified owner way
+that this occurrence passes within 5 m.
 
 | State | Requires |
 | --- | --- |
@@ -15307,8 +15299,6 @@ far side of a hairpin, does not count. It has its own reason, `other_pass_only`,
   `beyond_search_limit`, and is `uncertain`.
 - A connection is a continuous path through shared nodes, directly or over intervening ways. Sharing
   coordinates, passing over or passing under is not one.
-- Whether a search was complete is judged over the same places on the facility where a connection was
-  looked for. One branch that leaves the loaded corridor is enough to make absence unknown.
 - No straight line is ever drawn to close a gap.
 
 ### 5.1 The whole traversal
@@ -15346,8 +15336,7 @@ The result lists reasons that favour the facility, reasons that favour the road,
 
 A chain that was rejected only because a fact is missing (`bicycle_access_not_mapped`,
 `bicycle_access_conditional`, `more_than_three`) still counts against uniqueness. It is not shown, and it prevents
-the claim that exactly one candidate fits. When such a path carries the same name as the candidate, a
-source's use of that name does not single out either. With `more_than_three`, no name does.
+the claim that exactly one candidate fits.
 
 Reasons are facts with sources: sustained agreement with the corridor, continuous bicycle
 infrastructure, proven connections, a source designation, the line lying on the road, a missing
@@ -15370,17 +15359,14 @@ The surface belongs in the existing map and Analyze experience, for a route or a
 
 | Situation | Wording pattern |
 | --- | --- |
-| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it, 1.2 miles apart." |
+| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it." |
 | Exit connected, entry uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd leave it. We couldn't verify where you'd join it." |
 | Entry connected, exit uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd join it. We couldn't verify where you'd leave it." |
-| One access point serves both | "The map shows one place to join or leave it. We couldn't verify a second." |
-| Two places less than 400 m apart | "The map shows places to join and leave it, but they're close together." |
-| Both connected, no verified traversal | "The map shows a place to join it and a place to leave it. We couldn't verify the ride between them." |
+| Both ends connected, no verified traversal | "Timucuan Trail runs alongside A1A here. The map shows a connection at each end. We couldn't verify the ride between them." |
 | Neither verified | "Timucuan Trail runs alongside A1A here. We couldn't verify where you can join and leave it." |
 | Source designation | Adds "The East Coast Greenway calls this stretch a trail. Your line is drawn on the road." |
 | Either end blocked | The known restriction comes first, in its own words, even when the other end is connected |
-| Competing | "The map shows more than one bike path beside your line here", listed without a pick |
-| Competing with a path whose access is not verified | "The map shows more than one path beside your line here. We couldn't verify bike access on one of them." |
+| Competing | "Two mapped paths run alongside here", listed without a pick |
 | Trail has no name | "A bike path runs alongside…" |
 
 A blocked end names what the map shows, and nothing more:
@@ -15396,24 +15382,19 @@ A blocked end names what the map shows, and nothing more:
 
 An end that stopped at the search limit reads "We couldn't verify a connection within 250 m."
 
-"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1). It gives
-the distance between the two places, because the trail can run on well past them.
+"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1).
 
 Rules:
 
 - The original line, score, warnings and byline are untouched. The candidate is drawn as a separate
-  thin line, in a style used by no risk colour and none of ADR-066's four provenances. A verified place to join
-  or leave is marked where it is, which can be far from where the path begins beside the line. An end with
-  no verified connection has a visibly different mark.
+  thin line with marked ends, in a style used by no risk colour and none of ADR-066's four provenances.
 - Every candidate carries the line "Check signs and conditions before you ride it."
 - Never say or imply that a cyclist used the trail, that it is legal, open, safe or safer, or that it
   lowers the score. Never show a score for it. Distances and crossings that were not assessed are
   labelled "not assessed".
 - **Preview** appears only for a verified traversal (section 5.1). It shows the access, the facility and
-  the exit, the change in distance, any road used to join or leave, the places where mapped roads meet the
-  whole trip including both connectors, and that the trail has not been assessed. Closing it restores the
-  previous view exactly, unless the rider has moved the map since. The drawing also goes when the notice is
-  folded or its panel closes, and does not come back by itself.
+  the exit, the change in distance, the mapped roads met along the way, and that the trail has not been
+  assessed. Closing it restores the previous view exactly.
 - "Keep to the road" dismisses the suggestion for that stretch. A dismissed suggestion does not
   return for the same observation.
 - No navigation cue, no automatic reroute, no recolouring and no change to an expedition.
@@ -15438,8 +15419,8 @@ analysis run; and a one-step return to the original. It enters through DS-021's 
 
 | Event | Effect |
 | --- | --- |
-| New analysis run accepted | New observation for that run, after the route result is settled. Any analysis still running for the previous run is stopped |
-| Route edited, reversed, cleared or replaced | Observation, any preview and any source designation dropped |
+| New analysis run accepted | New observation for that run, after the route result is settled |
+| Route edited, reversed, cleared or replaced | Observation and any preview dropped |
 | Different push opened | New line, new run, new observation |
 | Page reloaded with a saved view | No observation. Saved paint is display-only under the session resilience contract, and an observation is not persisted. It returns with the next analysis |
 | Source revision changes | New material digest, so a new observation at the next run |
@@ -15470,10 +15451,7 @@ the original is a failure.
 | Connection longer than 250 m | `uncertain` with `beyond_search_limit`, never "no path is shown" |
 | Fenced path | A path with no continuous shared-node path to the road is never connected, whether or not the fence is mapped |
 | Real detour to an access point | Reported with its actual length |
-| Loop, second lap or return over the same ground | Independent observations, each connected only to its own pass |
-| Two short paths joined by a road; crossings alone; steps as the matched way | Never a facility or a place to join |
-| One access point halfway along | One place, not a connection at each end |
-| Contradictory direction tags | `uncertain`, never verified |
+| Loop or return over the same ground | Independent observations |
 | Stale selection | Dropped when any key changes |
 | Two equally plausible paths | `competing`, no pick |
 | Two proven connectors | Both ends, direction-specific crossings and exact extent. Preview and dismiss leave the original untouched |
