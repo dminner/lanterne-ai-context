@@ -44131,6 +44131,32 @@ Apply these rules to each new batch. The edition compiler alone cannot perform t
 4. Classify each disposition. A verified basic facility can stay an Official Stop. Write a Field Note when directions, access, limitations or rider experience add value. Allow discoverable public leads only with an explicit qualification. Hold sensitive or misleading records privately. Keep closures visible when they prevent a wasted trip. Offer DS-076 separately.
 5. Review changed text for verbatim or closely copied descriptions. Compare evidence, exact route POI identifiers, stable listing IDs and discussion allowlist before refreshing edition hashes. See the [release procedure](../../../scripts/city-guide/README.md). Reprocessing unchanged evidence must add zero listings.
 
+## Written notes
+
+Some places deserve more than a stock line. For those, Lanterne writes its own note. The words live in [`written-notes.json`](../../../src/lib/field-notes/written-notes.json) and replace the importer's title and text on screen, in the Library, in search and in speech. The place, kind, tags, applicability and hazards still come from the importer.
+
+How a note should read:
+
+- The title names the place or says what is ahead: "Soft sand for about a mile", not "Route caution".
+- One to five short sentences. Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it.
+- Plain and warm, said to one rider. One light joke at most. History only where a public source has it.
+- Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed.
+- When there is nothing to add, the title is the whole note.
+- It reads right on any route that passes, in either direction. No mile, no turn, no "from here to". Say "between here and Friendship".
+- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say who said so: "The route's author marked it as drinking water."
+
+How a note is made:
+
+- Work from the place, the importer's facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
+- Correct a wrong or stale fact from a public source.
+- Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
+- The note says "Written by Lanterne" and "not checked in person". It never changes a safety score, makes a stop official or drops a caution.
+- Our words never decide what kind of place or stop it is. The importer's do.
+- Mark a note `careful` when it limits something: a pump that may be off, a tower that is locked. Its text is then read aloud on a ride too. Speech says the title as written and adds no kind of place.
+- Put our words on before any rule that hides an empty import. A bare pin named "Mount" has a story once we write it.
+
+Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
+
 ## Acceptance
 
 A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
