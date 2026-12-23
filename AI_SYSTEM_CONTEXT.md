@@ -27204,7 +27204,7 @@ In tiers 1 to 3 every motor road competes, including service roads, tracks and r
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v11`. They measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27470,17 +27470,6 @@ A total and a lane count form a traffic basis only when they describe the same t
 - The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
 - A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
 - Turn lanes, parking lanes and shoulders are not through lanes.
-
-**Known limit: a two-lane count on a road that has widened.** The line of a two-way, two-lane count can run onto a stretch the map shows as divided, with two or more lanes each way. The total is then divided by too few lanes, so the figure per lane is too high. This affects 80 m of the four long recorded Greenway sections. With current OpenStreetMap geometry, the matching step also accepts a two-lane count over 5.3 km of US 17. Its effect on scoring has not been confirmed.
-
-Refusing the count in that case was tested on 2026-12-23 and not adopted. A hand check of 1,236 m of refusals found 224 m where refusing was right. On the rest, the road splits briefly at a junction (408 m), runs on two separate streets (344 m) or opens into a passing zone (260 m). There the count is sound or cannot be shown to be wrong, and the replacement was a road-type estimate.
-
-Correcting the lane count instead would need all of the following. None of it is built.
-
-- Lane evidence for both sides of the road, not one side's tag.
-- Proof that the wider road is continuous, not a junction split, a passing zone or a pair of one-way streets.
-- Proof that the road was already that wide in the count's year, from the agency's own lane inventory or a dated map.
-- A receipt that shows the agency's lane count, the corrected one and the reason.
 
 ## 19. Functional System / Road Class Semantics
 
@@ -44205,7 +44194,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
 
 ## How the Almanac sounds
 
@@ -44284,7 +44273,28 @@ In *Ride of My Life*, the Caldwell Drive drawing lets the new owner’s sequoia 
 
 Would the reader miss these letters if they vanished? Strip small background text, map labels, labels on props, stray numbers and filler writing when the answer is no. Ask for blank surfaces in the brief. An intact clock face, the scale on a tape measure and the tag on a room key can make an object recognizable. Prefer accurate ticks to made-up measurements. A sign can be the subject. “Trail CLOSED” and “Sandcastle” work because the words are the point. Recognizable details such as FLO on the rims and Mountain Dew on the can may stay when they help tell the story and read correctly. Check every retained word, numeral and logo against the source at full size and again on a phone. Inspect for invented destinations, gibberish and incorrect distances. Text recognition can flag candidates but a human reading takes precedence. If uncertain, simplify. Keep captions and essential information in the accessible page text. Leave the original photograph or document intact.
 
-Inspect drawings at full size as well as on a phone. Check that gear could actually work, including where bags attach, how a wheel joins the frame and how the bars point. Avoid floating fragments, distorted lettering and invented hardware. If a detail looks wrong, simplify the composition or show the original photograph.
+Inspect drawings at full size as well as on a phone. Avoid floating fragments, distorted lettering and invented hardware.
+
+### The machine has to work
+
+A cyclist who knows the equipment should recognize it and believe it would work. Interpret what the ride meant. Get the mechanics right. This review covers every picture in the Journal, the [Almanac](ds-076-cyclists_almanac_spec.md) and a rider’s completed expedition, including gear in the background and cropped fragments.
+
+1. **Look at the original first.** Open the photograph at full size next to its passage, the author’s caption and the literal description. Name what is actually there before writing a brief. A description, a file name or a prompt is a claim about the photograph. It is never a substitute for it. Settle any contradiction in the source record before drawing. Include unusual cycles, adaptive equipment and personal modifications as they are. Consider a recumbent, a velomobile or a handcycle on its own terms and never redraw one as a road bike.
+2. **Find a reference for anything added.** An object that is not in the photograph needs a reference for that mechanism. For a distinctive machine use the photograph itself.
+3. **Try to use it.** Ask how the rider would clip in, pedal, steer, brake and reach the controls. Then follow each of these with a finger. The details below describe a conventional bicycle. A tricycle or velomobile has more tracks than one, a handcycle often has parallel cranks, and other adaptive machines differ again. Check those against the pictured machine or a reference for that model.
+   - Wheels are round, on the ground and held by the frame or fork. On a bicycle they are in line. Tires, rims and spokes agree.
+   - The chain runs over the chainring and a cog on the same side. On a bicycle the cranks are opposite each other, with a pedal on each.
+   - Brakes and cables reach something. Bars, extensions and levers point where hands and arms can use them.
+   - Two-bolt cleats sit across the sole with the bolts side by side and the nose toward the toe. Three-bolt cleats point their single front bolt at the toe.
+   - Bags, lights, computers and bottles are attached to something that could carry them.
+   - Shadows, weight and rider position agree with one another.
+4. **Ask whether a reader gets it.** Read the passage, then look. A drawing may leave the photograph behind when the connection is clear from the writing. When a particular machine is the story, keep the details that identify it. Never infer which gear a rider used from a prop somebody drew.
+5. **Decide.** Keep it, fix the description or caption, redraw it, or hold the drawing and show the author’s original. When a detail cannot be verified, change the angle, simplify, or draw something else from the passage. A questionable drawing leaves the reader until it is corrected.
+6. **Look again after rendering, in both directions.** Compare the result with the photograph and the brief at full size and at phone width, on paper and on black. Then read both descriptions without the pictures. The description on the front has to match the drawing and the description on the back has to match the photograph.
+
+Record the photo ID, the revisions of the photograph and drawing, what was seen, the reference used and the decision. A changed story, crop, caption or image reopens the check. Lanterne pays for correcting its own drawings. A rider’s allowance never does.
+
+Two corrections show why. A photograph of Bill in his white Bülk velomobile was described at import as an overturned portable toilet, and a drawing made from that description showed one. An invented cycling shoe carried its cleat a quarter turn off, on a page about stamping a brevet card at an old time clock. Both had passed checks of file names, captions and image loading. Nobody had compared the drawing with the photograph.
 
 An editorial illustration never supplies map evidence or licenses publication of private coordinates.
 
@@ -44309,7 +44319,7 @@ Derek’s examples show the range. “Dawntawn” lets you hear Pittsburgh. “T
 
 ## Acceptance
 
-Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
+Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch. Read the accessible name on both faces and compare it with what that face shows.
 
 Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md). The black title bar stays visible on place sheets. Expand onto warm paper by day and black by night. Keep the map appearance unchanged. No appearance picker inside the story. Check loading, error and return states for bright flashes.
 
