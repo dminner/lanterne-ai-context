@@ -19193,7 +19193,7 @@ Class composition:
   (the form the current P02 vertical slice implements); or a directly
   authoritative `effective_right_lane_aadt` source if a future admitted source
   contract explicitly supplies it.
-  - Accepted, not live until #1047 merges: on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
+  - Live since PR #1047, where the state route number can be read (Texas, South Carolina and Georgia today): on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
 - `authoritative_inferred` — authoritative total AADT with a relationship-inferred
   lane basis; or relationship-inferred total AADT with a defensible lane basis. The
   completed class is no stronger than its weakest required component.
@@ -27071,7 +27071,7 @@ Any selected score-driving HPMS field must retain the projection metrics and the
 
 ## 10B. Associating an Official Count With the Rider's Road
 
-*Added 2026-12-23. Sections 10B.1 to 10B.3 describe behavior that is live on `main`. Section 10B.4 is an accepted rule that is **not live** until PR #1047 merges.*
+*Added 2026-12-23. Section 10B.4 became live with PR #1047.*
 
 Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
 
@@ -27110,12 +27110,13 @@ Reader 1 runs first. Within reader 2 the tiers run in this order, and a later ti
 | 3. Bend | the same single road is within 18 m of both lines, and the lines are within 6 m of each other. A two-lane form of this tier allows 19 m for a two-way, two-lane record and a two-way way tagged `lanes=2`, when the lines are within 3 m and 3 degrees |
 | 4. Signed road | Hawaii only: the state's route number matches the way's sign, near both lines |
 | 5. State centerline | `HDOT_HPMS_HI_2024` only, under its own narrower proof |
+| 6. Divided highway | the pair proof in section 10B.4 |
 
 In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v6` and `official-traffic-owner-association.v9`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27139,24 +27140,26 @@ Known limits:
 
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
-- A divided highway drawn as two one-way ways usually fails. The agency line runs in the median or on the other side, so the tiers see no road, two roads or the opposite carriageway.
+- A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
 
-### 10B.4 Divided highways (accepted, not live until #1047 merges)
+### 10B.4 Divided highways (live)
 
 Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
 
 1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
-2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous pavement under that sign. A second same-direction carriageway that could also be the owner defeats the proof.
-3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two. A side too far from the track for the ordinary limit also needs item 6 to confirm the sign.
-4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other, and both sides are mapped at every place along it. A line that leaves the highway, or shifts across most of the width even while staying between the sides, belongs to another road. This failure refuses the whole record on that highway.
-5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. None of these roads ever receives the count.
-6. **The agency's id does not disagree.** Where the state's id layout is decoded, an id that names another road, a ramp, a frontage road or a spur defeats the proof.
+2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous carriageway under that sign: two ways join only where one one-way road ends and one begins, with the same class and without a sharp turn. A second same-direction carriageway that could also be the owner defeats the proof.
+3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two.
+4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other. At every place along it both sides are mapped, and no other motor road runs between them, whatever its class or tags. Such a road could be the highway's real side, and then a crossing would not show. A line that leaves the highway, or shifts far toward the other side even while staying between the two, belongs to another road. So does a line that other roads, alone or one after another, follow closely for half the record or more. Any of these failures refuses the whole record on that highway.
+5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. If it runs clearly between the two sides, item 4 still refuses the record there. None of these roads ever receives the count.
+6. **The agency's own route number names the shared sign.** The state's id layout must be decoded, and the id must read as a mainline road whose number is on that sign. The same sign, not another one the two sides also share, must carry both sides along the whole record. An id that names another road, a ramp, a frontage road or a spur defeats the proof. So does an id that cannot be decoded: geometry alone cannot tell this highway from a road that crosses it. Texas, South Carolina and Georgia are decoded today. In Georgia the way must also carry the state route sign, because Georgia numbers its own routes and not the US routes on them. Every other state keeps its earlier result until its layout is added and checked against real ids.
 
 Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
 
-Accepted losses: a record that spans a ramp mouth, a fork, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a turn lane or ramp mapped between the sides, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
-This rule will be versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
+This rule is versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
+
+Known limit: if the map leaves out the highway's own side and draws another road as that side, with the same class, sign and direction, and the count's line is also several metres off, a wrong count can still attach.
 
 ## 11. Field Governance Model
 
@@ -58983,4 +58986,45 @@ A business can benefit from riders discovering it without having bought a listin
 ## Tradeoff
 
 Some promising commercial relationships remain invisible to riders until verified. Readers can rely on an independent guide. A business can correct operational information without acquiring control of the riders’ accounts.
+
+
+---
+
+## Source File: docs/03-adrs/adr-084-shared-international-osm-source-and-release.md
+
+# ADR 084 — Shared international OSM source and release
+
+**Status:** Accepted (2026-12-23). The first common US, Canada and Puerto Rico production release is under construction. Runtime activation and coverage are established by serving receipts, independently of this decision.
+
+**Decision owner:** Derek.
+
+## Context
+
+Puerto Rico and Canada were introduced as separate source imports. The November 2 [international hydration requirements](../02-architecture/international-hydration-control-center-requirements.md) recorded that rollout and called for a common management interface while retaining region-specific database and endpoint identities. This let the existing US service run during isolated import qualification. The surviving regional boundaries, independent graph and infrastructure publications subsequently allowed different OSM snapshots and ingestion logic to coexist. A common control interface alone cannot prevent source drift.
+
+## Decision
+
+Lanterne has one authoritative OSM release for its supported geographic coverage. Each new country extends that release. Each selected release identifies one exact combined source snapshot at a common cutoff and one native, canonical road and hazard material generation. GraphHopper, scoring and cyclist infrastructure must derive their OSM inputs from this snapshot, and each must publish the verified identity of the source it serves. Official traffic, elevation and other independently maintained evidence retain their own provenance and update schedules.
+
+Construction may use separate extract files, geographic partitions, transient databases or workers for practical resource needs. They are subordinate to the common release and its source identity. Country-specific official/default speed rules, traffic laws, regional road tags and access rules belong in versioned policy and normalization, with explicit tests. Standard OSM units apply consistently, including km/h for bare maxspeed values and explicit mph when tagged. They do not authorize a separate ongoing country source, cache authority or GraphHopper release. The shared footprint must include all previously supported regions and boundary-complete cross-border roads and restrictions.
+
+The source update process builds an isolated immutable successor, checks all three consumers, then selects it atomically. Previous qualified content may remain briefly for in-flight work and rollback. Derived road and infrastructure caches are bound to the source revision and have bounded retention. Published route scores retain their provenance and are refreshed on demand when the route is deliberately opened after a source or scoring policy change. Quiet recovery and normal detour replay keep their cached results.
+
+## Required expansion workflow
+
+Before importing another geography, document its intended boundaries, provider coverage and replication cursor, update the shared coverage definition and source assembly, and measure peak storage including the current generation, successor, indexes, WAL, proof data and rollback reserve. Extend `scripts/osm-refresh/` and the shared client release contract to include the new scope. Neither the existing US/CA/PR enumeration nor a new country-only job is an expansion completion criterion.
+
+An expansion is ready for production only when these checks pass for the exact reviewed release.
+
+- The common input includes all previously supported coverage and the new geography at one timestamp. Complete way, node and relation references and independent source checks are verified.
+- The canonical scoring and cyclist readers, and every GraphHopper Draw mode, serve the same release. All three consumers report the same shared release and source snapshot checksum; each independently verifies its own output artifact. Include road speed units, legal bicycle access, turns, crossings and infrastructure from the new geography.
+- Native probes and real app routes verify new-country coverage, retained-country coverage, relevant borders and legal connector behavior. A known missing or unavailable source remains explicit.
+- The shared automated refresh can construct and qualify a successor that includes the expanded footprint, recover from interruption, switch all three consumers together, and retire obsolete data without losing the verified historical route artifacts.
+- A saved route reopen demonstrates the source-aware refresh path, and new GPX and drawn routes use the selected source. No old country-specific read path is silently reinstated.
+
+The source release selector must reject incomplete consumers or mixed snapshot identities. An independent review must inspect the actual release evidence before source activation, followed by a live readback. If a region cannot meet these requirements, it remains outside the supported production footprint until the common release is qualified.
+
+## Consequences
+
+Nürnberg remains the source host. A temporary larger GraphHopper construction worker is created only after the common input and construction resources are ready, and is retired after the verified graph is returned. Expansion is planned as a shared data release rather than a new permanent per-country infrastructure stack. This keeps future growth and maintenance costs visible and constrains duplicated data storage.
 
