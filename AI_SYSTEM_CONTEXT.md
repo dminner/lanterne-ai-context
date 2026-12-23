@@ -3354,7 +3354,7 @@ Route Safety Score must remain:
 
 # Lanterne Design Document Index
 
-**Status:** Current as of 2026-06-19
+**Coverage** Baseline inventory from 2026-06-19 with later additions. Ride Journals and local knowledge updated 2026-12-22.
 **Maintained by:** Derek
 
 ---
@@ -3374,6 +3374,12 @@ Route Safety Score must remain:
 - Reserved DS numbers are listed for future work
 
 ---
+
+## Ride Journals and local knowledge
+
+Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
+
+For the underlying Field Note schema see [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
 ## ADR Inventory
 
@@ -3422,6 +3428,16 @@ Route Safety Score must remain:
 | ADR-059 | Single Route Truth And Score Ledger Pipeline | Accepted | DS-067 |
 | ADR-069 | Modes by Views Grid and Plan Mode | Proposed, recorded from owner direction 2026-10-22 | DS-068 |
 | ADR-070 | Ride Plans and Field Notes as Rider-Authored Layers | Proposed 2026-10-23 | DS-069, DS-070 |
+| [ADR-074](../../03-adrs/adr-074-ride_journals_and_the_writing_community.md) | Ride Journals and the writing community | Recorded 2026-12-22 | [DS-071](ds-071-ride_journals_and_the_writing_community_spec.md) |
+| [ADR-075](../../03-adrs/adr-075-linking_passages_places_and_routes.md) | Linking passages, places and routes | Recorded 2026-12-22 | [DS-072](ds-072-linking_passages_places_and_routes_spec.md) |
+| [ADR-076](../../03-adrs/adr-076-local_sources_and_contributor_relationships.md) | Local sources and contributor relationships | Recorded 2026-12-22 | [DS-073](ds-073-local_sources_and_contributor_relationships_spec.md) |
+| [ADR-077](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md) | Official Stops and practical Field Notes | Recorded 2026-12-22 | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) |
+| [ADR-078](../../03-adrs/adr-078-service_hours_and_changes_in_access.md) | Service hours and changes in access | Recorded 2026-12-22 | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) |
+| [ADR-079](../../03-adrs/adr-079-cyclists_almanac.md) | The Cyclist’s Almanac | Recorded 2026-12-22 | [DS-076](ds-076-cyclists_almanac_spec.md) |
+| [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) | Illustrations and the original photographs | Recorded 2026-12-22 | [DS-077](ds-077-illustrations_and_original_photographs_spec.md) |
+| [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
+| [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
+| [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
 
 ---
 
@@ -3484,6 +3500,16 @@ Route Safety Score must remain:
 | DS-068 | Ride Plan Record and Mode/View Registry Spec | ADR-069, ADR-027, ADR-029, ADR-055, ADR-068, DS-059, DS-060, DS-063 | Draft for planning |
 | DS-069 | Field Notes: Schema, Confirmation, Lifecycle and Route Projection | ADR-070, ADR-028, ADR-004, ADR-040, ADR-046, DS-068 | Draft for planning |
 | DS-070 | Ride Plan Persistence, Load and Application | ADR-070, ADR-069, ADR-055, DS-056, DS-068, DS-069 | Draft for planning |
+| [DS-071](ds-071-ride_journals_and_the_writing_community_spec.md) | Writing, reading and publishing an edition | [ADR-074](../../03-adrs/adr-074-ride_journals_and_the_writing_community.md) | Living specification |
+| [DS-072](ds-072-linking_passages_places_and_routes_spec.md) | Finding a story on a ride and returning to the passage | [ADR-075](../../03-adrs/adr-075-linking_passages_places_and_routes.md) | Living specification |
+| [DS-073](ds-073-local_sources_and_contributor_relationships_spec.md) | Building a city reference directory and crediting contributors | [ADR-076](../../03-adrs/adr-076-local_sources_and_contributor_relationships.md) | Living specification |
+| [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Screening, reconciling and researching places | [ADR-077](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md) | Living specification |
+| [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) | Evaluating service hours and rechecking changes | [ADR-078](../../03-adrs/adr-078-service_hours_and_changes_in_access.md) | Living specification |
+| [DS-076](ds-076-cyclists_almanac_spec.md) | Selecting, writing and presenting Almanac cards | [ADR-079](../../03-adrs/adr-079-cyclists_almanac.md) | Living specification |
+| [DS-077](ds-077-illustrations_and_original_photographs_spec.md) | Reversible images, galleries and reading in the dark | [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) | Living specification |
+| [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) | Helpful marks, comments, private notes and corrections | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Living specification |
+| [DS-079](ds-079-group_rides_and_meeting_places_spec.md) | Recurring rides, dated evidence and changes | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Living specification |
+| [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) | Shop profiles, listing claims and business relationships | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 
 ---
 
@@ -3535,7 +3561,6 @@ ActiveTruthView is a deterministic, immutable, non-authoritative mechanical proj
 |-----|---------|
 | DS-014 — Multi-Day Event Schema | When ADR-031 is accepted |
 | DS-016 — Predicted vs Observed Conditions Schema | When conditions persistence work begins |
-| DS-017 — Field Note Schema | When field notes implementation begins (post-alpha) |
 | ADR-029 → Accepted | When ride-time mode ships |
 | ADR-030 → Accepted | When ride mode power/sensor ships |
 | ADR-031 → Accepted | When multi-day event work begins |
@@ -41953,6 +41978,351 @@ Because this transform feeds Planned Ride Risk, the change goes through the huma
 
 ---
 
+## Source File: docs/02-architecture/design/ds-071-ride_journals_and_the_writing_community_spec.md
+
+# DS-071 — Writing, reading and publishing an edition
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-074 · Ride Journals and the writing community](../../03-adrs/adr-074-ride_journals_and_the_writing_community.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Shipped in the first edition
+
+[Ride Journals](https://www.lanterne.io/journal) is a signed-out reading experience. Its shelf has a selected feature, search and a dated list. Selecting a byline opens that writer’s collection. Series links carry the reader through *Ride of My Life*. The next story can have a different subject and route. Preserve the distinction between a series and a suggested read.
+
+| Object | Identity and behavior |
+|---|---|
+| Writer | Stable handle at `/journal/{writer}`. Display names can change. Reserve `places` for landmark pages. |
+| Post | Writer and slug at `/journal/{writer}/{slug}`. Preserve title, byline, original date, paragraphs, emphasis, captions, links, reading order and source. |
+| Passage | A block in that post. Give reviewed passages fragments. Link back to the named writer and story. See DS-072. |
+| Edition | Reviewed collection of posts. The first has one writer. Other writers can be added by an editor. There is no public composer. |
+
+## Publishing another writer
+
+1. Record the intended pieces, rights, attribution, canonical originals, approved text, images and mapped landmarks separately. Keep the correspondence private. Check for collisions with existing handles, site paths and the shared photo directory before admitting a new writer. Where permission extends only to linking, use DS-073.
+2. Follow the [edition instructions](../../../scripts/journal/README.md). Compare the rendered copy with the original. Keep native video links, meaningful transcripts and article credits. Exclude drafts, subscriber data, private archive metadata and scripts.
+3. Preview byline, search, reading order, cross-links and image reversals. Require deliberate review of changes before refreshing digests. Preserve previous addresses or record their retirement. Never auto-publish an upstream edit.
+4. For a withdrawal, remove the affected copy, originals, illustrations, search results, excerpts and links from the served edition. Review cached copies and old direct asset paths. Record any remaining exposure. Other writers’ accounts remain intact.
+
+## Acceptance
+
+Two writers may choose the same title or slug. Opening either must show only that author’s text and credits. Unknown handles return an unavailable page. A reader without an account, location access or a loaded route can finish the essay. No following, reactions or submission to a feed are required.
+
+[Reader](../../../src/journal/Journal.tsx) · [Edition](../../../src/journal/edition.ts) · [Tests](../../../src/journal/edition.test.tsx)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-072-linking_passages_places_and_routes_spec.md
+
+# DS-072 — Finding a story on a ride and returning to the passage
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-075 · Linking passages, places and routes](../../03-adrs/adr-075-linking_passages_places_and_routes.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## The two directions
+
+**Reading.** Show an optional place link at the relevant paragraph. Opening it gives the map, practical context, author credit, other linked passages and any independently researched card. Back restores the previous reading position in the tab. A fresh fragment link opens its own passage.
+
+**Passing through.** With Field Notes enabled on a local map at zoom 14 or closer, a book marker offers a link. Opening it is optional. Preserve the map, active route, draft and navigation. Avoid automatic speech, location requests, page changes and camera movement. Keep pins out of editing, search and shared preview states. A popup must survive a small map pan.
+
+## Binding rules
+
+- Store writer, post, block and site together. Resolve a featured excerpt against the exact block and its picture against the same post. Withhold a stale feature. Recheck ordinal block IDs when text is inserted. Keep stable fragments for existing links.
+- The [public landmark list](../../../src/journal/places.ts) carries coordinates and labels. The [map hook](../../../src/journal/useJournalPins.ts) needs no article bodies, user history or photo locations. A guide ID joins the exact listing. A place can exist without one.
+- Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. A route-relative distance requires matched geometry, direction and occurrence under [DS-069a](ds-069a-field_note_applicability_addendum.md). Keep [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) authoritative.
+
+## Acceptance on the shipped examples
+
+1. [Point Pleasant](https://www.lanterne.io/journal/places/point-pleasant) opens the Grant passage in *Kentucky Roulette*. Its [course overview](../../../scripts/journal/route.mjs) shows RUSA 4097. The historic sign is offset from the course. No invented turn, entrance, track or score.
+2. [Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) links to Parts 2 and 3 of *Ride of My Life* and guide place `C0021`. One landmark supports multiple passages. Removing one leaves the others.
+3. Turn off Field Notes or zoom out. The book disappears and the reader still works. A former home in the same story never becomes a book marker.
+
+[Place page](../../../src/journal/AtPlace.tsx) · [Passage checks](../../../src/journal/edition.test.tsx)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-073-local_sources_and_contributor_relationships_spec.md
+
+# DS-073 — Building a city reference directory and crediting contributors
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-076 · Local sources and contributor relationships](../../03-adrs/adr-076-local_sources_and_contributor_relationships.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Shipped directory
+
+The [Philadelphia sources page](https://www.lanterne.io/philly/sources) groups sources from places, Almanac cards, reading references and organizations. The [index](../../../src/city-guide/edition.ts) uses host names and explicit entries for discovery. Retain article URLs on individual claims. A host label is too coarse to decide who wrote or verified something.
+
+## Extending to another city
+
+Start with a city, then follow the same clubs, paths and sources into the suburbs and rural areas. Reuse a regional source across boundaries without duplicating its claims. Maintain a private research record for the source URL, title, author, publisher, region, topics, publication or revision date, last check, supported claims, conflicting evidence and reuse scope. Keep public citations separate from private introductions, leads and permissions. Preserve unresolved dates as unknown.
+
+| Question | Start with | Check before publishing |
+|---|---|---|
+| Can I get in or use this service? | Operator, municipality, transit agency, university or grounds owner | Exact facility, entrance and current restriction |
+| Who rides here? | Clubs, shops, randonneuring associations, nonprofits, calendars | Organizer’s dated listing, route version and updates |
+| What happened here? | Local zines, ride reports, archives, historical societies, artists | Byline, date, original account and any corroboration the claim requires |
+| Where should we look next? | References in those works, maps, member directories and rider tips | Independent evidence for every new claim |
+
+## Worked example for future curation
+
+[The Trellis](https://www.thetrellisphilly.com/about/) is a publication named after a physical meeting place. Its [calendar](https://www.thetrellisphilly.com/calendar/) already appears in the regional research. Treat the calendar, publication, contributors and location as related records with different jobs.
+
+[Julian Bender](https://www.thetrellisphilly.com/reflections-on-the-jersey-devil-hunt-pt-1/) describes designing the Jersey Devil Hunt around rail access. [Dan Powers](https://www.thetrellisphilly.com/speak-of-the-devil/) describes joining it at Hammonton. A reader at 30th Street Station could discover both. Check the [route steward’s revisions](https://jerseydevilhunt.com/route-map/) for route changes and the transit operator for current rules. These links illustrate research practice. They imply no agreement or hosted edition.
+
+## Acceptance
+
+One publication can support many claims. Two accounts can describe one route without being independent confirmations of a schedule. Changing the route leaves dated accounts intact. A third-party map linked by a writer stays a lead with its own creator. A withdrawn permission leaves no unauthorized hosted copy.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-074-official_stops_and_practical_field_notes_spec.md
+
+# DS-074 — Screening, reconciling and researching places
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-077 · Official Stops and practical Field Notes](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Inputs and boundaries
+
+The [Philadelphia compiler](../../../scripts/city-guide/philadelphia.py) reads reviewed private inputs and emits a public edition. The [route importer](../../../src/lib/field-notes/rwgps-field-note-import.ts) separately converts provider observations to bounded facts. These paths share principles. They do not share every storage or visibility rule. [DS-069](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and [DS-069a](ds-069a-field_note_applicability_addendum.md) govern rider notes and route applicability.
+
+## Repeatable research pass
+
+Apply these rules to each new batch. The edition compiler alone cannot perform the research or certify a legacy cleanup.
+
+1. Inventory sources and prior IDs. Use authorized files, operator pages, open datasets and local submissions. Map visibility alone grants no bulk reuse. Keep raw research outside public assets. Discard provider descriptions at the intake boundary after permitted fact extraction. Exclude them from logs, stored drafts, search, narration and translated output. Apply the same rule to legacy records before reuse.
+2. Screen relevance, practical access, service, availability of alternatives and detour. Deduplicate by branch, address, coordinates, entrance and service. Preserve aliases, source IDs and merge reasons. A matching chain name or nearest coordinate is insufficient.
+3. Research surviving candidates without a default paid qualification pass. Check operator and independent local evidence. Retry address variants, operator branch locators and high-value conflicts. Record citation, check date, scope, confidence and next action. Track costs per unique new note, separately from estimates and retries.
+4. Classify each disposition. A verified basic facility can stay an Official Stop. Write a Field Note when directions, access, limitations or rider experience add value. Allow discoverable public leads only with an explicit qualification. Hold sensitive or misleading records privately. Keep closures visible when they prevent a wasted trip. Offer DS-076 separately.
+5. Review changed text for verbatim or closely copied descriptions. Compare evidence, exact route POI identifiers, stable listing IDs and discussion allowlist before refreshing edition hashes. See the [release procedure](../../../scripts/city-guide/README.md). Reprocessing unchanged evidence must add zero listings.
+
+## Acceptance
+
+A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md
+
+# DS-075 — Evaluating service hours and rechecking changes
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-078 · Service hours and changes in access](../../03-adrs/adr-078-service_hours_and_changes_in_access.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Shipped in Philadelphia
+
+[Service records](../../../src/city-guide/edition.ts) use days 1–7 from Monday, minute offsets from local midnight or named events, conditions and a basis. The [compiler](../../../scripts/city-guide/philadelphia.py) checks America/New_York and rejects a supplied live-open value. The [reader](../../../src/city-guide/ReadingRoom.tsx) displays reported windows and withholds rules it cannot explain. The edition has no live availability guarantee or scheduled research worker.
+
+## Target availability contract
+
+Preserve service and entrance, IANA zone, source and observation dates, split shifts, overnight carry, exceptional dates, season, access restrictions and last successful check. Use half-open windows. Midnight at the end of the day is 1440. A missing bound differs from midnight. Keep dusk, sunset, darkness and staffing conditions distinct. Never turn a vague event into a made-up hour.
+
+| Mode | Evaluate at | Present |
+|---|---|---|
+| Explore | Selected local time or now | All eligible options, reported hours and caveats |
+| Plan | Predicted arrival at each route pass | Which stops fit, which are uncertain and what changes with departure |
+| Ride | Best available arrival estimate on the current pass | Closest practical choices, practical warnings first |
+
+Return **fits posted hours**, **might be available** or **closed at that time**, with a reason. Exclude known closures from a needs search. Keep a closure visible on direct lookup. An unknown arrival, uncertain condition, disputed schedule or stale positive claim can never produce an assured result. Respect explicit closures over routine windows. Resolve local holidays, daylight-saving transitions and cross-midnight windows before classifying.
+
+## Proposed recheck cycle
+
+Run a quarterly server review of changes to the original claims. Prioritize restrictions, seasonal closures and explicit dates sooner. Key jobs by service, claim revision and due time. Save evidence and outcome, suppress duplicate work and prevent an old retry from overriding newer evidence. A changed page warrants comparison. A missing page proves nothing.
+
+## Acceptance examples
+
+A toilet open from 08:00 until 17:00 has a window of [480, 1020) local minutes. At 16:59 the arrival fits, with one minute left. At 17:00 it is closed. If the only evidence says “until dusk,” preserve the uncertainty near dusk. Another lap may produce a different answer.
+
+The December edition records a winter closure at [Bartram’s Garden restrooms, P038](https://www.lanterne.io/philly?place=P038) with a planned January 15 reopening. A January 6, 2027 website check is an early check only. An explicit future announcement updates the plan. Affirmative current evidence can resolve the closure after review. Otherwise schedule at most two retries around and after the expected date, then flag **Needs community confirmation**. A newer closure notice supersedes the old dates. The bike racks at P037 are unaffected. This example schedules no job.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-076-cyclists_almanac_spec.md
+
+# DS-076 — Selecting, writing and presenting Almanac cards
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-079 · The Cyclist’s Almanac](../../03-adrs/adr-079-cyclists_almanac.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Shipped reading paths
+
+[Browse the Almanac](https://www.lanterne.io/almanac) or open a place in the [city guide](https://www.lanterne.io/philly). The same listing and ordered cards serve both. A stable place ID and one-based card link must reopen the intended account. Preserve prior card numbers on expansion. Check deep links and attribution when retiring a card. The standalone reading path requires neither a route nor a location fix.
+
+## Editorial procedure
+
+1. Finish the practical research. Read the warning as if you needed that stop now. A fountain artwork does not establish drinking water.
+2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
+3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
+4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
+5. Only commission art when it adds something. The text stands on its own. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+
+## Acceptance examples from the edition
+
+- [Dilworth Park](https://www.lanterne.io/almanac?place=P068) connects the steam pump to the mist. The reader learns how to tell when a trolley is passing underneath.
+- [Liberty Bell](https://www.lanterne.io/almanac?place=C0021) supports several distinct cards, related journal passages and a practical outside viewing tip. A reader can tell who is speaking.
+- A fuel stop with useful hours and no supported story is complete.
+
+[Reader](../../../src/city-guide/ReadingRoom.tsx) · [Plain writing](../../05-product/prod-005-ux_principles.md) · [Edition tests](../../../src/city-guide/edition.test.ts)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md
+
+# DS-077 — Reversible images, galleries and reading in the dark
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-080 · Illustrations and the original photographs](../../03-adrs/adr-080-illustrations_and_original_photographs.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Current reader
+
+[Plate](../../../src/journal/Plate.tsx) selects an individual illustration when available, otherwise renders a newspaper-style print in the browser. The reverse is a display copy of the full photograph or page, with embedded metadata stripped. Preserve the author’s archival original separately. The opening edition used three individually generated illustrations and 182 prints. A print must never be counted as a commissioned drawing.
+
+[Gallery](../../../src/journal/Journal.tsx) uses `?gallery=1`. Choosing **Read here** opens the image fragment within the right post. Back restores that gallery’s position. Enlarging shows the original view. A standalone Almanac spot drawing need not have a reverse.
+
+## Preparing an image
+
+- Bind the writer, post, photo ID, source revision, display file, caption, accessible description and treatment. Record permission to show the reverse separately from permission to draw or process it. Recheck source identity after reordering, replacing or withdrawing images. The first edition uses post number and ordinal. Prevent collisions across writers before admitting another import.
+- Choose an observed place, a meaningful object or a clearly identified imagined scene. Favor spare black ink with an opaque light interior and transparent exterior. Keep distinctive objects recognizable. Preserve readable document pages. Do not reconstruct text that cannot be read.
+- If a drawing fails, use a print or authorized photograph. If printing fails, keep the photograph. Disable a missing reverse. Never fetch a private file as a fallback. Keep credit and captions available without animation.
+
+## Acceptance
+
+Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
+
+Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md). The black title bar stays visible on place sheets. Expand onto warm paper by day and black by night. Keep the map appearance unchanged. No appearance picker inside the story. Check loading, error and return states for bright flashes.
+
+[Art provenance](../../../scripts/journal/README.md#artwork) · [Gallery and identity tests](../../../src/journal/edition.test.tsx)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-078-rider_contributions_and_independent_confirmation_spec.md
+
+# DS-078 — Helpful marks, comments, private notes and corrections
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-081 · Rider contributions and independent confirmation](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Which action did the rider take?
+
+| Shipped action | Subject and audience | Effect |
+|---|---|---|
+| +1 Helpful | Public guide listing, shared by its Almanac cards | One reversible helpful mark per signed-in rider. No change to access, availability or confidence. |
+| Comment | Public discussion on the listing | Keep it on the listing. A claim here still needs review. |
+| Add your Field Note in the guide | Personal note at the selected pin | Save privately. A separate, explicit action would be needed to share it. |
+| Still there or Gone | An eligible imported place with its own source key | Update that observation through its existing vote model. Never count a listing mark. |
+| Author saw their own note again | Author’s observation | Refresh recency without an independent confirmation. |
+
+## Scope and privacy
+
+The [guide controls](../../../src/city-guide/Community.tsx) use separate drafts, signed-in writes and a listing allowlist. Guests can read published discussion. Changing account, place or sign-in state must never transfer a draft to another person or operation. Retrying after uncertainty must not duplicate a contribution. Keep the guide readable when discussion is unavailable.
+
+The [guide migration](../../../supabase/migrations/20261222000100_philadelphia_guide.sql) governs access, limits and removal. Preserve moderation and deactivate a retired listing’s discussion. Use a new identity for a replacement business. A listing removal and a static edition update are separate operations. Preserve existing note privacy and eligibility rules outside the guide. No public journal comment system is implied.
+
+## Proposed correction path
+
+Review a reported change against its exact subject, service, time and supporting evidence. Keep conflicting accounts visible as uncertainty while investigating. Publish a dated correction to the practical record. Preserve the historical account unless the writer changes it. Apply DS-075 when a service needs rechecking.
+
+## Acceptance
+
+Ten helpful marks on a closure leave the service closed. The reporter never supplies an independent +1. A private draft cannot become a comment on retry or account switch. Two cards on one listing share one thread. Removing an abusive comment leaves the note, story and score alone.
+
+[Privacy tests](../../../src/city-guide/Community.test.tsx) · [Place votes](../../../src/components/field-notes/PlaceVoteControls.tsx) · [Field Note lifecycle](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md
+
+# DS-079 — Recurring rides, dated evidence and changes
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-082 · Group rides and meeting places](../../03-adrs/adr-082-group_rides_and_meeting_places.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Current guide
+
+[Group rides](https://www.lanterne.io/philly/rides) lists organizations, recurring patterns and selected examples. The [compiler](../../../scripts/city-guide/philadelphia.py) works from reviewed evidence. The [directory](../../../src/city-guide/Directory.tsx) links back to organizers. No live cancellation service or club management is implied.
+
+## Evidence for each relationship
+
+- Retain the organizer ID, series name, place ID, role, locality, source, evidence dates and date checked. Allow several clubs and weekday or evening patterns at the same lot. Allow rotating starts with no fixed pin. Record exact coordinates only for a verified public location. Publish only organization links for youth programs.
+- Count a recurring role when the organizer describes a series or at least two distinct, non-cancelled dates in the review window support that role. Two calendars copying the same event count once. Mark an annual event, one-off, directory entry or uncertain location accordingly.
+- Store local date, time zone, weekday, time in minutes and meaning of time where available. Distinguish gathering from rollout. Keep speed ranges, units, club pace class, drop policy and season only when supported. Published averages and minimum requirements are different.
+- Show riders a plain statement such as “This group has met here on Thursday evenings. Check the club calendar for this week’s time and location.” Link directly. Label an example date as an example. Do not promise a ride tonight.
+
+## Future change handling
+
+If monitoring is added, match the organizer and occurrence before applying a cancellation, relocation or time change. Retain the previous version and last successful check. Prefer the organizer’s update over an aggregator. Keep a cancellation attached to that date. A missing listing or failed fetch leaves the event uncertain. A stale listing cannot trigger a departure reminder.
+
+## Acceptance
+
+A Sunday pickup at the Trellis does not move a ride’s origin from Bok. The Wednesday directory lead there for another group stays separate. A self-guided Pine Barrens route and a similarly named annual event cannot merge. Count clubs, series, distinct sites, starts, finishes and business leads independently.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-080-local_shops_listing_stewardship_and_partnerships_spec.md
+
+# DS-080 — Shop profiles, listing claims and business relationships
+
+**Status** Living specification · 2026-12-22
+
+**ADR parent** [ADR-083 · Local shops, listing stewardship and partnerships](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## Current experience
+
+A shop can have a practical listing, an independently researched [Almanac profile](https://www.lanterne.io/almanac?shops=1), ride associations and discussion. The [ownership disclosure](../../../src/components/field-notes/ListingOwner.tsx) explains future management. Opening it collects nothing and grants no authority. The [location links](../../../src/city-guide/Shared.tsx) offer external street imagery and maps. Imagery can be old, unavailable or at the wrong door.
+
+## Research and future stewardship
+
+1. Seek missing independents through dealer directories, club calendars, repair collectives, mechanics, operator sites and community tips. Resolve the exact branch. Verify current services, appointment requirements and availability separately. A workshop may lack walk-in retail.
+2. Research who established the shop, what was made there, what rides it sustained and what a rider can still see. Keep a profile grounded in independent sources. Select illustrations on substance and permission under DS-077. Preserve the distinction between historic location and current operation.
+3. A future claim must verify the person’s relationship to the exact listing, scope and expiry. Track changes, source, revocation and disputes. Limit stewardship to supported operational facts. Preserve moderation, third-party reporting and editorial independence. A club cannot grant parking rights on someone else’s land.
+4. Record prospective meal, coffee or repair offers privately. Get explicit business authorization for a public offer, its location, eligible riders, terms and validity dates. Disclose the relationship, expire the offer on time and keep directions and service information usable without it. An existing post-ride tradition can be worth publicizing on its own evidence.
+
+## Acceptance
+
+A group meeting in a brewery lot establishes neither a purchase requirement nor a discount. An already popular café can participate. An expired offer leaves the route, listing, historical accounts and discussion intact. A claimed shop cannot remove a critical ride story or change a road score. A reflector or printed link can introduce a public story without identifying its owner or implying endorsement.
+
+[Shop supplement](../../../scripts/city-guide/shop_stories.py) · [Publication process](../../../scripts/city-guide/README.md)
+
+
+---
+
 ## Source File: docs/02-architecture/design/focus-overlay-ux.md
 
 # Focus Overlay UX
@@ -56718,4 +57088,278 @@ An exactly owned pedestrian concourse with explicit motor exclusion, `indoor=yes
 A legal graph can select a connected sidewalk even when an imported track precisely follows a different road. The geometry-first physical occurrence evidence governed by ADR-072 compares the original ordered route geometry against the complete validated local material, including direction-prohibited competitors. It can support a local legal-road correction only when the existing sidewalk has been displaced by a uniquely superior source-bound roadway occurrence, the road direction and access have no known or unadjudicated prohibition, and both independent source-node flanks match the original route's local vertices and geometry. Explicit bicycle-facility or qualified-access semantics on the selected sidewalk cannot be silently discarded.
 
 The correction has its own `p7-geometry-first-legal-owner-repair.v1` receipt, carrying the authenticated occurrence proof, original displaced owner atoms, exact shared source nodes and flank source objects, route and material binding, and corrected interior bounds. It is admitted only inside the original sidewalk scope. Existing exact source donor and partial scoring rules then apply on that independently certified interior. Worker and main-thread commit validation bind the correction to the original axis and its raw source geometry. The remaining boundary is explicitly unresolved and is never filled by visual seam interpolation. A previously complete owner solve must withhold whole-route canonical readiness if this correction leaves any independent boundary uncertainty. No old sealed family or handoff receipt is impersonated by the new owner.
+
+
+---
+
+## Source File: docs/03-adrs/adr-074-ride_journals_and_the_writing_community.md
+
+# ADR-074 — Ride Journals and the writing community
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-071 · Writing, reading and publishing an edition](../02-architecture/design/ds-071-ride_journals_and_the_writing_community_spec.md)
+
+**Related** ADR-014, [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-080](adr-080-illustrations_and_original_photographs.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A rider can finish a ride with two things worth sharing. One is where they found water. The other is what happened to them there. A short report can keep the next person moving. An essay can make that same person want to stop.
+
+## Decision
+
+Give the author, the full story and each deliberately linked passage a durable address. Let people find writing through a rider, a place, a ride or a publication. Keep the writing readable on its own, even when the ride has no GPS file or the author wants no map.
+
+Let the author decide what to publish. Ride events captured under [ADR-014](adr-014-ride_narrative_event_model.md) may help someone remember a day. They carry no permission to publish the ride, supply a byline or invent a first-person account.
+
+## Tradeoff
+
+A curated collection takes editorial work. It lets two riders disagree about the same road in their own voices. Readers choose what to open. Keep the protections against social feeds, public popularity rankings and performance rewards in [Product 006](../05-product/prod-006-anti_features.md).
+
+
+---
+
+## Source File: docs/03-adrs/adr-075-linking_passages_places_and_routes.md
+
+# ADR-075 — Linking passages, places and routes
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-072 · Finding a story on a ride and returning to the passage](../02-architecture/design/ds-072-linking_passages_places_and_routes_spec.md)
+
+**Related** ADR-040, ADR-059, ADR-069, [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-079](adr-079-cyclists_almanac.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+Someone can come to a story through its first sentence or through a road they happen to be riding. Either reader should be able to find the other view without losing their place.
+
+## Decision
+
+Link a specific passage, under its writer and story, to a reviewed public place. Multiple accounts can meet there. The full narrative remains with the author. A reading bookmark is enough for any other location.
+
+Authorize map placement separately from publication. A town mentioned in prose, a house in a photograph, a private stop or a nearby track never produces a pin on its own. A public story may be mapped nowhere.
+
+A published course, an actual ride, a place pin and a passage each have a different source. Preserve those sources. Only the existing route and scoring system can determine route geometry, navigation, risk and coverage.
+
+## Tradeoff
+
+Curating links limits initial coverage. It prevents mistaken entrances, inferred visits, exposed homes and stories attached to the wrong pass on a loop. A broken connection should cost the reader one link, never the story or the route.
+
+
+---
+
+## Source File: docs/03-adrs/adr-076-local_sources_and_contributor_relationships.md
+
+# ADR-076 — Local sources and contributor relationships
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-073 · Building a city reference directory and crediting contributors](../02-architecture/design/ds-073-local_sources_and_contributor_relationships_spec.md)
+
+**Related** [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-082](adr-082-group_rides_and_meeting_places.md), [ADR-083](adr-083-local_shops_listing_stewardship_and_partnerships.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A land manager can explain a closure. A rider may be the only person who has written about why the road is worth taking. A single search result or trust score cannot stand in for both.
+
+## Decision
+
+Maintain a reference directory for each region. Identify who can answer which question, with a direct link from each published claim to the source that supports it. Follow citations, bylines and local knowledge beyond the large map providers.
+
+Treat local publications as destinations. Credit the writer and publication and send readers to the original. A byline, a link to an article, permission to host an essay, permission to illustrate photographs and a formal partnership are separate facts. A community member can contribute in any one of those roles.
+
+## Tradeoff
+
+Links sometimes decay and sources disagree. Retaining publisher, dates, scope and provenance makes those failures visible. It also lets the reader hear a local voice without Lanterne taking over the original publication.
+
+
+---
+
+## Source File: docs/03-adrs/adr-077-official_stops_and_practical_field_notes.md
+
+# ADR-077 — Official Stops and practical Field Notes
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-074 · Screening, reconciling and researching places](../02-architecture/design/ds-074-official_stops_and_practical_field_notes_spec.md)
+
+**Related** ADR-028, ADR-040, ADR-070, [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-078](adr-078-service_hours_and_changes_in_access.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+Local businesses, seasonal toilets and emergency stops can be missing from both OSM and route files. A formal restaurant may be a poor quick stop in a dense district and the only food lead for miles elsewhere. Uniform category exclusions would lose useful options.
+
+## Decision
+
+Use one research process across sources. Keep the identity of a place, the service available there, its usefulness to a cyclist and the strength of the evidence separate. An Official Stop records a useful facility. A practical Field Note explains something the rider needs to know. The same place may support both.
+
+Screen cheaply, reconcile duplicates and investigate candidates directly. Preserve uncertain leads with their uncertainty. A decision to feature a place is separate from a decision to keep it discoverable.
+
+Never transfer Ride with GPS descriptions into Lanterne’s editorial or Field Note content. Retain permitted facts and provenance. Write the account from the evidence in original words. A route file’s availability confers no broader publishing permission.
+
+## Tradeoff
+
+This requires private research records, repeated checks and explicit gaps. Riders gain usable distinctions between a known facility, a conditional service and an unconfirmed lead.
+
+
+---
+
+## Source File: docs/03-adrs/adr-078-service_hours_and_changes_in_access.md
+
+# ADR-078 — Service hours and changes in access
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-075 · Evaluating service hours and rechecking changes](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md)
+
+**Related** ADR-070, [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md), [ADR-082](adr-082-group_rides_and_meeting_places.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A rider needs to know whether a particular service is likely to be usable on arrival. A park may admit visitors after the toilets close. A café may be open while the kitchen is shut. A planned reopening can pass without the work being finished.
+
+## Decision
+
+Attach operating windows and exceptions to each service. Preserve local time, conditions, evidence, last check and uncertainty. Show the rider which fact is known and which needs checking. Keep a dated report distinct from a forecast.
+
+Revisit facts that could change. A closure or conflict deserves targeted follow-up. Missing results never establish reopening or permanent closure. Keep a visible path for riders to help resolve the question.
+
+## Tradeoff
+
+Some places will lack a simple answer. Showing fewer assured options is preferable to promising support a tired rider may never find. Automatic checks, departure-aware filtering and community escalation are design targets. Their operating details live in the specification.
+
+
+---
+
+## Source File: docs/03-adrs/adr-079-cyclists_almanac.md
+
+# ADR-079 — The Cyclist’s Almanac
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-076 · Selecting, writing and presenting Almanac cards](../02-architecture/design/ds-076-cyclists_almanac_spec.md)
+
+**Related** [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-080](adr-080-illustrations_and_original_photographs.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A rider who stops for water may have time to learn why a fountain behaves the way it does. Another rider may want to read about the city at home and decide where to ride tomorrow. Both deserve the same carefully checked account.
+
+## Decision
+
+Make the Cyclist’s Almanac independently browsable and accessible from the relevant place. Lead a practical listing with the service, access and limitations. Then offer a short, optional piece that teaches the reader something specific about the place.
+
+Use direct language. Explain the observation, its cause and what to look for. Draw from history, science, art, culture and the people who use the place. A cycling connection earns its place through evidence and relevance. Preserve the writer’s own voice in a linked journal.
+
+## Tradeoff
+
+Most stops may have no Almanac entry. Concentrating research and art on the strongest material protects both the reader’s attention and the usefulness of an ordinary service listing.
+
+
+---
+
+## Source File: docs/03-adrs/adr-080-illustrations_and_original_photographs.md
+
+# ADR-080 — Illustrations and the original photographs
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-077 · Reversible images, galleries and reading in the dark](../02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md)
+
+**Related** [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-079](adr-079-cyclists_almanac.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+The illustration makes a personal essay feel like part of Lanterne. The photograph lets a reader see exactly what the rider saw. The difference matters when an imagined daylight scene is based on a nighttime stop.
+
+## Decision
+
+Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the caption and context fixed. Offer a gallery that leads back into the story at each picture. Identify a drawing, a processed print and a photograph accurately.
+
+A photograph and its interpretation each need permission for their intended use. A public map photo, Street View link or external article earns no automatic place in the illustration process. A drawing is never evidence of present access, road layout or physical conditions.
+
+## Tradeoff
+
+Readers get a consistent experience even when illustration budgets differ. Preparing accessible originals, tracking permissions and keeping pairs correct costs more than a decorative thumbnail. A useful note or story can still be complete without a picture.
+
+
+---
+
+## Source File: docs/03-adrs/adr-081-rider_contributions_and_independent_confirmation.md
+
+# ADR-081 — Rider contributions and independent confirmation
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-078 · Helpful marks, comments, private notes and corrections](../02-architecture/design/ds-078-rider_contributions_and_independent_confirmation_spec.md)
+
+**Related** ADR-028, ADR-040, ADR-070, [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-078](adr-078-service_hours_and_changes_in_access.md), [ADR-083](adr-083-local_shops_listing_stewardship_and_partnerships.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A high count on a useful warning could mean many riders appreciated knowing that the tap was dry. Treating that count as evidence that water is available would reverse the warning.
+
+## Decision
+
+Keep helpfulness, discussion, personal memory and independent confirmation distinct. Name the action and its audience at the point of contribution. A comment can prompt a correction. A private note belongs to its author. An independent observation can affect the matching claim under its own confirmation rules.
+
+[ADR-028](adr-028-field_note_confirmation_model.md) remains authoritative for independent confirmations. [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) governs observation evidence. No mark, comment, ownership claim or personal essay can change a route score, bestow authority on an author or silently publish a private note.
+
+## Tradeoff
+
+Separate actions require clear labels and separate records. They let a rider help a stranger, preserve a personal memory or report a change without being pressured to share more than intended.
+
+
+---
+
+## Source File: docs/03-adrs/adr-082-group_rides_and_meeting_places.md
+
+# ADR-082 — Group rides and meeting places
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-079 · Recurring rides, dated evidence and changes](../02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md)
+
+**Related** [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-078](adr-078-service_hours_and_changes_in_access.md), [ADR-083](adr-083-local_shops_listing_stewardship_and_partnerships.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+Several clubs may use one parking lot at different times. A published series may rotate between towns. A rider needs to know where a group has met and where to check tonight’s plans before cycling across town.
+
+## Decision
+
+Represent the organization, ride series, dated occurrence and meeting place separately. Record the role of the place on that ride. A documented start does not establish a finish. A pickup, rest stop, post-ride meal and nearby business each require their own evidence.
+
+Show the source, how recent the evidence is and a direct way to check with the organizer. Treat unmanaged entries as historical or recurring leads. Preserve cancellations, venue changes and uncertainty. Never create a scheduled departure from an old weekday pattern.
+
+## Tradeoff
+
+We will list fewer apparently certain departures. Riders still discover the local community and can confirm the day’s details with the people who run the ride.
+
+
+---
+
+## Source File: docs/03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md
+
+# ADR-083 — Local shops, listing stewardship and partnerships
+
+**Status** Recorded · 2026-12-22
+
+**Companion DS** [DS-080 · Shop profiles, listing claims and business relationships](../02-architecture/design/ds-080-local_shops_listing_stewardship_and_partnerships_spec.md)
+
+**Related** [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-077](adr-077-official_stops_and_practical_field_notes.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md), [ADR-082](adr-082-group_rides_and_meeting_places.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+The bike shop that can get a rider home may be absent from a large directory. A neighborhood café may be part of the story of a weekly ride. A parking lot can be a useful meeting point even if its owner has never met the organizer.
+
+## Decision
+
+Research local shops as cycling resources and as places with histories worth telling. Distinguish a business listing, verified service, meeting landmark, claimed stewardship, editorial coverage and commercial offer. Each has its own evidence and permission.
+
+A business can benefit from riders discovering it without having bought a listing or authorized a ride. Keep proposed introductions, personal relationships and sales notes private. No purchase, sponsorship or discount may improve safety claims, recommendations, confirmation counts, research outcomes or story selection.
+
+## Tradeoff
+
+Some promising commercial relationships remain invisible to riders until verified. Readers can rely on an independent guide. A business can correct operational information without acquiring control of the riders’ accounts.
 
