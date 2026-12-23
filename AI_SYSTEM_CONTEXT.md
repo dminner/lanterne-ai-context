@@ -42759,20 +42759,21 @@ Rollback removes the selection step. Existing events, road risk and stored recei
 
 ## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
 
-**Status: approved, not live yet.** ADR-059's amendment of the same date records the approval.
+**Status: approved, and live with the release of pull request #1105.** ADR-059's amendment of the same
+date records the approval.
 
 ### 18.1 The problem
 
 A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
-complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
+complete total (DS-015 §5.2.2). Before this rule, what the rider then saw depended on something unrelated:
 
-| Route | Result today |
+| Route | Result before this rule |
 | --- | --- |
 | Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
 | All of the route is matched to a road | No score and no estimate |
 
-The better-matched route gets the worse result, because the partial estimate is admitted only when
-road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
+The better-matched route got the worse result, because the partial estimate was admitted only when
+road matching was incomplete. A blocked mapped crosswalk was enough to cause this. Crossings from
 motor movements (§17) would cause it more often.
 
 ### 18.2 The rule
@@ -57136,7 +57137,7 @@ route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
 ## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
 
-**Status: approved by Derek on 2026-12-23, not live yet.** The amendment of 2026-11-06 above requires a
+**Status: approved by Derek on 2026-12-23, and live with the release of pull request #1105.** The amendment of 2026-11-06 above requires a
 new human gate for changed accounting inputs, and this changes them. Derek's words, as the coordinator of
 this work passed them on:
 
