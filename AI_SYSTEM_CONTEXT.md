@@ -42123,6 +42123,14 @@ Apply these rules to each new batch. The edition compiler alone cannot perform t
 
 A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
 
+## One map for city editions
+
+Open a city address such as `/philly` in Lanterne’s existing Explore map, with Field Notes visible. A shared `?place=` link opens the corresponding sheet. A rider who arrives independently, by panning there with Field Notes on or by loading a route nearby, should find the same listings. Keep the city directory searchable from Field Notes. Keep the Almanac readable on its own. Its **Show on map** action must carry the place and story back to this map.
+
+Use the existing layer for the viewport, radius, category controls, density limit and clusters. In the presence of an exact published cross-reference, preserve the route pin with its original actions and offer the city sheet from that detail. Never infer identity from proximity alone. Treat city entries as display material only. Preserve separate origins, status, warnings, access, hours and discussion. Never insert editorial content into the rider’s imports, automatic audio, cue sheet, Official Stops, scores or route decisions.
+
+Check a city link with a saved ride on the device. The link opens the requested place without erasing the ride. Browsing a listing from an open ride preserves its address and session. Test returning to the map, changing the note radius, hiding the layer, opening a second story, and a missing listing. The map sheet follows the rider’s appearance choice.
+
 
 ---
 
@@ -42252,15 +42260,25 @@ The last sentence gives the rider something to do with the story. The cables rep
 
 ## Current reader
 
-[Plate](../../../src/journal/Plate.tsx) selects an individual illustration when available, otherwise renders a newspaper-style print in the browser. The reverse is a display copy of the full photograph or page, with embedded metadata stripped. Preserve the author’s archival original separately. The opening edition used three individually generated illustrations and 182 prints. A print must never be counted as a commissioned drawing.
+[Plate](../../../src/journal/Plate.tsx) pairs a separate drawing with the display copy of the original photograph or page. Preserve the author’s archival original separately. Until a real drawing exists, show the original once and let the reader enlarge it. Do not simulate an illustration with halftone, grayscale, edge tracing or a filter.
+
+### Choosing what to draw
+
+Read the paragraphs around the photograph first. The writer can suggest an image from memory. An imagined scene gets a short caption marked **From the story**. The flip shows the original and its own description. A bicycle in the photograph can simply mean “I was here.” Try looking over the tips of the aerobars into a tunnel. Sometimes the driveway alone draws the eye to the house. Leave the bike out when the scene already works. Give the most space and detail to what the rider stopped to see. A whole bicycle belongs when the bike itself matters to the passage. Check the sequence as a whole for a succession of parked bikes, even when each one makes sense in isolation.
+
+In *Ride of My Life*, the Caldwell Drive drawing lets the new owner’s sequoia grow for four centuries. Only the tree remains. The original photograph and the next drawing bring the reader back to the house. A fire has burned out in Hampton. The water slides become an imagined Sandcastle sign. The photograph of each visit is still there when the reader taps. The repaired trail closure sign stands alone. Keep the taped word “Trail” because it makes this particular sign recognizable.
+
+Inspect drawings at full size as well as on a phone. Check that gear could actually work, including where bags attach, how a wheel joins the frame and how the bars point. Avoid floating fragments, distorted lettering and invented hardware. If a detail looks wrong, simplify the composition or show the original photograph.
+
+An editorial illustration never supplies map evidence or licenses publication of private coordinates.
 
 [Gallery](../../../src/journal/Journal.tsx) uses `?gallery=1`. Choosing **Read here** opens the image fragment within the right post. Back restores that gallery’s position. Enlarging shows the original view. A standalone Almanac spot drawing need not have a reverse.
 
 ## Preparing an image
 
 - Bind the writer, post, photo ID, source revision, display file, caption, accessible description and treatment. Record permission to show the reverse separately from permission to draw or process it. Recheck source identity after reordering, replacing or withdrawing images. The first edition uses post number and ordinal. Prevent collisions across writers before admitting another import.
-- Choose an observed place, a meaningful object or a clearly identified imagined scene. Default to a place or object when people are in the photograph. Avoid drawing faces unless an accurate, flattering likeness has been reviewed and approved. Use a photographic print for portraits. Keep the original available. Favor spare black ink with an opaque light interior and transparent exterior. Keep distinctive objects recognizable. Preserve readable document pages. Do not reconstruct text that cannot be read.
-- If a drawing fails, use a print or authorized photograph. If printing fails, keep the photograph. Disable a missing reverse. Never fetch a private file as a fallback. Keep credit and captions available without animation.
+- Choose an observed place, a meaningful object or a clearly identified imagined scene. Default to a place or object when people are in the photograph. Avoid drawing faces unless an accurate, flattering likeness has been reviewed and approved. When a person is central, keep the original portrait on the reverse and choose a detail from the passage for the drawing. Keep the original available. Favor spare black ink with an opaque light interior and transparent exterior. Keep distinctive objects recognizable. Preserve readable document pages. Do not reconstruct text that cannot be read.
+- If a drawing fails, show the authorized photograph directly. Disable a missing reverse. Never fetch a private file as a fallback. Keep credit and captions available without animation.
 
 ## Acceptance
 
@@ -57325,7 +57343,9 @@ The illustration makes a personal essay feel like part of Lanterne. The photogra
 
 ## Decision
 
-Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the caption and context fixed. Offer a gallery that leads back into the story at each picture. Identify a drawing, a processed print and a photograph accurately.
+Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Identify a scene drawn from the writing on the front and preserve the photo description on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
+
+The photograph can say “I was here.” The illustration can show what the rider saw, remembered or imagined there. Look past the parked bicycle. The edge of a wheel or the tips of the bars can put the reader in the saddle while the eye goes to the gorge, house or street beyond. The drawing can also leave the bike out entirely. A memory from the passage belongs to the writer and does not establish a fact about the place.
 
 A photograph and its interpretation each need permission for their intended use. A public map photo, Street View link or external article earns no automatic place in the illustration process. A drawing is never evidence of present access, road layout or physical conditions.
 
