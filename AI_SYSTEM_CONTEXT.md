@@ -44157,6 +44157,23 @@ How a note is made:
 
 Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
 
+## Originals, for admins
+
+An admin can compare what we show with where we got it. Admin is its own mode in the Lantern, first in line, left of Account, and only an admin sees it. Its **Originals** switch is remembered on that device.
+
+With Originals on, open anything the usual way: a field note, a stop, a note in the Library, or a Philadelphia card. The left side is exactly what riders see. The right side, "Where we got it", shows:
+
+- **Ride with GPS.** The author's title and words for that place, read live from the public route. It says so when the words have changed since we imported them.
+- **OpenStreetMap.** The stop's own entry.
+- **Web pages.** Links to the pages we used, shown only when the words on the left came from them. We link to a page such as Atlas Obscura or Yelp and do not copy its words.
+
+Rules:
+
+- Nothing from a source is saved: not on the device, not on our server, not in a log. Closing the card, or signing out, stops the read and drops it. An Admin read asks the relay not to file a copy either, and a redirect does not change that.
+- With the switch off, or for anyone who is not an admin, nothing is fetched and the card is exactly what it was. The page reads the admin role once, and the mode, the switch and the right side all go by that one answer.
+- A stop card on the map moves into view once, when it opens or when the right side joins it. After that only the person moves the map.
+- If a source cannot be read, say so and give the link. Never show a guess. Say a note is gone only after every one of its routes was read.
+
 ## Acceptance
 
 A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
@@ -47744,8 +47761,8 @@ choice, the record control, or the lantern's open action. An empty-area tap or E
 dismisses without changing the active selection.
 
 The existing short-gesture path remains available. Its horizontal movement uses the
-context- and access-filtered function order (which can include Account, Help, or admin
-functions), previewing and committing on release; it is broader than the four-mode
+context- and access-filtered function order (which can include Account, Help, or, for
+admins, the Admin mode left of Account), previewing and committing on release; it is broader than the four-mode
 gear. Upward movement previews the shared layer order and commits on release; the
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
