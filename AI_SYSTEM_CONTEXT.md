@@ -8569,6 +8569,7 @@ that for a road the rider only crosses. An access road that meets no other condi
 always unresolved, never a certified non-event.
 
 A blocked encounter keeps its reason, and §5.2.2 and §9A.3 apply: never zero, and no complete total.
+DS-067 §18 says when the rider still gets a partial estimate, and that it names the crossings left out.
 An encounter that is not proven does not block the route.
 
 Crossing Risk covers proven crossings. A receipt with advisory or unresolved encounters reports their
@@ -15107,9 +15108,7 @@ admitted OSM material ───── read only ───┴─► ParallelFacil
 
 - The analysis runs once per accepted analysis run, after owners are settled, on the material that run
   already admitted. It makes no network request of its own.
-- The run hands out a function, and the worker calls it only after the result has been sent. What it
-  returns is a copy, so the analysis never holds the run's own geometry and never delays the result.
-- It returns a plain record. It has no handle on the axis,
+- It receives copies or frozen inputs and returns a plain record. It has no handle on the axis,
   partitions, ledger, score or paint that it could write to.
 - Its record travels beside the route result in its own message. It is not a field of the
   route result, any receipt, any truth bundle or any saved artifact of the original route.
@@ -15122,7 +15121,7 @@ admitted OSM material ───── read only ───┴─► ParallelFacil
 
 ## 3. The observation
 
-Schema `parallel-facility-observation.v1`, policy `parallel-facility-policy.v2`. Changing any rule,
+Schema `parallel-facility-observation.v1`, policy `parallel-facility-policy.v1`. Changing any rule,
 threshold or tie-break in sections 3 to 6 changes the policy version.
 
 One analysis run produces one **run record**: binding, coverage, rejections, work counts, and zero or
@@ -15194,13 +15193,13 @@ one. Rules apply in this order, and the first that matches decides the class:
 
 | Order | Tags on the way | Class | Basis |
 | --- | --- | --- | --- |
-| 1 | A `bicycle:*` tag with a condition, direction, side or lane anywhere in its key, such as `bicycle:lanes:backward` | `conditional` | tag |
+| 1 | A conditional or directional `bicycle:*` tag | `conditional` | tag |
 | 2 | `bicycle=no` | `prohibited` | tag |
 | 3 | `bicycle=dismount` | `dismount` | tag |
 | 4 | `bicycle` is private, permit, destination, customers, delivery or use_sidepath | `restricted` | tag |
 | 5 | `bicycle=yes`, `designated`, `official` or `permissive` | `allowed` | tag |
 | 6 | Any other value of `bicycle` | `not_mapped` | none |
-| 7 | No bicycle tag, and a `vehicle:*` or `access:*` tag qualified in the same way | `conditional` | tag |
+| 7 | No bicycle tag, and a conditional or directional `vehicle:*` or `access:*` tag | `conditional` | tag |
 | 8 | No bicycle tag, and `vehicle` (or `access` when there is no `vehicle`) is no | `prohibited` | tag |
 | 9 | No bicycle tag, and that same value is one of the restrictions in rule 4 | `restricted` | tag |
 | 10 | No bicycle tag, and that same value is anything other than yes, permissive, designated or official | `not_mapped` | none |
@@ -15209,8 +15208,7 @@ one. Rules apply in this order, and the first that matches decides the class:
 | 13 | Everything else, including service roads, trunk roads, tracks, paths and footways | `not_mapped` | none |
 
 The bicycle tag therefore overrides a generic restriction, as in ADR-053 and ADR-072:
-`bicycle=yes` with `access=private` is `allowed`, and `access=private` alone is `restricted`. A tag that is
-present with an empty or unknown value counts as present, so it is `not_mapped` and never falls through to the class.
+`bicycle=yes` with `access=private` is `allowed`, and `access=private` alone is `restricted`.
 
 Opening hours and seasonal tags are a separate condition, checked after the class. They turn `allowed`
 into `conditional`. They never soften a prohibition: `bicycle=no` with opening hours stays `prohibited`.
@@ -15226,15 +15224,9 @@ Direction is evaluated in this order:
    evaluator does not infer it and is not changed. A bicycle exception on the way still applies.
    `junction=circular` with no `oneway` tag can run both ways, so the movement is uncertain.
 2. Otherwise, a way with no direction tag has no mapped restriction and is open both ways.
-3. Direction tags that are conditional, that contradict each other or that have any value outside a fixed
-   list make the movement uncertain. The list is `yes`, `no` and `-1` for `oneway` and the cycleway lane
-   directions, `yes` and `no` for `oneway:bicycle`, and `opposite`, `opposite_lane`, `opposite_track` and
-   `opposite_share_busway` for a lane against traffic. This comes before any bicycle exception, so
-   `oneway=yes` with `oneway:bicycle=yes` and `cycleway=opposite_lane` is uncertain in both directions, and
-   so is `oneway=reversible` with `cycleway=opposite_lane`. A lane against traffic on a way that is not
-   mapped as one-way is uncertain too.
-4. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
+3. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
    `against_one_way`, and a bicycle exception is honoured.
+4. Direction tags that are conditional, conflict or cannot be read make the movement uncertain.
 
 ---
 
@@ -15246,35 +15238,23 @@ question (is this cycleway street-side) and is not reused.
 
 1. **Eligible ways.** `highway=cycleway`, or `path`, `footway`, `pedestrian`, `track` or `bridleway`
    with an explicit bicycle tag. Sidewalks count only when bicycle use is `designated` or `official`.
-   Crossing fragments can carry a chain and are never a facility by themselves. A bicycle lane tagged on
-   a motor road is never a parallel facility. A road never joins two facilities, whatever its bicycle tag.
+   Crossing fragments are never a facility by themselves. A bicycle lane tagged on a motor road is
+   never a parallel facility.
 2. **Search area.** Up to 50 m either side of the line, inside the 100 m corridor the run has already
    loaded. The Timucuan Trail's median offset of about 16 m is a useful test, not a cutoff.
 3. **Stations.** The line is measured every 10 m in travel order. At each station a facility supports
-   the candidate when its local heading agrees within 30 degrees and it lies beside the line. A station
-   speaks for its own 10 m of the line. Only the part of that certified on a road counts, summed in
-   millimetres, and a facility that begins or ends inside it counts only from there. Support is the certified
-   road inside the facility's own extent, so an unresolved interval outside that extent takes nothing away.
+   the candidate when its local heading agrees within 30 degrees and it lies beside the line.
 4. **Real connectivity.** Consecutive stations belong to the same chain only when the facility
    positions are joined through shared source nodes, moving forward along the facility, over no more
    than 1.5 times the distance travelled plus 60 m. Coordinates that merely touch do not join. A
    bridge continues a chain through its shared end nodes. A facility may leave the 50 m search area
    for up to 150 m of route when it remains connected, and that divergence is recorded.
-5. **Sustained.** At least 400 m supported and at least 70 percent of the interval supported. The first and last
-   metres are measured along shared nodes to where the path really stops, while it keeps the line's heading. So
-   neither a cut in the way nor an extra node changes its length.
+5. **Sustained.** At least 400 m supported and at least 70 percent of the interval supported.
    Anything shorter is recorded as a rejection.
 6. **The rider is already there.** Where the certified owner is itself a bicycle facility, or the
    facility lies within 3 m of the line, there is nothing to suggest. Stations with no certified
    owner give no support. They are counted and reported as unresolved, and stay unresolved.
-7. **Occurrences.** A pass out and a pass back are analysed separately. Two chains are passes over one path when
-   they belong to one connected path, at least half of the shorter lies on the other, within 10 m on the ground, and
-   the line was there on a separate visit: turned back on itself, or the same way more than 300 m further on. A corner
-   is not a separate visit. **Laps are not suggested in the first release.** Where the line
-   meets the same part of a path again in the same direction, for more than 50 m and more than 300 m further on,
-   every stretch there or within a connector's length of it is recorded as `repeated_lap`, and the rider sees
-   nothing. On a lap, a connection cannot yet be tied reliably to one pass. Both tests compare places on the
-   ground, so they do not depend on how the map cuts a path into ways. The 50 m is for one lap closing on itself.
+7. **Occurrences.** A reversal or a second pass over the same ground is analysed separately.
 8. **Boundaries.** Way, bridge, tile, chunk and push edges have no special meaning. Continuity comes
    from shared nodes. A candidate that reaches the end of the analysed line says so, because the
    facility may continue past it.
@@ -15283,23 +15263,9 @@ question (is this cycleway street-side) and is not reused.
    id. Chains are extracted longest first, and no station position belongs to two of them.
 10. **Competing candidates.** Two candidates share a stretch when their intervals overlap for at least
    half of the shorter one. Up to three are kept, longest support first. Any more are recorded as
-   `more_than_three`, and the stretch is then always treated as competing. Every path that counts against another,
-   shown or not, is joined into groups by overlap, and a group is one question. Each candidate names every other path
-   in its group, including any withheld because the map lacks a fact about them. Those are found by taking away what
-   is already listed and following paths again among the rest, through ways that only lack a fact. A known
-   prohibition, restriction or one-way against travel comes before any missing fact and ends them. Only the
-   part beside the line counts, apart from what is already shown on that same part of the ride, and stretches either side of a listed path
-   are judged one by one, however short the listed part between them and whether or not its owner is certified. Each stretch is
-   named by itself, and each one that qualifies is listed. So a path that carries on from the
-   candidate itself is not its competitor. A listed path keeps every name along its whole length beside the line,
-   including parts that lack a fact. **What counts against a pick is held to looser limits:** a path beside at least
-   360 m of the line, half of that certified road, and an overlap of 45 percent. A path that meets those but is not shown
-   is listed as `near_limit`. It is never suggested, and it still prevents a pick. A gap in the certified road does
-   not end a path here. The path is judged across the gap as well as on each side of it, and a path shown on one side
-   also counts where it carries on beside another shown stretch. A path is never its own competitor.
-11. **Budget.** Fixed ceilings on stations, index cells, comparisons and graph steps, charged before the
-    work is done. Reading the line's own nodes, owners and other candidates counts as comparisons.
-    Exceeding one yields `unavailable`, never a truncated answer presented as complete.
+   `more_than_three`, and the stretch is then always treated as competing.
+11. **Budget.** Fixed ceilings on indexed segments, station comparisons and graph steps. Exceeding one
+    yields `unavailable`, never a truncated answer presented as complete.
 
 ### 4.1 Rejections
 
@@ -15307,7 +15273,7 @@ A rejected chain is kept in the record with its interval, ways and one or more r
 can see why nothing was shown. The reasons are `too_short`, `low_support`, `route_on_facility`,
 `bicycle_prohibited`, `bicycle_dismount`, `bicycle_access_restricted`, `bicycle_access_conditional`,
 `bicycle_access_not_mapped`, `sidewalk_not_designated`, `wrong_direction`, `under_construction`,
-`owner_unresolved`, `owner_not_road`, `crossing_only`, `repeated_lap` and `more_than_three`. Disconnected fragments appear as separate
+`owner_unresolved`, `owner_not_road` and `more_than_three`. Disconnected fragments appear as separate
 entries with their own intervals. The list is bounded, and the count of omitted entries is recorded.
 
 ---
@@ -15320,18 +15286,8 @@ different movements and are judged separately, each in the direction the rider w
 - **Entry** runs from the road to the facility.
 - **Exit** runs from the facility to the road.
 
-A one-way connector can serve one and not the other. The road end is a node of a certified road, not steps
-or a path, that this occurrence passes within 5 m. A connection that only reaches another pass, such as the
-far side of a hairpin or the way back, does not count. It has its own reason, `other_pass_only`, and is
-`uncertain`. When the closest road node belongs to another pass, the search looks past it for one that belongs
-to this pass.
-
-Nobody leaves a stretch before it begins or joins it after it ends, so such places are not considered. A place to join is useful with 400 m of the path still ahead, and a place to leave with 400 m behind. On a path
-shorter than 1,200 m, a third of its length is enough. A mapped connection that leaves too little of the path is
-recorded with its own reason, `only_near_other_end`, after any restriction of its own, and is never described as missing.
-If its own access is unclear, the end stays `uncertain`. The 400 m between joining
-and leaving in section 5.1 is unchanged. If the closest road nodes at the two ends leave less than that, the other
-ways on and off are tried before the traversal is given up.
+A one-way connector can serve one and not the other. The road end is a node of a certified owner way
+that this occurrence passes within 5 m.
 
 | State | Requires |
 | --- | --- |
@@ -15339,13 +15295,11 @@ ways on and off are tried before the traversal is given up.
 | `uncertain` | A path exists but some part of it is `ordinary_road`, `not_mapped`, `conditional` or `restricted`; or no path was found and the search reached its distance limit, the edge of the loaded corridor, a material gap or the end of the analysed line |
 | `blocked` | Every mapped path within the limit is prohibited, needs walking or steps, is under construction or runs against a one-way; or the connected ways were searched to their ends inside the loaded corridor and none reaches the road |
 
-- A connector is limited to 250 m, counted from where the path stops being beside the line. Its actual ways, length and any crossing of the main road are recorded.
+- A connector is limited to 250 m. Its actual ways, length and any crossing of the main road are recorded.
   A search that stops at that limit has not shown that no connection exists. It has its own reason,
   `beyond_search_limit`, and is `uncertain`.
 - A connection is a continuous path through shared nodes, directly or over intervening ways. Sharing
   coordinates, passing over or passing under is not one.
-- Whether a search was complete is judged over the same places on the facility where a connection was
-  looked for. One branch that leaves the loaded corridor is enough to make absence unknown.
 - No straight line is ever drawn to close a gap.
 
 ### 5.1 The whole traversal
@@ -15353,9 +15307,7 @@ ways on and off are tried before the traversal is given up.
 The derived status of a candidate is `connected` only when one continuous traversal is verified as a
 whole, in occurrence order: entry connector, then every facility way between, then exit connector. Each
 step must share a node with the next, be passable under section 3.4 and be permitted in its own
-direction. The entry must come before the exit on the line, with at least 400 m between them. The part ridden on the
-path itself must be at least 400 m, or a third of a path shorter than 1,200 m, so two long ways off the last metres
-of a path are not a ride along it. The distance a rider is told is measured along the path between the two places.
+direction. The entry must come before the exit on the line, with at least 400 m between them.
 
 Two connected ends without that verified traversal are not a connected candidate. Otherwise the status
 is `blocked` when either end is blocked, and `uncertain` in every other case. If only part of the
@@ -15379,14 +15331,13 @@ The result lists reasons that favour the facility, reasons that favour the road,
 | Outcome | When |
 | --- | --- |
 | `road_preferred` | The rider said they want the road. This always wins |
-| `source_describes_facility` | A named source calls this stretch a trail, and either there is only one candidate or exactly one shares the source's name. The source has to cover at least half of that same candidate |
+| `source_describes_facility` | A named source calls this stretch a trail, and either exactly one candidate covers it or exactly one shares the source's name for it |
 | `facility_alongside` | A candidate exists and nothing says which was meant |
-| `competing` | Two or more candidates share the stretch (section 4), and the source's name does not single one out. Neutral wording, no pick. A path that overlaps two others makes one question of all three, even when the rider is not shown it |
+| `competing` | Two or more candidates share the stretch (section 4), and the source's name does not single one out. Neutral wording, no pick |
 
-A path withheld only because a fact is missing (`bicycle_access_not_mapped`, `bicycle_access_conditional`), or
-as a `repeated_lap`, as `near_limit` or as one of `more_than_three`, still counts against uniqueness (section 4, rule 10). It is not shown, and it prevents
-the claim that exactly one candidate fits. When any part of such a path, or of any other
-candidate in the group, carries the same name beside the line, a source's use of that name does not single out either. With `more_than_three`, no name does.
+A chain that was rejected only because a fact is missing (`bicycle_access_not_mapped`,
+`bicycle_access_conditional`, `more_than_three`) still counts against uniqueness. It is not shown, and it prevents
+the claim that exactly one candidate fits.
 
 Reasons are facts with sources: sustained agreement with the corridor, continuous bicycle
 infrastructure, proven connections, a source designation, the line lying on the road, a missing
@@ -15409,25 +15360,21 @@ The surface belongs in the existing map and Analyze experience, for a route or a
 
 | Situation | Wording pattern |
 | --- | --- |
-| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it, 1.2 miles apart." |
+| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it." |
 | Exit connected, entry uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd leave it. We couldn't verify where you'd join it." |
 | Entry connected, exit uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd join it. We couldn't verify where you'd leave it." |
-| One access point serves both | "The map shows one place to join or leave it. We couldn't verify a second." |
-| Two places less than 400 m apart | "The map shows places to join and leave it, but they're close together." |
-| Both connected, no verified traversal | "The map shows a place to join it and a place to leave it. We couldn't verify the ride between them." |
+| Both ends connected, no verified traversal | "Timucuan Trail runs alongside A1A here. The map shows a connection at each end. We couldn't verify the ride between them." |
 | Neither verified | "Timucuan Trail runs alongside A1A here. We couldn't verify where you can join and leave it." |
 | Source designation | Adds "The East Coast Greenway calls this stretch a trail. Your line is drawn on the road." |
 | Either end blocked | The known restriction comes first, in its own words, even when the other end is connected |
-| Competing | "The map shows more than one bike path beside your line here", listed without a pick |
-| Competing with a path whose access is not verified | "The map shows more than one path beside your line here. We couldn't verify bike access on one of them." |
-| No name covers at least half of the stretch | "A bike path runs alongside…" |
+| Competing | "Two mapped paths run alongside here", listed without a pick |
+| Trail has no name | "A bike path runs alongside…" |
 
 A blocked end names what the map shows, and nothing more:
 
 | Reason | Wording |
 | --- | --- |
 | `no_mapped_connection` | "No connecting path is shown on the map." |
-| `only_near_other_end` | "The first mapped connection is close to where the path ends." or "The last mapped connection is close to where the path begins." |
 | `cycling_prohibited` | "The mapped connector is marked no bikes." |
 | `dismount_required` | "The mapped connector is marked for walking a bike." |
 | `steps` | "The mapped connector has steps." |
@@ -15436,25 +15383,19 @@ A blocked end names what the map shows, and nothing more:
 
 An end that stopped at the search limit reads "We couldn't verify a connection within 250 m."
 
-"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1). It gives
-the distance between the two places, because the trail can run on well past them.
+"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1).
 
 Rules:
 
 - The original line, score, warnings and byline are untouched. The candidate is drawn as a separate
-  thin line, in a style used by no risk colour and none of ADR-066's four provenances. A verified place to join
-  or leave is marked where it is, which can be far from where the path begins beside the line. An end with
-  no verified connection has a visibly different mark. The path is drawn only beside the measured stretch, or as
-  far as a verified place to join or leave. A longer source segment is cut there.
+  thin line with marked ends, in a style used by no risk colour and none of ADR-066's four provenances.
 - Every candidate carries the line "Check signs and conditions before you ride it."
 - Never say or imply that a cyclist used the trail, that it is legal, open, safe or safer, or that it
   lowers the score. Never show a score for it. Distances and crossings that were not assessed are
   labelled "not assessed".
 - **Preview** appears only for a verified traversal (section 5.1). It shows the access, the facility and
-  the exit, the change in distance, any road used to join or leave, the places where mapped roads meet the
-  whole trip including both connectors, and that the trail has not been assessed. Closing it restores the
-  previous view exactly, unless the rider has moved the map since. The drawing also goes when the notice is
-  folded, its panel closes or the reading stops being about that one path, and does not come back by itself.
+  the exit, the change in distance, the mapped roads met along the way, and that the trail has not been
+  assessed. Closing it restores the previous view exactly.
 - "Keep to the road" dismisses the suggestion for that stretch. A dismissed suggestion does not
   return for the same observation.
 - No navigation cue, no automatic reroute, no recolouring and no change to an expedition.
@@ -15479,9 +15420,8 @@ analysis run; and a one-step return to the original. It enters through DS-021's 
 
 | Event | Effect |
 | --- | --- |
-| New analysis run accepted | New observation for that run, after the route result is settled. Any analysis still running for the previous run is stopped |
-| Route edited, reversed, cleared or replaced | Observation, any preview and any source designation dropped for good. Putting the line back does not bring them back |
-| Advisory arrives for a run no longer on screen, or a line that has changed since | Refused on arrival. What is shown for the current run stays |
+| New analysis run accepted | New observation for that run, after the route result is settled |
+| Route edited, reversed, cleared or replaced | Observation and any preview dropped |
 | Different push opened | New line, new run, new observation |
 | Page reloaded with a saved view | No observation. Saved paint is display-only under the session resilience contract, and an observation is not persisted. It returns with the next analysis |
 | Source revision changes | New material digest, so a new observation at the next run |
@@ -15512,15 +15452,7 @@ the original is a failure.
 | Connection longer than 250 m | `uncertain` with `beyond_search_limit`, never "no path is shown" |
 | Fenced path | A path with no continuous shared-node path to the road is never connected, whether or not the fence is mapped |
 | Real detour to an access point | Reported with its actual length |
-| Return over the same ground | Independent observations, each connected only to its own pass |
-| Second lap, or a lap that ends partway | Nothing is suggested. The record says `repeated_lap` |
-| One lap that closes on itself | Analysed like any other line |
-| Hairpin with a shorter way onto the return road | The connection to this pass is still found |
-| Path under 1,200 m with one proven connection, or two close together | Reported as what the map shows, never as missing |
-| Source segment much longer than the line beside it | Drawn only beside the line |
-| Two short paths joined by a road; crossings alone; steps as the matched way | Never a facility or a place to join |
-| One access point halfway along | One place, not a connection at each end |
-| Contradictory or unreadable direction tags | `uncertain`, never verified |
+| Loop or return over the same ground | Independent observations |
 | Stale selection | Dropped when any key changes |
 | Two equally plausible paths | `competing`, no pick |
 | Two proven connectors | Both ends, direction-specific crossings and exact extent. Preview and dismiss leave the original untouched |
@@ -15551,11 +15483,6 @@ end. That is a statement about the map, not about the ground.
 
 ## 11. Known limits
 
-- A stretch ridden more than once in the same direction gets no suggestion (section 4, rule 7).
-- Positions are taken every 10 m along the line. On a bend, or within a few metres of one of the limits above, a line
-  that starts a few metres later can give a slightly different length, or fall on the other side of the limit. On the
-  inside of a bend, an extra node on the path can also drop one 10 m position from its supported length. A stretch may
-  therefore be shown or not shown. The looser limits in rule 10 are there so that this does not decide a pick.
 - OpenStreetMap is the only facility source in the first release. A trail missing from it is not found.
 - Gates, fences, closures, hours and seasonal conditions are not in the admitted material.
 - Access points beyond the loaded 100 m corridor may be missing. The trail's south end lies about 150 m
@@ -33864,7 +33791,8 @@ the no-leak invariant is enforced as follows:
   substitution for a missing risk dimension, no legacy-scoring fallback, and no
   presentation/cache/history scoring path.
 - **No partial publication.** A blocked Crossing Risk blocks Total Risk and Risk Per Mile; Road
-  Risk is never published as Total Risk.
+  Risk is never published as Total Risk. The private partial estimate (DS-067 §18) is a labelled
+  average over the scored part of the route. It is not a Total Risk and is not published.
 - The Durable Source Evidence Substrate is a **source-fact cache/index**, not route truth and
   not a P05 input; only selected DS-015 scoring inputs carried in the P04 bundle reach P05.
 
@@ -42507,7 +42435,8 @@ scorer and consumes **only** the traffic-spine P04 bundle. P05 must **not**:
 - set a missing risk dimension (including Crossing Risk) to **zero** because its selected inputs
   are absent — zero is allowed only for certified no-event truth per DS-015 §9.1;
 - publish **Road Risk as Total Risk**, or publish a partial Total Risk while Crossing Risk is
-  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile).
+  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile). The labelled partial
+  estimate in §18 is not a Total Risk and is not produced by P05.
 
 Conversion is strictly one-directional and P05-owned:
 
@@ -42719,6 +42648,249 @@ Three further conditions apply:
 3. Runtime, reload and mobile checks show no regression.
 
 Rollback removes the selection step. Existing events, road risk and stored receipts are unaffected.
+
+## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
+
+**Status: proposed, not live.** ADR-059's amendment of the same date records the approval that the
+code needs before it merges.
+
+### 18.1 The problem
+
+A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
+complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
+
+| Route | Result today |
+| --- | --- |
+| Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
+| All of the route is matched to a road | No score and no estimate |
+
+The better-matched route gets the worse result, because the partial estimate is admitted only when
+road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
+motor movements (§17) would cause it more often.
+
+### 18.2 The rule
+
+A fully matched route with at least one blocked crossing gets the same partial estimate, through the
+same admission, receipts and screens. It is not a new kind of result.
+
+All of these must hold:
+
+1. The whole-route owner solve for this run is `ready`, with no gap, and every part has a
+   high-confidence owner, as the existing partial cover requires. The run made no partial cover of its
+   own.
+2. Source acquisition is complete, with no declared gap. The hazard material that crossings are read
+   from is complete.
+3. The truth bundle, the crossing selection and the RigidScoreLedger exist for this same run, axis and
+   material. The runtime, the bundle's score readiness and the ledger are all `blocked`.
+4. At least one crossing in the ledger is blocked by its own inputs, and the cause of every blocked
+   crossing is one of the inputs in §18.4.
+5. The crossing selection has no conflict and no unresolved source event. A mapped crossing or handoff
+   whose position on the route is not proven has no row to count, so it is a failure here.
+6. Every blocker is explained, as listed below. Anything else is a failure.
+7. At least one road interval is scored.
+8. No road interval or crossing is blocked because cycling is prohibited there or a dismount is
+   required (ADR-072).
+
+**Blockers that may be present.** The list is closed. A code that is not on it refuses the estimate.
+
+| Where | Code | Must be explained by |
+| --- | --- | --- |
+| Ledger, crossing | `crossing_event_blocked`, `missing_crossing_input`, `unknown_crossing_movement` | A blocked crossing row in this ledger, by its fact id |
+| Ledger, road | `road_risk_interval_blocked`, `missing_road_risk_input` | A road row in this ledger, by its fact id |
+| Ledger, route | `bundle_score_readiness_blocked` | The bundle rows below |
+| Bundle | `crossing_event_blocked` | The crossing rows above |
+| Bundle | `crossing_set_blocked` | One or more selection blockers, all of the kind `missing_component` and each on a blocked crossing fact |
+| Bundle | `road_risk_interval_incomplete` | Blocked road facts whose missing inputs are only traffic, speed, shoulder or facility |
+| Bundle | `overall_selection_blocked`, `interval_unresolved`, `selection_conflict_present` | A blocked road fact that lacks traffic |
+| Bundle | `speed_set_blocked`, `shoulder_set_blocked`, `facility_set_blocked` | A blocked road fact that lacks that input |
+
+So these stay failures even beside an ordinary blocked crossing: an invalid curvature or interval
+binding, a value the formula does not know, a missing route identity, an invalid distance, a crossing
+set that could not be built, and an invalid receipt.
+
+If any condition fails, the result is what it is today. A refused or cancelled read, incomplete
+material and an internal error never become an estimate.
+
+A fully matched route that is blocked only by road intervals is outside this rule. Condition 8 keeps
+ADR-072's access-only map as it is: colors, no number.
+
+### 18.3 What is built, and when
+
+The decision is made after scoring, from the finished ledger. Until then nothing differs, so a route
+with nothing blocked and a route with incomplete matching keep their results byte for byte.
+
+The order is fixed:
+
+1. The ledger is finished, and §18.2 is decided from it.
+2. The owner cover is built. It is the existing `runtime-p7-partial-owner-display-projection`, built
+   from the same sealed owner result, with every part resolved. The evidence result keeps its own cover
+   field empty, so evidence selection and scoring never see this one. It grants display and nothing
+   else: `scoringReady`, `routeTruthReady` and `activeTruthReady` stay false, as for every partial.
+3. The paint and assessment are built by the existing code. Paint may now have no grey interval. A road
+   interval that is itself blocked stays grey and is left out, as today.
+4. The accounting receipt is built from the cover, the assessment and the ledger.
+5. The whole is checked when the result is committed and again when it is displayed, saved or read. The
+   number of blocked crossings must be the same in the assessment and in the accounting.
+
+If any of these parts cannot be built, there is no estimate and the run keeps the result it had.
+
+**How this form is told apart.** The assessment carries its own policy version,
+`p7-unscored-crossings-provisional-assessment-policy.v1`, and the count of unscored crossings. The
+accounting carries `crossing-input-gaps.v1` (§18.4). All three are covered by the saved digests. The
+display's blocker code is `crossing_inputs_incomplete`. It must not say that road matching is
+incomplete, because it is not. The reason for having no range is that some crossings have no value.
+
+**Who accepts it.** Validators refuse this form unless the caller asks for it by name. Only the live
+display, the owner's private save, and the owner's collections ask. Publishing, public readers and the
+detour check do not.
+
+**What this leaves alone.** A cover with no unresolved part is already valid when it carries the
+geometry-first proofs of ADR-072 (`geometryFirstUnresolvedOwnerProofs`). There the owner solve is not
+`ready`. That exception keeps its own rule, name and meaning, and this section does not apply to it.
+
+### 18.4 What the rider sees
+
+- The estimate is labelled partial everywhere, as today. No complete total, grade or route bucket is
+  shown, and nothing calls the route fully scored.
+- **The count comes with the number.** Wherever the risk per mile of a current partial result appears,
+  the number of crossings not scored appears too, with or without a coverage figure. For example:
+  "100% scored · 1 crossing not scored". Text about grey distance is left out when there is none.
+- **The crossing subtotal covers counted crossings only.** If none was counted and at least one is
+  blocked, it says "Not scored" and never 0. This applies to the route totals, to each road's subtotal
+  and to the method. An all-path route whose only crossings are blocked has a road risk of 0.00, because
+  its path distance has no road exposure. It therefore shows 0.00 per mile, with the count and "Not
+  scored" beside it.
+- **The reason is given per crossing**, from the saved accounting (below).
+- The crossing stays listed in Receipts with its position and no risk value. It is never shown as 0,
+  safe or low.
+- Existing partial results have the same gap in wording. They get the same count. Their numbers do not
+  change.
+
+**Counted here:** crossing rows with the accounting reason `crossing_inputs_incomplete`. A blocked row
+counts even when its ledger row says `scoreBearing: false`, because the ledger writes that for a row it
+could not evaluate. Crossings that are complete but not eligible, and advisories, are not counted. A
+crosswalk that also joins a street at one end can count more than once, for the crossing and for the
+join, as in a complete result.
+
+**The recorded reason.** Each blocked crossing in the accounting of this form has an `inputGaps` list,
+under the version `crossing-input-gaps.v1`. A list has one or more entries, each with an input and a
+cause:
+
+| Field | Values |
+| --- | --- |
+| `input` | `road_identity`, `movement`, `control`, `speed`, `traffic`, `speed_or_traffic`, `lanes` |
+| `cause` | `missing` (no usable value), `sides_differ` (both sides have a value and they disagree) |
+
+The selector that withholds the values records the cause, because it withholds speed, traffic and lanes
+together when only one of them differs. It records the cause beside the selected fact, so no fact,
+receipt or bundle identity changes. Where no selector recorded one, the cause is `missing` for the
+fact's own missing inputs. If the crossed road itself is not known, that is the one reason given. A
+crossing blocked by anything else has no such list, and condition 4 refuses the estimate.
+
+The list, its version and the count are checked together. A list that is absent, empty, unknown or on a
+row with another reason is refused.
+
+Ordinary partial receipts, old and new, do not carry this list, and their bytes do not change. Null
+values cannot show which input disagreed. For them the wording is "Some details of the road crossed
+could not be confirmed."
+
+A selector added later must record its causes the same way. That includes the motor-movement selector of
+§17.
+
+### 18.5 Saving, reopening and refreshing
+
+| Step | What happens |
+| --- | --- |
+| Saving an owned private route | Saved as an owned partial, by the existing path and its checks. Before this change nothing was saved, so every open analyzed the route again |
+| Reopening | The saved estimate is shown without a new analysis, with its crossing count and reasons |
+| Refresh | Only when the owner deliberately opens a route saved under another scoring policy or from another map source, as today. One open causes one analysis, also when both changed. Once the new result is saved and read back, the next open does not refresh, even if a crossing can never be scored |
+| Failed save | One analysis makes at most two save attempts. If both fail, the earlier saved result stays as it was and remains readable, and the new result is shown for that visit only. The next deliberate open sees the old policy or source and analyzes once more |
+| Resume, recovery, cancelled or replaced run | Never starts a refresh and never saves |
+| Retry by the rider | One new analysis, as today |
+| Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
+| Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
+| Older complete score in the saved-routes list | Unchanged unless §18.6 is approved |
+| Collections | The member is listed as provisional, and the crossing count is shown with its coverage |
+| Published and Library routes | No change. Publishing accepts only the results it accepts today, and refuses this one. Public use needs its own decision |
+
+**Rollback.** The older release must refuse this form, not read it as an estimate it knows. A saved file
+keeps only a digest of the owner cover, and one with a grey interval would pass the older distance
+checks, so neither can be relied on. The assessment policy version is what the older reader refuses, with
+full distance or with a grey interval. Its strict accounting schema also refuses the reason list. It then
+treats the saved estimate as unreadable and analyzes the route again when it is opened. No track, name
+or note is lost. Colors already kept on a device follow the session-resilience contract and are not
+affected. Routes saved in the usual partial form are read by both releases. A rollback that also changes
+the scoring policy name refreshes saved partials on open, like any policy change.
+
+### 18.6 Saved-routes list: which number is shown (separate decision)
+
+This part can be dropped without affecting the rest of §18. It is its own commit.
+
+A saved route can hold a complete score and a partial estimate that was written after it. Today the list
+always prefers the complete score, and it does not mark that number as older. The rider would open the
+route, see the partial estimate, return to the list and see the old number.
+
+Proposed: the list shows whichever of the two was written last.
+
+- **How the order is known.** The two results do not share an identity that can be compared. A complete
+  score names a scorer build, and an estimate names a scoring policy. So the save of an estimate also
+  writes `personalPartialFollows`, with the digest of the complete score that was there and the digest of
+  the estimate. The list treats the estimate as later only while both digests match what is stored. A
+  complete score saved afterwards has another digest, so it comes first again.
+- **What is trusted.** The note only orders two results. Each is still checked by its own rules: owner,
+  exact track, private row and digest. If the estimate is not valid, the complete score is shown.
+- **Older rows** have no such note. Their order is unknown, so they keep today's order until the route is
+  analyzed and saved again.
+- **Display.** The estimate is shown with its coverage and crossing count, not as a complete score.
+- **Ranking.** Such a route is unranked in the saved-routes list and in the front-door chat, as every
+  partial is. It is not ranked by the older number.
+- **Storage.** The complete score stays, unchanged and not relabelled.
+
+If this part is dropped, the list keeps its present order and shows the older number without saying that
+it is older.
+
+### 18.7 Release conditions
+
+**Before this rule is released.** These use small made-up routes with the crossings that the current
+release already reads.
+
+| Case | Required result |
+| --- | --- |
+| Fully matched, mapped crosswalk blocked because the two sides have different speed limits, other roads scored | Partial estimate, every blocked event counted. On the version before this change the same test finds no estimate |
+| All distance scored, no crossing counted, one blocked | Partial estimate over the full distance, crossing risk "Not scored", 1 crossing not scored |
+| Lanes, traffic or speed missing, or different on the two sides; two of these at once | Every cause recorded and named |
+| Two crossings blocked, one scored | The scored one counts once, 2 not scored |
+| Fully matched, nothing blocked | The complete result, byte for byte as before |
+| Incomplete matching, with and without a blocked crossing | The partial result, byte for byte as before, apart from the added wording |
+| Fully matched, one road interval blocked, no crossing blocked | As before this change |
+| Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 crossing not scored |
+| Fully matched, no road interval scored | No estimate |
+| Source read refused, material gap, incomplete hazard material, run cancelled | As before this change. No estimate |
+| Crossing set could not be built | As before this change. No estimate |
+| An ordinary blocked crossing beside a handoff with no proven position; beside an invalid interval binding; beside any code outside the §18.2 list | As before this change. No estimate |
+| Cycling prohibited, or dismount required, on a road interval or crossing | As before this change. No estimate |
+| Altered count, reason, cover, blocker code or owner solve, also when signed again | Refused |
+| Cover with no unresolved part from the ADR-072 geometry-first exception | Accepted and refused exactly as before |
+| Saved, reopened, then opened again under the same policy | Same estimate and count each time, 0 new analyses |
+| Opened under a newer policy, still blocked, then opened again | 1 analysis, then 0 |
+| Refresh whose save is refused, or fails in transport | 1 analysis, at most 2 save attempts, the earlier estimate still readable. The next open: 1 more |
+| Run cancelled or replaced before the save | No save |
+| Opened after both the scoring policy and the shared map source changed, then opened again | 1 analysis, then 0 |
+| Saved estimate, with full distance and with a grey interval, read by the release before this one | Refused by its own reader, route analyzed again, nothing lost |
+| Ready runtime or ready ledger | Never makes the accounting receipt or the owner cover |
+| Opened by anyone but its owner, or from a shared row | Refused as before |
+| Detour check given an otherwise valid estimate | Incomplete coverage, no number |
+| Public compiler given an otherwise valid estimate; public route cache | Refused; never receives it |
+| Saved list (§18.6, only if approved): estimate saved after a complete score; complete score saved after an estimate; no order recorded; estimate not valid | The estimate, unranked; the complete score; the complete score; the complete score. The complete score is unchanged in storage each time |
+| Phone and desktop, live, saved and after a reload | Same number, count and wording |
+
+**Before motor-movement crossings (§17) are released** on top of it:
+
+| Case | Required result |
+| --- | --- |
+| Fully matched, motor-movement crossing blocked by a lane conflict, all distance scored | Partial estimate over the full distance, 1 crossing not scored, naming lanes |
+| Same with traffic missing; with speed missing | Same, naming that input |
+| Replay of the recorded South Carolina section that found this (8.5 km, one crossing with two lane counts). The release without §17 gives it a complete score | Partial estimate with the road risk that the complete result had, 1 crossing not scored |
 
 
 ---
@@ -56612,6 +56784,39 @@ follows the same order as all other evidence and gains no shortcut to a score or
 The rules are in DS-015 §9.8, DS-029 Appendix P, DS-031 §3.3.1, DS-067 §17 and DS-028 §2.2.1. The
 route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
+------
+
+## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
+
+**Status: proposed, not live. The code needs Derek's approval before it merges.** The amendment of
+2026-11-06 above requires a new human gate for changed accounting inputs, and this changes them.
+
+**Decision proposed.** When every part of a route is matched to a road and at least one crossing is
+blocked by its own inputs, the rider gets the existing private partial estimate instead of no estimate.
+DS-067 §18 has the conditions, wording, storage rules and tests.
+
+**What changes in the 2026-11-06 exception.** The partial owner projection may cover the whole route
+with no unresolved part, but only for this case, and only when the whole-route owner solve is `ready`.
+It is built after the ledger is finished. The same one supplemental compiler call builds the accounting
+receipt, which for this case also lists why each blocked crossing has no score. The assessment has its
+own policy version, so an older release refuses the saved form. The separate geometry-first exception of
+ADR-072 keeps its own rule.
+
+**What does not change.** RigidScoreLedger alone computes risk. The blockers that may be present are a
+closed list, and any other blocker leaves the route without an estimate. The ledger stays blocked, and there is
+no complete total, grade or bucket. The three readiness flags stay false. A blocked crossing is never
+zero. A ready ledger still cannot make this receipt. Nothing becomes public. No new consumer, formula
+or kind of result is added.
+
+**Why.** The estimate was tied to road matching, not to what is missing. A fully matched route lost its
+number and its estimate over one crossing, while a poorly matched route kept its estimate.
+
+**Decided separately.** DS-067 §18.6 changes which number the saved-routes list shows when a route has
+a complete score and an estimate saved after it. It can be dropped without affecting the rest.
+
+**Consequences.** Routes that had no estimate show one, with the number of crossings left out.
+The estimate can cover 100% of the distance, so distance alone must never be read as complete.
+
 
 ---
 
@@ -58411,7 +58616,7 @@ The `p7-exact-owner-static-bicycle-access.v1` policy consumes P7's already valid
 - Explicit `bicycle=no` or an unconditional generic `vehicle=no` / `access=no` applicable to bicycles excludes the interval from cycling risk. Explicit `bicycle=dismount` likewise excludes cycling risk and identifies a walking requirement.
 - Permission or purpose restrictions such as `access=private` receive a distinct advisory. They do not independently exclude road-exposure scoring and do not trigger automatic rerouting.
 
-The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings.
+The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings. This is also true when such a route has a blocked crossing: DS-067 §18 gives no estimate to a route with a no-cycling or dismount interval or crossing, so the access-only map stays as it is, with forbidden intervals grey and no number. A restricted-permission advisory such as `access=private` is not a prohibition and does not affect that rule.
 
 The same immutable access receipt is admitted for current-generation warning and local repair. It is validated and frozen when the current compile commit is minted. A changed generation, geometry, receipt, source or owner binding rejects access notices and access-only partial paint. Restricted-permission advisories are distinguishable from no-cycling and dismount notices.
 
