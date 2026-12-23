@@ -8512,6 +8512,10 @@ basis: a total count is compared with 2,000 times its own counted lanes, and a p
 
 A road with no lane count uses §9.3's class default, and the receipt says so.
 
+"Complete" below means that every input is selected on every arm, the arms agree, and ADR-072's combined
+assessment was certified and still matches the current acquisition. Inputs that look complete without
+that assessment are treated as missing.
+
 **The signal condition is not settled.** §9.1 also admits a node that is "signalized on a materially
 trafficked motor road". No accepted text says how much traffic is material, and the shared gate has no
 such test. Existing signal events therefore treat a signal below the other conditions as a non-event,
@@ -8523,9 +8527,9 @@ missing or conflicts: it supplies no control value, but the node cannot be certi
 
 | Eligibility | Inputs | Public road | Access road (`highway=service`) |
 | --- | --- | --- | --- |
-| Eligible | Complete, and the arms agree | Scored once | Scored once |
-| Eligible | Missing, or the arms disagree | Blocked | Blocked |
-| Undecided | Missing | Blocked | Unresolved: `service_access` |
+| Eligible | Complete | Scored once | Scored once |
+| Eligible | Not complete | Blocked | Blocked |
+| Undecided | Not complete | Blocked | Unresolved: `service_access` |
 | Not eligible, no signal on the node or approach | Any | Certified non-event | Unresolved: `service_access` |
 | Not eligible, with such a signal, tied to the rider or not | Any | Unresolved: `signal_condition_undecided` | Unresolved: `service_access` |
 
