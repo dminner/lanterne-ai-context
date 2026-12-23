@@ -8569,7 +8569,6 @@ that for a road the rider only crosses. An access road that meets no other condi
 always unresolved, never a certified non-event.
 
 A blocked encounter keeps its reason, and §5.2.2 and §9A.3 apply: never zero, and no complete total.
-DS-067 §18 says when the rider still gets a partial estimate, and that it names the crossings left out.
 An encounter that is not proven does not block the route.
 
 Crossing Risk covers proven crossings. A receipt with advisory or unresolved encounters reports their
@@ -18703,14 +18702,56 @@ threshold being chosen after seeing the answer. It has its own version,
 stated reason, and test roads whose results nobody has seen. A new version alone does
 not make seen results independent again.
 
+Some rules below were amended while the program was being reviewed, before the manifest was made
+and before any national volume was averaged. They are the source year and which volumes count as
+evidence (H.3.1), the reason for unusable lines (H.3.1), ramps and continuing roads (H.3.3), which
+states can be held out (H.3.3), rebuilding the values as a step of its own (H.3.5) and exact halves
+(H.3.7).
+
 RES-010 is the starting evidence. It covers New Jersey only and activates nothing.
 
 #### H.3.1 What counts as one observation
 
-- **One source year.** A table uses one HPMS year and blends none. The first uses 2020,
-  the only year held for every state with geometry, volumes and lanes. 2020 volumes are
-  low because of the pandemic. That bias is stated, not corrected. A later year is a
-  separate comparison.
+- **One source year.** A table uses one HPMS year and blends none. The first uses 2024, read from
+  the public federal service for the fifty states and DC: every record with a volume, with its
+  line. It is the year the app's own official counts come from, and the first national file that
+  says how each volume was found. The 2020 file does not say, so none of it is used.
+- **Only volumes marked as counts are evidence.** Each record carries the state's own mark: A for an
+  actual count, B for a model or trend, E for another method, and C and D for the private-source
+  versions of A and B. A volume is evidence only if all three hold:
+  1. it is marked A
+  2. it is not a likely default
+  3. it is not on a road the federal system calls local (class 7). Some states mark nearly every
+     local road A, and nothing was found to show that any state counts that many. A 2006 study for
+     Pennsylvania (FHWA-PA-2006-009-050210) says over 72,000 miles of its local roads had no
+     systematic counts. So the mark is not trusted there, in any state
+
+  Every other volume is still matched and still takes part in the overlap rules, but it is used in
+  neither fitting nor testing. Gaps are not filled with it. A road class or state with too few
+  counted volumes gets no value of its own, and its roads fall to the next rung.
+- **Likely defaults.** A state may give one volume to many roads it has not counted. Such volumes
+  are found by how often they repeat, with nothing averaged, over every record of the state before
+  any is left out. Each source route has one vote in each federal class, county and urban or rural
+  part: the volume on most of its miles there, or the higher one on equal miles. Ramps do not vote.
+  A volume is a likely default in its state and class if it has at least 100 votes, and at least 10
+  times the median votes of its neighbours, or 10 if that median is under one. Neighbours are the
+  volumes one or more rounding steps away on both sides, out to a quarter of the volume and at least
+  four steps. The step is the coarsest of 1,000, 500, 100, 50, 25, 10, 5 and 1 that divides the
+  volume. Every record that is not a ramp and has that class and volume is flagged. The rule misses
+  estimates that differ from road to road, and it can flag a round number many counts share.
+- **What this does not settle.**
+  - The mark is the state's own word. It was not checked against count records.
+  - A count can be some years old and brought forward to 2024 by the state. The release gives the
+    number of records counted before 2021 by mark.
+  - Counted roads are not a random sample. States count busier roads more often, so the mean of a
+    partly counted class probably runs high. The release states this beside the values. It also gives
+    each class mean at a quarter, half and three quarters of the class covered, which shows whether
+    the mean falls as more of a class is counted.
+- **Other evidence, for information only.** The final test and the values file also show what the
+  same rungs would give with estimates added, with likely defaults added, with federal local roads
+  added, with every volume, at the two other coverage limits, and without the states that mark at
+  least half of their local road miles A. The roads learned from and tested on stay the same. None
+  of these comparisons decides anything.
 - **Each mile once.** Overlapping records on one source route are resolved by the
   RES-010 method: every route is cut at each section end, and the shortest section
   covering a piece owns it. A piece whose records disagree on volume, lanes or facility
@@ -18718,8 +18759,8 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
 - **A section, from here on,** is one unbroken stretch of pieces with the same owner. Its line
   is the owner's line cut to that stretch, in proportion to milepoints. Miles a record does not
   own play no part in the overlap test, the class match or anything after.
-- **Two route ids on one mile.** Sections are ranked by miles, most first, then by
-  route id, then by starting milepoint. Each section's line is divided into
+- **Two route ids on one mile.** Sections are ranked with counted volumes first, then by miles,
+  most first, then by route id, then by starting milepoint. Each section's line is divided into
   `n = max(1, ceil(length in metres / 100))` equal steps, tested at the fractions
   `(i + 0.5) / n` for `i = 0` to `n - 1`. A step is a repeat if, at that point, a
   higher-ranked section of another source route lies within 10 m and runs within 25 degrees.
@@ -18744,12 +18785,20 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
   AADT and through lanes are both two-way on a two-way section and both one-way on a
   one-way section, and are never mixed.
 - **Exclusions** are counted in miles under one reason each, in this order:
-  non-inventory direction, no facility type, no volume, no lanes, no length, records that
-  disagree, repeated under another route id, no road of this kind near, nearest road too far, more than one class near.
+  non-inventory direction, no facility type, no lanes, no length, records that
+  disagree, line empty or in separate pieces, repeated under another route id, no road of this
+  kind near, nearest road too far, more than one class near. Records without a volume are not
+  downloaded, so their miles are not listed. A record without geometry still
+  takes part in the overlap rule, and is left out only after ownership is settled. A section
+  that fails the match (H.3.2) is listed under more than one class if its matched points
+  disagree. Otherwise it takes the first of the last three reasons that any of its failed points
+  has. A line in separate pieces is left out because joining the pieces would invent road. It
+  held at most 0.4% of listed miles in twelve states of the 2020 file. In the seven states of the
+  2024 file checked so far there is none.
 - Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
   matches are never inputs.
-- HPMS mixes counted and state-estimated volumes and the file does not say which. The
-  table is described as official volumes, not measurements.
+- The table is described as an estimate made from official counts. A value in it is never
+  described as a count of the road it is used on.
 
 #### H.3.2 Road class and which states qualify
 
@@ -18773,7 +18822,7 @@ In New Jersey the state's own route id gives an independent answer. No member wa
 the section's id on 1.7% of the checkable miles. No other state has a shared id, so every
 state, New Jersey included, must meet the same three conditions:
 
-1. At least 90% of its counted miles are matched.
+1. At least 90% of its miles with a volume are matched, whatever the mark.
 2. **Route number.** The check covers matched sections, ramps aside, that HPMS signs as
    an Interstate, U.S. or state route with a number, and that have a member way whose map
    tag has a number. A section agrees if any member way carries its number, compared as
@@ -18790,6 +18839,9 @@ a neighbouring class. Errors at the limit would be small beside the spread withi
 if they were spread evenly, but they could gather in one sparse class, and the check says
 less about local streets than about numbered roads.
 
+These conditions judge the match, not the volumes. A state can qualify and still give little or no
+evidence, because few of its volumes are marked as counts.
+
 A state that does not qualify is used in neither fitting nor testing. It is listed with
 its reason and is not filled from its neighbours. Roads there still get the national
 values. The release publishes the matched share, the routes checked, the failures and the
@@ -18802,19 +18854,27 @@ outcome for every state.
 - **What one road is.** Within a state, source route ids that share a member way are one
   road. Its id is the alphabetically first of its route ids. Two roads continue each other
   when their member ways share an unbroken stretch of one name or number, or meet end to
-  end within 30 degrees of straight.
+  end within 30 degrees of straight, ramp with ramp or other road with other road. A ramp does
+  not make a road out of the motorway it leaves. Counting it would let one ramp in group 0 take
+  its whole motorway out of training: 99% of the motorway miles in groups 1 to 4 in both
+  Maryland and Connecticut, measured on the 2020 file. With the rule as written here it is 72%
+  and 86% in the 2024 file, which is still high, because numbered roads overlap and meet. The manifest publishes the miles each class
+  loses this way.
 - **Road groups.** A road's group is the SHA-256 of
   `lanterne-traffic-roads.v1:<two-letter state>:<road id>`, read as a whole number,
   modulo 5.
 - **Held-out states.** In each of the nine Census divisions, the qualifying state with
-  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`. New Jersey has
-  been looked at (RES-010) and is not drawn. A division with no other qualifying state
-  supplies none, and the release says so.
+  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`, among those that count
+  toward (H.3.6) at least three of `motorway`, `trunk`, `primary`, `secondary` and `tertiary`. A state
+  with little counted road would test little. New Jersey has been looked at (RES-010) and is
+  not drawn. A division with no such state supplies none, and the release says so.
 - The largest road's share of each state's matched miles is published. Joining route ids
   through shared ways can make one very large road, which then falls in one group.
 - The District of Columbia and Puerto Rico are reported and are not used.
 
-Four populations follow, and nothing else is used:
+The groups, the margin below and the roads left out as continuations are worked out on every matched
+section, whatever its volume rests on. The four populations then hold only the sections that are
+evidence (H.3.1) in states that count toward their class (H.3.6). Nothing else is used:
 
 | Name | Sections | Used for |
 | --- | --- | --- |
@@ -18886,7 +18946,17 @@ development, in both tests and in the release.
 
 #### H.3.5 The final test
 
-- It is run once, after the chosen supports are committed. The commit is recorded.
+- It is run once, after the chosen supports are committed. The commit is recorded. The program
+  first works out the manifest's decisions and the development result again and stops if either
+  differs. It then records the start in the repository, and records the finished result there
+  before writing it out. A second run is refused from any folder or worktree of that clone, and
+  two runs cannot overlap. A run that crashed before it had a result may be resumed, with
+  exactly the same inputs only. If a finished result's file is lost, it is restored from the
+  record and not computed again. The record belongs to one clone. It is not shared by pushing.
+- The shipped values are rebuilt in a separate step, from the committed final result. That step
+  tests nothing and can be repeated, in the clone that holds the record. It stops if the
+  committed result is not the recorded one, or if its active rungs, its pooling of small links
+  or its tested table do not follow from its own numbers.
 - It goes bottom up. Each rung that passed development is compared again, using only rungs
   that have already survived the final test. A rung that fails is removed before the next is
   judged.
@@ -18932,8 +19002,8 @@ Every tag in the live table gets one stated outcome: official-volume value, pool
 value, or legacy value kept, with the reason. Which states count toward a class uses match
 results and mapped miles only, and is fixed in the manifest before any value is fitted.
 
-- **Too little of the class has a volume.** A state counts toward a class only if its
-  matched sections cover at least half of that class's mapped miles there. A national
+- **Too little of the class is counted.** A state counts toward a class only if its matched
+  sections with a counted volume (H.3.1) cover at least half of that class's mapped miles there. A national
   value ships only if those states lie in at least five of the nine Census divisions. Both
   limits are judgments fixed in advance, not findings. Results at a quarter and three
   quarters are published beside them.
@@ -18947,9 +19017,9 @@ results and mapped miles only, and is fixed in the manifest before any value is 
   also halves true one-way streets. Where many streets are one-way, measured coverage can
   pass the limit while true coverage does not, and then the guarantee above does not hold.
   The one-way share of each class's mapped miles is published for each state.
-- HPMS samples few `residential` and `unclassified` roads, and probably the busier ones, so
-  these may not qualify. Held-out error cannot reveal this problem, because only roads
-  with a volume can be held out.
+- Most `residential` and `unclassified` roads are local in the federal system, so these classes will
+  probably not qualify and will keep their legacy values. Held-out error cannot reveal the problem of
+  uncounted roads, because only counted roads can be held out.
 - **What counting toward a class means.** Where a state does not count toward a class, its
   sections of that class are used in neither fitting nor testing, for any rung.
 - **Links** get a national class value only, never a state or area value. `motorway_link` and
@@ -18988,18 +19058,20 @@ The details most likely to change a result are:
 | Sphere | Radius 6,371,008.8 m. Used for lengths of mapped ways, the 10-mile distance and the nearby report. Always the straight line between two points on it. One mile is 1,609.344 m |
 | Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run |
 | Straight on, between two ways | At a shared end point, the angle between the first or last mapped segment of each |
-| Route number | HPMS `ROUTE_NUMBER`, where not zero and `ROUTE_SIGNING` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
-| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
+| Route number | HPMS `routenumber`, where not zero and `routesigning` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
+| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. A mean within a millionth of a half counts as the half, because dividing in binary can land just under it. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
 | Published percentiles | Over a cell's observations, each counted once, by linear interpolation. Errors and medians of errors are by mile |
 | Bias | Predicted minus official, by mile |
 | Sensitivity | The mean by mile, the mean of state means, and the mean when each road counts once. The last stands in for station density, because there is no station id |
-| Nearby report | One contributor for each observation, at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
+| States that mark most local roads A | Listed miles of class 7 marked A are at least half of the mapped miles of `residential`, `unclassified` and `living_street` together. Used in one comparison only (H.3.1) |
+| Nearby report | One contributor for each observation (for the variant, each observation keyed by area type), at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
 
 #### H.3.8 What each table version publishes
 
 For every class and cell: observations, roads, states, miles, mean, mean by mile, median,
 10th and 90th percentile, exclusions by reason, source year and the shipped value. For the
-table: the sensitivity results; held-out errors by
+table: the sensitivity results; the results with other evidence (H.3.1); for each state, listed
+miles by mark, likely default miles and records counted before 2021; held-out errors by
 class, area type and state; every abstention with its reason; the checksums, code revision,
 procedure version, thresholds and units; and the command that rebuilds it. Raw datasets
 stay out of the repository and out of the client.
@@ -33791,8 +33863,7 @@ the no-leak invariant is enforced as follows:
   substitution for a missing risk dimension, no legacy-scoring fallback, and no
   presentation/cache/history scoring path.
 - **No partial publication.** A blocked Crossing Risk blocks Total Risk and Risk Per Mile; Road
-  Risk is never published as Total Risk. The private partial estimate (DS-067 §18) is a labelled
-  average over the scored part of the route. It is not a Total Risk and is not published.
+  Risk is never published as Total Risk.
 - The Durable Source Evidence Substrate is a **source-fact cache/index**, not route truth and
   not a P05 input; only selected DS-015 scoring inputs carried in the P04 bundle reach P05.
 
@@ -42435,8 +42506,7 @@ scorer and consumes **only** the traffic-spine P04 bundle. P05 must **not**:
 - set a missing risk dimension (including Crossing Risk) to **zero** because its selected inputs
   are absent — zero is allowed only for certified no-event truth per DS-015 §9.1;
 - publish **Road Risk as Total Risk**, or publish a partial Total Risk while Crossing Risk is
-  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile). The labelled partial
-  estimate in §18 is not a Total Risk and is not produced by P05.
+  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile).
 
 Conversion is strictly one-directional and P05-owned:
 
@@ -42648,153 +42718,6 @@ Three further conditions apply:
 3. Runtime, reload and mobile checks show no regression.
 
 Rollback removes the selection step. Existing events, road risk and stored receipts are unaffected.
-
-## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
-
-**Status: proposed, not live.** ADR-059's amendment of the same date records the approval that the
-code needs before it merges.
-
-### 18.1 The problem
-
-A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
-complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
-
-| Route | Result today |
-| --- | --- |
-| Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
-| All of the route is matched to a road | No score and no estimate |
-
-The better-matched route gets the worse result, because the partial estimate is admitted only when
-road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
-motor movements (§17) would cause it more often.
-
-### 18.2 The rule
-
-A fully matched route with at least one blocked crossing gets the same partial estimate, through the
-same admission, receipts and screens. It is not a new kind of result.
-
-All of these must hold:
-
-1. The whole-route owner solve is `ready`, with no gap, and every part has a high-confidence owner, as
-   the existing partial cover requires.
-2. Source acquisition is complete, with no declared gap. The hazard material that crossings are read
-   from is complete.
-3. The truth bundle and the RigidScoreLedger exist for this same run, axis and material. Both the
-   runtime and the ledger are `blocked`.
-4. At least one crossing in the ledger is blocked by its own inputs.
-5. Every other ledger blocker belongs to a named crossing or a named road interval. A blocker about
-   the route or the bundle that no such row explains is a failure. Examples are a missing route
-   identity, an invalid distance, a crossing set that could not be built, or an invalid receipt. So is a
-   mapped crossing whose position on the route is not proven, because it has no row to count.
-6. At least one road interval is scored.
-7. No road interval or crossing is blocked because cycling is prohibited there.
-
-If any condition fails, the result is what it is today. A refused or cancelled read, incomplete
-material and an internal error never become an estimate.
-
-A fully matched route that is blocked only by road intervals is outside this rule. Condition 7 keeps
-ADR-072's access-only map as it is: colors, no number.
-
-### 18.3 What is built, and when
-
-The decision is made after scoring, from the finished ledger. Until then nothing differs, so a route
-with nothing blocked and a route with incomplete matching keep their results byte for byte.
-
-- The owner cover is the existing `runtime-p7-partial-owner-display-projection`, built from the same
-  sealed owner result, with every part resolved and none unresolved. It is made only when §18.2 holds.
-  It grants display and nothing else: `scoringReady`, `routeTruthReady` and `activeTruthReady` stay
-  false, as for every partial.
-- The paint, the assessment and the accounting are the existing ones. Paint may now have no grey
-  interval. A road interval that is itself blocked stays grey and is left out, as today.
-- The display's blocker code is `crossing_inputs_incomplete`. It must not say that road matching is
-  incomplete, because it is not. The reason for having no range is that some crossings have no value.
-- Validators accept a cover with no unresolved part only with that blocker code, a complete owner
-  solve for the same run, and at least one blocked crossing in the accounting. Without all three they
-  refuse, as they do now. A caller must ask for this case by name. Publishing, public readers and the
-  detour check do not, so they refuse it.
-
-### 18.4 What the rider sees
-
-- The estimate is labelled partial everywhere, as today. No complete total, grade or route bucket is
-  shown, and nothing calls the route fully scored.
-- **The count comes with the number.** Wherever the risk per mile and coverage of a current partial
-  result appear, the number of crossings not scored appears too. For example:
-  "100% of distance scored · 1 crossing not scored". Text about grey distance is left out when there
-  is none.
-- **The reason is given per crossing**, from the saved accounting: which of the crossed road's
-  identity, speed limit, traffic or lane count could not be confirmed. "Could not be confirmed" covers
-  both a missing value and two values that disagree. The receipt keeps the exact cause.
-- The crossing stays listed in Receipts with its position and no risk value. It is never shown as 0,
-  safe or low.
-- Existing partial results have the same gap in wording. They get the same count and reasons, from
-  accounting that they already carry. Their numbers do not change.
-
-Counted here: crossing events with the accounting reason `crossing_inputs_incomplete`, counted the way a
-complete result counts scored events. A crosswalk that also joins a street at one end can therefore
-count more than once, for the crossing and for the join. Crossings that are not score-bearing, and
-advisories, are not part of this count.
-
-### 18.5 Saving, reopening and refreshing
-
-| Step | What happens |
-| --- | --- |
-| Saving an owned private route | Saved as an owned partial, by the existing path and its checks. Before this change nothing was saved, so every open analyzed the route again |
-| Reopening | The saved estimate is shown without a new analysis, with its crossing count and reasons |
-| Refresh | Only when the owner deliberately opens a route saved under another scoring policy, as today. The new result is saved under the current policy, so the next open does not refresh. A crossing that can never be scored causes one analysis, not a loop. If a changed map source also becomes a reason to refresh, one open still causes one analysis for both reasons |
-| Retry by the rider | One new analysis, as today |
-| Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
-| Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
-| Older complete score in the saved-routes list | Unchanged unless §18.6 is approved |
-| Collections | The member is listed as provisional. Its coverage must not be the only fact: the crossing count is shown with it |
-| Published and Library routes | No change. Publishing accepts only the results it accepts today, and refuses this one. Public use needs its own decision |
-
-**Rollback.** The older release cannot read a cover with no unresolved part. It treats that saved
-estimate as unreadable and analyzes the route again when it is opened. No track, name or note is lost.
-Routes saved in the usual partial form are read by both releases. A rollback that also changes the
-scoring policy name refreshes saved partials on open, like any policy change.
-
-### 18.6 Saved-routes list: which number is shown (separate decision)
-
-This part can be dropped without affecting the rest of §18.
-
-A saved route can hold a complete score from an older release and, after this change, a newer partial
-estimate. Today the list always prefers the complete score. The rider would open the route, see the
-partial estimate, return to the list and see the old number.
-
-Proposed: when the complete score comes from another scorer build and a valid partial estimate from the
-current one exists, the list shows the partial estimate with its coverage and crossing count. The older
-score stays in storage. It is not relabelled, and it is shown again if there is no valid partial.
-
-If this part is dropped, the list keeps its present order and the older score stays marked as not
-current.
-
-### 18.7 Release conditions
-
-| Case | Required result |
-| --- | --- |
-| Fully matched, mapped crosswalk blocked because the two sides have different speed limits, other roads scored | Partial estimate, every blocked event counted. On the version before this change the same test finds no estimate |
-| Fully matched, motor-movement crossing blocked by a lane conflict, all distance scored | Partial estimate over the full distance, 1 crossing not scored, naming lanes |
-| Same with traffic missing; with speed missing | Same, naming that input |
-| Two crossings blocked, one scored | The scored one counts once, 2 not scored |
-| Fully matched, nothing blocked | The complete result, byte for byte as before |
-| Incomplete matching, with and without a blocked crossing | The partial result, byte for byte as before, apart from the added wording |
-| Fully matched, one road interval blocked, no crossing blocked | As before this change |
-| Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 crossing not scored |
-| Fully matched, no road interval scored | No estimate |
-| Source read refused, material gap, incomplete hazard material, run cancelled | As before this change. No estimate |
-| Crossing set could not be built, or a mapped crossing has no proven position | As before this change. No estimate |
-| Cycling prohibited on a road interval or crossing | As before this change. No estimate |
-| Altered count, reason, cover, blocker code or owner solve | Refused |
-| Saved, reopened, then opened again under the same policy | Same estimate and count each time, 0 new analyses |
-| Opened under a newer policy, still blocked, then opened again | 1 analysis, then 0 |
-| Opened after both the scoring policy and the shared map source changed, then opened again | 1 analysis, then 0 |
-| Saved estimate opened by the release before this one | Not shown, route analyzed again, nothing lost |
-| Ready runtime or ready ledger | Never makes the accounting receipt or the owner cover |
-| Opened by anyone but its owner, or from a shared row | Refused as before |
-| Published route, Library route, public route cache | Never receives this estimate |
-| Saved list with an older complete score (§18.6, only if approved) | The partial estimate from the current build is shown, and the older score is unchanged in storage |
-| Replay of the recorded South Carolina section that found this (8.5 km, one crossing with two lane counts) | Partial estimate with the road risk that the complete result had, 1 crossing not scored |
-| Phone and desktop, live, saved and after a reload | Same number, count and wording |
 
 
 ---
@@ -56688,35 +56611,6 @@ follows the same order as all other evidence and gains no shortcut to a score or
 The rules are in DS-015 §9.8, DS-029 Appendix P, DS-031 §3.3.1, DS-067 §17 and DS-028 §2.2.1. The
 route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
-------
-
-## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
-
-**Status: proposed, not live. The code needs Derek's approval before it merges.** The amendment of
-2026-11-06 above requires a new human gate for changed accounting inputs, and this changes them.
-
-**Decision proposed.** When every part of a route is matched to a road and at least one crossing is
-blocked by its own inputs, the rider gets the existing private partial estimate instead of no estimate.
-DS-067 §18 has the conditions, wording, storage rules and tests.
-
-**What changes in the 2026-11-06 exception.** The partial owner projection may cover the whole route
-with no unresolved part, but only for this case. The same one supplemental compiler call builds the
-same accounting receipt.
-
-**What does not change.** RigidScoreLedger alone computes risk. The ledger stays blocked, and there is
-no complete total, grade or bucket. The three readiness flags stay false. A blocked crossing is never
-zero. A ready ledger still cannot make this receipt. Nothing becomes public. No new consumer, formula
-or kind of result is added.
-
-**Why.** The estimate was tied to road matching, not to what is missing. A fully matched route lost its
-number and its estimate over one crossing, while a poorly matched route kept its estimate.
-
-**Decided separately.** DS-067 §18.6 changes which number the saved-routes list shows when a route has
-an older complete score and a newer estimate. It can be dropped without affecting the rest.
-
-**Consequences.** Routes that had no estimate show one, with the number of crossings left out.
-The estimate can cover 100% of the distance, so distance alone must never be read as complete.
-
 
 ---
 
@@ -58516,7 +58410,7 @@ The `p7-exact-owner-static-bicycle-access.v1` policy consumes P7's already valid
 - Explicit `bicycle=no` or an unconditional generic `vehicle=no` / `access=no` applicable to bicycles excludes the interval from cycling risk. Explicit `bicycle=dismount` likewise excludes cycling risk and identifies a walking requirement.
 - Permission or purpose restrictions such as `access=private` receive a distinct advisory. They do not independently exclude road-exposure scoring and do not trigger automatic rerouting.
 
-The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings. If a fully matched route also has a blocked crossing, DS-067 §18 applies once it is live: it gets the partial estimate, and every forbidden interval stays grey and outside the number.
+The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings.
 
 The same immutable access receipt is admitted for current-generation warning and local repair. It is validated and frozen when the current compile commit is minted. A changed generation, geometry, receipt, source or owner binding rejects access notices and access-only partial paint. Restricted-permission advisories are distinguishable from no-cycling and dismount notices.
 
