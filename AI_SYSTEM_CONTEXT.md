@@ -15107,7 +15107,9 @@ admitted OSM material ───── read only ───┴─► ParallelFacil
 
 - The analysis runs once per accepted analysis run, after owners are settled, on the material that run
   already admitted. It makes no network request of its own.
-- It receives copies or frozen inputs and returns a plain record. It has no handle on the axis,
+- The run hands out a function, and the worker calls it only after the result has been sent. What it
+  returns is a copy, so the analysis never holds the run's own geometry and never delays the result.
+- It returns a plain record. It has no handle on the axis,
   partitions, ledger, score or paint that it could write to.
 - Its record travels beside the route result in its own message. It is not a field of the
   route result, any receipt, any truth bundle or any saved artifact of the original route.
@@ -15120,7 +15122,7 @@ admitted OSM material ───── read only ───┴─► ParallelFacil
 
 ## 3. The observation
 
-Schema `parallel-facility-observation.v1`, policy `parallel-facility-policy.v1`. Changing any rule,
+Schema `parallel-facility-observation.v1`, policy `parallel-facility-policy.v2`. Changing any rule,
 threshold or tie-break in sections 3 to 6 changes the policy version.
 
 One analysis run produces one **run record**: binding, coverage, rejections, work counts, and zero or
@@ -15192,13 +15194,13 @@ one. Rules apply in this order, and the first that matches decides the class:
 
 | Order | Tags on the way | Class | Basis |
 | --- | --- | --- | --- |
-| 1 | A conditional or directional `bicycle:*` tag | `conditional` | tag |
+| 1 | A `bicycle:*` tag with a condition, direction, side or lane anywhere in its key, such as `bicycle:lanes:backward` | `conditional` | tag |
 | 2 | `bicycle=no` | `prohibited` | tag |
 | 3 | `bicycle=dismount` | `dismount` | tag |
 | 4 | `bicycle` is private, permit, destination, customers, delivery or use_sidepath | `restricted` | tag |
 | 5 | `bicycle=yes`, `designated`, `official` or `permissive` | `allowed` | tag |
 | 6 | Any other value of `bicycle` | `not_mapped` | none |
-| 7 | No bicycle tag, and a conditional or directional `vehicle:*` or `access:*` tag | `conditional` | tag |
+| 7 | No bicycle tag, and a `vehicle:*` or `access:*` tag qualified in the same way | `conditional` | tag |
 | 8 | No bicycle tag, and `vehicle` (or `access` when there is no `vehicle`) is no | `prohibited` | tag |
 | 9 | No bicycle tag, and that same value is one of the restrictions in rule 4 | `restricted` | tag |
 | 10 | No bicycle tag, and that same value is anything other than yes, permissive, designated or official | `not_mapped` | none |
@@ -15207,7 +15209,8 @@ one. Rules apply in this order, and the first that matches decides the class:
 | 13 | Everything else, including service roads, trunk roads, tracks, paths and footways | `not_mapped` | none |
 
 The bicycle tag therefore overrides a generic restriction, as in ADR-053 and ADR-072:
-`bicycle=yes` with `access=private` is `allowed`, and `access=private` alone is `restricted`.
+`bicycle=yes` with `access=private` is `allowed`, and `access=private` alone is `restricted`. A tag that is
+present with an empty or unknown value counts as present, so it is `not_mapped` and never falls through to the class.
 
 Opening hours and seasonal tags are a separate condition, checked after the class. They turn `allowed`
 into `conditional`. They never soften a prohibition: `bicycle=no` with opening hours stays `prohibited`.
@@ -15223,9 +15226,15 @@ Direction is evaluated in this order:
    evaluator does not infer it and is not changed. A bicycle exception on the way still applies.
    `junction=circular` with no `oneway` tag can run both ways, so the movement is uncertain.
 2. Otherwise, a way with no direction tag has no mapped restriction and is open both ways.
-3. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
+3. Direction tags that are conditional, that contradict each other or that have any value outside a fixed
+   list make the movement uncertain. The list is `yes`, `no` and `-1` for `oneway` and the cycleway lane
+   directions, `yes` and `no` for `oneway:bicycle`, and `opposite`, `opposite_lane`, `opposite_track` and
+   `opposite_share_busway` for a lane against traffic. This comes before any bicycle exception, so
+   `oneway=yes` with `oneway:bicycle=yes` and `cycleway=opposite_lane` is uncertain in both directions, and
+   so is `oneway=reversible` with `cycleway=opposite_lane`. A lane against traffic on a way that is not
+   mapped as one-way is uncertain too.
+4. Otherwise, the existing source-bound evaluator decides. A proven one-way against travel is
    `against_one_way`, and a bicycle exception is honoured.
-4. Direction tags that are conditional, conflict or cannot be read make the movement uncertain.
 
 ---
 
@@ -15237,23 +15246,35 @@ question (is this cycleway street-side) and is not reused.
 
 1. **Eligible ways.** `highway=cycleway`, or `path`, `footway`, `pedestrian`, `track` or `bridleway`
    with an explicit bicycle tag. Sidewalks count only when bicycle use is `designated` or `official`.
-   Crossing fragments are never a facility by themselves. A bicycle lane tagged on a motor road is
-   never a parallel facility.
+   Crossing fragments can carry a chain and are never a facility by themselves. A bicycle lane tagged on
+   a motor road is never a parallel facility. A road never joins two facilities, whatever its bicycle tag.
 2. **Search area.** Up to 50 m either side of the line, inside the 100 m corridor the run has already
    loaded. The Timucuan Trail's median offset of about 16 m is a useful test, not a cutoff.
 3. **Stations.** The line is measured every 10 m in travel order. At each station a facility supports
-   the candidate when its local heading agrees within 30 degrees and it lies beside the line.
+   the candidate when its local heading agrees within 30 degrees and it lies beside the line. A station
+   speaks for its own 10 m of the line. Only the part of that certified on a road counts, summed in
+   millimetres, and a facility that begins or ends inside it counts only from there. Support is the certified
+   road inside the facility's own extent, so an unresolved interval outside that extent takes nothing away.
 4. **Real connectivity.** Consecutive stations belong to the same chain only when the facility
    positions are joined through shared source nodes, moving forward along the facility, over no more
    than 1.5 times the distance travelled plus 60 m. Coordinates that merely touch do not join. A
    bridge continues a chain through its shared end nodes. A facility may leave the 50 m search area
    for up to 150 m of route when it remains connected, and that divergence is recorded.
-5. **Sustained.** At least 400 m supported and at least 70 percent of the interval supported.
+5. **Sustained.** At least 400 m supported and at least 70 percent of the interval supported. The first and last
+   metres are measured along shared nodes to where the path really stops, while it keeps the line's heading. So
+   neither a cut in the way nor an extra node changes its length.
    Anything shorter is recorded as a rejection.
 6. **The rider is already there.** Where the certified owner is itself a bicycle facility, or the
    facility lies within 3 m of the line, there is nothing to suggest. Stations with no certified
    owner give no support. They are counted and reported as unresolved, and stay unresolved.
-7. **Occurrences.** A reversal or a second pass over the same ground is analysed separately.
+7. **Occurrences.** A pass out and a pass back are analysed separately. Two chains are passes over one path when
+   they belong to one connected path, at least half of the shorter lies on the other, within 10 m on the ground, and
+   the line was there on a separate visit: turned back on itself, or the same way more than 300 m further on. A corner
+   is not a separate visit. **Laps are not suggested in the first release.** Where the line
+   meets the same part of a path again in the same direction, for more than 50 m and more than 300 m further on,
+   every stretch there or within a connector's length of it is recorded as `repeated_lap`, and the rider sees
+   nothing. On a lap, a connection cannot yet be tied reliably to one pass. Both tests compare places on the
+   ground, so they do not depend on how the map cuts a path into ways. The 50 m is for one lap closing on itself.
 8. **Boundaries.** Way, bridge, tile, chunk and push edges have no special meaning. Continuity comes
    from shared nodes. A candidate that reaches the end of the analysed line says so, because the
    facility may continue past it.
@@ -15263,8 +15284,19 @@ question (is this cycleway street-side) and is not reused.
 10. **Competing candidates.** Two candidates share a stretch when their intervals overlap for at least
    half of the shorter one. Up to three are kept, longest support first. Any more are recorded as
    `more_than_three`, and the stretch is then always treated as competing.
-11. **Budget.** Fixed ceilings on indexed segments, station comparisons and graph steps. Exceeding one
-    yields `unavailable`, never a truncated answer presented as complete.
+   **What counts against a pick is held to looser limits.** Another path is a competitor when it can be followed for
+   360 m of the line and 160 m of that is beside the candidate, both to the nearest 10 m. It may pass through ways that only
+   lack a fact. A known prohibition, restriction or one-way against travel comes before any missing fact and ends it.
+   Both limits are fixed lengths, and certified road plays no part in them. So as long as the candidate stays the same, a
+   gap, a connector or a longer path elsewhere on the map can add a competitor but never take one away. Only the
+   candidate's own segments on its own part of the ride are left out, and two paths do not become one by way of them.
+   Two candidates that compete, or that share a competitor, form one group, and a group is one question. Each candidate
+   names every other path in its group, by every name found within 360 m of a stretch it competes with. A path that
+   is not shown is listed as `access_not_verified` where a part of it lacks a fact, and otherwise as `near_limit`. It is never
+   suggested, and it still prevents a pick. A path is never its own competitor, however far it carries on.
+11. **Budget.** Fixed ceilings on stations, index cells, comparisons and graph steps, charged before the
+    work is done. Reading the line's own nodes, owners and other candidates counts as comparisons.
+    Exceeding one yields `unavailable`, never a truncated answer presented as complete.
 
 ### 4.1 Rejections
 
@@ -15272,7 +15304,7 @@ A rejected chain is kept in the record with its interval, ways and one or more r
 can see why nothing was shown. The reasons are `too_short`, `low_support`, `route_on_facility`,
 `bicycle_prohibited`, `bicycle_dismount`, `bicycle_access_restricted`, `bicycle_access_conditional`,
 `bicycle_access_not_mapped`, `sidewalk_not_designated`, `wrong_direction`, `under_construction`,
-`owner_unresolved`, `owner_not_road` and `more_than_three`. Disconnected fragments appear as separate
+`owner_unresolved`, `owner_not_road`, `crossing_only`, `repeated_lap` and `more_than_three`. Disconnected fragments appear as separate
 entries with their own intervals. The list is bounded, and the count of omitted entries is recorded.
 
 ---
@@ -15285,8 +15317,18 @@ different movements and are judged separately, each in the direction the rider w
 - **Entry** runs from the road to the facility.
 - **Exit** runs from the facility to the road.
 
-A one-way connector can serve one and not the other. The road end is a node of a certified owner way
-that this occurrence passes within 5 m.
+A one-way connector can serve one and not the other. The road end is a node of a certified road, not steps
+or a path, that this occurrence passes within 5 m. A connection that only reaches another pass, such as the
+far side of a hairpin or the way back, does not count. It has its own reason, `other_pass_only`, and is
+`uncertain`. When the closest road node belongs to another pass, the search looks past it for one that belongs
+to this pass.
+
+Nobody leaves a stretch before it begins or joins it after it ends, so such places are not considered. A place to join is useful with 400 m of the path still ahead, and a place to leave with 400 m behind. On a path
+shorter than 1,200 m, a third of its length is enough. A mapped connection that leaves too little of the path is
+recorded with its own reason, `only_near_other_end`, after any restriction of its own, and is never described as missing.
+If its own access is unclear, the end stays `uncertain`. The 400 m between joining
+and leaving in section 5.1 is unchanged. If the closest road nodes at the two ends leave less than that, the other
+ways on and off are tried before the traversal is given up.
 
 | State | Requires |
 | --- | --- |
@@ -15294,11 +15336,13 @@ that this occurrence passes within 5 m.
 | `uncertain` | A path exists but some part of it is `ordinary_road`, `not_mapped`, `conditional` or `restricted`; or no path was found and the search reached its distance limit, the edge of the loaded corridor, a material gap or the end of the analysed line |
 | `blocked` | Every mapped path within the limit is prohibited, needs walking or steps, is under construction or runs against a one-way; or the connected ways were searched to their ends inside the loaded corridor and none reaches the road |
 
-- A connector is limited to 250 m. Its actual ways, length and any crossing of the main road are recorded.
+- A connector is limited to 250 m, counted from where the path stops being beside the line. Its actual ways, length and any crossing of the main road are recorded.
   A search that stops at that limit has not shown that no connection exists. It has its own reason,
   `beyond_search_limit`, and is `uncertain`.
 - A connection is a continuous path through shared nodes, directly or over intervening ways. Sharing
   coordinates, passing over or passing under is not one.
+- Whether a search was complete is judged over the same places on the facility where a connection was
+  looked for. One branch that leaves the loaded corridor is enough to make absence unknown.
 - No straight line is ever drawn to close a gap.
 
 ### 5.1 The whole traversal
@@ -15306,7 +15350,9 @@ that this occurrence passes within 5 m.
 The derived status of a candidate is `connected` only when one continuous traversal is verified as a
 whole, in occurrence order: entry connector, then every facility way between, then exit connector. Each
 step must share a node with the next, be passable under section 3.4 and be permitted in its own
-direction. The entry must come before the exit on the line, with at least 400 m between them.
+direction. The entry must come before the exit on the line, with at least 400 m between them. The part ridden on the
+path itself must be at least 400 m, or a third of a path shorter than 1,200 m, so two long ways off the last metres
+of a path are not a ride along it. The distance a rider is told is measured along the path between the two places.
 
 Two connected ends without that verified traversal are not a connected candidate. Otherwise the status
 is `blocked` when either end is blocked, and `uncertain` in every other case. If only part of the
@@ -15330,13 +15376,14 @@ The result lists reasons that favour the facility, reasons that favour the road,
 | Outcome | When |
 | --- | --- |
 | `road_preferred` | The rider said they want the road. This always wins |
-| `source_describes_facility` | A named source calls this stretch a trail, and either exactly one candidate covers it or exactly one shares the source's name for it |
+| `source_describes_facility` | A named source calls this stretch a trail, and either there is only one candidate or exactly one shares the source's name. The source has to cover at least half of that same candidate |
 | `facility_alongside` | A candidate exists and nothing says which was meant |
-| `competing` | Two or more candidates share the stretch (section 4), and the source's name does not single one out. Neutral wording, no pick |
+| `competing` | The stretch has a competitor (section 4, rule 10), and the source's name does not single one out. Neutral wording, no pick. A path that overlaps two others makes one question of all three, even when the rider is not shown it |
 
-A chain that was rejected only because a fact is missing (`bicycle_access_not_mapped`,
-`bicycle_access_conditional`, `more_than_three`) still counts against uniqueness. It is not shown, and it prevents
-the claim that exactly one candidate fits.
+A path withheld only because a fact is missing (`bicycle_access_not_mapped`, `bicycle_access_conditional`), or
+as a `repeated_lap`, as `near_limit` or as one of `more_than_three`, still counts against uniqueness (section 4, rule 10). It is not shown, and it prevents
+the claim that exactly one candidate fits. When any part of such a path, or of any other
+candidate in the group, carries the same name beside the line, a source's use of that name does not single out either. With `more_than_three`, no name does.
 
 Reasons are facts with sources: sustained agreement with the corridor, continuous bicycle
 infrastructure, proven connections, a source designation, the line lying on the road, a missing
@@ -15359,21 +15406,25 @@ The surface belongs in the existing map and Analyze experience, for a route or a
 
 | Situation | Wording pattern |
 | --- | --- |
-| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it." |
+| Verified traversal | "Timucuan Trail runs alongside A1A for 1.6 miles. The map shows places to join and leave it, 1.2 miles apart." |
 | Exit connected, entry uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd leave it. We couldn't verify where you'd join it." |
 | Entry connected, exit uncertain | "Timucuan Trail runs alongside A1A here. The map shows a connection where you'd join it. We couldn't verify where you'd leave it." |
-| Both ends connected, no verified traversal | "Timucuan Trail runs alongside A1A here. The map shows a connection at each end. We couldn't verify the ride between them." |
+| One access point serves both | "The map shows one place to join or leave it. We couldn't verify a second." |
+| Two places less than 400 m apart | "The map shows places to join and leave it, but they're close together." |
+| Both connected, no verified traversal | "The map shows a place to join it and a place to leave it. We couldn't verify the ride between them." |
 | Neither verified | "Timucuan Trail runs alongside A1A here. We couldn't verify where you can join and leave it." |
 | Source designation | Adds "The East Coast Greenway calls this stretch a trail. Your line is drawn on the road." |
 | Either end blocked | The known restriction comes first, in its own words, even when the other end is connected |
-| Competing | "Two mapped paths run alongside here", listed without a pick |
-| Trail has no name | "A bike path runs alongside…" |
+| Competing | "The map shows more than one bike path beside your line here", listed without a pick |
+| Competing with a path whose access is not verified | "The map shows more than one path beside your line here. We couldn't verify bike access on one of them." |
+| No name covers at least half of the stretch | "A bike path runs alongside…" |
 
 A blocked end names what the map shows, and nothing more:
 
 | Reason | Wording |
 | --- | --- |
 | `no_mapped_connection` | "No connecting path is shown on the map." |
+| `only_near_other_end` | "The first mapped connection is close to where the path ends." or "The last mapped connection is close to where the path begins." |
 | `cycling_prohibited` | "The mapped connector is marked no bikes." |
 | `dismount_required` | "The mapped connector is marked for walking a bike." |
 | `steps` | "The mapped connector has steps." |
@@ -15382,19 +15433,25 @@ A blocked end names what the map shows, and nothing more:
 
 An end that stopped at the search limit reads "We couldn't verify a connection within 250 m."
 
-"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1).
+"The map shows places to join and leave it" is reserved for a verified traversal (section 5.1). It gives
+the distance between the two places, because the trail can run on well past them.
 
 Rules:
 
 - The original line, score, warnings and byline are untouched. The candidate is drawn as a separate
-  thin line with marked ends, in a style used by no risk colour and none of ADR-066's four provenances.
+  thin line, in a style used by no risk colour and none of ADR-066's four provenances. A verified place to join
+  or leave is marked where it is, which can be far from where the path begins beside the line. An end with
+  no verified connection has a visibly different mark. The path is drawn only beside the measured stretch, or as
+  far as a verified place to join or leave. A longer source segment is cut there.
 - Every candidate carries the line "Check signs and conditions before you ride it."
 - Never say or imply that a cyclist used the trail, that it is legal, open, safe or safer, or that it
   lowers the score. Never show a score for it. Distances and crossings that were not assessed are
   labelled "not assessed".
 - **Preview** appears only for a verified traversal (section 5.1). It shows the access, the facility and
-  the exit, the change in distance, the mapped roads met along the way, and that the trail has not been
-  assessed. Closing it restores the previous view exactly.
+  the exit, the change in distance, any road used to join or leave, the places where mapped roads meet the
+  whole trip including both connectors, and that the trail has not been assessed. Closing it restores the
+  previous view exactly, unless the rider has moved the map since. The drawing also goes when the notice is
+  folded, its panel closes or the reading stops being about that one path, and does not come back by itself.
 - "Keep to the road" dismisses the suggestion for that stretch. A dismissed suggestion does not
   return for the same observation.
 - No navigation cue, no automatic reroute, no recolouring and no change to an expedition.
@@ -15419,8 +15476,9 @@ analysis run; and a one-step return to the original. It enters through DS-021's 
 
 | Event | Effect |
 | --- | --- |
-| New analysis run accepted | New observation for that run, after the route result is settled |
-| Route edited, reversed, cleared or replaced | Observation and any preview dropped |
+| New analysis run accepted | New observation for that run, after the route result is settled. Any analysis still running for the previous run is stopped |
+| Route edited, reversed, cleared or replaced | Observation, any preview and any source designation dropped for good. Putting the line back does not bring them back |
+| Advisory arrives for a run no longer on screen, or a line that has changed since | Refused on arrival. What is shown for the current run stays |
 | Different push opened | New line, new run, new observation |
 | Page reloaded with a saved view | No observation. Saved paint is display-only under the session resilience contract, and an observation is not persisted. It returns with the next analysis |
 | Source revision changes | New material digest, so a new observation at the next run |
@@ -15451,7 +15509,15 @@ the original is a failure.
 | Connection longer than 250 m | `uncertain` with `beyond_search_limit`, never "no path is shown" |
 | Fenced path | A path with no continuous shared-node path to the road is never connected, whether or not the fence is mapped |
 | Real detour to an access point | Reported with its actual length |
-| Loop or return over the same ground | Independent observations |
+| Return over the same ground | Independent observations, each connected only to its own pass |
+| Second lap, or a lap that ends partway | Nothing is suggested. The record says `repeated_lap` |
+| One lap that closes on itself | Analysed like any other line |
+| Hairpin with a shorter way onto the return road | The connection to this pass is still found |
+| Path under 1,200 m with one proven connection, or two close together | Reported as what the map shows, never as missing |
+| Source segment much longer than the line beside it | Drawn only beside the line |
+| Two short paths joined by a road; crossings alone; steps as the matched way | Never a facility or a place to join |
+| One access point halfway along | One place, not a connection at each end |
+| Contradictory or unreadable direction tags | `uncertain`, never verified |
 | Stale selection | Dropped when any key changes |
 | Two equally plausible paths | `competing`, no pick |
 | Two proven connectors | Both ends, direction-specific crossings and exact extent. Preview and dismiss leave the original untouched |
@@ -15482,6 +15548,11 @@ end. That is a statement about the map, not about the ground.
 
 ## 11. Known limits
 
+- A stretch ridden more than once in the same direction gets no suggestion (section 4, rule 7).
+- Positions are taken every 10 m along the line. On a bend, or within a few metres of one of the limits above, a line
+  that starts a few metres later can give a slightly different length, or fall on the other side of the limit. On the
+  inside of a bend, an extra node on the path can also drop one 10 m position from its supported length. A stretch may
+  therefore be shown or not shown. The looser limits in rule 10 are there so that this does not decide a pick.
 - OpenStreetMap is the only facility source in the first release. A trail missing from it is not found.
 - Gates, fences, closures, hours and seasonal conditions are not in the admitted material.
 - Access points beyond the loaded 100 m corridor may be missing. The trail's south end lies about 150 m
@@ -19193,7 +19264,7 @@ Class composition:
   (the form the current P02 vertical slice implements); or a directly
   authoritative `effective_right_lane_aadt` source if a future admitted source
   contract explicitly supplies it.
-  - Live since PR #1047, where the state route number can be read (Texas, South Carolina and Georgia today): on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
+  - Accepted, not live until #1047 merges: on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
 - `authoritative_inferred` — authoritative total AADT with a relationship-inferred
   lane basis; or relationship-inferred total AADT with a defensible lane basis. The
   completed class is no stronger than its weakest required component.
@@ -27071,7 +27142,7 @@ Any selected score-driving HPMS field must retain the projection metrics and the
 
 ## 10B. Associating an Official Count With the Rider's Road
 
-*Added 2026-12-23. Section 10B.4 became live with PR #1047.*
+*Added 2026-12-23. Sections 10B.1 to 10B.3 describe behavior that is live on `main`. Section 10B.4 is an accepted rule that is **not live** until PR #1047 merges.*
 
 Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
 
@@ -27110,13 +27181,12 @@ Reader 1 runs first. Within reader 2 the tiers run in this order, and a later ti
 | 3. Bend | the same single road is within 18 m of both lines, and the lines are within 6 m of each other. A two-lane form of this tier allows 19 m for a two-way, two-lane record and a two-way way tagged `lanes=2`, when the lines are within 3 m and 3 degrees |
 | 4. Signed road | Hawaii only: the state's route number matches the way's sign, near both lines |
 | 5. State centerline | `HDOT_HPMS_HI_2024` only, under its own narrower proof |
-| 6. Divided highway | the pair proof in section 10B.4 |
 
 In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v11`. They measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v6` and `official-traffic-owner-association.v9`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27140,26 +27210,24 @@ Known limits:
 
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
-- A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
+- A divided highway drawn as two one-way ways usually fails. The agency line runs in the median or on the other side, so the tiers see no road, two roads or the opposite carriageway.
 
-### 10B.4 Divided highways (live)
+### 10B.4 Divided highways (accepted, not live until #1047 merges)
 
 Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
 
 1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
-2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous carriageway under that sign: two ways join only where one one-way road ends and one begins, with the same class and without a sharp turn. A second same-direction carriageway that could also be the owner defeats the proof.
-3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two.
-4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other. At every place along it both sides are mapped, and no other motor road runs between them, whatever its class or tags. Such a road could be the highway's real side, and then a crossing would not show. A line that leaves the highway, or shifts far toward the other side even while staying between the two, belongs to another road. So does a line that other roads, alone or one after another, follow closely for half the record or more. Any of these failures refuses the whole record on that highway.
-5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. If it runs clearly between the two sides, item 4 still refuses the record there. None of these roads ever receives the count.
-6. **The agency's own route number names the shared sign.** The state's id layout must be decoded, and the id must read as a mainline road whose number is on that sign. The same sign, not another one the two sides also share, must carry both sides along the whole record. An id that names another road, a ramp, a frontage road or a spur defeats the proof. So does an id that cannot be decoded: geometry alone cannot tell this highway from a road that crosses it. Texas, South Carolina and Georgia are decoded today. In Georgia the way must also carry the state route sign, because Georgia numbers its own routes and not the US routes on them. Every other state keeps its earlier result until its layout is added and checked against real ids.
+2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous pavement under that sign. A second same-direction carriageway that could also be the owner defeats the proof.
+3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two. A side too far from the track for the ordinary limit also needs item 6 to confirm the sign.
+4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other, and both sides are mapped at every place along it. A line that leaves the highway, or shifts across most of the width even while staying between the sides, belongs to another road. This failure refuses the whole record on that highway.
+5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. None of these roads ever receives the count.
+6. **The agency's id does not disagree.** Where the state's id layout is decoded, an id that names another road, a ramp, a frontage road or a spur defeats the proof.
 
 Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
 
-Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a turn lane or ramp mapped between the sides, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+Accepted losses: a record that spans a ramp mouth, a fork, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
-This rule is versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
-
-Known limit: if the map leaves out the highway's own side and draws another road as that side, with the same class, sign and direction, and the count's line is also several metres off, a wrong count can still attach.
+This rule will be versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
 
 ## 11. Field Governance Model
 
@@ -27382,17 +27450,6 @@ A total and a lane count form a traffic basis only when they describe the same t
 - The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
 - A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
 - Turn lanes, parking lanes and shoulders are not through lanes.
-
-**Known limit: a two-lane count on a road that has widened.** The line of a two-way, two-lane count can run onto a stretch the map shows as divided, with two or more lanes each way. The total is then divided by too few lanes, so the figure per lane is too high. This affects 80 m of the four long recorded Greenway sections. With current OpenStreetMap geometry, the matching step also accepts a two-lane count over 5.3 km of US 17. Its effect on scoring has not been confirmed.
-
-Refusing the count in that case was tested on 2026-12-23 and not adopted. A hand check of 1,236 m of refusals found 224 m where refusing was right. On the rest, the road splits briefly at a junction (408 m), runs on two separate streets (344 m) or opens into a passing zone (260 m). There the count is sound or cannot be shown to be wrong, and the replacement was a road-type estimate.
-
-Correcting the lane count instead would need all of the following. None of it is built.
-
-- Lane evidence for both sides of the road, not one side's tag.
-- Proof that the wider road is continuous, not a junction split, a passing zone or a pair of one-way streets.
-- Proof that the road was already that wide in the count's year, from the agency's own lane inventory or a dated map.
-- A receipt that shows the agency's lane count, the corrected one and the reason.
 
 ## 19. Functional System / Road Class Semantics
 
