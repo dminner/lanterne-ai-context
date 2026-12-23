@@ -43444,7 +43444,7 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 
 # DS-072 — Finding a story on a ride and returning to the passage
 
-**Status** Living specification · 2026-12-22
+**Status** Living specification · 2026-12-23
 
 **ADR parent** [ADR-075 · Linking passages, places and routes](../../03-adrs/adr-075-linking_passages_places_and_routes.md)
 
@@ -43463,6 +43463,12 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 - Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) remains authoritative for route and score.
 - [DS-069a](ds-069a-field_note_applicability_addendum.md) describes a protected preview only. It derives nearby place mileage separately for each pass on the current route geometry. Proximity cannot establish that a road report applies. That requires evidence linking the report to the road used on that pass. Check direction only when it matters and only after matching the road. A journal pin supplies none of this evidence.
 
+### Review every journey
+
+Read for scenes in order. For each candidate, record what the rider actually did there, the paragraph, an exact excerpt, and separate evidence for the public landmark. Review each visit independently. A landmark can occur twice, and a paragraph can contain several landmarks. An author remembering a different visit, a place visible in the distance, a business they hoped to visit or an illustration alone cannot establish a stop. Keep unsited moments as reading bookmarks.
+
+Use a passage without a lead picture when no illustration belongs to that location. Explain any representative map point, historical business or uncertain access on the sheet. Keep private addresses and sensitive stops out of the public place list. Never equate a dated account with a current recommendation. See [the first place review](../../../scripts/journal/places.md).
+
 ## Reading from a map pin
 
 Use the original flame wordmark on black. Keep it small on the map and centered above the selected passage. Preserve the writer, publication date and article on both sides of that paragraph. A matching illustration becomes the lead image for this arrival only, with its original photograph on the reverse. Keep a single instance of that image. Opening from the beginning restores the normal reading order. Offer a direct return to the pin.
@@ -43470,7 +43476,7 @@ Use the original flame wordmark on black. Keep it small on the map and centered 
 ## Acceptance on the shipped examples
 
 1. [Point Pleasant](https://www.lanterne.io/journal/places/point-pleasant) opens the Grant passage in *Kentucky Roulette*. Its [course overview](../../../scripts/journal/route.mjs) shows RUSA 4097. The historic sign is offset from the course. No invented turn, entrance, track or score.
-2. [Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) links to Parts 2 and 3 of *Ride of My Life* and guide place `C0021`. One landmark supports multiple passages. Removing one leaves the others.
+2. [Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) links to the finish of Part 2 of *Ride of My Life* and guide place `C0021`. Part 3 starts the next morning. Looking back at the Bell does not place the writer there. The [Art Museum](https://www.lanterne.io/journal/places/rocky-steps) opens the same paragraph at the end of Part 2 with a different excerpt. The [Point State Park fountain](https://www.lanterne.io/journal/places/point-state-park) connects the end of Part 1 and the restart in Part 2.
 3. Turn off Field Notes or zoom out. The book disappears and the reader still works. A former home in the same story never becomes a book marker.
 
 [Place page](../../../src/journal/AtPlace.tsx) · [Passage checks](../../../src/journal/edition.test.tsx)
@@ -43673,7 +43679,7 @@ The last sentence gives the rider something to do with the story. The cables rep
 
 # DS-077 — Reversible images, galleries and reading in the dark
 
-**Status** Living specification · 2026-12-22
+**Status** Living specification · 2026-12-23
 
 **ADR parent** [ADR-080 · Illustrations and the original photographs](../../03-adrs/adr-080-illustrations_and_original_photographs.md)
 
@@ -43685,13 +43691,28 @@ The last sentence gives the rider something to do with the story. The cables rep
 
 ### Choosing what to draw
 
-Read the paragraphs around the photograph first. The writer can suggest an image from memory. An imagined scene gets a short caption marked **From the story**. The flip shows the original and its own description. A bicycle in the photograph can simply mean “I was here.” Try looking over the tips of the aerobars into a tunnel. Sometimes the driveway alone draws the eye to the house. Leave the bike out when the scene already works. Give the most space and detail to what the rider stopped to see. A whole bicycle belongs when the bike itself matters to the passage. Check the sequence as a whole for a succession of parked bikes, even when each one makes sense in isolation.
+Read the story once for its arc. Then read the paragraphs on both sides of each photograph. Write down what changed for this rider here. Look for a detail the writer carried away, such as a sound, an object, a memory or a future they imagined. Sketch that idea before deciding how closely to follow the photograph. The writer’s own interpretation takes priority. The original and its description remain on the reverse. A bicycle in the photograph can simply mean “I was here.” Try looking over the tips of the aerobars into a tunnel. Sometimes the driveway alone draws the eye to the house. Leave the bike out when the scene already works. Give the most space and detail to what the rider stopped to see. A whole bicycle belongs when the bike itself matters to the passage. Check the sequence as a whole for a succession of parked bikes, even when each one makes sense in isolation.
 
 In *Ride of My Life*, the Caldwell Drive drawing lets the new owner’s sequoia grow for four centuries. Only the tree remains. The original photograph and the next drawing bring the reader back to the house. A fire has burned out in Hampton. The water slides become an imagined Sandcastle sign. The photograph of each visit is still there when the reader taps. The repaired trail closure sign stands alone. Keep the taped word “Trail” because it makes this particular sign recognizable.
+
+### Lettering has to earn its place
+
+Would the reader miss these letters if they vanished? Strip small background text, map labels, labels on props, stray numbers and filler writing when the answer is no. Ask for blank surfaces in the brief. An intact clock face, the scale on a tape measure and the tag on a room key can make an object recognizable. Prefer accurate ticks to made-up measurements. A sign can be the subject. “Trail CLOSED” and “Sandcastle” work because the words are the point. Recognizable details such as FLO on the rims and Mountain Dew on the can may stay when they help tell the story and read correctly. Check every retained word, numeral and logo against the source at full size and again on a phone. Inspect for invented destinations, gibberish and incorrect distances. Text recognition can flag candidates but a human reading takes precedence. If uncertain, simplify. Keep captions and essential information in the accessible page text. Leave the original photograph or document intact.
 
 Inspect drawings at full size as well as on a phone. Check that gear could actually work, including where bags attach, how a wheel joins the frame and how the bars point. Avoid floating fragments, distorted lettering and invented hardware. If a detail looks wrong, simplify the composition or show the original photograph.
 
 An editorial illustration never supplies map evidence or licenses publication of private coordinates.
+
+### Writing the caption
+
+Give the drawing, caption and original different work. The drawing can go somewhere the camera couldn’t. The caption adds one thing the reader couldn’t see. The reverse lets the reader look at the actual day. Keep the picture description literal and accessible on its own. Never print a recurring source label before a caption.
+
+1. Ask what only this writer could tell us about this picture. Look for a local pronunciation, a number that cost them something, a private joke, a sound, a change of ownership, a sentence they rehearsed or an unexpectedly ordinary detail. If the author supplied a line, keep it. Confirm consequential ambiguities.
+2. Write the shortest line that carries that extra meaning in **this author’s** voice. Preserve their diction and restraint. A fragment is fine. Read it aloud between the surrounding paragraphs. Cut explanations of jokes, canned lessons, scenery inventories and spoilers. Let the reader make a connection.
+3. Check facts and chronology against the account and approved author notes. Credit an outside statistic. A memory, imagined future or meal passed up must read that way. Never invent dialogue, numbers, feelings or a rider’s claim to have gone somewhere. Leave room for silence when a caption adds nothing.
+4. Review the whole sequence. Change the rhythm. A joke on every picture is as wearing as a parked bike on every page. Read again with the pictures hidden to test the descriptions. Bind illustration, caption, description and original by the stable image ID. Keep original captions, credits and pages on the reverse.
+
+Derek’s examples show the range. “Dawntawn” lets you hear Pittsburgh. “The Sequoia on Caldwell, Circa 2426” puts a time jump in six words. “It’s their race now” hands a record to the next kids. “The freehub gave him away” tells you how Frank knew. At the pool, “[water splashes]” is enough. These are examples of his voice, never a template to put into someone else’s mouth.
 
 [Gallery](../../../src/journal/Journal.tsx) uses `?gallery=1`. Choosing **Read here** opens the image fragment within the right post. Back restores that gallery’s position. Enlarging shows the original view. A standalone Almanac spot drawing need not have a reverse.
 
@@ -43703,7 +43724,7 @@ An editorial illustration never supplies map evidence or licenses publication of
 
 ## Acceptance
 
-Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
+Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
 
 Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md). The black title bar stays visible on place sheets. Expand onto warm paper by day and black by night. Keep the map appearance unchanged. No appearance picker inside the story. Check loading, error and return states for bright flashes.
 
@@ -58872,7 +58893,7 @@ The illustration makes a personal essay feel like part of Lanterne. The photogra
 
 ## Decision
 
-Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Identify a scene drawn from the writing on the front and preserve the photo description on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
+Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Give the illustration a literal accessible description. The visible caption adds a detail from the writer’s world in their voice. Signal imagined scenes through the drawing and wording, without a recurring prefix. Preserve the photo description and credits on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
 
 The photograph can say “I was here.” The illustration can show what the rider saw, remembered or imagined there. Look past the parked bicycle. The edge of a wheel or the tips of the bars can put the reader in the saddle while the eye goes to the gorge, house or street beyond. The drawing can also leave the bike out entirely. A memory from the passage belongs to the writer and does not establish a fact about the place.
 
