@@ -18702,96 +18702,30 @@ threshold being chosen after seeing the answer. It has its own version,
 stated reason, and test roads whose results nobody has seen. A new version alone does
 not make seen results independent again.
 
-Some rules below were amended while the program was being reviewed, before the manifest was made
-and before any national volume was averaged. They are the source year and which volumes count as
-evidence (H.3.1), the reason for unusable lines (H.3.1), ramps and continuing roads (H.3.3), which
-states can be held out (H.3.3), rebuilding the values as a step of its own (H.3.5) and exact halves
-(H.3.7).
-
 RES-010 is the starting evidence. It covers New Jersey only and activates nothing.
 
 #### H.3.1 What counts as one observation
 
-- **One source year.** A table uses one HPMS year and blends none. The first uses 2024, read from
-  the public federal service for the fifty states and DC: every record with a volume, with its
-  line. The service gives no version or edit time, so each state is read twice, and only two equal
-  readings that are not empty are accepted. Every program that uses the pages later works out their
-  fingerprint again and compares it. It is the year the app's own official counts come from, and the first national file that
-  says how each volume was found. The 2020 file does not say, so none of it is used.
-- **Only volumes marked as counts are evidence.** Each record carries the state's own mark: A for an
-  actual count, B for a model or trend, E for another method, and C and D for the private-source
-  versions of A and B. A volume is evidence only if all three hold:
-  1. it is marked A
-  2. it is not a likely default
-  3. it is not on a road the federal system calls local (class 7). Some states mark nearly every
-     local road A, and nothing was found to show that any state counts that many. A 2006 study for
-     Pennsylvania (FHWA-PA-2006-009-050210) says over 72,000 miles of its local roads had no
-     systematic counts. So the mark is not trusted there, in any state
-
-  Every other volume is still matched and still takes part in the overlap rules, but it is used in
-  neither fitting nor testing. Gaps are not filled with it. A road class or state with too few
-  counted volumes gets no value of its own, and its roads fall to the next rung.
-- **Likely defaults.** A state may give one volume to many roads it has not counted. Such volumes
-  are found by how often they repeat, with nothing averaged, over every record of the state. Exact
-  repeats, with the same values and the same line, count once, and nothing else is left out first.
-  Each source route has one vote in each federal class, county and part. The parts are rural and
-  urban, and small urban is urban. A missing county is a part of its own. The vote goes to the volume
-  on most of the route's listed miles there, or to the higher volume on equal miles. These miles are
-  whole ten-thousandths, and a one-way road is not halved. Ramps do not vote.
-  A volume is a likely default in its state and class if it has at least 100 votes, and also at
-  least 10 times the median votes of its neighbours, with that median taken as one if it is lower.
-  Neighbours are the volumes above zero that lie one or more rounding steps away on either side, out
-  to a quarter of the volume and at least four steps. A neighbour no route shows has no votes and
-  still counts in the median. The step is the coarsest of 1,000, 500, 100, 50, 25, 10, 5 and 1 that
-  divides the volume. Every record that is not a ramp and has that class and volume is flagged. The
-  rule misses estimates that differ from road to road, and it can flag a round number many counts
-  share.
-- **The default rule reads the test roads too.** It counts repeats over the whole state, so a road
-  that is later tested can help decide whether a volume is a default, and so whether other roads with
-  that volume are learned from. It reads only how often a volume repeats, never an error or a mean.
-  The held-out errors are therefore conditional on this screening, and the release says so. The
-  results with likely defaults added show how much the screening matters.
-- **What this does not settle.**
-  - The mark is the state's own word. It was not checked against count records.
-  - A count can be some years old and brought forward to 2024 by the state. The release gives the
-    number of records counted before 2021, and the number with no date, by mark.
-  - Counted roads are not a random sample. States count busier roads more often, so the mean of a
-    partly counted class probably runs high. The release states this beside the values. It also gives
-    each class mean at a quarter, half and three quarters of the class covered, which shows whether
-    the mean falls as more of a class is counted.
-- **Other evidence, for information only.** The final test also shows what the
-  same rungs would give, at the same supports, with private-source counts (C) added, with every other mark added, with
-  likely defaults added, with federal local roads added, with every volume, at the two other coverage
-  limits, and without the states that mark at least half of their local road miles A. The values file
-  shows only the plain national means of the same evidence, with their numbers of observations. No
-  support or pooling rule is applied to those, so they are not what a rung would give. None of this
-  decides anything. The comparisons have limits:
-  - No comparison learns from a road that another is tested on. The sections learned from do differ,
-    because that is what is being compared.
-  - Each is judged on two sets. The counted test sections are the same for all, so those errors can be
-    compared. Its own test sections differ, so those errors cannot.
-  - Where two routes share a mile, the counted section is kept and the other is gone from the
-    comparisons as well. They cannot show what ranking counted sections first changed.
+- **One source year.** A table uses one HPMS year and blends none. The first uses 2020,
+  the only year held for every state with geometry, volumes and lanes. 2020 volumes are
+  low because of the pandemic. That bias is stated, not corrected. A later year is a
+  separate comparison.
 - **Each mile once.** Overlapping records on one source route are resolved by the
   RES-010 method: every route is cut at each section end, and the shortest section
-  covering a piece owns it, or the first in the service's own order if several are equally short.
-  A piece whose records disagree on volume, lanes or facility
+  covering a piece owns it. A piece whose records disagree on volume, lanes or facility
   type is left out.
 - **A section, from here on,** is one unbroken stretch of pieces with the same owner. Its line
   is the owner's line cut to that stretch, in proportion to milepoints. Miles a record does not
   own play no part in the overlap test, the class match or anything after.
-- **Two route ids on one mile.** Sections whose volume meets all three conditions for evidence rank
-  first. Within each of the two groups, the order is by miles before any halving, most first, then by
-  route id, then by starting milepoint. A higher-ranked section still counts here if it is a repeat
-  itself. Each section's line is divided into
+- **Two route ids on one mile.** Sections are ranked by miles, most first, then by
+  route id, then by starting milepoint. Each section's line is divided into
   `n = max(1, ceil(length in metres / 100))` equal steps, tested at the fractions
   `(i + 0.5) / n` for `i = 0` to `n - 1`. A step is a repeat if, at that point, a
   higher-ranked section of another source route lies within 10 m and runs within 25 degrees.
   A section's miles are reduced by the share of its steps that are repeats, and a section
-  with no other steps is left out. Its line is not shortened, and the match tests all of it.
-  Partial overlaps are therefore counted once, to within a
-  step. Ramps are compared only with ramps. A pair with a one-way section in it is not compared,
-  because the two may be opposite sides of one road. The miles removed are published by state.
+  with no other steps is left out. Partial overlaps are therefore counted once, to within a
+  step. Ramps are compared only with ramps. One-way sections are not compared, because they
+  may be opposite sides of one road. The miles removed are published by state.
 - **Miles** are centre-line miles, taken from the route's own milepoints. A one-way section
   that is not a ramp counts half, for every use in this appendix: coverage, averages and
   error.
@@ -18809,20 +18743,12 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
   AADT and through lanes are both two-way on a two-way section and both one-way on a
   one-way section, and are never mixed.
 - **Exclusions** are counted in miles under one reason each, in this order:
-  non-inventory direction, no facility type, no lanes, no length, records that
-  disagree, line empty or in separate pieces, repeated under another route id, no road of this
-  kind near, nearest road too far, more than one class near. Records without a volume are not
-  downloaded, so their miles are not listed. A record without geometry still
-  takes part in the overlap rule, and is left out only after ownership is settled. A section
-  that fails the match (H.3.2) is listed under more than one class if its matched points
-  disagree. Otherwise it takes the first of the last three reasons that any of its failed points
-  has. A line in separate pieces is left out because joining the pieces would invent road. It
-  held at most 0.4% of listed miles in twelve states of the 2020 file. In the seven states of the
-  2024 file checked so far there are only empty lines, two records in all.
+  non-inventory direction, no facility type, no volume, no lanes, no length, records that
+  disagree, repeated under another route id, no road of this kind near, nearest road too far, more than one class near.
 - Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
   matches are never inputs.
-- The table is described as an estimate made from official counts. A value in it is never
-  described as a count of the road it is used on.
+- HPMS mixes counted and state-estimated volumes and the file does not say which. The
+  table is described as official volumes, not measurements.
 
 #### H.3.2 Road class and which states qualify
 
@@ -18832,10 +18758,8 @@ The federal functional system does not establish it and is never used in its pla
 The match uses geometry only, the same way in every state. The section is tested at one
 sixth, one half and five sixths of its length. At each point the roads considered lie
 within 25 m, run within 25 degrees of the section, and are ramps if and only if the
-section is a ramp. A ramp is facility type 4 in HPMS and any of the five `_link` values on the map.
-Every other facility type that is left is an ordinary road here, non-mainlanes included. Distances
-and angles at a limit count as within it. The point is matched if those roads all have one class and
-the nearest is within 15 m. The section is matched if at least two points are matched and all matched
+section is a ramp. The point is matched if those roads all have one class and the nearest
+is within 15 m. The section is matched if at least two points are matched and all matched
 points agree. Parallel carriageways of one class therefore match. Parallel roads of
 different classes do not.
 
@@ -18848,7 +18772,7 @@ In New Jersey the state's own route id gives an independent answer. No member wa
 the section's id on 1.7% of the checkable miles. No other state has a shared id, so every
 state, New Jersey included, must meet the same three conditions:
 
-1. At least 90% of its miles with a volume are matched, whatever the mark.
+1. At least 90% of its counted miles are matched.
 2. **Route number.** The check covers matched sections, ramps aside, that HPMS signs as
    an Interstate, U.S. or state route with a number, and that have a member way whose map
    tag has a number. A section agrees if any member way carries its number, compared as
@@ -18865,9 +18789,6 @@ a neighbouring class. Errors at the limit would be small beside the spread withi
 if they were spread evenly, but they could gather in one sparse class, and the check says
 less about local streets than about numbered roads.
 
-These conditions judge the match, not the volumes. A state can qualify and still give little or no
-evidence, because few of its volumes are marked as counts.
-
 A state that does not qualify is used in neither fitting nor testing. It is listed with
 its reason and is not filled from its neighbours. Roads there still get the national
 values. The release publishes the matched share, the routes checked, the failures and the
@@ -18880,28 +18801,19 @@ outcome for every state.
 - **What one road is.** Within a state, source route ids that share a member way are one
   road. Its id is the alphabetically first of its route ids. Two roads continue each other
   when their member ways share an unbroken stretch of one name or number, or meet end to
-  end within 30 degrees of straight, ramp with ramp or other road with other road. A ramp does
-  not make a road out of the motorway it leaves. Counting it would let one ramp in group 0 take
-  its whole motorway out of training: 99% of the motorway miles in groups 1 to 4 in both
-  Maryland and Connecticut, measured on the 2020 file. With the rule as written here it is 72%
-  and 86% in the 2024 file, which is still high, because numbered roads overlap and meet. The manifest publishes the miles each class
-  loses this way.
+  end within 30 degrees of straight.
 - **Road groups.** A road's group is the SHA-256 of
   `lanterne-traffic-roads.v1:<two-letter state>:<road id>`, read as a whole number,
   modulo 5.
 - **Held-out states.** In each of the nine Census divisions, the qualifying state with
-  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`, among those that count
-  toward (H.3.6) at least three of `motorway`, `trunk`, `primary`, `secondary` and `tertiary`. A state
-  with little counted road would test little. New Jersey has been looked at (RES-010) and is
-  not drawn. A division with no such state supplies none, and the release says so. If either final
-  test would have no section at all, the experiment stops before development and no rung is activated.
+  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`. New Jersey has
+  been looked at (RES-010) and is not drawn. A division with no other qualifying state
+  supplies none, and the release says so.
 - The largest road's share of each state's matched miles is published. Joining route ids
   through shared ways can make one very large road, which then falls in one group.
 - The District of Columbia and Puerto Rico are reported and are not used.
 
-The groups, the margin below and the roads left out as continuations are worked out on every matched
-section, whatever its volume rests on. The four populations then hold only the sections that are
-evidence (H.3.1) in states that count toward their class (H.3.6). Nothing else is used:
+Four populations follow, and nothing else is used:
 
 | Name | Sections | Used for |
 | --- | --- | --- |
@@ -18913,8 +18825,7 @@ evidence (H.3.1) in states that count toward their class (H.3.6). Nothing else i
 - Sections within 10 miles of any section of a held-out state are left out of the first two
   populations, measured straight between section midpoints.
 - **Training for a development group** is the other three development groups, less every
-  road that continues a road in the tested group. This too is worked out on every matched section,
-  as are the roads that a held-out state's own cells leave out (H.3.5).
+  road that continues a road in the tested group.
 - **The tested table** is built from the whole development population. It is the only table
   used in the final test.
 - Continuation of a road across a state line is not detected in the road test. That is a
@@ -18974,17 +18885,7 @@ development, in both tests and in the release.
 
 #### H.3.5 The final test
 
-- It is run once, after the chosen supports are committed. The commit is recorded. The program
-  first works out the manifest's decisions and the development result again and stops if either
-  differs. It then records the start in the repository, and records the finished result there
-  before writing it out. A second run is refused from any folder or worktree of that clone, and
-  two runs cannot overlap. A run that crashed before it had a result may be resumed, with
-  exactly the same inputs only. If a finished result's file is lost, it is restored from the
-  record and not computed again. The record belongs to one clone. It is not shared by pushing.
-- The shipped values are rebuilt in a separate step, from the committed final result. That step
-  tests nothing and can be repeated, in the clone that holds the record. It stops if the
-  committed result is not the recorded one, or if its active rungs, its pooling of small links
-  or its tested table do not follow from its own numbers.
+- It is run once, after the chosen supports are committed. The commit is recorded.
 - It goes bottom up. Each rung that passed development is compared again, using only rungs
   that have already survived the final test. A rung that fails is removed before the next is
   judged.
@@ -19030,8 +18931,8 @@ Every tag in the live table gets one stated outcome: official-volume value, pool
 value, or legacy value kept, with the reason. Which states count toward a class uses match
 results and mapped miles only, and is fixed in the manifest before any value is fitted.
 
-- **Too little of the class is counted.** A state counts toward a class only if its matched
-  sections with a counted volume (H.3.1) cover at least half of that class's mapped miles there. A national
+- **Too little of the class has a volume.** A state counts toward a class only if its
+  matched sections cover at least half of that class's mapped miles there. A national
   value ships only if those states lie in at least five of the nine Census divisions. Both
   limits are judgments fixed in advance, not findings. Results at a quarter and three
   quarters are published beside them.
@@ -19045,9 +18946,9 @@ results and mapped miles only, and is fixed in the manifest before any value is 
   also halves true one-way streets. Where many streets are one-way, measured coverage can
   pass the limit while true coverage does not, and then the guarantee above does not hold.
   The one-way share of each class's mapped miles is published for each state.
-- Most `residential` and `unclassified` roads are local in the federal system, so these classes will
-  probably not qualify and will keep their legacy values. Held-out error cannot reveal the problem of
-  uncounted roads, because only counted roads can be held out.
+- HPMS samples few `residential` and `unclassified` roads, and probably the busier ones, so
+  these may not qualify. Held-out error cannot reveal this problem, because only roads
+  with a volume can be held out.
 - **What counting toward a class means.** Where a state does not count toward a class, its
   sections of that class are used in neither fitting nor testing, for any rung.
 - **Links** get a national class value only, never a state or area value. `motorway_link` and
@@ -19084,23 +18985,20 @@ The details most likely to change a result are:
 | Share matched | Miles matched over miles left after every exclusion that comes before the match |
 | Local scale | Used for the overlap test, the match and the straightness test. Longitude times `111320 * cos(latitude)`, latitude times `111320`. One latitude per state: the median, over sections left before the overlap test, of each line's southernmost latitude |
 | Sphere | Radius 6,371,008.8 m. Used for lengths of mapped ways, the 10-mile distance and the nearby report. Always the straight line between two points on it. One mile is 1,609.344 m |
-| Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run. On the other line, the point is the nearest one to the tested point |
-| No road near, or too far | Where the match finds no answer at a point, it looks out to 45 m for a road that runs the same way and is a ramp or not, as the section is. None there is "no road of this kind near". One beyond 15 m is "nearest road too far". This only names the reason. The match itself never looks beyond 25 m |
+| Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run |
 | Straight on, between two ways | At a shared end point, the angle between the first or last mapped segment of each |
-| Route number | HPMS `routenumber`, where not zero and `routesigning` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
-| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. A mean within a millionth of a half counts as the half, because dividing in binary can land just under it. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
+| Route number | HPMS `ROUTE_NUMBER`, where not zero and `ROUTE_SIGNING` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
+| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
 | Published percentiles | Over a cell's observations, each counted once, by linear interpolation. Errors and medians of errors are by mile |
 | Bias | Predicted minus official, by mile |
 | Sensitivity | The mean by mile, the mean of state means, and the mean when each road counts once. The last stands in for station density, because there is no station id |
-| States that mark most local roads A | Listed miles of class 7 marked A are at least half of the mapped miles of `residential`, `unclassified` and `living_street` together. Used in one comparison only (H.3.1) |
-| Nearby report | One contributor for each observation (for the variant, each observation keyed by area type), at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
+| Nearby report | One contributor for each observation, at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
 
 #### H.3.8 What each table version publishes
 
 For every class and cell: observations, roads, states, miles, mean, mean by mile, median,
 10th and 90th percentile, exclusions by reason, source year and the shipped value. For the
-table: the sensitivity results; the results with other evidence (H.3.1); for each state, listed
-miles by mark, likely default miles and records counted before 2021; held-out errors by
+table: the sensitivity results; held-out errors by
 class, area type and state; every abstention with its reason; the checksums, code revision,
 procedure version, thresholds and units; and the command that rebuilds it. Raw datasets
 stay out of the repository and out of the client.
@@ -19295,7 +19193,7 @@ Class composition:
   (the form the current P02 vertical slice implements); or a directly
   authoritative `effective_right_lane_aadt` source if a future admitted source
   contract explicitly supplies it.
-  - Accepted, not live until #1047 merges: on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
+  - Live since PR #1047, where the state route number can be read (Texas, South Carolina and Georgia today): on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
 - `authoritative_inferred` — authoritative total AADT with a relationship-inferred
   lane basis; or relationship-inferred total AADT with a defensible lane basis. The
   completed class is no stronger than its weakest required component.
@@ -27173,7 +27071,7 @@ Any selected score-driving HPMS field must retain the projection metrics and the
 
 ## 10B. Associating an Official Count With the Rider's Road
 
-*Added 2026-12-23. Sections 10B.1 to 10B.3 describe behavior that is live on `main`. Section 10B.4 is an accepted rule that is **not live** until PR #1047 merges.*
+*Added 2026-12-23. Section 10B.4 became live with PR #1047.*
 
 Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
 
@@ -27212,12 +27110,13 @@ Reader 1 runs first. Within reader 2 the tiers run in this order, and a later ti
 | 3. Bend | the same single road is within 18 m of both lines, and the lines are within 6 m of each other. A two-lane form of this tier allows 19 m for a two-way, two-lane record and a two-way way tagged `lanes=2`, when the lines are within 3 m and 3 degrees |
 | 4. Signed road | Hawaii only: the state's route number matches the way's sign, near both lines |
 | 5. State centerline | `HDOT_HPMS_HI_2024` only, under its own narrower proof |
+| 6. Divided highway | the pair proof in section 10B.4 |
 
 In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v6` and `official-traffic-owner-association.v9`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v11`. They measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27241,24 +27140,26 @@ Known limits:
 
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
-- A divided highway drawn as two one-way ways usually fails. The agency line runs in the median or on the other side, so the tiers see no road, two roads or the opposite carriageway.
+- A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
 
-### 10B.4 Divided highways (accepted, not live until #1047 merges)
+### 10B.4 Divided highways (live)
 
 Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
 
 1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
-2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous pavement under that sign. A second same-direction carriageway that could also be the owner defeats the proof.
-3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two. A side too far from the track for the ordinary limit also needs item 6 to confirm the sign.
-4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other, and both sides are mapped at every place along it. A line that leaves the highway, or shifts across most of the width even while staying between the sides, belongs to another road. This failure refuses the whole record on that highway.
-5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. None of these roads ever receives the count.
-6. **The agency's id does not disagree.** Where the state's id layout is decoded, an id that names another road, a ramp, a frontage road or a spur defeats the proof.
+2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous carriageway under that sign: two ways join only where one one-way road ends and one begins, with the same class and without a sharp turn. A second same-direction carriageway that could also be the owner defeats the proof.
+3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two.
+4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other. At every place along it both sides are mapped, and no other motor road runs between them, whatever its class or tags. Such a road could be the highway's real side, and then a crossing would not show. A line that leaves the highway, or shifts far toward the other side even while staying between the two, belongs to another road. So does a line that other roads, alone or one after another, follow closely for half the record or more. Any of these failures refuses the whole record on that highway.
+5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. If it runs clearly between the two sides, item 4 still refuses the record there. None of these roads ever receives the count.
+6. **The agency's own route number names the shared sign.** The state's id layout must be decoded, and the id must read as a mainline road whose number is on that sign. The same sign, not another one the two sides also share, must carry both sides along the whole record. An id that names another road, a ramp, a frontage road or a spur defeats the proof. So does an id that cannot be decoded: geometry alone cannot tell this highway from a road that crosses it. Texas, South Carolina and Georgia are decoded today. In Georgia the way must also carry the state route sign, because Georgia numbers its own routes and not the US routes on them. Every other state keeps its earlier result until its layout is added and checked against real ids.
 
 Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
 
-Accepted losses: a record that spans a ramp mouth, a fork, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a turn lane or ramp mapped between the sides, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
-This rule will be versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
+This rule is versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
+
+Known limit: if the map leaves out the highway's own side and draws another road as that side, with the same class, sign and direction, and the count's line is also several metres off, a wrong count can still attach.
 
 ## 11. Field Governance Model
 
@@ -27481,6 +27382,17 @@ A total and a lane count form a traffic basis only when they describe the same t
 - The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
 - A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
 - Turn lanes, parking lanes and shoulders are not through lanes.
+
+**Known limit: a two-lane count on a road that has widened.** The line of a two-way, two-lane count can run onto a stretch the map shows as divided, with two or more lanes each way. The total is then divided by too few lanes, so the figure per lane is too high. This affects 80 m of the four long recorded Greenway sections. With current OpenStreetMap geometry, the matching step also accepts a two-lane count over 5.3 km of US 17. Its effect on scoring has not been confirmed.
+
+Refusing the count in that case was tested on 2026-12-23 and not adopted. A hand check of 1,236 m of refusals found 224 m where refusing was right. On the rest, the road splits briefly at a junction (408 m), runs on two separate streets (344 m) or opens into a passing zone (260 m). There the count is sound or cannot be shown to be wrong, and the replacement was a road-type estimate.
+
+Correcting the lane count instead would need all of the following. None of it is built.
+
+- Lane evidence for both sides of the road, not one side's tag.
+- Proof that the wider road is continuous, not a junction split, a passing zone or a pair of one-way streets.
+- Proof that the road was already that wide in the count's year, from the agency's own lane inventory or a dated map.
+- A receipt that shows the agency's lane count, the corrected one and the reason.
 
 ## 19. Functional System / Road Class Semantics
 
