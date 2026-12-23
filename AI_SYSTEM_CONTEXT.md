@@ -15466,8 +15466,9 @@ Rules:
   also goes when several stretches are folded away, its panel closes or the reading stops being about that one
   path, and does not come back by itself. Opening or closing Details leaves it alone.
 - A button is named for what it does next, "Show" or "Hide". Two shown paths with one name are numbered. After
-  "Keep to the road" the focus moves to what is left of the notice, or to the panel's first control.
-- "Keep to the road", in Details, dismisses the suggestion for that stretch. A dismissed suggestion does not
+  "Dismiss" the focus moves to what is left of the notice, or to the panel's first control. A drawing of another
+  stretch stays. With several stretches, each spoken name says which one.
+- "Dismiss", in Details, is the rider's choice of the road. It removes the suggestion for that stretch. A dismissed suggestion does not
   return for the same observation.
 - No navigation cue, no automatic reroute, no recolouring and no change to an expedition.
 - When coverage is unavailable, nothing is shown. When it is partial, unaffected candidates are shown
