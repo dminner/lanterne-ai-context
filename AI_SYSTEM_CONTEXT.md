@@ -8569,6 +8569,7 @@ that for a road the rider only crosses. An access road that meets no other condi
 always unresolved, never a certified non-event.
 
 A blocked encounter keeps its reason, and §5.2.2 and §9A.3 apply: never zero, and no complete total.
+DS-067 §18 says when the rider still gets a partial estimate, and that it names the crossings left out.
 An encounter that is not proven does not block the route.
 
 Crossing Risk covers proven crossings. A receipt with advisory or unresolved encounters reports their
@@ -33790,7 +33791,8 @@ the no-leak invariant is enforced as follows:
   substitution for a missing risk dimension, no legacy-scoring fallback, and no
   presentation/cache/history scoring path.
 - **No partial publication.** A blocked Crossing Risk blocks Total Risk and Risk Per Mile; Road
-  Risk is never published as Total Risk.
+  Risk is never published as Total Risk. The private partial estimate (DS-067 §18) is a labelled
+  average over the scored part of the route. It is not a Total Risk and is not published.
 - The Durable Source Evidence Substrate is a **source-fact cache/index**, not route truth and
   not a P05 input; only selected DS-015 scoring inputs carried in the P04 bundle reach P05.
 
@@ -42433,7 +42435,8 @@ scorer and consumes **only** the traffic-spine P04 bundle. P05 must **not**:
 - set a missing risk dimension (including Crossing Risk) to **zero** because its selected inputs
   are absent — zero is allowed only for certified no-event truth per DS-015 §9.1;
 - publish **Road Risk as Total Risk**, or publish a partial Total Risk while Crossing Risk is
-  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile).
+  blocked (a blocked Crossing Risk blocks Total Risk and Risk Per Mile). The labelled partial
+  estimate in §18 is not a Total Risk and is not produced by P05.
 
 Conversion is strictly one-directional and P05-owned:
 
@@ -42645,6 +42648,146 @@ Three further conditions apply:
 3. Runtime, reload and mobile checks show no regression.
 
 Rollback removes the selection step. Existing events, road risk and stored receipts are unaffected.
+
+## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
+
+**Status: proposed, not live.** ADR-059's amendment of the same date records the approval that the
+code needs before it merges.
+
+### 18.1 The problem
+
+A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
+complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
+
+| Route | Result today |
+| --- | --- |
+| Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
+| All of the route is matched to a road | No score and no estimate |
+
+The better-matched route gets the worse result, because the partial estimate is admitted only when
+road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
+motor movements (§17) would cause it more often.
+
+### 18.2 The rule
+
+A fully matched route with at least one blocked crossing gets the same partial estimate, through the
+same admission, receipts and screens. It is not a new kind of result.
+
+All of these must hold:
+
+1. The whole-route owner solve is `ready`, with no gap.
+2. Source acquisition is complete, with no declared gap. The hazard material that crossings are read
+   from is complete.
+3. The truth bundle and the RigidScoreLedger exist for this same run, axis and material. Both the
+   runtime and the ledger are `blocked`.
+4. At least one crossing in the ledger is blocked by its own inputs.
+5. Every other ledger blocker belongs to a named crossing or a named road interval. A blocker about
+   the route or the bundle that no such row explains is a failure. Examples are a missing route
+   identity, an invalid distance, a crossing set that could not be built, or an invalid receipt.
+6. At least one road interval is scored.
+
+If any condition fails, the result is what it is today. A refused or cancelled read, incomplete
+material and an internal error never become an estimate.
+
+A fully matched route that is blocked only by road intervals is outside this rule. ADR-072's
+access-only map keeps its meaning: colors, no number.
+
+### 18.3 What is built, and when
+
+The decision is made after scoring, from the finished ledger. Until then nothing differs, so a route
+with nothing blocked and a route with incomplete matching keep their results byte for byte.
+
+- The owner cover is the existing `runtime-p7-partial-owner-display-projection`, built from the same
+  sealed owner result, with every part resolved and none unresolved. It is made only when §18.2 holds.
+  It grants display and nothing else: `scoringReady`, `routeTruthReady` and `activeTruthReady` stay
+  false, as for every partial.
+- The paint, the assessment and the accounting are the existing ones. Paint may now have no grey
+  interval. A road interval that is itself blocked stays grey and is left out, as today.
+- The display's blocker code is `crossing_inputs_incomplete`. It must not say that road matching is
+  incomplete, because it is not. The reason for having no range is that some crossings have no value.
+- Validators accept a cover with no unresolved part only with that blocker code, a complete owner
+  solve for the same run, and at least one blocked crossing in the accounting. Without all three they
+  refuse, as they do now.
+
+### 18.4 What the rider sees
+
+- The estimate is labelled partial everywhere, as today. No complete total, grade or route bucket is
+  shown, and nothing calls the route fully scored.
+- **The count comes with the number.** Wherever the risk per mile and coverage of a current partial
+  result appear, the number of crossings not scored appears too. For example:
+  "100% of distance scored · 1 crossing not scored". Text about grey distance is left out when there
+  is none.
+- **The reason is given per crossing**, from the saved accounting: which of the crossed road's
+  identity, speed limit, traffic or lane count could not be confirmed. "Could not be confirmed" covers
+  both a missing value and two values that disagree. The receipt keeps the exact cause.
+- The crossing stays listed in Receipts with its position and no risk value. It is never shown as 0,
+  safe or low.
+- Existing partial results have the same gap in wording. They get the same count and reasons, from
+  accounting that they already carry. Their numbers do not change.
+
+Counted here: crossings with the accounting reason `crossing_inputs_incomplete`. Crossings that are not
+score-bearing, and advisories, are not part of this count.
+
+### 18.5 Saving, reopening and refreshing
+
+| Step | What happens |
+| --- | --- |
+| Saving an owned private route | Saved as an owned partial, by the existing path and its checks. Before this change nothing was saved, so every open analyzed the route again |
+| Reopening | The saved estimate is shown without a new analysis, with its crossing count and reasons |
+| Refresh | Only when the owner deliberately opens a route saved under another scoring policy, as today. The new result is saved under the current policy, so the next open does not refresh. A crossing that can never be scored causes one analysis, not a loop. If a changed map source also becomes a reason to refresh, one open still causes one analysis for both reasons |
+| Retry by the rider | One new analysis, as today |
+| Saved detours | Unchanged. They are not refreshed on open |
+| Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
+| Older complete score in the saved-routes list | Unchanged unless §18.6 is approved |
+| Collections | The member is listed as provisional. Its coverage must not be the only fact: the crossing count is shown with it |
+| Published and Library routes | No change. Publishing accepts only the results it accepts today, and refuses this one. Public use needs its own decision |
+
+**Rollback.** The older release cannot read a cover with no unresolved part. It treats that saved
+estimate as unreadable and analyzes the route again when it is opened. No track, name or note is lost.
+Routes saved in the usual partial form are read by both releases. A rollback that also changes the
+scoring policy name refreshes saved partials on open, like any policy change.
+
+### 18.6 Saved-routes list: which number is shown (separate decision)
+
+This part can be dropped without affecting the rest of §18.
+
+A saved route can hold a complete score from an older release and, after this change, a newer partial
+estimate. Today the list always prefers the complete score. The rider would open the route, see the
+partial estimate, return to the list and see the old number.
+
+Proposed: when the complete score comes from another scorer build and a valid partial estimate from the
+current one exists, the list shows the partial estimate with its coverage and crossing count. The older
+score stays in storage. It is not relabelled, and it is shown again if there is no valid partial.
+
+If this part is dropped, the list keeps its present order and the older score stays marked as not
+current.
+
+### 18.7 Release conditions
+
+| Case | Required result |
+| --- | --- |
+| Fully matched, mapped crosswalk blocked, other roads scored | Partial estimate, 1 crossing not scored. On the version before this change the same test finds no estimate |
+| Fully matched, motor-movement crossing blocked by a lane conflict, all distance scored | Partial estimate over the full distance, 1 crossing not scored, naming lanes |
+| Same with traffic missing; with speed missing | Same, naming that input |
+| Two crossings blocked, one scored | The scored one counts once, 2 not scored |
+| Fully matched, nothing blocked | The complete result, byte for byte as before |
+| Incomplete matching, with and without a blocked crossing | The partial result, byte for byte as before, apart from the added wording |
+| Fully matched, one road interval blocked, no crossing blocked | As before this change |
+| Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 crossing not scored |
+| Fully matched, no road interval scored | No estimate |
+| Source read refused, material gap, incomplete hazard material, run cancelled | As before this change. No estimate |
+| Crossing set could not be built | Failure, no estimate |
+| Altered count, reason, cover, blocker code or owner solve | Refused |
+| Saved, reopened, then opened again under the same policy | Same estimate and count each time, 0 new analyses |
+| Opened under a newer policy, still blocked, then opened again | 1 analysis, then 0 |
+| Opened after both the scoring policy and the shared map source changed, then opened again | 1 analysis, then 0 |
+| Saved estimate opened by the release before this one | Not shown, route analyzed again, nothing lost |
+| Ready runtime or ready ledger | Never makes the accounting receipt or the owner cover |
+| Opened by anyone but its owner, or from a shared row | Refused as before |
+| Published route, Library route, public route cache | Never receives this estimate |
+| Saved list with an older complete score (§18.6, only if approved) | The partial estimate from the current build is shown, and the older score is unchanged in storage |
+| Replay of the recorded South Carolina section that found this (8.5 km, one crossing with two lane counts) | Partial estimate with the road risk that the complete result had, 1 crossing not scored |
+| Phone and desktop, live, saved and after a reload | Same number, count and wording |
 
 
 ---
@@ -56538,6 +56681,35 @@ follows the same order as all other evidence and gains no shortcut to a score or
 The rules are in DS-015 §9.8, DS-029 Appendix P, DS-031 §3.3.1, DS-067 §17 and DS-028 §2.2.1. The
 route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
+------
+
+## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
+
+**Status: proposed, not live. The code needs Derek's approval before it merges.** The amendment of
+2026-11-06 above requires a new human gate for changed accounting inputs, and this changes them.
+
+**Decision proposed.** When every part of a route is matched to a road and at least one crossing is
+blocked by its own inputs, the rider gets the existing private partial estimate instead of no estimate.
+DS-067 §18 has the conditions, wording, storage rules and tests.
+
+**What changes in the 2026-11-06 exception.** The partial owner projection may cover the whole route
+with no unresolved part, but only for this case. The same one supplemental compiler call builds the
+same accounting receipt.
+
+**What does not change.** RigidScoreLedger alone computes risk. The ledger stays blocked, and there is
+no complete total, grade or bucket. The three readiness flags stay false. A blocked crossing is never
+zero. A ready ledger still cannot make this receipt. Nothing becomes public. No new consumer, formula
+or kind of result is added.
+
+**Why.** The estimate was tied to road matching, not to what is missing. A fully matched route lost its
+number and its estimate over one crossing, while a poorly matched route kept its estimate.
+
+**Decided separately.** DS-067 §18.6 changes which number the saved-routes list shows when a route has
+an older complete score and a newer estimate. It can be dropped without affecting the rest.
+
+**Consequences.** Routes that had no estimate show one, with the number of crossings left out.
+The estimate can cover 100% of the distance, so distance alone must never be read as complete.
+
 
 ---
 
@@ -58337,7 +58509,7 @@ The `p7-exact-owner-static-bicycle-access.v1` policy consumes P7's already valid
 - Explicit `bicycle=no` or an unconditional generic `vehicle=no` / `access=no` applicable to bicycles excludes the interval from cycling risk. Explicit `bicycle=dismount` likewise excludes cycling risk and identifies a walking requirement.
 - Permission or purpose restrictions such as `access=private` receive a distinct advisory. They do not independently exclude road-exposure scoring and do not trigger automatic rerouting.
 
-The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings.
+The current runtime binds the static policy version. Explicit cycling restrictions become `route_access` road-risk blockers. The complete-route score remains blocked and the independently supported allowed intervals retain their calculated colors. An access-only partial map has its own live display admission from the same-generation compiler. This validates exact owner and source-bound receipt content, ordered geometry, full interval coverage, compiler token parity and grey coverage of every forbidden interval. It does not manufacture an owner gap, a canonical route score, or a publishable saved artifact. Existing incomplete-owner partial display and historical saved artifact contracts retain their previous meanings. If a fully matched route also has a blocked crossing, DS-067 §18 applies once it is live: it gets the partial estimate, and every forbidden interval stays grey and outside the number.
 
 The same immutable access receipt is admitted for current-generation warning and local repair. It is validated and frozen when the current compile commit is minted. A changed generation, geometry, receipt, source or owner binding rejects access notices and access-only partial paint. Restricted-permission advisories are distinguishable from no-cycling and dismount notices.
 
