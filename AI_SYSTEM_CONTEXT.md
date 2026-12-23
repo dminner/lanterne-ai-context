@@ -42759,20 +42759,21 @@ Rollback removes the selection step. Existing events, road risk and stored recei
 
 ## 18. Partial Estimate When A Crossing Cannot Be Scored (Amendment 2026-12-23)
 
-**Status: approved, not live yet.** ADR-059's amendment of the same date records the approval.
+**Status: approved, and live with the release of pull request #1105.** ADR-059's amendment of the same
+date records the approval.
 
 ### 18.1 The problem
 
 A crossing whose inputs are missing or in conflict is blocked. It is never zero, and it removes the
-complete total (DS-015 §5.2.2). What the rider then sees depends on something unrelated:
+complete total (DS-015 §5.2.2). Before this rule, what the rider then saw depended on something unrelated:
 
-| Route | Result today |
+| Route | Result before this rule |
 | --- | --- |
 | Some of the route is not matched to a road | The partial estimate, with the blocked crossing left out |
 | All of the route is matched to a road | No score and no estimate |
 
-The better-matched route gets the worse result, because the partial estimate is admitted only when
-road matching is incomplete. A blocked mapped crosswalk already causes this on `main`. Crossings from
+The better-matched route got the worse result, because the partial estimate was admitted only when
+road matching was incomplete. A blocked mapped crosswalk was enough to cause this. Crossings from
 motor movements (§17) would cause it more often.
 
 ### 18.2 The rule
@@ -43058,9 +43059,9 @@ the scoring policy name refreshes saved partials on open, like any policy change
 
 ### 18.6 Saved-routes list: which number is shown
 
-A saved route can hold a complete score and a partial estimate that was written after it. Today the list
-always prefers the complete score, and it does not mark that number as older. The rider would open the
-route, see the partial estimate, return to the list and see the old number.
+A saved route can hold a complete score and a partial estimate that was written after it. Before this
+release the list always preferred the complete score, and it did not mark that number as older. The rider
+opened the route, saw the partial estimate, returned to the list and saw the old number.
 
 The list shows whichever of the two was written last.
 
@@ -43072,8 +43073,8 @@ The list shows whichever of the two was written last.
   complete score removes this note in the same write, also when the score is the same as the stored one.
 - **What is trusted.** The note only orders two results. Each is still checked by its own rules: owner,
   exact track, private row and digest. If the estimate is not valid, the complete score is shown.
-- **Older rows** have no such note. Their order is unknown, so they keep today's order until the route is
-  analyzed and saved again.
+- **Older rows** have no such note. Their order is unknown, so the list keeps preferring their complete
+  score until the route is analyzed and saved again.
 - **Display.** The estimate is shown as in §18.4, not as a complete score.
 - **Ranking.** Such a route is unranked in the saved-routes list and in the front-door chat, as every
   partial is. It is not ranked by the older number. The list and the chat use one shared decision, so
@@ -43168,7 +43169,7 @@ release already reads.
 | A risk per mile of 0.00499999; of 0.005 | `—`; `~0.01`. Receipts and storage hold the exact value both times |
 | Opened Receipts of a route with two paths, one of them with the blocked crossing | No sum of 0.00 for the route or for that path. The other path and the scored rows do not change |
 | A risk per mile of exactly 0.015 or 1.025 in a partial result; the same in a complete result | The same number on every screen; as before this change |
-| The same path with nothing blocked | The complete result, 0.00, as today |
+| The same path with nothing blocked | The complete result, 0.00, unchanged by this section |
 | Phone and desktop, live, saved and after a reload | Same number and Receipts |
 
 **Before motor-movement crossings (§17) are released** on top of it:
@@ -43185,10 +43186,10 @@ The rider uses a mapped crosswalk, the map data for it was read in full, and it 
 the route crosses. This happens in two ways:
 
 - **(a)** The reader does not support the stretch: it is shorter than 1 m, longer than 120 m, or not along
-  the route. A complete result leaves such a crosswalk out today without saying so. It still does. This
-  section changes no complete result.
+  the route. A complete result leaves such a crosswalk out without saying so. This section changes no
+  complete result.
 - **(b)** The stretch is supported, but a point that it shares with a road has no proven position on the
-  route, or it shares no point with a road. This blocks the whole route today.
+  route, or it shares no point with a road. Before this release it blocked the whole route.
 
 **The rule.** A partial estimate of a fully matched route lists every such crosswalk, under
 `unplacedCrosswalks` in its accounting and with their number in its assessment. The entry says that the
@@ -43205,8 +43206,8 @@ crossing events, crosswalks are counted apart.
 - **Its own stretch.** The stretch of the crosswalk can also be grey, when the rider's own way has no usable
   speed or traffic there. It stays grey, and its length is not part of the assessed distance.
 
-**This loosens the rule for some routes.** Routes that are blocked by nothing else get nothing today, and
-get an estimate from now on:
+**This loosens the rule for some routes.** Routes that were blocked by nothing else got nothing before
+this release, and get an estimate now:
 
 - a route with a crosswalk of kind (b), which blocks the route by itself;
 - a route where only the grey stretches of listed crosswalks have no score.
@@ -57136,7 +57137,7 @@ route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
 ## Amendment: a partial estimate when a crossing cannot be scored (2026-12-23)
 
-**Status: approved by Derek on 2026-12-23, not live yet.** The amendment of 2026-11-06 above requires a
+**Status: approved by Derek on 2026-12-23, and live with the release of pull request #1105.** The amendment of 2026-11-06 above requires a
 new human gate for changed accounting inputs, and this changes them. Derek's words, as the coordinator of
 this work passed them on:
 
