@@ -17317,7 +17317,7 @@ Association note (Amendment 2026-12-23):
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
-| `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; it has never produced a value in production and needs more than junction evidence to do so (§N.0) |
+| `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; it has never produced a value in production, for the reasons in §N.0 |
 | `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
 | `regional_prior` | State × road class × area type. If that cell is unsupported or the area type is unknown, state × road class. | `effective_right_lane_aadt` | inactive |
 | `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | inactive |
@@ -18515,11 +18515,13 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
   RES-010 method: every route is cut at each section end, and the shortest section
   covering a piece owns it. A piece whose records disagree on volume, lanes or facility
   type is left out.
-- **Two route ids on one mile.** Pieces are taken longest first, then by route id, then by
-  milepoint. A piece is left out as a repeat if, at one sixth, one half and five sixths of
-  its length, a piece already kept from another source route lies within 10 m and runs within
-  25 degrees. Ramps are compared only with ramps. One-way sections are not compared, because
-  they may be opposite sides of one road. The miles removed are published by state.
+- **Two route ids on one mile.** Pieces are ranked longest first, then by route id, then by
+  milepoint. Each piece is divided into equal steps of at most 100 m. A step is a repeat if,
+  at its middle, a higher-ranked piece of another source route lies within 10 m and runs
+  within 25 degrees. A piece's miles are reduced by the share of its steps that are repeats,
+  and a piece with no other steps is left out. Partial overlaps are therefore counted once,
+  to within a step. Ramps are compared only with ramps. One-way sections are not compared,
+  because they may be opposite sides of one road. The miles removed are published by state.
 - **Miles** are centre-line miles. A one-way section that is not a ramp counts half, for every
   use in this appendix: coverage, averages and error.
 - **One observation** is one distinct combination of state, road (H.3.3), AADT value and
@@ -18656,10 +18658,13 @@ is the legacy table.
   summed error and its summed miles. The figure for a draw is total error over total miles.
   Intervals are the 2.5th and 97.5th percentiles of the paired difference, by linear
   interpolation.
-- **Choosing support.** The support with the lowest development error is found first. Any
-  other support is treated as equal if its error is higher by no more than one standard
-  deviation of the bootstrap difference between the two. The largest support among the equal
-  ones is used.
+  For the underestimation figure, each section's miles are multiplied by its unit's count in
+  that draw, both ladders' 90th percentiles are found again from those weights, and their
+  difference is that draw's value.
+- **Choosing support.** The reference is the support with the lowest development error, and
+  the largest of them if several tie exactly. Any other support is treated as equal if its
+  error is higher by no more than one standard deviation (n - 1) of the bootstrap difference
+  between it and the reference. The largest support among the equal ones is used.
 - **Passing.** A rung passes when its error is lower, the interval for the difference excludes
   zero, and the interval for the change in the underestimation figure does not lie wholly
   above zero.
@@ -19324,10 +19329,10 @@ route-indexed **evidence** layers defined in DS-031 §3.2 and §3.3:
 **The rung is implemented and ranked second, and it has never produced a value in production.** Three things stop it, in this order:
 
 1. **Few road pieces are certified as connected.** One road that OpenStreetMap splits into several ways has no certified handoff between them, so most of the distance on the recorded routes checked is unresolved (`multiple_runs_no_certified_boundary`).
-2. **A certified piece is usually a single OpenStreetMap way**, so a carry could not cross a split even where the pieces are certified.
-3. **Every step needs a certified `junction_context` record**, and the production evidence builder supplies none (`junctionContextRecords: []`). A step with no junction in it has no record either, so supplying records for real junctions alone would still stop there with `missing_junction_context`.
+2. **A certified piece is one run on one OpenStreetMap way**, so a carry cannot cross a split.
+3. **Every step needs a certified `junction_context` record**, and the production evidence builder supplies none (`junctionContextRecords: []`). A step with no junction in it has no record either, and stops with `missing_junction_context`.
 
-Supplying junction records would therefore not be enough. Changing any of the three is separate work and needs its own evidence. Reports show this rung as zero distance, "not supplied". They may not say that no carried count was found. The ladder must give the right answer whether this rung stays empty or is supplied later.
+Junction records alone would allow a carry only inside one certified way, and only at steps that have a qualifying record. They would not help uncertified road or let a carry cross a split. Changing any of the three is separate work and needs its own evidence. Reports show this rung as zero distance, "not supplied". They may not say that no carried count was found. The ladder must give the right answer whether this rung stays empty or is supplied later.
 
 ### N.1 Authoritative inferred traffic carry
 
