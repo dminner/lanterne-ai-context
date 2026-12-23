@@ -18516,13 +18516,17 @@ RES-010 is the starting evidence. It covers New Jersey only and activates nothin
   covering a piece owns it. A piece whose records disagree on volume, lanes or facility
   type is left out.
 - **Two route ids on one mile.** Pieces are ranked longest first, then by route id, then by
-  milepoint. Each piece is divided into equal steps of at most 100 m. A step is a repeat if,
-  at its middle, a higher-ranked piece of another source route lies within 10 m and runs
+  milepoint. Each piece is divided into `n = max(1, ceil(length in metres / 100))` equal
+  steps, tested at the fractions `(i + 0.5) / n` for `i = 0` to `n - 1`. A step is a repeat
+  if, at that point, a higher-ranked piece of another source route lies within 10 m and runs
   within 25 degrees. A piece's miles are reduced by the share of its steps that are repeats,
   and a piece with no other steps is left out. Partial overlaps are therefore counted once,
   to within a step. Ramps are compared only with ramps. One-way sections are not compared,
   because they may be opposite sides of one road. The miles removed are published by state.
-- **Miles** are centre-line miles. A one-way section that is not a ramp counts half, for every
+- **Distances and angles** in the overlap test and in the class match (H.3.2) are measured
+  after scaling longitude by `111320 * cos(latitude)` and latitude by `111320`. The latitude
+  is one value per state: the median of the sections' southernmost latitudes.
+- **Miles** are centre-line miles, taken from the route's own milepoints. A one-way section that is not a ramp counts half, for every
   use in this appendix: coverage, averages and error.
 - **One observation** is one distinct combination of state, road (H.3.3), AADT value and
   road class. Two directions with their own route ids collapse when they report the same
