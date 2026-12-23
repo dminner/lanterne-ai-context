@@ -7520,16 +7520,11 @@ Each crossing-event trace record must include:
 - lanes crossed / width proxy and provenance / confidence
 - control type and provenance / confidence
 - movement type and provenance / confidence
-- the motor-movement encounter ID, when one supports the event (§9.8)
 - all factor values used in math
 - `crossingLikelihood`
 - `crossingRisk`
 
 If a crossing is shown to riders but not score-bearing, the trace must say why.
-
-`movement type` is always what the **rider** does. What another vehicle may do is a separate record
-(DS-029 Appendix P). A driver turning right does not make the rider's movement `right_merge`, which
-keeps its established meaning: the rider turns or merges right.
 
 #### 5.2.1 Spine-native crossing substrate cross-reference (Amendment 2026-06-25 — P02C)
 
@@ -7795,6 +7790,12 @@ If lane count is not directly observed or imported, the score may still use the 
 
 Traffic fallback ladder:
 
+DS-029 §6.2 is the authority for traffic order and for which steps are live (2026-12-23).
+The list below is kept as the original intent. Step 3 is not implemented. Step 4 exists
+only as the certified carry in DS-029 Appendix N, never from nearby values, and it
+abstains everywhere today because its junction evidence is not supplied. The factor table
+and formulas in this section are unchanged.
+
 1. official effective right-lane AADT
 2. official total AADT plus known lane count
 3. official total AADT plus relationship-inferred lane count
@@ -7808,7 +7809,7 @@ Each fallback step lowers confidence.
 Step 5 launch policy:
 
 - Local-area predicted traffic requires at least 2 nearby direct numeric traffic readings of the same broad highway class within the local search radius.
-- Eligible contributors must be stronger direct truth only: observed/admin-approved traffic, state DOT traffic, HPMS traffic, or equivalent authoritative imported numeric AADT.
+- Eligible contributors must be stronger direct truth only: state DOT traffic, HPMS traffic, or equivalent authoritative imported numeric AADT (DS-029 §7.2).
 - `relationship_inferred`, `local_area_predicted`, `class_proxy`, baseline, and unknown traffic values must not be contributors.
 - A single nearby reading must not promote to score-bearing local-area predicted truth; it falls through to the generic highway-type baseline.
 - 2 readings may produce low-confidence `local_area_predicted` traffic.
@@ -8121,10 +8122,6 @@ A crossing event enters score math when at least one condition is true:
 
 Non-eligible crossings may still be counted, displayed, and traced as non-score-bearing events.
 
-A rider who stays on one road can also meet these conditions. §9.8 says which motor movements prove
-that the rider crosses another road's traffic. It adds no eligibility condition and changes no
-threshold here.
-
 ### 9.2 Crossing Formula
 
 For each score-bearing crossing:
@@ -8171,14 +8168,6 @@ Why the traffic term uses square root:
 - Open data usually lacks turning counts, signal phasing, yielding behavior, and exact rider timing.
 - Square-root compression keeps traffic important without pretending the system knows every conflict opportunity at that node.
 
-`TrafficFactor_cross` is a road volume. It is not a turning count, and no turning count may be
-derived from it. For an event supported by §9.8 it is the crossed road's own selected traffic; the
-road the rider follows and a nearby road may not stand in for it.
-
-Signal and stop events work differently today. Policy `p7-entered-road-crossing-inputs.v6` reads the
-speed, traffic and lanes of the rider's own road at the control. This amendment records that
-difference and does not change it.
-
 ### 9.3 Width Factor
 
 | Lanes crossed | WidthFactor | Why |
@@ -8214,9 +8203,6 @@ means control status could not be resolved. Missing OSM tags alone are not proof
 junction. Where prior text or trace says `uncontrolled`, read it as the canonical `none` value;
 where it says `stop` / `stop-controlled`, read it as the canonical `signed` value.
 
-Control here is control of the **rider**. A sign that holds the crossing driver does not control the
-rider, and does not turn `unknown` into `signed` or `none`.
-
 ### 9.5 Movement Factor
 
 **Canonical movement vocabulary (Amendment 2026-06-28 — P05A3).** The DS-029 canonical P05 crossing
@@ -8248,10 +8234,6 @@ movement multiplier is neutral. Do **not** create a separate path-merge precisio
 rank `path_crossing` versus `join` versus `exit`, and do **not** invent merge penalties.
 
 Unknown movement should be rare. If it is common, the problem is movement classification quality, not the coefficient.
-
-A rider who continues past a side road, ramp or cross street is `straight` (1.00), whatever the other
-vehicle does. `right_merge` (1.05) keeps its established meaning: the rider turns or merges right. A
-rider proven to be on a path is `path_crossing`, never `straight`.
 
 ### 9.6 Crossing Context Severity Factor
 
@@ -8367,143 +8349,6 @@ Crossing influence is controlled through:
 
 Expected crossing share ranges are diagnostics, not formula caps. If ordinary long-distance routes routinely show crossing shares far outside expected operating ranges, recalibrate event constants or eligibility instead of hiding the issue with a post-hoc clamp.
 
-### 9.8 Motor Traffic Crossing A Continuing Rider (Amendment 2026-12-23)
-
-**Status: accepted rule, not live.** On 2026-12-23 a rider who goes straight gets a crossing event
-only at a mapped signal or stop, or at an explicitly mapped crosswalk. The rules below take effect
-with the release that names policy `motor-movement-crossing-inputs.v1`. Routes already saved or
-published keep their scores.
-
-This section adds no coefficient, threshold, cap, category or way of combining roads. It lets two
-proven kinds of crossing use the existing formula. Both apply the through-road test that ADR-072
-already uses for mapped crosswalks.
-
-#### 9.8.1 What counts as proven
-
-A mapped connection shows that a driver could turn. It does not show that the driver's path meets the
-rider's. A crossing is proven only when both of these hold:
-
-1. **The rider continues.** The same admitted owner evidence covers the rider before and after a
-   shared at-grade node, and the rider does not turn there.
-2. **One motor road runs through that node.** It has exactly one arm on each side of the rider's
-   line. The arms are collinear, and are one raw way or two ways with the same class and the same
-   name or ref. At least one direction from arm to arm is open to motor traffic.
-
-| Rider | Movement | Eligibility |
-| --- | --- | --- |
-| On a road before and after the node | `straight` | §9.1 speed-and-traffic or lanes conditions |
-| On a proven path / MUP before and after the node | `path_crossing` | §9.1 path-domain condition |
-
-A rider who changes between path and road joins or exits. That stays with the existing join and exit
-rules and is not an encounter here. Path proof comes from the existing path-domain selection. The
-geometry-only proof in ADR-072 may not be used to create or reclassify a crossing.
-
-**Access roads.** `highway=service` ways, including driveways and parking aisles, use the same test.
-They are eligible when their own inputs meet the speed-and-traffic or lanes condition. §9.1 also
-admits an access road that is "materially part of the routed line". No accepted test shows that for a
-road the rider only crosses, so on that condition alone the encounter stays unresolved.
-
-**Everything else is not proven.** That covers a T-junction, a side street on one side, a ramp, a turn
-pocket and a merge. The encounter is recorded as advisory, unresolved or excluded (DS-029 Appendix P)
-and gets no crossing risk.
-
-#### 9.8.2 Inputs
-
-- Speed, traffic and lanes are selected for the crossed road, on its own geometry, by the donor
-  selection in ADR-072. The rider's road and a nearby road may not stand in for it.
-- The typed traffic basis is carried unchanged. Only P05 converts it to effective right-lane AADT for
-  the formula.
-- The two arms of a split road must agree in selected speed, traffic and lanes, as ADR-072 requires.
-  Lanes are never added across a longitudinal split.
-- An advisory speed, such as `maxspeed:advisory`, is not a posted or operating speed and is not used.
-- Control is `unknown` (1.025) unless §9.8.4 assigns a control. No mapped control is not proof of
-  `none`. `path_crossing` keeps the signed treatment in §9.5, which is not an observed sign.
-- The severity context is always `standard` (1.00).
-
-#### 9.8.3 Identity
-
-- An encounter is one other road at one visit to one node. A second visit is a second encounter. Two
-  roads that meet the rider at one node are two encounters.
-- Its ID is built from the policy, route axis, node, position in whole millimetres and the crossed
-  way IDs. Owner coverage is not part of it, so partial and complete processing give the same ID.
-- Each carriageway of a divided road has its own node, traffic direction and inputs, so it is its own
-  crossing. Signals and mapped crosswalks already work this way. The two encounters are linked in the
-  receipt so the pair can be explained and counted.
-- Distance alone never merges, links or suppresses an encounter.
-
-#### 9.8.4 Existing events come first
-
-Existing events are selected first and are never changed by this section.
-
-**Assigning a control.** Each accepted straight signal or stop event belongs to at most one junction
-visit, tried in this order:
-
-1. the shared node it sits on;
-2. the next motor junction ahead on the rider's continuous owned road, within 30 m;
-3. the motor junction just passed on that road, within 30 m.
-
-No other motor junction may lie between the control and its junction. The existing selection has
-already checked the control's node, its way and that it does not face away from the rider. Only a
-control in the first two positions supplies the rider's control value.
-
-| Existing event for the same visit | Result |
-| --- | --- |
-| Scored or blocked straight signal or stop | It stands. The encounter is `represented` and adds nothing. |
-| Signal or stop below §9.1 | It stays a non-event. The proven encounter is judged on its own inputs, with that control. |
-| Mapped crosswalk event at the same node | It stands. The encounter is `represented`. |
-| Left turn, right turn, join or exit | No encounter exists, because the rider does not continue. |
-| None | The encounter is judged on its own inputs. |
-
-A left turn or a control assigned to another junction never suppresses an encounter.
-
-#### 9.8.5 Missing inputs
-
-| Situation | Result |
-| --- | --- |
-| Proven, eligible, all inputs selected | Score once. |
-| Proven on a public road, any required input missing or the arms disagree | Blocked score-bearing event with the reason. §5.2.2 and §9A.3 apply. Never zero. |
-| Proven on an access road, inputs missing | Blocked when three or more lanes are mapped. Otherwise unresolved. |
-| Proven, inputs complete, §9.1 not met | Certified non-event. |
-| Not proven | Advisory or unresolved. It does not block the route. |
-| Bridge, barred turn, wrong direction or no shared node | Excluded, with the reason. |
-
-Crossing Risk covers proven crossings. A receipt with advisory or unresolved encounters reports their
-number. It must not say that every conflict was assessed or that there are no others.
-
-#### 9.8.6 Worked examples
-
-**Scored.** A rider goes straight across a four-lane road posted at 35 mph with an official count of
-12,000 a day. No control is mapped.
-
-```text
-effective right-lane AADT = 12,000 / 4 = 3,000   -> TrafficFactor 1.00, square root 1.00
-WidthFactor (4 lanes)     = 1.10
-ControlFactor (unknown)   = 1.025
-MovementFactor (straight) = 1.00
-CrossingLikelihood        = 0.150 * 1.00 * 1.10 * 1.025 * 1.00 = 0.169125   (cap 0.300 not reached)
-CrossingSeverityWeight    = 3.60 * 1.00 = 3.60
-CrossingRisk              = 0.169125 * 3.60 = 0.60885
-```
-
-**Not scored.** Eller Drive, Fort Lauderdale, westbound. The rider stays on Eller where a ramp leaves
-on the right toward US 1 South. A right-turn pocket is mapped before the fork. The ramp has an arm on
-one side only, and nothing shows the rider's position across the lanes. The nearby 18,000 count
-belongs to a ramp record that has not been tied to this ramp, and the ramp's 30 mph is advisory. The
-result is one potential interaction with those reasons and no crossing risk. Eastbound, the ramp is
-on the far side of the road and a mapped restriction requires traffic to go straight on, so it is
-excluded.
-
-#### 9.8.7 Decisions left to Derek
-
-None of these is authorized here. Current behavior stays until Derek decides.
-
-| Question | Today | What a change needs |
-| --- | --- | --- |
-| May a side road or ramp be scored where a mapped bike lane or track passes it? | Notice only, with the facility noted | An accepted rule for the rider's position beside turn pockets, and for which share of the side road's traffic crosses the facility |
-| Should a divided road count as one crossing? | Each carriageway counts, as signals and crosswalks already do | A rule for combining lanes, speed and traffic, applied to every event type |
-| Should signal and stop events use the crossed road? | They use the rider's own road (§9.2) | A comparison on real routes, then a new policy version |
-| May turning demand change the score? | No source | A measured turning count for the approach, and a calibrated factor |
-
 ## 9A. Score Confidence Output (Amendment 2026-06-28 — P05A3)
 
 Score confidence is a **P05-owned output that sits beside the numeric score**, not a presentation
@@ -8556,8 +8401,6 @@ Confidence ordinal: `high = 3`, `medium = 2`, `low = 1`, `unresolved = 0`.
   crossing-risk input families used for that event.
 - If a score-bearing input is **missing or blocked**, `scoreStatus` is `blocked` (per §5.2.2 and
   DS-067 §8).
-- An unresolved or advisory motor-movement encounter (§9.8) is not a proven crossing. It neither
-  blocks the score nor raises confidence. Its count is reported beside the confidence output.
 - If a score-bearing **value exists but its confidence metadata is missing**, numeric scoring may
   proceed, but `scoreConfidenceStatus` becomes `partial` and the missing confidence is recorded as
   an issue.
@@ -11003,6 +10846,7 @@ Notes:
 
 - stronger than generic baseline
 - adapts to geography
+- inactive for traffic. DS-029 §6.2 decides when it is used there
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -11015,6 +10859,7 @@ Notes:
 
 - better than pure highway baseline
 - still a fallback
+- inactive for traffic. DS-029 §6.2 decides when it is used there
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -11425,6 +11270,8 @@ Example:
 ------
 
 Rules:
+
+Superseded for traffic by DS-029 Appendix N (2026-12-23). An official count is carried only within one certified connected occurrence, with no distance decay and no regional reinforcement. The original intent was:
 
 - carries across similar road segments
 - decays faster in:
@@ -16636,38 +16483,6 @@ Planned / reportable toggle behavior:
 - when a rider reports a planned hazard, the report stores the category ID, toggle ID, route distance, location, confidence, timestamp, reporter provenance, and confirmation state
 - once a planned toggle gets a trusted feed or detector, it can move to implemented without changing the rider-facing toggle ID
 
-### 2.2.1 Possible motor-traffic conflicts (Amendment 2026-12-23)
-
-**Status: accepted rule, not live.**
-
-An encounter that is `advisory` or score-bearing under DS-029 Appendix P may be shown at its junction
-under Conflict Points. The toggle ID is `motor_traffic_crossing` and its label is **Traffic crossing
-your path**.
-
-| Encounter | Notice |
-| --- | --- |
-| Advisory, exit on the rider's side | "Traffic may turn right across your path toward US 1 South." |
-| Advisory, turn from the opposite direction | "Oncoming traffic may turn left across your path." |
-| Advisory, road joining from the rider's side | "Traffic may join from your right." |
-| Scored | "Your route crosses State Road 84 here." |
-| Blocked | "Your route crosses State Road 84 here. Missing road information prevents a complete risk score." |
-| `unresolved`, `excluded`, `non_event`, `represented` | No notice |
-
-When several movements are possible, the first matching row is used.
-
-- In places that drive on the left, the side is reversed. The side comes from the encounter and is
-  never assumed.
-- An advisory always says "may". It carries no risk number. It never states that drivers do turn, how
-  many, or where they change lanes.
-- The notice reaches the map through the hazard channel. A risk value shown with a scored crossing
-  comes only from the matching entry in the active ledger revision.
-- The destination and road name come from the mapped tags. With no name, the notice omits it.
-- One encounter gives one notice. The two linked carriageways of a divided road share one. If a turn, signal, stop or crosswalk marker already represents it,
-  no second marker is added.
-- The notice is not a turn instruction. It adds no cue and no spoken alert, and does not change plan
-  geometry.
-- Turning the toggle off hides the notice only. Scores, totals and receipts stay the same.
-
 ### 2.3 Canonical Hazard Registry
 
 The table below is the canonical toggle registry. Implemented rows map directly
@@ -16698,7 +16513,6 @@ hazards until a trusted user-report, feed, or detector source exists.
 | Conflict Points | `left_turn` | Uncontrolled left turn | Yes - crossing model | Canonical `uncontrolled_left_across` crossing/conflict evidence | A genuine left turn across traffic between distinct route-owned roads without a governing stop sign or traffic signal. | Requires accepted ordered route-path handoff/equivalent ownership transition, `left`/`sharp_left` geometry, distinct canonical road family, motor-road conflict, and resolved `control=uncontrolled`. Unknown control does not qualify. Narrow exception (DS-015 §9.6, LEFT-OBS-01): a measured `slight_left` qualifies only at a handoff that an administrator-approved observation confirms, for its exact node, ordered ways, and direction. The marker is derived only from that selected crossing input and carries its evidence ID; it is never added in the UI. For that approved movement the marker appears only when the event's crossing inputs are bound to the record's crossed road (DS-015 §9.6), and it names that binding and the event's scoring disposition. The approved marker is placed only from exactly one canonical selected crossing fact at its node that the RigidScoreLedger scored and the ActiveScoreLedger binds (LEFT-OBS-01 Revision 3); it carries that fact, selection receipt, rigid trace and ledger revision IDs. The adapter conflict neither places nor withholds it (Revision 4); with no canonical scored fact (for example, a route whose whole-route owner solve is incomplete) the marker is absent and a diagnostic names the missing authority. A mapped stop/signal near the node suppresses it. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. Stop/signal markers take presentation precedence at the same conflict location. |
 
 The P7 partial crossing amendment in DS-015 §9.6 adds a second rider-facing use of this toggle: a scored source-bound left with `unknown` control. Its popup explicitly says control is unverified. The legend label is **Left turn across traffic**, covering both this case and a separately confirmed uncontrolled left. A direction-tagged stop or signal explicitly facing away from the rider is omitted from that route visit's scoring and map controls only when source-way order and route heading prove the mismatch. The old row above continues to describe the stricter uncontrolled subtype.
-| Conflict Points | `motor_traffic_crossing` | Traffic crossing your path | No - planned (§2.2.1) | Motor-movement evidence and its selection receipt | `advisory`, `scored` or `blocked` under DS-029 Appendix P | Shared node on the rider's admitted owner ways | Display toggle only; score math is independent. |
 | Conflict Points | `signed_crossing` | Signed crossing | Yes - detector/crossing evidence | Current `stop_crossing`; owned OSM road corridor | Explicit hazard node with `highway=stop`, represented as a displayable signed crossing/control. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Conflict Points | `signaled_crossing` | Signaled crossing | Yes - detector/crossing evidence | Current `signal_crossing`; owned OSM road corridor | Explicit hazard node with `highway=traffic_signals`, excluding pedestrian-only / crosswalk-signal patterns. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Pinch Points | `tight_guardrail` | Tight guardrail | No - planned | Rider reports; future roadway edge/barrier feeds | Report identifies a guardrail pinch with little escape room or poor passing margin. | Point or interval; must attach to route and carry confirmation/freshness. | Non-scoring display/report toggle. |
@@ -17386,8 +17200,7 @@ DS-015 must map:
 - **Bike facility:** `path / MUP`; `protected`; `buffered`; `painted`; `shared`; `none`
   (Appendix A.1, §6.8, Appendix C.2).
 - **Crossing movement:** `straight`; `left_across`; `right_merge`; `join`; `exit`; `path_crossing`;
-  `unknown` (Appendix A.5, §6.8). These describe the rider. Another vehicle's possible movement is a
-  separate record (Appendix P).
+  `unknown` (Appendix A.5, §6.8).
 
 **Canonical confidence ordinal (new).** The selected-input and score-confidence ordinal is:
 
@@ -17456,6 +17269,16 @@ family rather than inventing symmetry where none exists.
 
 ### 6.2 Traffic
 
+This section is the authority for traffic order and for which traffic classes are
+active (Amendment 2026-12-23). Other documents describe the ladder. Where one of
+them differs, this section governs. The speed ladder in §6.1 is unchanged.
+
+Three states are kept apart below. **Live** is what the production engine does.
+**Approved target** is the order the ladder is moving to. **Inactive** means no
+builder may emit that class yet, whatever another document says.
+
+#### 6.2.1 Live ladder
+
 - `official_imported`
   - `authoritative_posted`
 - `relationship_inferred`
@@ -17466,15 +17289,128 @@ family rather than inventing symmetry where none exists.
   - `highway_baseline`
 - `unknown`
 
+Live policy: `traffic-selection.track-low-exposure.v6` on the rider's own roads.
+Adjacent roads and mapped crosswalks run a separate selection pinned to
+`traffic-selection.national-owner-bound-source-vintage.v3`. The two policies share
+this ladder. They differ only in that v6 has a `track` baseline row (§L.4.2).
+
 Implementation note:
 
 - the traffic truth object may still carry internal confidence labels such as `official_per_lane` or `class_proxy`
 - those are not rider-facing semantic families
 - they must map through this spec before presentation, receipts, or score trace export
-- `observed`, `admin_approved`, OpenStreetMap sources, `user_observation`,
-  `regional_prior`, and `highway_area_baseline` are not active traffic ladder
-  rungs in the current canonical model even though several remain global source
-  types in the master source table
+- `observed`, `admin_approved`, OpenStreetMap sources and `user_observation` are
+  not traffic ladder rungs, live or target, even though several remain global
+  source types in the master source table
+- `regional_prior` and `highway_area_baseline` are **inactive** for traffic. They
+  are approved targets (§6.2.2). No traffic table exists for either, and no state
+  or area context reaches traffic selection today
+
+Association note (Amendment 2026-12-23):
+
+- `authoritative_posted` names a count that has been tied to the rider's road, not merely a count found nearby. An official total is `authoritative_posted` on an interval only when it is associated with that interval's sealed road owner (DS-043 §10B) and carries a lane basis with the same scope (DS-043 §18.1).
+- A fetched count that fails association stays visible with its rejection reason. It may not raise the class, value or confidence of any other rung on that interval. The ladder continues to the next complete class.
+- A matching road number, shared inventory id, or short distance is a lead. None of them is an association.
+
+#### 6.2.2 Approved target ladder, activation pending measurement
+
+| Strongest first | What qualifies | Unit P03 selects | State |
+| --- | --- | --- | --- |
+| `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
+| `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; its junction evidence is not supplied in production, so it abstains everywhere (§N.0) |
+| `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
+| `regional_prior` | State × road class × area type. If that cell is unsupported or the area type is unknown, state × road class. | `effective_right_lane_aadt` | inactive |
+| `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | inactive |
+| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live with the legacy table (§L.4), replacement inactive |
+| `unknown` | No defensible basis. The reason is kept. | none | live |
+
+A rung leaves the inactive state only when this table, its table identity (§L.4.3)
+and its policy version change in the same release as the code that reads them, after
+it passes Appendix H.3. Some rungs may never pass. A rung that fails stays listed
+here as inactive with the measured reason.
+
+#### 6.2.3 Rules for the whole ladder
+
+- **One basis, one division.** P03 selects one complete `TrafficExposureBasis`. P04
+  carries it unchanged. P05 alone divides a selected total by its lane count, once
+  (§L.6). A per-lane estimate that was computed offline passes through once. Two other
+  places repeat the same division today, listed in §L.6.
+- **Examples.** A two-way total of 9,100 vehicles per day with four two-way through
+  lanes scores as 2,275 per lane. A stored per-lane estimate of 2,275 scores as
+  2,275. It is not divided by four again, and no total of 9,100 is rebuilt from it.
+- **Missing context skips only what needs it.** Unknown state skips
+  `regional_prior`. Unknown area type skips the cells keyed by area type. Unknown
+  road class skips every class-keyed rung, and the carry too, because a carry compares
+  road class. The interval is `unknown` unless an official count covers it.
+- **Ties.** Each model rung yields at most one candidate for an interval. Two
+  different values in the same class are a conflict, never averaged and never
+  settled by picking one.
+- **Conflicts.** On the rider's certified route the engine records the conflict,
+  rejects every candidate in that class and continues to the next weaker class
+  (`continue_ladder_with_diagnostics`). Every other caller stops, and the interval
+  stays unresolved. Both behaviours are live and neither changes here.
+- **Age.** An official count on its own facility outranks every estimate, whatever
+  its year. The newest valid source year wins only within one comparable series on
+  the same sealed owner. No estimate replaces a count because the count is old.
+- **High counts.** No model value caps, blends with or corrects a genuine official
+  count.
+- **No recursion.** Inferred, predicted, baseline and unknown values, scores, risk
+  classes and stress labels are never inputs to an estimate.
+- **Outages are not absence.** A failed or incomplete source read is reported as
+  such. It is not evidence that no count exists.
+- **Certified separated paths.** Continuous-road risk is zero there and traffic is not
+  required. A missing value is not a gap and not `unknown`. If traffic was selected it
+  may be kept as context, and it does not raise the risk. The track rule in §L.4.2 is a
+  separate policy and is unchanged.
+- **Ramps and side roads.** A ridden road's count is never copied to a ramp, a
+  frontage road or a crossed road. Each takes its own selection.
+- **Every consumer moves together.** Ridden, adjacent and crossed roads must use the
+  same table and order. A release may not leave one of them on the legacy values.
+
+Lower class values also change which crossings are scored, because DS-015 §9.1 reads
+traffic per lane. That rule and its thresholds do not change here. A release that
+changes a class value must report crossings gained and lost separately from the
+change in road risk.
+
+ADR-032 cohorts compare a road with its peers for display. ADR-056 and ADR-057 vary
+traffic by time of day. Neither one selects traffic, and neither is an input to it.
+
+#### 6.2.4 Examples
+
+These show the approved target order. Rows marked * depend on an inactive rung. Until it
+is active the interval falls to `highway_baseline`.
+
+| Evidence on the interval | Result |
+| --- | --- |
+| Count of 9,100 tied to this road, four two-way through lanes | `authoritative_posted`, 9,100 over 4, scored once as 2,275 |
+| The same count, six years older than a nearby prediction | `authoritative_posted`. Age does not demote it |
+| Count of 62,000 over four lanes on this `trunk` road | `authoritative_posted`, 15,500 per lane. The class value does not cap it |
+| Count of 9,100, no lane count of the same scope | not complete. Continue to the next class. No lane count is invented |
+| Count of 9,100 on the parallel road, same route number | rejected, reason kept. It does not raise any other rung |
+| Two different totals tied to the same interval and year | conflict recorded, class rejected. No average |
+| No count, state and area type known, state × class × area cell supported | * `regional_prior`, area cell |
+| No count, state known, area type unknown | * `regional_prior`, state × class cell |
+| No count, state unknown, area type known | * `highway_area_baseline` |
+| No count, state and area type unknown, class known | `highway_baseline` |
+| No count, class unknown | `unknown`, reason kept |
+| Certified separated path, no traffic value | not a gap. Continuous-road risk is zero without one |
+
+#### 6.2.5 State and area context
+
+`regional_prior` and `highway_area_baseline` need context that traffic selection does
+not have today. It may be supplied only as an upstream route-indexed evidence layer
+that is admitted to the ledger before P03, like `road_context`. That layer must:
+
+- record the state and the area type for each span, with source, version and date
+- be bounded in size and read from precomputed data, with no lookup per unresolved span
+- use the same area definition as the table it feeds
+- return unknown within its stated boundary tolerance, and where sources disagree
+- split intervals at a boundary, so that no interval spans two areas
+
+HPMS records rural, small urban and urbanized areas. The Census and HPMS define no
+national suburban class. `suburban` is therefore not a traffic area type unless a
+later amendment adds a validated definition. The area type may not be guessed from
+road class, speed, lane count or a nearby count.
 
 ### 6.3 Bike Lane / Facility
 
@@ -17517,9 +17453,6 @@ No `predicted` or `baseline` ladder exists for shoulder at this time.
   - explicit mapped control truth from OSM or geometry-linked network tags
 - `unknown`
 
-Control means control of the rider. A sign or signal that faces only the crossing driver is recorded
-on the motor-movement record and leaves the rider's control `unknown`.
-
 ### 6.6 Crossing Width
 
 - `observed`
@@ -17531,9 +17464,6 @@ on the motor-movement record and leaves the rider's control `unknown`.
   - lane count, crossed width, or width proxy derived from mapped geometry
 - `unknown`
 
-Width belongs to the crossed road. Turn-pocket lanes on the rider's own road are not crossed width,
-and lanes are never added across a split road's two arms.
-
 ### 6.7 Crossing Movement
 
 - `geometry_derived`
@@ -17542,9 +17472,6 @@ and lanes are never added across a split road's two arms.
 
 Crossing movement is included for parity, but it is currently geometry-derived
 only.
-
-It records the rider's movement only. Motor-movement evidence (Appendix P) can prove that a
-`straight` rider crosses another road. It never changes the rider's movement value.
 
 ### 6.9 Current live source-routing policy
 
@@ -17590,7 +17517,7 @@ table makes implementation and audit faster.
 | Traffic | `official_imported` | `authoritative_posted` | no | yes | exact AADT/lane or exact AADT total + lane count | retain exact AADT total, AADT/lane, lane count, factor math, agency/feed link |
 | Traffic | `relationship_inferred` | `authoritative_inferred` | no | yes | official total AADT with inferred lane basis or carried official traffic | retain exact AADT inputs, lane inference basis, propagation path, factor math |
 | Traffic | `predicted` | `local_area_predicted` | yes | yes | nearby same-class AADT average converted to right-lane AADT and factor | retain contributor roads, source AADT values, radius, lane-count basis, aggregation math, fallback reasons |
-| Traffic | `baseline` | `highway_baseline` | no | yes | generic class-proxy AADT/lane and resulting factor | retain class-proxy AADT/lane, highway lookup key, factor math, governing table/document link |
+| Traffic | `baseline` | `highway_baseline` (live); `regional_prior`, `highway_area_baseline` (approved target, inactive, §6.2.2) | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the target rungs also state, area type, support and source years |
 | Bike lane / facility | `observed` | `observed`, `admin_approved` | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, side context if relevant, source or Street View verification link |
 | Bike lane / facility | `official_imported` | authoritative imported facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class and source link |
 | Bike lane / facility | `geometry_derived` | explicit mapped OSM / geometry-linked facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, tag basis, OSM or lat/lon link |
@@ -17687,10 +17614,53 @@ Eligibility:
 
 Concrete contributor rule:
 
-- eligible traffic contributors are direct numeric traffic truths whose resolved
-  family/source maps to `observed`, `admin_approved`, or `official_imported`
+- eligible traffic contributors are `authoritative_posted` official volumes
+  (`official_imported`), as in DS-053 §8.1. `observed` and `admin_approved` traffic were
+  allowed here before 2026-12-23. No such traffic source exists, and adding one needs an
+  amendment
 - `relationship_inferred`, `local_area_predicted`, and `baseline` traffic
   truths are not eligible contributors
+- a count that was rejected for the target road is not thereby a peer. It may
+  contribute only if its own identity, measurement and class are proven on the road
+  it does describe
+
+**As built (2026-12-23).** The live builder is narrower than the rule above, and two
+parts of the rule are not implemented:
+
+- contributors are only the official counts already associated with the rider's own
+  road owners elsewhere on the route. A valid count on a road the route does not use
+  never enters the pool
+- distance is measured along the route between interval midpoints. It is not a radius
+  on the map
+- the urbanicity match is **not implemented**. Only broad class is compared
+- two source years or two section records of one road can count as two contributors
+- the target must have its own official lane count. Without one the builder emits
+  `incomplete_basis_missing_lane` and the ladder continues
+- that lane count is itself withheld unless an official total was also tied to the same
+  interval. So the rung can win only where a total and lanes were both tied but the
+  official rung still failed, for example on a conflict
+- the builder takes the first lane count on the interval. It does **not** check that the
+  lanes and the contributors' totals describe the same directions
+- the Natchez Trace Parkway has its own reviewed points and lane count, used only when
+  the target has no official count or lane count, with distance taken from the farther
+  end of the interval
+
+In 18 recorded East Coast Greenway replays at c020b249d this rung selected no distance.
+About 32 of the 51 miles that fell to `highway_baseline` had enough contributors and
+no target lane count. Some of those recordings overlap, so the figures are not route
+totals.
+
+**Unit rule, not yet enforced in this rung.** A contributor's total is usually two-way.
+It may be paired only with an official two-way through-lane count. An OpenStreetMap
+`lanes` tag on a one-way way is not safe either as it stands or doubled: it usually counts
+one direction, but some ways carry the whole road's total. Lanes may not be invented for
+the target.
+
+**Alternatives to be tested, not live.** Appendix H.3 tests the rung as built against
+collapsing repeat counts of one road, enforcing area type, a 25-mile limit, and
+averaging each contributor's own per-lane value so that no target lane count is
+needed. The last one would divide outside P05, so it also needs an amendment to §L.6
+before it could be used. None of these may be switched on from this list.
 
 Search radius:
 
@@ -17703,7 +17673,7 @@ Computation:
 broadClass = highwayType with `_link` stripped
 contributors = nearest eligible nearby total AADT readings within radius, capped by DS-053 field config
 expectedAADTTotal = roundToLocalUnit(appropriateAggregate(contributor AADT totals))   # appropriateAggregate = mean (initial), roundToLocalUnit = nearest 100 AADT
-lanes = known lane count if available, else documented inferred lane count
+lanes = the target's own official lane count, same scope as the totals; if absent, no candidate
 # P03 emits: TrafficExposureBasis { kind: 'total_aadt_with_lane_basis', totalAadt: expectedAADTTotal, laneCount: lanes, ... }
 
 # P05 scoring stage ONLY (after P03 emits the basis) — NOT performed by P03/P04:
@@ -17717,7 +17687,7 @@ scoring responsibilities** owned solely by P05 under the versioned DS-015 formul
 (DS-067 §16 stage ownership). P03 `completeTrafficCandidateSet(...)` performs **no
 division, multiplication, Traffic Factor, or risk math**; it emits a complete
 `total_aadt_with_lane_basis` `TrafficExposureBasis` (Appendix L.2/L.3) carrying the
-predicted total AADT plus an explicit known or documented-inferred lane basis, with
+predicted total AADT plus the target's official lane basis, with
 all contributor candidate IDs attached. P03 performs **no** total-to-effective-right-lane
 conversion (Appendix L.6). The DS-053 field config (radius `8047 m` / `5 mi`,
 `minCount` `2`, `maxCount` `10`, `mean` initial aggregate, `nearest_100` rounding,
@@ -17746,7 +17716,19 @@ valueFinal = dataset defaultMph for best matching row
 
 Traffic math:
 
-`regional_prior` is not currently a separate canonical traffic fallback in the active DS-015 ladder. If later introduced for traffic, it must be specified here first and may not appear ad hoc in code.
+Inactive for traffic, approved target (§6.2.2). When active:
+
+```text
+if (state, highwayTag, areaType) is a supported cell:
+  valueFinal = stored per-lane value for that cell
+else if (state, highwayTag) is a supported cell:
+  valueFinal = stored per-lane value for that cell
+else:
+  no candidate; continue to highway_area_baseline
+```
+
+The value is computed offline and is already per lane. No lane count is needed or
+used. State means the state the road is in, not the state that supplied a count.
 
 Required trace:
 
@@ -17773,15 +17755,17 @@ else:
 
 Traffic math:
 
+Inactive for traffic, approved target (§6.2.2). When active:
+
 ```text
-not currently active for traffic unless a real highway-type + area-context AADT table exists
+if (highwayTag, areaType) is a supported national cell:
+  valueFinal = stored per-lane value for that cell
+else:
+  no candidate; continue to highway_baseline
 ```
 
-Current traffic fallback uses `local_area_predicted` for nearby same-class AADT
-averaging and `highway_baseline` for the generic DS-015 highway-type class
-proxy. Do not label nearby AADT averaging as `highway_area_baseline`, and do
-not emit `highway_area_baseline` for traffic from the generic class-proxy table
-alone.
+Do not label nearby AADT averaging as `highway_area_baseline`, and do not emit
+`highway_area_baseline` for traffic from a table that is not keyed by area type.
 
 Required trace:
 
@@ -17810,9 +17794,12 @@ classProxyAadtPerLane = DS015 highway-type proxy table(highwayType)
 trafficFactor = ds015TrafficFactorFromAADTPerLane(classProxyAadtPerLane)
 ```
 
-For traffic, `highway_baseline` is the active generic class-proxy fallback. It
-is used only when no authoritative posted, authoritative inferred, or
-local-area predicted traffic value can be defended.
+For traffic, `highway_baseline` is the last rung with a value. It is used only when
+no stronger active rung can be defended. The live values are the legacy table in
+§L.4. The approved replacement is a national per-lane value for each supported
+`highway` tag, taken from official counts under Appendix H.3. It is inactive until
+that evidence passes, and it will carry a new table identity (§L.4.3). The legacy
+table is never edited in place.
 
 Required trace:
 
@@ -18253,10 +18240,6 @@ provenance (Appendix D, §6.4 of DS-015) and is not a member of the resolved-cla
 `path_crossing` is a crossing **movement** value, not a bike-facility value. DS-015 §9.5 scores it
 as a signed road crossing for v1.
 
-`join` and `exit` mean that the **rider** joins or exits, and `right_merge` that the **rider** turns or
-merges right. What a driver does is recorded in Appendix P with its own vocabulary, so these values
-and older receipts keep their meaning.
-
 ### A.6 Confidence (selected-input and score-confidence ordinal)
 
 - `high`
@@ -18376,7 +18359,8 @@ for a given field in the current model.
 | --- | --- | --- | --- |
 | Speed | `admin_approved`, `authoritative_posted`, `osm_posted`, `user_observation`, `authoritative_inferred`, `osm_inferred`, `observation_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | full ladder |
 | Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `highway_baseline`, `unknown` | active | compact traffic ladder |
-| Traffic | `observed`, `admin_approved`, `osm_posted`, `user_observation`, `osm_inferred`, `observation_inferred`, `regional_prior`, `highway_area_baseline` | inactive | retained globally but not active traffic rungs |
+| Traffic | `regional_prior`, `highway_area_baseline` | inactive, approved target | may not be emitted until §6.2.2 records activation |
+| Traffic | `observed`, `admin_approved`, `osm_posted`, `user_observation`, `osm_inferred`, `observation_inferred` | inactive | retained globally but not traffic rungs |
 | Bike lane / facility | `observed`, `admin_approved`, authoritative imported facility, geometry-derived mapped facility, continuity-carried facility, `unknown` | active | no predicted/baseline |
 | Shoulder | `observed`, `admin_approved`, authoritative imported shoulder, geometry-derived shoulder, continuity-carried shoulder, `unknown` | active | no predicted/baseline |
 | Crossing control | `observed`, `admin_approved`, authoritative imported control, geometry-derived control, `unknown` | active | no relationship_inferred |
@@ -18453,6 +18437,10 @@ For phase 1:
   cross-context match
 - urban/rural mismatches are not eligible contributors
 
+For traffic this rule is specified but **not implemented** as of 2026-12-23 (§7.2).
+Speed uses the three values above. Traffic area types are defined in §6.2.5 and do not
+include `suburban`.
+
 ## Appendix H. Baseline lookup policy
 
 ### H.1 State-specific vs generic area baseline order
@@ -18486,18 +18474,276 @@ unsupported source highway class remains unresolved. Retain the exact `_link`
 lookup key, table identity and version in the selected fact and rationale. The
 older speed table versions remain immutable.
 
-### H.2 Traffic class proxy order
+### H.2 Traffic class value order
 
-For traffic baseline:
+Live order for traffic when no official count or proven carry applies:
 
-1. use `local_area_predicted` when eligible nearby same-class AADT contributors satisfy section 7.2
-2. otherwise use the DS-015 highway-type class proxy AADT/lane table as `highway_baseline`
-3. do not emit `highway_area_baseline` for traffic unless a separate highway-type + area-context AADT table exists and is documented
-4. derive factor from canonical DS-015 traffic-factor math
-5. if no class proxy exists, fall to `unknown`
+1. use `local_area_predicted` when eligible contributors satisfy §7.2
+2. otherwise use the class value in the live table (§L.4) as `highway_baseline`
+3. do not emit `regional_prior` or `highway_area_baseline`
+4. derive the factor from canonical DS-015 traffic-factor math, in P05 only
+5. if the tag has no row, the interval is `unknown`
+
+Approved target order, inactive until measured: `local_area_predicted`, then
+`regional_prior` (state × class × area type, then state × class), then
+`highway_area_baseline`, then `highway_baseline`, then `unknown` (§6.2.2).
 
 All baseline lookups must carry table identity, version, and source document
 link.
+
+### H.3 How a traffic table earns activation (2026-12-23)
+
+This procedure is fixed before any national value is fitted. Its purpose is to stop a
+threshold being chosen after seeing the answer. It has its own version,
+`traffic-table-procedure.v1`. A change made after fitting starts needs a new version, a
+stated reason, and test roads whose results nobody has seen. A new version alone does
+not make seen results independent again.
+
+RES-010 is the starting evidence. It covers New Jersey only and activates nothing.
+
+#### H.3.1 What counts as one observation
+
+- **One source year.** A table uses one HPMS year and blends none. The first uses 2020,
+  the only year held for every state with geometry, volumes and lanes. 2020 volumes are
+  low because of the pandemic. That bias is stated, not corrected. A later year is a
+  separate comparison.
+- **Each mile once.** Overlapping records on one source route are resolved by the
+  RES-010 method: every route is cut at each section end, and the shortest section
+  covering a piece owns it. A piece whose records disagree on volume, lanes or facility
+  type is left out.
+- **One observation** is one distinct combination of state, source route id, AADT value
+  and road class. The file has no station id, so two stations on one route with the same
+  volume count once and two with different volumes count twice. For a value keyed by area
+  type, area type joins the combination, so an observation that spans two areas counts
+  once in each.
+- **Its per-lane value** is AADT divided by through lanes on each piece it owns, averaged
+  by mile over those pieces. A mean of totals is never divided by a mean of lanes.
+  AADT and through lanes are both two-way on a two-way section and both one-way on a
+  one-way section, and are never mixed.
+- **Exclusions** are counted in miles under one reason each, in this order:
+  non-inventory direction, no facility type, no volume, no lanes, no length, records that
+  disagree, no road of this kind near, nearest road too far, more than one class near.
+- Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
+  matches are never inputs.
+- HPMS mixes counted and state-estimated volumes and the file does not say which. The
+  table is described as official volumes, not measurements.
+
+#### H.3.2 Road class and which states qualify
+
+The class is the OpenStreetMap `highway` value of the mapped road the section lies on.
+The federal functional system does not establish it and is never used in its place.
+
+The match uses geometry only, the same way in every state. The section is tested at one
+sixth, one half and five sixths of its length. At each point the roads considered lie
+within 25 m, run within 25 degrees of the section, and are ramps if and only if the
+section is a ramp. The point is matched if those roads all have one class and the nearest
+is within 15 m. The section is matched if at least two points are matched and all matched
+points agree. Parallel carriageways of one class therefore match. Parallel roads of
+different classes do not.
+
+In New Jersey the state's own route id gives an independent answer. The matched road
+carries a different id on 1.7% of the checkable miles. No other state has a shared id, so
+every state, New Jersey included, must meet the same three conditions:
+
+1. At least 90% of its counted miles are matched.
+2. **Route number.** The check covers matched sections, ramps aside, that HPMS signs as
+   an Interstate, U.S. or state route with a number, on a road whose map tag also has a
+   number. The number differs on no more than 5% of those miles, taking the upper end of a
+   95% interval (2,000 draws of whole routes, seed 20261223).
+3. **When there is too little to check**, meaning under 100 such miles or under 20 such
+   routes, condition 2 is replaced. At least 95% of matched federal Interstate miles, ramps
+   aside, must lie on `motorway`.
+
+The 90%, 5% and 95% limits are judgments, set after looking at how sections matched in
+three states and before any volume was averaged. A wrong match usually lands on a
+neighbouring class whose volume is about twice or half as large, so 5% of wrong miles
+moves a class value by about 5%. New Jersey's class averages miss by about 44%. The check
+covers numbered roads, so it says less about local streets.
+
+A state that does not qualify is used in neither fitting nor testing. It is listed with
+its reason and is not filled from its neighbours. Roads there still get the national
+values. The release publishes the matched share, the checked miles, the disagreement and
+the outcome for every state.
+
+#### H.3.3 The split, frozen first
+
+- A manifest records source files, checksums, cut date, code revision and procedure
+  version before any value is fitted.
+- **What one road is.** Within a state, source route ids matched to the same mapped way
+  are one road. Its id is the alphabetically first of its route ids. Two roads continue
+  each other when they share an unbroken stretch of one name or number, or meet end to
+  end within 30 degrees of straight.
+- **Road groups.** A road's group is the SHA-256 of
+  `lanterne-traffic-roads.v1:<two-letter state>:<road id>`, read as a whole number,
+  modulo 5. Group 0 is the final road test. Groups 1 to 4 are for development. Both
+  directions and all duplicates of a road share its group.
+- **Held-out states.** In each of the nine Census divisions, the qualifying state with
+  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`. All its roads
+  are out of development. A division with no qualifying state besides New Jersey supplies
+  none, and the release says so.
+- **New Jersey** has been looked at (RES-010), so it is in neither final test and is not
+  drawn. Its groups 1 to 4 are used in development.
+- The District of Columbia and Puerto Rico are reported and are not used.
+- **What leaves training.** For a tested road: the road itself and every road that
+  continues it. For a held-out state: the state, and every section within 10 miles of any
+  of its sections, on whatever road. Continuation of a tested road across a state line is
+  not detected in the road test. That is a stated limit, and the state test covers it.
+
+#### H.3.4 What is chosen in development
+
+Every choice uses groups 1 to 4 only, each predicted from the other three. The options are
+listed here. None may be added under this version.
+
+1. **Statistic, chosen once** for every rung, on the national class value: the arithmetic
+   mean of observations, the mean by road mile, or the mean of state means. The arithmetic
+   mean ships unless one or more of the others has a lower error with a 95% interval
+   excluding zero. Then the lowest error wins, and the departure is named. The median is
+   published and is not an option, because it hides the busiest roads in a class.
+2. **Support and parent weight, chosen once per rung**, together. Smallest support: 5, 10,
+   20, 30, 50 or 100 observations. Parent weight `w`: 0, 5, 10, 30 or 100. A supported
+   cell with `n` observations ships `(n × cell value + w × parent) / (n + w)`. The parent
+   is the value the road would get if the cell did not exist. A cell below support falls
+   through. The pair with the lowest error wins. Among pairs within one bootstrap
+   standard error of it, the largest support wins, then the largest weight.
+3. **Rungs, bottom up.** In order: national class, national class and area, state class,
+   state class and area. Each is judged by comparing the whole ladder with it against the
+   whole ladder without it, on all the same road miles, including the miles where it
+   abstains. The starting ladder is the legacy table.
+
+- **Error** is the mean absolute per-lane miss, weighted by road mile. Median miss, signed
+  bias and the underestimation figure are published beside it.
+- **Underestimation figure** is the 90th percentile, by road mile, of how far the
+  prediction falls below the official value, counting zero where it does not.
+- **Intervals** are the 2.5th and 97.5th percentiles of the paired difference over 2,000
+  bootstrap draws, seed 20261223. Draws resample whole states for national rungs and
+  whole roads, within each state, for state rungs.
+- **A rung passes development** when the difference in error is below zero and its
+  interval excludes zero, and the interval for the change in the underestimation figure
+  does not lie wholly above zero.
+- That last test does not apply to replacing the legacy table. The legacy values are high
+  almost everywhere, so they rarely underestimate and any honest mean would fail. The
+  rise is published by class instead, as the known cost of the change.
+- Choosing the best of many options makes development results look better than they are.
+  That is why nothing activates on development results alone.
+
+#### H.3.5 The final test
+
+- It is run once, after the choices above are committed. The commit is recorded.
+- It goes bottom up again. Each rung that passed development is compared, ladder with it
+  against ladder without it, using only rungs that have already survived the final test. A
+  rung that fails is removed before the next is judged.
+- **Road test**, group 0 of the states used in development: same pass rule as development,
+  including the underestimation test and its one exception.
+- **State test**, the held-out states: national rungs only, because a held-out state has
+  no training data of its own. The error must be lower. With at most nine states the
+  interval is published and is not a gate.
+- A national rung must pass both. A state rung must pass the road test.
+- The surviving ladder must also have lower error than the legacy table in both tests.
+  Otherwise nothing activates.
+- A rung that fails stays inactive. Nothing is adjusted and tested again under the same
+  version.
+- Coverage is reported apart from error. A rung is not credited for reaching more road if
+  it is wrong there.
+- Greenway stress labels may be compared only after the policy is frozen. They never
+  choose a class value, a threshold or a rung.
+
+**What ships.** The list of cells that may ship is fixed before the final test. A cell is
+on it if groups 1 to 4 of its own state or area meet the chosen support. Held-out states
+are counted the same way, from their own groups 1 to 4. After the test the values of those
+cells are recomputed from all eligible data, group 0 included. No cell is added because
+the extra data lifted it over the line. The published errors belong to the tested values,
+and the release says so. State cells for held-out states are listed as resting on the
+rung's test and not on their own.
+
+**The nearby rule** is tested separately, in two parts that are never combined:
+
+- *Accuracy.* Offline, on the same road split, with the target's own lane count supplied.
+  This asks how good the rule would be if lanes were known. It says nothing about how
+  often that happens. The variants are cumulative: (0) as built; (1) repeat counts of one
+  road collapsed; (2) area type must match; (3) each contributor's own per-lane value
+  averaged, so no target lanes are needed; (4) limit of 25 miles in place of 5. The lowest
+  error in development wins, and the lowest number among those within one standard error.
+  Distance is straight-line, because a statewide table has no route. The Natchez Trace
+  Parkway is left out, because its reviewed points are a separate exception.
+- *Availability.* On recorded routes, with the target's official total removed where the
+  runtime first ties counts to roads. The runtime then withholds the lanes too, as it
+  does in production. This reports how often the rule would answer at all.
+- A change to the live nearby rule needs a pass in accuracy, against the surviving ladder
+  beneath it, and answers on at least 20 different roads in the recorded routes, with
+  lower error there. Fewer than 20 is inconclusive. Then the rung stays as built.
+- If the rung as built has higher error than the surviving ladder beneath it, with an
+  interval excluding zero, it is made inactive in the same release. The Parkway exception
+  is kept either way.
+
+#### H.3.6 Classes that do not earn a value
+
+Every tag in the live table gets one stated outcome: official-volume value, pooled link
+value, or legacy value kept, with the reason. Eligibility uses match results and mapped
+miles only, and is fixed in the manifest before any value is fitted.
+
+- **Too little of the class has a volume.** A state counts toward a class only if its
+  matched sections cover at least half of that class's mapped miles there. A national
+  value ships only if those states lie in at least five of the nine Census divisions. Both
+  limits are judgments fixed in advance, not findings. Results at a quarter and three
+  quarters are published beside them.
+- **What that limit does and does not guarantee.** In one state, if the volumes are right
+  and half the miles are covered, the true mean *by mile* cannot be below half the covered
+  mean by mile, whatever the uncovered roads carry. It does not bound the mean of
+  observations, which ships by default, or the country, because states are left out. The
+  mean by mile is published beside every value so the two can be compared.
+- **Mileage is counted the same way on both sides.** A divided road is one section in HPMS
+  and two one-way ways on the map, so a one-way way that is not a ramp counts half. That
+  also halves true one-way streets, which makes coverage look slightly higher in city
+  centres.
+- HPMS samples few `residential` and `unclassified` roads, and probably the busier ones, so
+  these may not qualify. Held-out error cannot reveal this problem, because only roads
+  with a volume can be held out.
+- **Links.** `motorway_link` and `trunk_link` stand alone or keep their legacy value. If
+  `tertiary_link` lacks support it is pooled with `secondary_link`, and if that pool lacks
+  support, with `primary_link` too. Every class in the pool gets the pooled value, marked as
+  pooled. If the full pool still lacks support, all three keep their legacy values. Links
+  are never pooled with through roads. The coverage limit does not apply to links, because
+  HPMS lists ramps by interchange; their coverage is published.
+- `living_street` and `service` have no HPMS evidence here and keep their legacy values.
+  `track` keeps §L.4.2.
+- A kept legacy value is still a model assumption, marked `highway_class_proxy`, and listed
+  as having no evidence. It may end up above the new value of a busier class. That is
+  reported and is not adjusted by hand.
+
+#### H.3.7 What each table version publishes
+
+For every class and cell: observations, roads, states, miles, mean, mean by mile, median,
+10th and 90th percentile, exclusions by reason, source year and the shipped value. For the
+table: sensitivity to station density, mileage weighting and state mix; held-out errors by
+class, area type and state; every abstention with its reason; the checksums, code revision,
+procedure version, thresholds and units; and the command that rebuilds it. Raw datasets
+stay out of the repository and out of the client.
+
+### H.4 Acceptance for the runtime release
+
+The release that activates any new traffic rung or table is accepted when:
+
+1. the offline build repeats bit for bit from the manifest, and every value has its
+   support, source and exclusions
+2. each rung is active because it passed H.3, or inactive with the reason recorded in
+   §6.2.2
+3. unit tests cover total with lanes, direct per lane, missing lanes, no second
+   division, every class, every fallback, ties, conflicts, retired and stale versions,
+   genuine high counts, and a valid synthetic carried count that takes second place
+4. ridden, adjacent and crossed roads use one policy, shown by a test
+5. old receipts and saved results read back with their original values and labels
+6. the live and new ladders are replayed on the same matcher and inputs, on whole routes
+   and in both directions of the Greenway. The report gives, by rung and class: distance,
+   official coverage, unresolved distance, traffic per lane and road risk. The carried
+   rung is shown as zero and "not supplied" while its evidence is missing. Crossing risk is
+   split into crossings that stop or start counting and crossings that stay but change
+   score, and each class value near the 2,000 per lane crossing line is shown with its
+   spread and held-out error. No value or threshold is moved to keep or drop a crossing
+7. a small busy road still outranks a wide low-speed road with bike lanes
+8. client bundle size and scoring time stay within the existing budgets
+9. rollback to the previous policy version is exercised, not only described
+10. the live site is checked with an ordinary upload, a long expedition, an old saved
+    result and a road with a genuine high count
 
 ## Appendix I. Source-link policy
 
@@ -18590,6 +18836,10 @@ because:
   authorized (DS-015 forbids multiplying an already per-lane/class-proxy value by
   total lane count).
 
+(Amendment 2026-12-23: this list records the four classes of June 2026. They are still
+the live classes. The approved target adds `regional_prior` and `highway_area_baseline`,
+both inactive, §6.2.2.)
+
 Therefore the prior implicit expectation that **every** P03 class must emit a
 `total_aadt` value was incorrect. This amendment preserves the four classes
 without inventing a total-AADT baseline, by making the **selected unit** a typed
@@ -18627,6 +18877,12 @@ may appear only as a compatibility alias. Neither form is to be called "total
 traffic" generically: one carries total AADT plus a lane basis, the other carries
 a per-lane value.
 
+**Reserved source form (2026-12-23).** `empirical_class_estimate` is reserved for a
+per-lane value taken from official volumes under Appendix H.3. It is not in the code
+yet. It exists so that a reader can tell an evidence-based class value from the legacy
+`highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
+every existing receipt.
+
 ### L.3 Selection unit and composition
 
 - P03 selects one complete `TrafficExposureBasis` per atomic interval. It does NOT
@@ -18641,7 +18897,9 @@ a per-lane value.
   rejection/unresolved receipts. The fallback ladder may continue to a weaker
   **complete** class.
 - A malformed or missing provider identity remains an integrity blocker and must
-  not be hidden by a weaker fallback.
+  not be hidden by a weaker fallback. On the rider's certified route the blocker is
+  recorded and the ladder continues, as for conflicts (§6.2.3). A weaker value may then
+  be selected, and the blocker stays in the completed candidate set.
 
 Class composition:
 
@@ -18649,21 +18907,25 @@ Class composition:
   (the form the current P02 vertical slice implements); or a directly
   authoritative `effective_right_lane_aadt` source if a future admitted source
   contract explicitly supplies it.
+  - Accepted, not live until #1047 merges: on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
 - `authoritative_inferred` — authoritative total AADT with a relationship-inferred
   lane basis; or relationship-inferred total AADT with a defensible lane basis. The
   completed class is no stronger than its weakest required component.
-- `local_area_predicted` — predicted total AADT plus an explicit known or
-  documented inferred lane basis. P03 preserves the components and performs no
+- `local_area_predicted` — predicted total AADT plus the target's own official lane
+  basis (§7.2; an inferred lane basis was allowed here before 2026-12-23). P03 preserves the components and performs no
   per-lane division.
 - `highway_baseline` — direct `effective_right_lane_aadt` from the canonical
   class-proxy table (§L.4). No total AADT is fabricated, no lane count is
   fabricated, and no reverse multiplication is permitted.
+- `regional_prior`, `highway_area_baseline` (approved target, inactive) — direct
+  `effective_right_lane_aadt` from an official-volume table. The same prohibitions apply: no
+  total, no lane count and no reverse multiplication.
 
-Selection precedence is unchanged: `authoritative_posted` >
-`authoritative_inferred` > `local_area_predicted` > `highway_baseline`. `unknown`
-remains non-score-bearing and unresolved.
+Live selection precedence is unchanged: `authoritative_posted` >
+`authoritative_inferred` > `local_area_predicted` > `highway_baseline`. The approved
+target order is in §6.2.2. `unknown` remains non-score-bearing and unresolved.
 
-### L.4 Pinned Highway Baseline table (now explicit authority)
+### L.4 Pinned Highway Baseline table (legacy values, still live)
 
 The previously implicit DS-015 highway-type class-proxy table is made explicit and
 versioned here. It is **effective right-lane AADT** (a per-lane proxy), **not total
@@ -18690,6 +18952,13 @@ AADT**.
 | `service` | 500 | vehicles_per_day_per_lane |
 
 - These are effective right-lane AADT class proxies; they are **not** total AADT.
+- They are model assumptions. No class value here was derived from counts,
+  and none is a cap on a genuine official count.
+- **Known problem (2026-12-23).** The busier values look like whole-road totals stored
+  in a per-lane field. In New Jersey, official volumes average 7,010 vehicles per day per
+  lane on `trunk` against 30,000 here, and 26,583 for the whole road (RES-010). New
+  Jersey is busier than the nation by federal road class, so this is one state's evidence
+  and not a national correction. The values stay live until §L.4.3 replaces them.
 - An unsupported highway class yields **no baseline candidate** and remains
   unresolved; **no default catch-all value is permitted**.
 - This table must be copied exactly into future versioned production policy.
@@ -18701,7 +18970,10 @@ AADT**.
   (`src/shared/scoring/ds015-contract.ts`). The code is evidence of the previously
   implicit table; this amended DS-029 appendix is the authority.
 
-#### L.4.1 Proposed track-baseline amendment (human gate pending)
+#### L.4.1 Track-baseline amendment v2 (historical)
+
+Historical. Policies v4 and v5 below are kept for receipt replay only. §L.4.2 describes
+the live track rule. The text that follows is the proposal as written.
 
 The v1 table above remains immutable. The proposed
 `ds015-highway-class-proxy-effective-right-lane-aadt.v2` copies all fourteen v1
@@ -18747,7 +19019,11 @@ create route ownership, fill an owner gap, or override a source prohibition.
 This is a rider-facing scoring/safety change and requires Derek/ChatGPT gate
 approval before merge or deployment.
 
-#### L.4.2 Proposed low-exposure track policy (human gate pending)
+#### L.4.2 Low-exposure track policy v6 (live)
+
+Live on the rider's own roads since 2026-11-05 (021d9f45a). The text that follows is the
+proposal as written. Its traffic rule is unchanged. Its speed ladder has since been
+replaced by the later version that adds link classes (Appendix H.1).
 
 This proposal supersedes v5 as the **live** track policy while preserving v1–v5
 unchanged for receipt replay and comparison. The versioned
@@ -18778,6 +19054,50 @@ modeled input and provenance, but does not by itself lower the numeric score.
 The dashed-blue category is a distinct, explicitly modeled rider presentation,
 not a claim of observed traffic or a zero-risk path.
 
+#### L.4.3 Table and policy versions
+
+| Identity | State |
+| --- | --- |
+| Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | live for adjacent roads and mapped crosswalks |
+| Table `...effective-right-lane-aadt.v2` | historical |
+| Table `...effective-right-lane-aadt.v3` (v1 plus `track` at 5) | live on the rider's own roads |
+| Policies `traffic-selection.v1` to `track-designation.v5`, except v3 | historical, kept for receipts |
+| Policy `traffic-selection.national-owner-bound-source-vintage.v3` | live for adjacent roads and mapped crosswalks |
+| Policy `traffic-selection.track-low-exposure.v6` | live on the rider's own roads |
+| Table `traffic-lane-volume-by-class.v1` | reserved, does not exist |
+| Policy `traffic-selection.official-volume-ladder.v7` | reserved, does not exist |
+
+Rules for the first official-volume table:
+
+- It is a new table with a new identity. No existing table or policy is edited.
+- The table identity, checksum and thresholds are part of the policy digest. The policy
+  version is part of the runtime policy version and of every cache key that can return a
+  traffic selection. A stale cache entry must miss, not be reinterpreted.
+- Readers and validators accept the new classes and source form before any writer emits
+  them, and only in these combinations. "Policy" is the full selector policy identity,
+  not a table version or a receipt schema version:
+
+| Selector policy | Baseline table (producer) | Source forms for a class value | Classes a receipt may name |
+| --- | --- | --- | --- |
+| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four live classes |
+| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four live classes |
+| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four live classes |
+| `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | the four live classes, plus each target class that passed H.3 |
+
+- Any other combination is invalid, and a reader rejects it. Widening a list of allowed
+  names is not enough.
+- To make that check possible the saved result must keep the selector policy version and
+  digest and the producer identity. The saved road detail omits all three today, so v7
+  adds them. Results without them are read under the rules for v1 to v6.
+- An old receipt keeps its original values, labels and policy. Saved and published
+  routes are not rescored. A new analysis of the same route uses the current policy.
+- The client carries only the table values, support counts and identity.
+- A second copy of the legacy values in `src/shared/scoring/ds015-contract.ts` still feeds
+  older display paths. The release must retire it, or show that no live traffic value is
+  read from it.
+- Rollback is selecting policy v6 (and v3 for adjacent roads) again. Results saved
+  under v7 stay readable.
+
 ### L.5 Highway Baseline identity (separately typed)
 
 - **selection class:** `highway_baseline`
@@ -18785,13 +19105,19 @@ not a claim of observed traffic or a zero-risk path.
 - **provenance family:** `baseline`
 - **provider identity:** `lanterne_highway_baseline_model.v1`
 - **provider kind:** `model`
-- **producer / model identity:** `ds015-highway-class-proxy-effective-right-lane-aadt.v1`
+- **producer / model identity:** the table the policy names, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
 
 Highway Baseline is the **selection class and truth form**. "Highway Baseline" is
 **not** a provider label, and `highway_baseline` must **not** be used as a
 provider id. Provider identity, selection class, source type, provenance family,
 model identity, lookup key, and table version remain separately typed. P03 creates
 this typed candidate **before** selection evaluates it.
+
+For the approved target rungs, `regional_prior`, `highway_area_baseline` and the
+official-volume `highway_baseline` keep provenance family `baseline` and provider kind `model`. Their
+producer identity is the table identity in §L.4.3. The state, area type and support of
+the chosen cell are recorded as model inputs, never as a provider or a jurisdiction that
+measured the target road.
 
 Highway Baseline is constructed only by `completeTrafficCandidateSet(...)` and lives
 only in `CompletedTrafficCandidateSet`; it exists **before** `selectStableTraffic(...)`
@@ -18817,6 +19143,42 @@ total_aadt_with_lane_basis  ->  effective_right_lane_aadt   (P05 only)
   multiplied by lane count.
 - Per-lane-to-total multiplication is prohibited everywhere.
 - P03 and P04 perform neither conversion.
+- Building a table offline from official AADT and through lanes (Appendix H.3) is not a
+  conversion of a selected basis. The stored value is already per lane and passes through
+  P03, P04 and P05 without another division.
+- Two places outside P05 repeat the division today. Crossing eligibility
+  (`isDs015CrossingScoreEligible`) needs traffic per lane before scoring starts. The road
+  detail text recomputes it for display. Neither value reaches the score as a traffic
+  input. The runtime release must have both use the one scoring helper, or carry a test
+  that they return the same number. No further copy may be added.
+
+### L.7 Source class to display label
+
+| Selection class | Label today | Receipt wording today | Must also show |
+| --- | --- | --- | --- |
+| `authoritative_posted` | agency and year, else Authoritative Posted | official count | total, lanes, source year |
+| `authoritative_inferred` | agency and year, else Authoritative Inferred | inferred from an official count | where the count was made |
+| `local_area_predicted` | Local Area Predicted | local-area prediction | number of counts used |
+| `regional_prior` (inactive) | Regional Prior | none yet; speed uses "regional estimate" | state, area type if used |
+| `highway_area_baseline` (inactive) | Highway Area Baseline | none yet; speed uses "road-type estimate (area)" | area type |
+| `highway_baseline` | Highway Baseline | road-type estimate | road class |
+| `unknown` | Unknown | no value | why |
+
+**Official does not mean counted.** HPMS mixes measured volumes with volumes a state
+estimated, and the files in use do not say which is which. No live contract carries that
+status. Today every `authoritative_posted` value is labelled "official count" and its
+basis is recorded as `observed`. The runtime release must carry the status as measured,
+estimated or not stated, in the receipt and in the detail text. When it is not stated the
+wording is neutral, such as "official traffic volume", with no claim that anyone counted
+it. Old receipts keep their labels.
+
+Every class below `authoritative_inferred` must read as an estimate. It may not name an
+agency, a station or a year as if someone counted the road the rider is on. The internal
+label `class_proxy` maps to `highway_baseline` and is never shown.
+
+Reserved reasons for the target rungs, none in the code yet: `missing_state_context`,
+`missing_area_context`, `ambiguous_area_boundary`, `unsupported_class_cell` and
+`traffic_rung_inactive`. Existing blocker codes keep their meaning.
 
 ## Appendix M. P02B Road Context — highway-class source (2026-06-25)
 
@@ -18848,8 +19210,7 @@ vs `tertiary_link` = 1000). Collapsing `_link` into its parent class before look
 corrupt the baseline value. Therefore:
 
 - **Highway Baseline lookup (exact tag):** P03 uses the **exact preserved `highwayTag`**
-  as the lookup key into the pinned class-proxy table
-  (`ds015-highway-class-proxy-effective-right-lane-aadt.v1`, §L.4). The table is
+  as the lookup key into the table its policy names (§L.4.3). The table is
   exact-tag keyed; `_link` values must **not** be collapsed into their parent class for
   baseline lookup. `broadHighwayClass` **must not** be used as the Highway Baseline table
   key. If `highwayTag` is missing or unsupported, **no** Highway Baseline candidate is
@@ -18887,10 +19248,11 @@ L.3 names its composition) but no concrete **continuity/carry policy** existed, 
 builder would have had to invent the same-road identity test, carry boundaries,
 diverter significance, distance/decay behavior, lane-basis carry, and a versioned
 policy id. P03 may not invent those rules. This appendix defines the policy and pins
-the traffic provider identities. It does **not** authorize implementation; the carry
-remains **inactive** until its required evidence layers exist (§N.1).
+the traffic provider identities. When it was written the carry was inactive. The carry
+is now implemented in the narrower form described in §N.0. It cannot succeed in
+production yet, because its junction evidence is not supplied.
 
-### N.0 Required evidence (carry is inactive until these exist)
+### N.0 Required evidence and live status
 
 The authoritative inferred traffic carry depends on two new spine-native
 route-indexed **evidence** layers defined in DS-031 §3.2 and §3.3:
@@ -18899,16 +19261,14 @@ route-indexed **evidence** layers defined in DS-031 §3.2 and §3.3:
   normalized) for same-road continuity reasoning.
 - `junction_context` — junction / crossing / diverter context for topology breaks.
 
-Until `road_identity` and `junction_context` are implemented and certified on the
-`RouteIndexedEvidenceLedger`, `authoritative_inferred` traffic is **inactive /
-unavailable**. No tag-only, `broadHighwayClass`-only, route-name-only, or
-geometry-only proxy carry is approved as a substitute.
+**Status (2026-12-23).** `road_identity` is admitted and the carry code runs in the production engine. The implemented carry is narrower than the eligibility list in N.1: the only relationship it accepts is an exact match of certified connected-occurrence identity between the anchor interval and the target interval, for the same route run and route axis (`authorizeConnectedOccurrenceCarry`). When that certificate is absent or stale the carry stops with `connected_occurrence_carry_unavailable`. When the two intervals are not in the same occurrence it stops with `connected_occurrence_boundary`. No tag-only, `broadHighwayClass`-only, route-name-only, or geometry-only proxy carry is approved as a substitute.
+
+**The rung is implemented and ranked second, but it abstains everywhere in production.** The carry also needs certified `junction_context` at every step, and the production evidence builder supplies none (`junctionContextRecords: []`). Every carry that gets that far stops with `missing_junction_context`. Reports show this rung as zero distance, "not supplied". They may not say that no carried count was found. The ladder must give the right answer whether this rung stays empty or is supplied later.
 
 ### N.1 Authoritative inferred traffic carry
 
 - **Policy id:** `traffic-authoritative-inferred-corridor-carry.v1`
-- **Status:** inactive until `road_identity` and `junction_context` evidence are
-  implemented and certified.
+- **Status:** implemented since 2026-08-20, fail-closed, limited to certified connected occurrences. Abstains everywhere in production for lack of junction evidence (§N.0).
 - **Selection class:** `authoritative_inferred`
 - **DS-029 source type:** `authoritative_inferred`
 - **Provenance family:** `relationship_inferred`
@@ -18926,21 +19286,16 @@ distance decay** in v1 (§N.4).
 **Inputs required:**
 
 - authoritative posted anchor candidate;
-- selected or candidate `road_identity` evidence for the anchor interval;
-- `road_identity` evidence for the target interval;
-- `junction_context` evidence between anchor and target;
+- a certified connected-occurrence identity that covers both the anchor and the target interval, for the same route run;
+- the same broad road class on both intervals;
+- certified `junction_context` evidence at every step between anchor and target;
+- `road_identity` evidence for both intervals, recorded as diagnostics and not required;
 - compatible lane-basis evidence, if carrying `total_aadt_with_lane_basis`;
 - provider identity of the anchor;
 - route-axis identity;
 - exact policy version/digest.
 
-**Same-road corridor eligibility** (use all available, ordered by confidence):
-
-1. exact `ref` / route-ref continuity;
-2. exact normalized road-name continuity;
-3. same OSM relation / connected way family where available;
-4. directional / geometric coherence only as supporting evidence, never sufficient
-   alone.
+**Same-road corridor eligibility.** Implemented rule: the anchor and target must carry the same certified connected-occurrence id. Route ref, road name, OSM relation and geometry are recorded as diagnostics. None of them authorizes a carry, alone or together.
 
 Explicitly **forbidden as sufficient proof**: same `broadHighwayClass` alone; same
 `highwayTag` alone; geometry alone; route name from presentation; HPMS route name
@@ -18952,14 +19307,17 @@ A carry must stop at:
 
 - any intervening authoritative posted traffic reading for the same dimension (the
   posted reading supersedes; record why no intervening reading was overridden);
-- `road_identity` discontinuity;
-- missing / uncertified `road_identity` where continuity is required;
+- a change of connected-occurrence identity, or a missing, stale or uncertified certificate. Missing or different `road_identity` alone does not stop a carry, and it never authorizes one;
+- missing `road_context` on the target interval;
 - a `major_diverter` `junction_context` (§N.3);
 - a `road_context` / `highwayTag` change this authority marks incompatible;
 - lane-basis discontinuity when carrying a `total_aadt_with_lane_basis`;
 - conflict evidence;
 - missing provider identity;
-- route gaps or projection gaps.
+- route gaps or projection gaps;
+- a target lane count that differs from the carried lane count;
+- a step with no certified `junction_context` (absence of evidence is not proof of no diverter);
+- an anchor from the supplemental `HDOT_HPMS_HI_2024` centerline, which may describe only the distance it overlaps.
 
 ### N.3 Diverter policy
 
@@ -18985,6 +19343,8 @@ non-event.
 `unknown`, the carry must stop unless this policy explicitly classifies the junction
 as `non_diverter`. There is **no silent carry across unknown diverter status**.
 
+A traffic-carry break at a junction and crossing-score eligibility at that junction are independent decisions, even when both read the same `junction_context` record.
+
 ### N.4 No distance decay
 
 There is no distance decay in v1. Distance is recorded in trace but does not by
@@ -19001,12 +19361,14 @@ A carried `total_aadt_with_lane_basis` candidate may be completed only when:
 No lane basis means an incomplete candidate, and the fallback ladder may continue to
 a weaker complete class (Appendix L.3).
 
+The carried total and the carried lane count must describe the same traffic. A two-way total is carried only with a two-way through-lane count (DS-043 §18.1). The lanes tagged on one carriageway of a divided road are not a lane basis for it.
+
 ### N.6 Required trace
 
 - anchor candidate IDs;
 - anchor provider identity;
 - anchor source identity;
-- `road_identity` refs used;
+- `road_identity` refs seen, as diagnostics;
 - `junction_context` refs inspected;
 - break / no-break decisions;
 - total carried distance;
@@ -19047,159 +19409,12 @@ anchor and records the anchor candidate IDs (§N.7). It never mints a provider.
 
 - `providerId`: `lanterne_highway_baseline_model.v1`
 - `providerKind`: `model`
-- producer / model identity: `ds015-highway-class-proxy-effective-right-lane-aadt.v1`
+- producer / model identity: the table in use, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
 
 A finite candidate without a valid explicit provider identity is ineligible and
 creates an integrity blocker; a stronger-class candidate missing provider identity
-blocks fallback to a weaker class and must not be silently hidden (Appendix L.3).
-
-## Appendix P. Motor-Movement Evidence (Amendment 2026-12-23)
-
-**Status: accepted rule, not live** until the release that names `motor-movement-evidence.v1`.
-Scoring rules are in DS-015 §9.8. Layer and pipeline rules are in DS-031 §3.3.1 and DS-067 §17.
-
-### P.1 Separate records
-
-| Record | Holds | May not hold |
-| --- | --- | --- |
-| Rider traversal | Source ways before and after the node, direction against each way's node order, node, millimetre position, owner receipts | What a driver does |
-| Motor movement | Approach arm, departure arm, kind, whether tags permit it, the reasons and source facts | Selected speed, traffic or risk |
-| Encounter evidence | One rider traversal and one other road, with every motor movement examined, including excluded ones | An eligibility or scoring outcome |
-| Selection receipt | The encounter ID, its outcome, and the IDs of the selected inputs | Risk. P05's calculation receipt holds that |
-
-Motor movement kinds: `through`, `same_direction_turn`, `opposing_turn`, `entering`. Encounter
-identity is defined in DS-015 §9.8.3.
-
-### P.2 Evidence levels
-
-| Level | Meaning | Available today |
-| --- | --- | --- |
-| `mapped_possibility` | The arms connect at grade and no admitted fact rules the movement out | Yes |
-| `inferred_lane_interaction` | A lane arrow, or a ramp on the rider's side, points to a likely conflict, but the rider's position is unproven | Yes |
-| `confirmed_conflict_geometry` | The other road runs through the rider's line (DS-015 §9.8.1) | Yes |
-| `measured_turning_demand` | A count of this turning movement | No source |
-| `observed_vehicle_behavior` | What drivers actually did | No source |
-
-The last two are named so that nothing weaker is described that way.
-
-### P.3 What decides a movement
-
-- **Direction.** `oneway` and its reverse values, read against stored node order, plus forward and
-  backward access tags. Reversible, alternating, conditional or conflicting values leave the movement
-  unresolved.
-- **Access.** A motor access value of `no` excludes. Private or permit access leaves it unresolved.
-- **Turn restrictions.** The source material carries restriction relations as diagnostic projections
-  that list way members only. When every way member is present, the rule applies to cars without
-  conditions, and both ways end at the node, the record may exclude the movements it bars. Any other
-  matching record leaves the movement unresolved. A record never proves that a movement is allowed.
-- **Lane arrows.** These apply to the rider's direction only. If every lane is marked and none allows
-  the turn, the same-direction turn is excluded. No arrows prove nothing.
-- **Side of travel.** A `driving_side` tag or a versioned region table. Otherwise unknown, and a
-  movement that depends on it stays unresolved.
-- **Grade.** A shared source node is required. Lines that cross on the map without one are excluded:
-  `grade_separated` when bridge, tunnel or layer tags differ, otherwise `no_shared_node`.
-- **Competing arms.** More than one arm of the other road on a side, or arms too close to the rider's
-  line to place, leave the encounter unresolved.
-
-**Not checked.** Barriers mapped as nodes, medians and restrictions that the source did not project.
-Every receipt lists these. A permitted movement means that no admitted fact forbids it. It is not a
-legal finding. Signs seen only in imagery or known only by report are not used.
-
-Footways, sidewalks and paths that meet the rider are not motor roads and create no encounter.
-
-### P.4 Dispositions and outcomes
-
-Evidence gives each encounter one **disposition**, from its movements in this order:
-
-| Disposition | When |
-| --- | --- |
-| `confirmed` | At least one through movement across the rider's line is permitted, and DS-015 §9.8.1 holds |
-| `advisory` | Not confirmed. A movement on the rider's side is permitted, and there is a lane arrow toward that arm or the arm is a ramp (`_link`) |
-| `unresolved` | Neither of the above, and at least one movement is permitted or unresolved |
-| `excluded` | Every movement is excluded, or there is no shared node |
-
-So one unresolved movement keeps an otherwise excluded encounter `unresolved`, and one permitted
-through movement confirms it even if the other direction is barred.
-
-Selection gives each `confirmed` encounter one **outcome**: `scored`, `blocked`, `non_event`,
-`represented`, or `unresolved` for an access road whose eligibility cannot be shown. The other
-dispositions carry through unchanged and never reach selection.
-
-| Shown to the rider | Not shown, but counted |
-| --- | --- |
-| `scored`, `blocked`, `advisory` | `unresolved`, `excluded`, `non_event`, `represented` |
-
-An ordinary side street or driveway is `unresolved`, not `advisory`.
-
-### P.5 Reasons
-
-- Excluding: `grade_separated`, `no_shared_node`, `wrong_way`, `motor_access_prohibited`,
-  `turn_restricted`, `lane_arrows_exclude_turn`, `other_side_of_road`, `near_reversal`.
-- Unresolved: `rider_position_unproven`, `turn_demand_unknown`, `direction_unresolved`,
-  `restriction_unresolved`, `access_private`, `travel_side_unknown`, `arm_alignment_ambiguous`,
-  `through_road_unproven`, `roundabout`, `service_access`, `path_domain_unproven`.
-- Blocking, using the existing crossing component names: `crossed_road_speed`,
-  `crossed_road_traffic`, `lanes_crossed`.
-
-`other_side_of_road` covers a turn that does not meet the rider's line. `near_reversal` covers a turn
-of 150° or more. A barrier or an unrelated facility never becomes a reason by inference. Without a
-shared motor-road node there is no encounter to explain.
-
-### P.6 Approach and position
-
-The event position is the shared node. The approach interval says where a lane change could begin. It
-starts where the lane arrow toward that arm begins on the rider's continuous owned road. It is clipped
-at the previous motor junction, an owner gap or the route start, and the clip is recorded. Without an
-arrow there is no interval. The interval is context. It never adds events and never states where a
-driver changed lanes.
-
-Positions are whole millimetres in half-open intervals. The final route endpoint is included. A node
-in an owner gap has no encounter; the length not examined is reported.
-
-### P.7 Limits
-
-Candidates are found by walking the admitted owner ways and an index of nodes to ways, once per
-route, with no extra source requests. Every `confirmed` and `advisory` encounter is always kept.
-`unresolved` and `excluded` records have their own limit and do not use the crossing-event budget. Past
-the limit, counts stay exact, the omitted records are counted and the result says so. Reaching it does
-not fail the route. The crossing-event budget applies to selected facts and still fails with an
-explicit error.
-
-### P.8 Example receipts
-
-Evidence, Eller Drive westbound (shortened):
-
-```json
-{
-  "schemaVersion": "motor-movement-evidence.v1",
-  "disposition": "advisory",
-  "evidenceLevel": "inferred_lane_interaction",
-  "rider": { "nodeId": 502377377, "fromWayId": "443796097", "toWayId": "418245469",
-    "fromDirection": "forward", "toDirection": "forward", "movement": "straight" },
-  "road": { "wayIds": ["48466189"], "highway": "primary_link", "side": "right", "toward": "US 1 South" },
-  "movements": [
-    { "kind": "same_direction_turn", "status": "possible", "support": ["turn:lanes:forward=none|right"] },
-    { "kind": "opposing_turn", "status": "excluded", "reasons": ["turn_restricted"], "support": ["relation 6217707"] },
-    { "kind": "entering", "status": "excluded", "reasons": ["wrong_way"] }
-  ],
-  "approach": { "wayIds": ["443796097"], "clippedBy": "lane_arrow_start" },
-  "reasons": ["rider_position_unproven", "turn_demand_unknown"],
-  "notChecked": ["barrier_nodes", "medians", "restrictions_not_projected"]
-}
-```
-
-Evidence and selection, cross street (shortened; arithmetic in DS-015 §9.8.6):
-
-```json
-{ "schemaVersion": "motor-movement-evidence.v1", "encounterId": "motor-movement-encounter.v1:...",
-  "disposition": "confirmed", "evidenceLevel": "confirmed_conflict_geometry",
-  "rider": { "movement": "straight" }, "road": { "side": "both" },
-  "movements": [{ "kind": "through", "status": "crosses" }, { "kind": "through", "status": "crosses" }] }
-
-{ "policyVersion": "motor-movement-crossing-inputs.v1", "encounterId": "motor-movement-encounter.v1:...",
-  "outcome": "scored", "factId": "motor-movement-crossing-input.v1:...",
-  "speedFactId": "...", "trafficSelectionReceiptId": "...", "lanesCrossed": 4, "control": "unknown" }
-```
+must not be silently hidden. It blocks fallback to a weaker class, except on the rider's
+certified route, where the blocker is kept and the ladder continues (Appendix L.3).
 
 
 ---
@@ -19692,31 +19907,6 @@ Rules:
   traffic carry per DS-029 §N.3 and is never silently treated as `non_diverter`.
 - `junction_context` is admitted **before** P03. P03 may use it but may not create
   it, query OpenStreetMap, read source clients, or write it back into the ledger.
-
-#### 3.3.1 Motor-movement evidence (Amendment 2026-12-23)
-
-**Status: accepted rule, not live** until the release that names `motor-movement-evidence.v1`.
-
-`junction-context.v1` describes the junction and the **rider's** movement. Its fields, values and
-stored receipts do not change. `movementType: 'right_merge'` still means that the rider turns or merges right.
-
-What another vehicle may do is held in a companion set, `motor-movement-evidence.v1` (DS-029
-Appendix P). It is part of the ledger's public evidence contract, beside `junction_context`, as the
-mapped-crosswalk occurrence set in ADR-072 already is. It is not a new layer and has no display or
-score value of its own.
-
-- One builder mints it from the acquisition that the ledger admitted, and seals it. Selection accepts
-  only a sealed set and checks its route axis, revision and material digest.
-
-- It is evidence, like `junction_context`: not selected risk, not traffic, not a score.
-- It covers every shared node inside the admitted owner ranges, including nodes in the middle of a
-  way and nodes where the road name does not change. A rider turn, a stop or a signal is not needed.
-- The complete and partial route paths use the same builder. A partial route yields the same record,
-  with the same ID, for the same admitted junction.
-- It never creates a road handoff, closes an owner gap, or changes `diverterClass`. A traffic carry
-  break and crossing-score eligibility stay independent decisions (DS-029 §N.3).
-- Records that were examined and rejected are kept with their reasons, within the limits in DS-029
-  §P.7.
 
 ### 3.4 Layer/input implementation status and selected-scoring-input reservation (Amendment 2026-06-25 — P04B)
 
@@ -26152,7 +26342,7 @@ HPMS records become route evidence only after their source geometry projects ont
 
 ## 2. Status
 
-Draft planning spec. This document defines policy and implementation boundaries. It does not implement runtime behavior, scoring changes, heatmap changes, receipt changes, source fetch changes, database writes, or UI changes.
+Draft planning spec. Sections 10B and 18.1 were added on 2026-12-23 and mark which of their rules are live. Outside those sections, this document defines policy and implementation boundaries. It does not implement runtime behavior, scoring changes, heatmap changes, receipt changes, source fetch changes, database writes, or UI changes.
 
 ## 3. Related Documents
 
@@ -26309,7 +26499,7 @@ The projection eligibility gate must evaluate:
 
 The policy must specifically prevent a short HPMS segment from being smeared across a long route span. It must also prevent nearby parallel roads from being accepted merely because they are spatially close or share a broad bbox.
 
-Required rejection reason taxonomy:
+Required rejection reason taxonomy for field projection. The outcomes now stored when an official count is tied to a road are listed in section 10B.3.
 
 - `projection_overlap_below_threshold`
 - `projection_coverage_below_threshold`
@@ -26330,6 +26520,95 @@ Required rejection reason taxonomy:
 - `conflicting_official_source_unresolved`
 
 Any selected score-driving HPMS field must retain the projection metrics and the accepted eligibility reason in trace/debug artifacts.
+
+## 10B. Associating an Official Count With the Rider's Road
+
+*Added 2026-12-23. Sections 10B.1 to 10B.3 describe behavior that is live on `main`. Section 10B.4 is an accepted rule that is **not live** until PR #1047 merges.*
+
+Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
+
+### 10B.1 Four separate steps
+
+| Step | Question it answers | Owner | It must not |
+| --- | --- | --- | --- |
+| Acquisition | Which agency rows exist near the route? | source clients and the HPMS read proxy | drop rows by a result cap without reporting it |
+| Road ownership | Which mapped road is the rider on? | route ownership (sealed snapshot) | read traffic evidence |
+| Association | Does this count describe that road? | `traffic-road-geometry-binding` during projection, then `official-traffic-owner-association` during candidate completion | choose, change or repair the owner |
+| Selection and fallback | Which complete candidate wins? | `selectStableTraffic(...)` over the completed set (DS-029 section 6.2, DS-055 section 6) | search for counts or relax association |
+
+A failure in one step is reported as that step's failure. A fetched count that is rejected here is not missing data, and a missing row is not a rejection.
+
+### 10B.2 Evidence that ties a count to a road (live)
+
+An interval first needs a resolved owner. If ownership is unresolved, no official count is used there. The count's own line must cover the whole interval. One declared reader then decides whether it describes the owner. Each count must match exactly one declared reader, by its feed and agency id. A count that matches none, or more than one, is refused.
+
+**Reader 1: decoded agency route identity.** The agency's own id decodes, under a declared feed schema, to the same signed route the owner way carries.
+
+- It applies to New Jersey mainline ids and Texas Park Roads. No New Jersey row falls back to geometry.
+- A match is dropped as projection noise when, along the count's continuous stretch, it overlaps the owner's signed road by 1 m or less and overlaps a differently signed owner by more than 1 m. The lane count from the same row is dropped with it. A short match with no competing owner stands.
+
+**Reader 2: unique road geometry.** A certificate issued in the same run shows that the count's own line follows one mapped road, and that road is the owner.
+
+- It applies to `HPMS_FULL` feeds outside New Jersey and Texas, to Texas mainline ids (`US`, `SH`, `FM`, `RM` or `IH`, four digits, an optional letter, then `-KG`, `-LG` or `-RG`), and to the Hawaii supplement `HDOT_HPMS_HI_2024`.
+- The owner must be a single OSM way, and the certificate must cover the interval without a gap in samples of 5 m or less. Either every sample touching the interval names the owner, or at least one sample has its midpoint inside the interval and all such samples name the owner.
+- The overlap with the owner must be more than 1 m.
+
+Reader 1 runs first. Within reader 2 the tiers run in this order, and a later tier runs only when no earlier one kept a total for that interval. Lane counts are judged at the tier that kept the total. When reader 1 has already matched a count on the interval, only the first two tiers may run.
+
+| Tier | What must hold at a sample |
+| --- | --- |
+| 1. Direct | exactly one motor road within 5 m and 20 degrees of the count's line |
+| 2. Route aligned | no road that close; the count's line is within 8 m of the track; the same single road is within 12 m of both |
+| 3. Bend | the same single road is within 18 m of both lines, and the lines are within 6 m of each other. A two-lane form of this tier allows 19 m for a two-way, two-lane record and a two-way way tagged `lanes=2`, when the lines are within 3 m and 3 degrees |
+| 4. Signed road | Hawaii only: the state's route number matches the way's sign, near both lines |
+| 5. State centerline | `HDOT_HPMS_HI_2024` only, under its own narrower proof |
+
+In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
+
+These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
+
+Exact limits are the policy objects in code. They are versioned as `traffic-road-geometry-binding.v6` and `official-traffic-owner-association.v9`. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+
+### 10B.3 Why a count is not used (live)
+
+Each decision is stored as a source-association disposition with the count's id, the owner way, a reason and one outcome:
+
+| Outcome | Meaning |
+| --- | --- |
+| `retained_owner_match` | tied to the owner |
+| `rejected_owner_mismatch` | the reader found a different road, or geometry could not name the owner |
+| `rejected_owner_reference_unavailable` | reader 1 only: the owner has no signed route the reader can compare |
+| `rejected_projection_boundary_noise` | reader 1 only: a match of 1 m or less beside a mismatch of more than 1 m |
+| `rejected_geometry_owner_support_insufficient` | reader 2 only: the owner matches but the overlap is 1 m or less |
+| `rejected_source_identity_unverifiable` | the agency id is malformed, or the feed or provider cannot be verified |
+| `rejected_route_identity_decoder_unavailable`, `rejected_route_identity_decoder_ambiguous` | no declared reader for this feed, or more than one |
+| `rejected_lane_without_same_adapter_positive_aadt_owner_match` | a lane count with no matching total from the same reader |
+| `preserved_unparseable_source`, `preserved_no_positive_owner_match` | kept for diagnosis and not used |
+
+Reader 1 keeps its own reasons. Reader 2 gives `unique_road_geometry_binding_unavailable` when there is no certificate, `unique_road_geometry_owner_mismatch_or_ambiguous` when no tier names the owner, and `unique_road_geometry_owner_support_insufficient` for the short overlap.
+
+Known limits:
+
+- The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
+- Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
+- A divided highway drawn as two one-way ways usually fails. The agency line runs in the median or on the other side, so the tiers see no road, two roads or the opposite carriageway.
+
+### 10B.4 Divided highways (accepted, not live until #1047 merges)
+
+Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
+
+1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
+2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous pavement under that sign. A second same-direction carriageway that could also be the owner defeats the proof.
+3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two. A side too far from the track for the ordinary limit also needs item 6 to confirm the sign.
+4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other, and both sides are mapped at every place along it. A line that leaves the highway, or shifts across most of the width even while staying between the sides, belongs to another road. This failure refuses the whole record on that highway.
+5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. None of these roads ever receives the count.
+6. **The agency's id does not disagree.** Where the state's id layout is decoded, an id that names another road, a ramp, a frontage road or a spur defeats the proof.
+
+Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
+
+Accepted losses: a record that spans a ramp mouth, a fork, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+
+This rule will be versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
 
 ## 11. Field Governance Model
 
@@ -26360,7 +26639,7 @@ The following are current score-driving or score-adjacent candidates when projec
 | --- | --- | --- | --- |
 | `aadt` | `traffic_aadt` | `score_driving_now` | Official imported traffic value after projection. |
 | `speed_limit` | `speed_limit` | `score_driving_now` | Official speed value after projection and freshness/source checks. |
-| `through_lanes` | `lane_count` | `score_candidate_requires_policy` | Requires interpretation diagnostics for directionality and total lanes. |
+| `through_lanes` | `lane_count` | `score_driving_now` | The lane basis for a traffic total. Section 18.1 governs pairing with an official total. `local_area_predicted` also uses lane evidence tied to the target road. |
 | `shoulder_type` | shoulder / Bike Support evidence | `score_driving_now` | Day-one score-driving only when projected, code-table-valid, and policy-eligible. |
 | `shoulder_width_r` | shoulder width / Bike Support evidence | `score_driving_now` | Day-one score-driving only when projected and interpretation-valid. |
 | `f_system` | functional class / road class candidate | `score_candidate_requires_policy` | Does not become OSM highway identity. |
@@ -26373,7 +26652,7 @@ These fields are not score-driving without projection, field policy, and confide
 
 The following launch exclusions are diagnostic or future-layer until coverage, policy, side/direction semantics, and code tables are ready:
 
-- `facility_type`
+- `facility_type` (never a score input; road association reads it under section 10B)
 - `access_control`
 - `surface_type`
 - `iri`
@@ -26513,6 +26792,8 @@ vehicles_per_minute_directional = aadt / 1440 / 2
 
 The directional divisor is allowed only when bidirectional interpretation is justified. The trace must explain the divisor.
 
+These per-minute figures are for display. They never feed scoring, and a total that has been halved for display must not be passed on as `aadt`. Section 18.1 governs the lane basis that scoring uses.
+
 ## 17. Speed Limit Semantics and Precedence
 
 `speed_limit` is an official HPMS/DOT speed candidate. After route projection and policy checks, it may override weaker speed evidence such as OSM posted speed, same-road propagation, local prediction, regional prior, or highway baseline.
@@ -26538,6 +26819,18 @@ Estimated speeds must be labeled as fallback or predicted, not posted truth.
 - relation to managed/peak/counter-peak lanes
 
 Directionality fields remain diagnostic until policy defines score-driving use.
+
+### 18.1 Two-way lane basis (live, clarified 2026-12-23)
+
+A total and a lane count form a traffic basis only when they describe the same traffic.
+
+- On a two-way facility (`facility_type` 2), HPMS `aadt` covers both directions and `through_lanes` counts the through lanes of both directions. This holds on divided highways too ([HPMS Field Manual, chapter 4](https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page04.cfm)).
+- The lane count comes from the same source row as the total. If that row has any lane evidence, it decides, including when it conflicts with itself. If the row has none, one unanimous lane count may serve when it comes from the same feed, the same agency route id and the same valid year, is already tied to the same owner, and covers the interval. Sharing an owner and a year is not enough. Differing values are `conflicting_lane_basis`. No value is `incomplete_basis_missing_lane`. Neither is averaged or guessed.
+- Scoring makes the only conversion, once: `effective right-lane AADT = total AADT / through lanes` (DS-015 section 8.2, DS-067 section 16.2). For 9,100 vehicles a day over four two-way lanes the result is 2,275 per lane.
+- Nothing on the scoring path halves a two-way total. The display figures in section 16 are separate. Halving it and then dividing by the two-way lane count would report half the real traffic per lane.
+- The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
+- A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
+- Turn lanes, parking lanes and shoulders are not through lanes.
 
 ## 19. Functional System / Road Class Semantics
 
@@ -26833,14 +27126,14 @@ Sample HPMS payload:
 - query point near `39.71669, -74.7427`
 - distance from point: `189.12m`
 
-Expected behavior if the geometry projects to the route span:
+Expected behavior if the geometry projects to the route span. The traffic and lane values also need the owner match in section 10B:
 
 - `traffic_aadt` selected = `11380`
 - vehicles/minute all directions = `11380 / 1440 = 7.90`
 - vehicles/minute directional = `11380 / 1440 / 2 = 3.95` when the bidirectional divisor is justified
 - `speed_limit` selected = `50`
 - speed source label = `NJDOT / HPMS 2024` or a precise equivalent
-- `through_lanes=2` becomes lane count evidence/candidate with interpretation caveat
+- `through_lanes=2` becomes the lane basis for that total under section 18.1
 - shoulder fields are selected only if explicit projected HPMS shoulder values exist
 - `shoulder_width_l` is not required and must not be score-driving by default
 - `surface_type=7` is retained in debug / Surface Quality artifact, not Route Safety Score
@@ -26989,7 +27282,6 @@ Geometry / operating context:
 ## 29. Open Questions
 
 - Which HPMS code tables from RES-008 are sufficiently complete to normalize `facility_type`, `access_control`, `surface_type`, and `f_system` in the first implementation pass?
-- Should `through_lanes` initially populate lane count only when directionality is unambiguous?
 - What minimum projection overlap should be required for short HPMS segments on long route spans?
 - Should heavy vehicle fields become a separate route risk modifier or remain comparative context?
 - Which pavement/surface fields should ship first in lazy tire guidance versus remain long-term infrastructure diagnostics?
@@ -31827,6 +32119,14 @@ contributors were omitted because of the early stop.
 The builder consumes a bounded candidate pool that was already fetched for route
 analysis or evidence hydration.
 
+**Live traffic behaviour differs from this specification (2026-12-23).** The live
+traffic builder uses only counts already associated with the rider's own road owners. It
+measures distance along the route, compares broad class but not urbanicity, and needs the
+target's own official lane count, without checking that it covers the same directions as
+the totals. DS-029 §7.2 describes it. What follows is the target
+design. It is not a description of production, and DS-029 Appendix H.3 decides which
+parts are activated.
+
 It must not synchronously perform:
 
 - a new raw HPMS/DOT/OpenStreetMap search around every missing segment
@@ -32051,11 +32351,13 @@ Rules:
 - Candidates do not need to be selected for a route span.
 - Candidates rejected for missing, zero, invalid, or unusable geometry must not contribute.
 - Same broad highway class is required.
-- Urbanicity must match when both target and candidate have it.
+- Urbanicity must match when both target and candidate have it. Not implemented for traffic; see DS-029 §6.2.5 for the allowed area types.
+- Repeat counts of one road, including older years and split section records, are one contributor. Not implemented for traffic.
 - At least 2 contributors are required.
 - Use at most the nearest 10 eligible contributors.
 - Initial aggregation may be mean, but the field config owns the aggregate so a later trimmed mean can replace it without changing builder semantics.
-- Convert total AADT to DS-015 effective right-lane AADT using known or inferred lane count after prediction.
+- The prediction is a total plus the target's own lane basis. P05 converts it once (DS-029 §L.6). The builder does not convert.
+- The lane basis must be official and must describe the same traffic as the total. A two-way total needs a two-way through-lane count. The lanes tagged on one carriageway of a divided road are not a lane basis for it, and a missing lane count is not invented.
 
 Output:
 
@@ -32820,6 +33122,9 @@ Candidate completion:
   `CompletedTrafficCandidateSet` (never written back to the ledger) and that exist
   **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be
   present before the selector executes;
+- DS-029 §6.2 is the authority for which classes are active. Completion may not construct any
+  other class, including `regional_prior` and `highway_area_baseline`, until DS-029 §6.2
+  records its activation, table identity and policy version;
 - may not fetch or discover new external source evidence (all external source
   evidence enters through source projection / ledger admission);
 - may not mutate the ledger;
@@ -32874,9 +33179,9 @@ and `junction_context` (junction / crossing / diverter context; DS-031 §3.3) ar
 source projection / admission, exactly like `road_context`, `traffic_aadt`, and
 `lane_count`. They obey the same no-leak invariant.
 
-- P03 `authoritative_inferred` traffic carry may **consume** the public `road_identity`
-  and `junction_context` ledger layers to evaluate same-road corridor continuity and
-  topology break boundaries (DS-029 Appendix N).
+- P03 `authoritative_inferred` traffic carry **consumes** certified connected-occurrence
+  identity for continuity and the public `junction_context` ledger layer for topology
+  break boundaries (DS-029 Appendix N). It may read `road_identity` for diagnostics.
 - P03 may **not** discover `road_identity` / `junction_context` itself, query
   OpenStreetMap, read source clients, read route-line internals, infer corridor
   identity from presentation labels / HPMS route name / geometry alone, or write either
@@ -32885,16 +33190,19 @@ source projection / admission, exactly like `road_context`, `traffic_aadt`, and
   never selected crossing risk, never a provider, never a score, and never presentation.
   `junction_context` is the planned spine-native substrate for DS-015 crossing events
   but is **not itself** crossing risk.
-- Missing or uncertified `road_identity` / `junction_context` where continuity is
-  required makes `authoritative_inferred` carry **unresolved / ineligible** for that
-  interval (it stops the carry; DS-029 §N.2). Unknown diverter significance stops the
+- A missing connected-occurrence certificate, or missing or uncertified `junction_context`
+  at a step, makes `authoritative_inferred` carry **unresolved / ineligible** for that
+  interval (it stops the carry; DS-029 §N.2). Missing `road_identity` alone does not,
+  because it is diagnostic. Unknown diverter significance stops the
   carry and is never silently treated as a non-diverter (DS-029 §N.3). Neither layer may
   invent, upgrade, or corrupt an authoritative direct traffic source fact.
-- Motor-movement evidence (DS-031 §3.3.1; accepted 2026-12-23, not live) follows the same rules. It
-  may support a crossing input only through truth selection. A pane, a hazard marker or a cached
-  payload may not turn an advisory or unresolved encounter into a crossing input or a risk value.
-- Until both layers are implemented and certified, `authoritative_inferred` traffic is
-  **inactive / unavailable** (DS-029 §N.0); no tag-only, `broadHighwayClass`-only,
+- `authoritative_inferred` carry has been implemented since 2026-08-20 and is ranked second,
+  but production does not supply its `junction_context` evidence, so it currently abstains
+  everywhere. Reports show it as "not supplied", not as "no carried count found". When
+  supplied, it needs an exact match of
+  certified connected-occurrence identity for the current route run, plus certified
+  `junction_context` at each step (DS-029 Appendix N). Names and refs in `road_identity`
+  never authorize a carry. No tag-only, `broadHighwayClass`-only,
   route-name-only, or geometry-only proxy carry is permitted as a substitute.
 
 ### 6.6 P04 RouteSurfaceTruthBundle package boundary (Amendment 2026-06-25 — P04A)
@@ -32934,6 +33242,23 @@ the no-leak invariant is enforced as follows:
   Risk is never published as Total Risk.
 - The Durable Source Evidence Substrate is a **source-fact cache/index**, not route truth and
   not a P05 input; only selected DS-015 scoring inputs carried in the P04 bundle reach P05.
+
+### 6.8 Official count association inside candidate completion (Amendment 2026-12-23)
+
+*Live on `main`. The evidence rules are in DS-043 section 10B.*
+
+For the rider's own route, production gives `completeTrafficCandidateSet(...)` a sealed ownership snapshot. Before it builds a posted candidate, completion ties each official count to the interval's sealed owner.
+
+- The geometric proof is made during source projection, stored on the projection receipt, and valid only in the run that made it. A copied, cached or deserialized receipt cannot authorize a count.
+- Completion reads the snapshot. It never picks, changes or repairs the owner. Where the owner is unresolved it uses no official count.
+- Every decision leaves a disposition with the source id, the owner way, the policy version and the outcome. A rejected count stays in those receipts.
+- A rejection applies to one count on one interval. There, the count cannot be a posted candidate, an anchor for `authoritative_inferred`, or a contributor to `local_area_predicted`. The same count may still serve an interval where it was tied to the owner.
+- A newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. A known valid year supersedes an unknown one.
+- Boundaries drawn from a geometry proof only divide an interval. They never lend a neighboring interval's count to an uncertain one.
+
+The selector sees the result only through `CompletedTrafficCandidateSet`.
+
+Adjacent and crossed roads are assessed separately, one road at a time, with no ownership snapshot (`adjacent-road-input-assessment`). A measured count may stand for such a road only when direct geometry samples, for both the total and the lane count, name that road over the whole interval without a gap. That assessment never changes the rider's road owner or fills the rider's posted traffic selection. Where a certified exposure receipt applies, such as riding a sidewalk beside the road, scoring may use the adjacent road's traffic as the exposure basis for that interval, with the receipt attached.
 
 ## 7. Stable Surface Truth Output
 
@@ -40855,8 +41180,6 @@ They may not:
 
 Builder blockers remain blockers. They must not be converted into guessed score-bearing truth.
 
-Crossing inputs supported by motor movements are selected here, under §17.
-
 ---
 
 ## 7. RouteSurfaceTruthBundle
@@ -40887,9 +41210,6 @@ It may contain:
 - selected fact receipts
 - rejected evidence refs
 - unresolved and conflict spans
-
-It may carry the motor-movement encounter summary (§17) as a receipt. Only its selected crossing
-inputs are score inputs.
 
 It may not contain:
 
@@ -41374,6 +41694,12 @@ This section is controlling for traffic and aligns DS-067 with
 `DS-029` Appendix L and the EXEC-060 P03/P04/P05 gates. It resolves the P03
 authority gap without inventing a highway-class total-AADT table.
 
+Which traffic classes are live, and in what order, is decided by DS-029 §6.2
+(Amendment 2026-12-23). This section decides which stage does what. `regional_prior`
+and `highway_area_baseline` are approved targets there and are inactive. When they are
+activated they follow every P03, P04 and P05 rule below that applies to
+`highway_baseline`.
+
 ### 16.1 Canonical selected unit
 
 The selected traffic unit carried through the pipeline is a typed
@@ -41383,7 +41709,8 @@ The selected traffic unit carried through the pipeline is a typed
   (`count`), retaining all `totalAadtCandidateIds` and `laneCountCandidateIds`.
 - `effective_right_lane_aadt` — `effectiveRightLaneAadt`
   (`vehicles_per_day_per_lane`), with `sourceForm` of `authoritative_direct` or
-  `highway_class_proxy`.
+  `highway_class_proxy`. `empirical_class_estimate` is reserved for class tables
+  built from official volumes (DS-029 §L.2) and is not in the code yet.
 
 The canonical term is **effective right-lane AADT**; `aadtPerLane` is a
 compatibility alias only. Neither form is "total traffic" generically.
@@ -41421,8 +41748,11 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + Ca
   road-class-dependent eligibility but may not query OpenStreetMap, read source clients,
   read route-line internals, infer class from route name / HPMS facility type / geometry
   alone, create `road_context`, or write `road_context` back into the ledger;
+- when a sealed ownership snapshot is supplied (for the rider's own route), completion associates each official count with the interval's sealed owner before it builds a posted candidate (DS-043 §10B). It reads the snapshot. It never chooses, changes or repairs the owner. An interval with an unresolved owner receives no official count;
+- a newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement;
 - it constructs the documented completion-stage pre-selector candidates —
-  `authoritative_inferred`, `local_area_predicted`, and `highway_baseline` — which
+  `authoritative_inferred`, `local_area_predicted`, and `highway_baseline`, plus the two
+  target classes once DS-029 §6.2.2 records them active — which
   live **only** in `CompletedTrafficCandidateSet` and are **not** written back into
   `RouteIndexedEvidenceLedger`;
 - `selectStableTraffic(...)` consumes `CompletedTrafficCandidateSet` **only**; it does
@@ -41433,8 +41763,11 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + Ca
 - constructs and selects one complete `TrafficExposureBasis` per atomic interval;
 - may combine exact compatible source facts into a complete basis **without
   arithmetic** (no division, multiplication, Traffic Factor, or risk math);
-- may look up the versioned Highway Baseline effective-right-lane value
-  (`ds015-highway-class-proxy-effective-right-lane-aadt.v1`, DS-029 §L.4);
+- may look up the versioned Highway Baseline effective-right-lane value in the table
+  its policy version names (DS-029 §L.4.3);
+- may use state or area type only from a route-indexed layer admitted before P03
+  (DS-029 §6.2.5). No such layer exists today. P03 may not look either one up, and may
+  not infer area type from class, speed, lanes or a nearby count;
 - performs **no** total-to-per-lane and **no** per-lane-to-total conversion;
 - performs **no** Traffic Factor or risk calculation;
 - keeps every component candidate id, provider, provenance, confidence, and receipt
@@ -41515,7 +41848,9 @@ deletion/cutover is deferred to P10, not P04.
 - is the **sole** owner of traffic-input conversion and scoring math;
 - for `total_aadt_with_lane_basis`, derives effective right-lane AADT using the
   versioned DS-015 formula (`effective right-lane AADT = total AADT / direction
-  divisor / directional lane count`);
+  divisor / directional lane count`). For a two-way total with a two-way lane count the
+  divisor cancels, so this is `total AADT / lane count`, applied once: 9,100 over four
+  lanes is 2,275;
 - for `effective_right_lane_aadt`, uses the selected value directly;
 - **never** multiplies effective-right-lane AADT by lane count to reconstruct a
   total;
@@ -41601,116 +41936,13 @@ P03   : RouteIndexedEvidenceLedger
 - performs no traffic selection, no carry, no scoring, no crossing-risk computation, no
   presentation.
 
-**P03 inferred-carry use:** `completeTrafficCandidateSet(...)` may **consume** the
-public `road_identity` and `junction_context` layers to evaluate
-`authoritative_inferred` corridor continuity and break boundaries under
-`traffic-authoritative-inferred-corridor-carry.v1` (DS-029 Appendix N). It may not
-create either layer, query OpenStreetMap, read source clients, read route-line
-internals, or write either layer back into the ledger. The carry is **inactive until
-both layers are implemented and certified** (DS-029 §N.0); no tag-only,
-`broadHighwayClass`-only, route-name-only, or geometry-only proxy carry is permitted.
+**P03 inferred-carry use:** `completeTrafficCandidateSet(...)` evaluates `authoritative_inferred` under `traffic-authoritative-inferred-corridor-carry.v1` (DS-029 Appendix N). The only relationship it accepts is an exact match of certified connected-occurrence identity for the current route run. The carry is implemented and ranked second, but production does not supply its `junction_context` evidence, so it currently abstains everywhere (DS-029 §N.0). `road_identity` is carried as diagnostic evidence and does not authorize a carry. `junction_context` can only stop one: a major or unknown diverter, or a step with no certified junction evidence, ends the carry. P03 may not create any of these layers, query OpenStreetMap, read source clients, read route-line internals, or write back into the ledger. No tag-only, `broadHighwayClass`-only, route-name-only, or geometry-only proxy carry is permitted.
 Unknown diverter significance stops the carry (DS-029 §N.3). P02C and P03 perform **no
 scoring**; DS-015 crossing risk remains owned by P05 / RigidScoreLedger after selected
 inputs exist.
 
 **P03 retry entry gate:** `P02B PROCEED` + `P02C-A PROCEED` + `P02C-B PROCEED` while
 `authoritative_inferred` is required by P03 (EXEC-060 sequencing).
-
----
-
-## 17. Crossing Inputs From Motor Movements (Amendment 2026-12-23)
-
-**Status: accepted rule, not live** until the release that names
-`motor-movement-crossing-inputs.v1`. Scoring rules are in DS-015 §9.8 and evidence rules in DS-029
-Appendix P.
-
-### 17.1 Path through the pipeline
-
-```text
-admitted source acquisition + owner projection + CanonicalRouteAxis
-  -> motor-movement evidence            (public evidence contract, DS-031 §3.3.1)
-  -> crossed-road speed, traffic, lanes (existing selectors, on the crossed road)
-  -> crossing input selection           (truth selection; existing events come first)
-  -> RouteSurfaceTruthBundle -> RigidScoreLedger -> ScoreInterpretationProjection
-  -> ActiveScoreLedger -> ActiveTruthView
-
-motor-movement evidence + selection receipt -> route hazard channel (notices only, DS-028 §2.2.1)
-```
-
-| Stage | May | May not |
-| --- | --- | --- |
-| Evidence builder | Read the admitted acquisition, owner ranges and axis; record movements and reasons | Fetch, select speed or traffic, decide eligibility, score, create a handoff |
-| Crossing input selection | Apply DS-015 §9.8, bind the crossed road's inputs with their typed traffic basis, emit one fact per scored, blocked or non-event encounter | Convert traffic, compute risk, use the rider's road as the crossed road, change or remove an existing event |
-| RigidScoreLedger | Score selected facts with the existing formula | Read encounters |
-| ActiveTruthView | Project scored entries, as defined in ADR-059 | Carry advisories |
-| Route hazard channel and panes | Show a notice for an advisory, scored or blocked encounter | Decide an outcome, or compute a number |
-
-### 17.2 One selection step for both routes
-
-Approved-left inputs, signals, stops, turns and mapped crosswalks are selected first, by their own
-policies. Motor-movement selection then runs once over that result, whether the route is complete or
-partial. It adds a fact or records that an existing event represents the encounter. The approved-left
-composer keeps its narrow purpose, and its label is never used for other conflicts.
-
-### 17.3 Independence from traffic carry
-
-A traffic-carry break at a junction and crossing-score eligibility at that junction are independent
-decisions, even when both read the same `junction_context` record. Neither one implies the other.
-
-### 17.4 Identity, position and accounting
-
-- A fact's ID comes from the encounter ID and the policy digest. The same junction visit has the same
-  event ID in partial and complete processing, across chunk seams and after a reload.
-- Position follows the canonical millimetre rule: half-open intervals, with the final endpoint
-  included. A genuine gap has no owner.
-- A scored fact contributes to Crossing Risk once, through the ledger, and reaches Total Risk only
-  through Crossing Risk. It never contributes to Road Risk. A blocked fact stays in accounting with
-  its reason.
-- Advisory, unresolved and excluded encounters are never ledger entries. They do not block the
-  bundle. Counts by disposition and outcome travel with the receipt.
-- The crossing-event budget applies to selected facts only. A diagnostic record limit may never drop
-  a scored, blocked or advisory encounter.
-
-### 17.5 Versions and saved results
-
-The builder and the selection policy each have a version, and both are part of the scoring identity. A
-result computed under an older policy is not reused as current. Saved and published results keep the
-policy they were scored with until they are deliberately rescored.
-
-### 17.6 Release conditions
-
-The release stays off until each case below gives exactly the stated result, in tests or replays of
-the integrated build.
-
-| Case | Required result |
-| --- | --- |
-| DS-015 §9.8.6 cross street, in the real ledger | 1 event, Crossing Risk 0.60885, Road Risk unchanged |
-| Same, turn or direction barred both ways | 0 events, `excluded`, risk 0 |
-| Same, on a bridge | 0 events, `excluded: grade_separated` |
-| Same, arms disagree or crossed-road traffic missing | 1 blocked event, no risk value, never 0 |
-| Same, three mapped lanes and traffic missing | 1 blocked event |
-| Side road or ramp beside the rider, with and without a bike facility | 0 events, 1 `advisory` or `unresolved` |
-| Side street and driveway beside the rider | 0 events, `unresolved`, route not blocked |
-| Service road through the rider's line, below and above §9.1 | 0 events and `unresolved`; 1 event |
-| Two roads at one node; one road visited twice; two junctions close together | 2 encounters with different IDs each time |
-| Divided road, no control | 2 linked encounters, each on its own inputs |
-| Divided road with a scored signal at each carriageway | The 2 signal events only, both encounters `represented` |
-| Two controls within 30 m, one per junction | Each assigned to its own junction |
-| Blocked left near an independent straight control | Both unchanged from before this policy |
-| Signal below §9.1 on a proven, eligible cross street | 1 event, `signalized`, on the crossed road's inputs |
-| Mixed movements: one barred, one unresolved | `unresolved`, 0 events |
-| Partial and complete processing; a cut exactly on the node | Same ID, position and inputs, once |
-| Diagnostic limit exceeded | Exact counts, omitted number shown, every scored, blocked and advisory encounter kept |
-| Eller Drive, both directions | 1 advisory westbound, 0 eastbound, no new crossing risk |
-
-Three further conditions apply:
-
-1. Existing left-turn, signal, stop and crosswalk tests pass, and every change to a replayed route's
-   crossings is explained by encounter.
-2. A comparison with traffic and road ownership held fixed separates this change from others.
-3. Runtime, reload and mobile checks show no regression.
-
-Rollback removes the selection step. Existing events, road risk and stored receipts are unaffected.
 
 
 ---
@@ -49919,6 +50151,8 @@ When multiple sources exist:
 
 Lower-confidence sources must not overwrite higher-confidence ones.
 
+This is the global order across all fields. Not every source is active for every field. DS-029 §6.1 and §6.2 decide which ones are active for speed and for traffic (Amendment 2026-12-23). For traffic, `regional_prior` and `highway_area_baseline` are approved targets that are not active yet.
+
 **Measured** evidence is reserved for a future governed category. It does not supersede active canonical evidence in the launch resolver.
 
 ------
@@ -49945,6 +50179,8 @@ It propagates forward and backward until contradicted.
 
 - highway type changes alone
 - minor OSM segmentation differences
+
+**Traffic exception (2026-12-23).** Traffic volume does not follow this rule by name. A count describes the road section its agency measured. It applies to an interval only through association with that interval's sealed owner (DS-043 §10B), and it travels beyond the measured section only through the topology-bounded carry in DS-029 Appendix N. Road name, route number, class and distance never extend a count.
 
 ------
 
@@ -49987,9 +50223,8 @@ Segments inherit upstream truth when:
 
 ### Traffic Behavior
 
-- semi-stable
-- influenced by regional context
-- decays moderately
+- does not decay with distance and is not reinforced by regional values (Amendment 2026-12-23)
+- travels only through the topology-bounded carry in DS-029 Appendix N; see the traffic exception in §4
 
 ------
 
@@ -53639,7 +53874,9 @@ The ledger does not become a presentation API. It is the input to truth selectio
 
 TruthSelectionBuilders / RouteBuilders consume the ledger only. They may select stable truth snapshots and preserve rejected evidence refs, but they may not query raw HPMS, inspect legacy truth runs, discover source candidates themselves, score, format presentation strings, or act as rider-facing truth.
 
-**Amendment 2026-06-25 — P03A completion-stage candidates.** Truth-selection production code may not discover or fetch external source evidence; all external source evidence must come through `RouteIndexedEvidenceLedger` via source projection / ledger admission. Within that boundary, `completeTrafficCandidateSet(...)` may mechanically construct documented completion-stage **derived/model** candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`) from ledger facts, route-axis context, and immutable versioned authority policy. Those candidates are **not** source evidence and do **not** become ledger entries (they are never written back to `RouteIndexedEvidenceLedger`); they live only in `CompletedTrafficCandidateSet` and exist **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be present before the selector executes. `selectStableTraffic(...)` consumes only the completed candidate set and never reads the ledger directly. No presentation, scoring, cache/history, or runtime state may influence completion or selection. This preserves — and does not weaken — the ledger-first / no-leak architecture: discovery and admission of source evidence remain confined to source projection and the ledger.
+**Amendment 2026-06-25 — P03A completion-stage candidates.** Truth-selection production code may not discover or fetch external source evidence; all external source evidence must come through `RouteIndexedEvidenceLedger` via source projection / ledger admission. Within that boundary, `completeTrafficCandidateSet(...)` may mechanically construct documented completion-stage **derived/model** candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`) from ledger facts, route-axis context, and immutable versioned authority policy. Those candidates are **not** source evidence and do **not** become ledger entries (they are never written back to `RouteIndexedEvidenceLedger`); they live only in `CompletedTrafficCandidateSet` and exist **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be present before the selector executes. `selectStableTraffic(...)` consumes only the completed candidate set and never reads the ledger directly. No presentation, scoring, cache/history, or runtime state may influence completion or selection. This preserves — and does not weaken — the ledger-first / no-leak architecture: discovery and admission of source evidence remain confined to source projection and the ledger. Associating an admitted count with a sealed road owner is truth selection over ledger evidence, not source discovery. The geometric proof it reads is produced during source projection and is valid only for that same run. A copied or deserialized receipt cannot authorize a count.
+
+**Amendment 2026-12-23 — two further completion classes.** The completion list above names the classes that are live. `regional_prior` and `highway_area_baseline` are approved as further completion-stage model candidates for traffic, under the same rules, and are inactive until DS-029 §6.2.2 records their activation. The state and area type they need are source evidence. They must be admitted to the ledger upstream like any other layer, and completion may not look them up.
 
 ### RouteSurfaceTruthBundle is selected truth
 
@@ -55292,7 +55529,7 @@ ActiveTruthView may not:
 
 - select evidence
 - apply precedence
-- construct Highway Baseline
+- construct Highway Baseline or any other modelled traffic value
 - derive scoring traffic
 - derive AADT per lane
 - invoke scoring
@@ -55522,28 +55759,6 @@ When both the runtime and the rigid ledger are **blocked**, and the same-source 
 This blocked-only result is distinct from the current-route canonical compiled commit. The worker must not return or persist the supplemental `compileResult`, route analysis, or canonical score. The receipt carries `canonicalScoreReady: false`, `routeTruthReady: false`, and `activeTruthReady: false`; the main-thread admission revalidates it against the current geometry and terminal core. Private History persistence requires the same owner, saved route axis, null canonical score/grade/risk columns, validated receipt, and compare-and-swap readback. It may publish provisional accounting only under those limits, never claim full-route or canonical score readiness, and never authorize public route or route-cache truth.
 
 The exception is exactly one additional consumer file, not permission for a second route-truth pipeline or for a presentation pane to compute risk. Ready and failed runtimes, or a ready rigid ledger, must not invoke the supplemental compiler or mint this receipt. The structural guard enumerates the three allowed compiler references and the false-ready boundaries; a runtime boundary test covers those rejected states. Any expanded consumer, changed readiness, changed accounting inputs, or public use requires a new human gate. The long-term consolidation target is a single compiled experience per route generation once blocked partial accounting can obtain certified interval details without this worker-local second compile.
-
-------
-
-## Amendment: the rider's movement and other traffic (2026-12-23)
-
-**Status: accepted rule, not live** until the release described in DS-067 §17.6.
-
-A rider can cross other traffic without turning. The pipe records this as two separate facts: what
-the rider does, and what another vehicle could do at the same junction. The second is evidence. It
-follows the same order as all other evidence and gains no shortcut to a score or a pane:
-
-- One evidence builder serves complete and partial routes. There is no second conflict classifier in
-  a worker, a pane or an export.
-- Truth selection decides whether an encounter becomes a crossing input. RigidScoreLedger alone
-  computes its risk, once.
-- A possible conflict may be shown without a number. It reaches the map through the existing route
-  hazard channel (DS-028 §3.3), as today's unscored left-turn advisories do. It is not an
-  ActiveScoreLedger entry, and ActiveTruthView does not carry it or change its definition.
-- A missing input stays visible as blocked or unresolved. It is never zero and never guessed.
-
-The rules are in DS-015 §9.8, DS-029 Appendix P, DS-031 §3.3.1, DS-067 §17 and DS-028 §2.2.1. The
-route-level crossing caps of ADR-039 and ADR-041 remain superseded.
 
 
 ---
