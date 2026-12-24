@@ -45408,8 +45408,8 @@ It never picks another visit to the same place. This feature writes nothing to a
 
 | Part | State |
 | --- | --- |
-| §2 The shared read | Types, resolver and test cases are in `src/lib/journey/`. No stored journey yet. |
-| §3 The record, §4 Where it is kept | Design |
+| §2 The shared read | Built. `readJourneyV1` is in `src/lib/journey/store.ts`. |
+| §3 The record, §4 Where it is kept | Built. No screen uses them yet. |
 | §5 Setting off, pausing and coming back | Design. The older trip record still runs. |
 
 ## 1. Words
@@ -45473,16 +45473,19 @@ A journey is a list of entries. It is added to, never edited. Deleting is the on
 | --- | --- |
 | Accepted plan | The plan, the revision it follows, and whether it was made here, brought in or an undo |
 | Departure | The push, when, where from, and the plan in force. Null when unknown. |
-| Event version | One statement of one event, with its source |
+| Event version | One statement of one event, with its source and the versions it corrects |
 | History revision | The order of events and the version of each |
 | Stage | Paused, back under way, or finished |
 | Erased | Which event the rider deleted |
+| Joined | The ID of a trip begun offline that turned out to be this one |
 
 **The first departure seals the original plan.** First means the earliest to leave, not the first to arrive here. If a departure has no time and left with a different plan, the original is unknown. Later changes, even that day, do not reach back.
 
-**Two devices.** If both accept a change to the same revision, both are kept and the rider chooses. Events added on each are joined. If both corrected the same event, the rider chooses.
+**Two devices.** If both accept a change to the same revision, both are kept and the rider chooses. Events added on each are joined after a sync. A version nothing has corrected still stands. If two stand and say different things, one shows and the rider is asked. The answer is a new version that corrects both. A device always shows the words its next change would replace. Only deleting takes an event out of the order. A trip begun offline joins the one already open on the account, which keeps its name. Links to the old ID open the joined trip on every device. Something deleted before a trip joined was deleted from that trip only. This trip’s own copy stays. A departure made while two plans wait for a choice has no plan.
 
-**Counting miles.** Count a ridden stretch once. The same recording of the same stretch adds nothing. Riding a road again counts again. Transfers and gaps add no miles.
+**Which came last.** The latest pause or finish by the clock of the device it was said on. A pause that syncs late cannot reopen a finished trip. What a device adds is always later than everything it knows. If its clock runs ahead, the account moves all its entries back together.
+
+**Counting miles.** Count a ridden stretch once. The same recording of the same stretch is one event on every device, so it adds nothing twice, and deleting it covers a copy on another device. Its event ID is a one-way code of the recording. Keep it as private as the link. Riding a road again counts again. Transfers and gaps add no miles.
 
 **Fixed, planned and projected**
 
@@ -45492,12 +45495,16 @@ A journey is a list of entries. It is added to, never edited. Deleting is the on
 | Planned | A stop the rider chose. Suggest changes. Wait for a yes. |
 | Projected | Worked out from the plan every time. Never stored. |
 
+**Days off.** One comes after every Nth riding day, never on arrival. A night the rider planned stays one night, so a day off that was due there comes after the next riding day. Two nights in one place are a day off.
+
 A stop of more than three hours starts a new push unless the rider undoes that (EXEC-058). Several nights in one place are nights at a stop, not a long pause.
 
 ## 4. Where it is kept
 
-- **Signed in.** The account holds the record. The device keeps a copy, and a queue of what has not been sent.
-- **Signed out.** The device holds it. When the rider signs in, offer once to move it.
+- **Signed in.** The account holds the record, in `expedition_journeys` and `expedition_journey_entries`. The device keeps a copy, and a queue of what has not been sent.
+- **Who may write.** Nobody writes to the tables. `journey_save` and `journey_delete` check the rider and add entries. A save names the rider it is for, so changing accounts part way through writes nothing. A read that waited checks again who is signed in.
+- **Refused.** A trip the account will not take stays on the device and says so. It does not hold up the others. A full trip can still be finished, and its words can still be deleted.
+- **Signed out.** The device holds it. When the rider signs in, offer once to move it. It moves in one step or not at all.
 - **Drafts** stay on the device that made them, and say so.
 - **Older device plans** are only read. Their rests become a draft. No acceptance or departure is made up from them.
 
