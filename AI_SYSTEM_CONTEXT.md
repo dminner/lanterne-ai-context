@@ -45196,7 +45196,10 @@ How a note should read:
 
 ### The voice
 
-Derek settled this on December 24, 2026, by marking up real notes. It holds for guide listings, route notes and Almanac cards. The readers are strong-minded adventurers. The note has to sound like it knows.
+Derek settled this on December 24, 2026, by marking up real notes. The readers are strong-minded adventurers. The note has to sound like it knows.
+
+**There is one voice.** "They're all field notes," Derek said the same day. "We need to have one voice." So these rules hold for every note Lanterne writes: guide listings, Almanac cards, and the notes on RUSA, Greenway, Pine Barrens and every other route. This section is the only place the rules live. A thread that writes notes follows it, and changes it here when Derek settles something new.
+
 
 1. **As long as it needs.** A simple stop gets a line or two: "Groceries. Bring a quarter for the cart." Real rules get room, because half a train rule strands somebody. Say which clock a train rule goes by: when the train reaches the city, or when it stops here. Vary the length from note to note.
 2. **Normal hours first, then the exception.** "Open every day but Wednesday. They're doing Wednesdays for the holidays, so call after New Year's."
@@ -45208,10 +45211,20 @@ Derek settled this on December 24, 2026, by marking up real notes. It holds for 
 8. **Leave out what a rider won't use.**
 9. **Brief, with a little quirk.** "They do shut the gates, so don't dawdle." The joke comes from the facts. One 😏 is fine. The voice skips it.
 10. **Don't end on scenery, a lesson or a stranger.** If a person turns up in the last line, the reader has to know who they are.
-11. **Nobody's bad day is a punch line.**
-12. **"Fat bike" is two words.**
+11. **Funny, never cryptic.** If a rider might not know what a line means, say it plainly. "They'll cancel the stamp by hand" became "they'll postmark it by hand."
+12. **Nobody's bad day is a punch line.**
+13. **"Fat bike" is two words.**
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
+
+### Ghost bikes
+
+A ghost bike is a white bicycle left where a rider was killed. Derek asked for these on December 24, 2026, and they matter to him.
+
+- They get a category of their own on the map. They are never a caution or a "historic site". This is not built yet.
+- When we know who the bike is for, the note says something kind and true about that person: what they loved, what they did, what people remember. Each person gets their own words.
+- It comes from a public account by people who knew them. No account of the crash, no blame, no joke.
+- When we can't find out, say only that the bike is there for a rider we couldn't name.
 
 ### History on the map
 
@@ -45220,7 +45233,9 @@ On a phone, the Field notes layer has a History button beside Caution and Practi
 How a note is made:
 
 - First read how Derek changed our words: `node scripts/tasks.mjs edits` ([DS-089](ds-089-derek_teaches_the_writers_spec.md)). Write in that voice.
-- Work from the place, the importer's facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
+- Read the author's own note first, on every route. The importer's codes are not enough: they keep the hours and lose the reason to stop. A ride called Five Barrels of Eden once got a note with no barrels in it. Keep every fact, tip and warning a rider can use, and whatever made the author mark the spot. The original stays private and never goes in the app.
+- Then close it, and write from the facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
+- Say what the place is and why you'd stop before its hours. Sources go in the source line. "Listed as", "marked by a mapper" and "the author is a fan" are about our homework, not the place. When nobody can vouch for something a rider would count on, like water, say so once.
 - Correct a wrong or stale fact from a public source.
 - Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
 - The note says "Written by Lanterne" and "not checked in person". It never changes a safety score, makes a stop official or drops a caution.
@@ -45230,7 +45245,7 @@ How a note is made:
 
 Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
 
-Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. The Alliance's own notes are the starting point: read the original first, keep every fact, tip and warning a rider can use, then check each against a public source and write it in our words. The originals stay private and never go in the app. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, says so: "The Greenway Alliance says NJ Transit's 344 bus stops here too." A rule that can strand someone also gets its date and where to check it.
+Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, says so: "The Greenway Alliance says NJ Transit's 344 bus stops here too." A rule that can strand someone also gets its date and where to check it.
 
 A place's website can lapse and be bought by someone else. [`retired-links.ts`](../../../src/lib/field-notes/retired-links.ts) lists links that no longer lead to the place. The place stays and its link goes, on new imports, on notes already saved on a device and on a stop's card. Add a link there only after it fails on two different days.
 
@@ -45454,6 +45469,7 @@ Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a write
 - Follow the detail that made you curious. If the outcome is funny or surprising, let the reader discover it in the order that makes it work. A hundred years may need a sentence. A decision someone made in ten seconds may deserve the whole card. Keep the detail a tidy summary would lose. Never delay a warning for the sake of a reveal.
 - Follow the clue into history, art, nature, science, music, local culture or a rider’s account when it changes what someone sees here. Explain an unfamiliar reference in everyday words. A documented cycling connection is welcome. The reader already has a reason to be here.
 - Go looking for the odd one. We are a tour guide to the world for people with pedals under their feet. When the famous fact is all there is, go sideways from it: an ancestor, an offspring, a cousin, the lesser-known artist, whoever lived in the house before or after. A place can have a plain card about what happened and a second one with the strange detail or the bike in it. In the middle of nowhere, where one hilltop may be the only thing we write about for miles, dig deeper.
+- At a monument, leave the plaque's story to the plaque. Dig for a second or third one, usually about the person: what made them like us, or something good in their heart. The stone for the pilot Emilio Carranza tells about his flight. The card says he was homesick, and who kept coming back for him.
 - Make the cause or connection clear on one hearing. Name the thing and explain what happens. Let the reader decide how to feel. A well-placed fact can end a card. Cut the last sentence if it only supplies a lesson.
 - Let humor come from the situation. Keep people’s dignity intact. Never invent dialogue, motives, sights, sounds or a first-person experience. Distinguish the narrator’s comparison from a documented cause or a claim about what someone thought.
 
