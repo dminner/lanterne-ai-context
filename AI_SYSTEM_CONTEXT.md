@@ -16884,7 +16884,8 @@ Planned / reportable toggle behavior:
 
 ### 2.2.1 Possible motor-traffic conflicts (Amendment 2026-12-23)
 
-**Status: implemented by runtime policy `live-crosswalk.v23`.** Saved copies do not carry these notices yet.
+**Status: implemented by runtime policy `live-crosswalk.v23`.** Which saved copies carry these notices is listed
+below for each kind of copy.
 
 An encounter that is `advisory` or score-bearing under DS-029 Appendix P may be shown at its junction
 under Conflict Points. The toggle ID is `motor_traffic_crossing` and its label is **Traffic crossing
@@ -16928,8 +16929,16 @@ say what the score does. Opening it on the map adds one short line, "Source: map
   So with a signal at the first carriageway and a blocked second one, the signal keeps its marker and
   the blocked notice stands at the second.
 - Zoomed out below level 13, a notice is a small white dot with a dark ring, so that the colors of the route
-  stay in view. From level 13 it is a badge. Dot and badge have the same place, name and tap area, and the
-  same switch in the hazard settings.
+  stay in view. From level 13 it is a badge. Dot and badge have the same name and tap area, and the same
+  switch in the hazard settings. Both lie below every other warning marker.
+  1. **Below level 15 a notice always stands exactly on its place**, as a dot or as a badge. A step of 30 pixels
+     is about 200 to 250 m at level 14, 1 km at level 12 and 15 km at level 8, so a notice that steps aside could stand
+     in the water. If another marker covers the notice, it comes out when the rider zooms in. In a few places
+     with many markers close together, that takes a very close zoom.
+  2. From level 15 a badge stands on its place, or 30 pixels beside it if another warning marker is in the way,
+     so that each can be tapped. With no room on any side it stays on its place, below the other marker.
+  3. Notices whose tap areas would overlap share one marker, which opens all of them. It belongs to the place
+     of the first. Below level 15 only the places count, not where a badge would step to.
 - The notice is not a turn instruction. It adds no cue, no spoken alert and no ride-alert card, and
   does not change plan geometry.
 - **A rider's own saved partial route** stores its notices too, so it shows the same map when it is opened
@@ -43694,7 +43703,7 @@ the integrated build.
 | Two arms of one junction with the same name and different destinations, one of them open to the turn | The notice names that one, whichever way comes first. Two that are open and differ: no destination |
 | Bridge with `layer=0` over the rider's road, no shared node | 1 rejected candidate, `grade_separated` |
 | Diagnostic limit exceeded | Exact counts, omitted number shown, every confirmed and advisory encounter kept. The same for visits not placed, counted by reason |
-| Permitted ramp turn beside an existing signal marker | The signal unchanged and on top, and the advisory notice still shown, next to it, so that each can be tapped at every zoom |
+| Permitted ramp turn beside an existing signal marker | The signal unchanged and on top, and the advisory notice still there. From zoom 15 it stands next to the signal, so that each can be tapped. Below that it stands exactly on its place, under the signal (DS-028 §2.2.1) |
 | One notice at zoom 12 and at zoom 13 | A dot and a badge, with the same place, tap area, name and text |
 | Two notices whose badges would cover each other at this zoom, at one place or near it; the same notice on two passes, however close | One badge that opens both, and two again where there is room; one badge with the mile of each pass, with as many digits as tell them apart |
 | Saved partial route from the release that first shows notices, opened by the reader of the release before it | Opens. Hazards are the same as without notices. One form is refused: an estimate that leaves out only distance (§18.5) |
