@@ -44833,7 +44833,7 @@ Check a city link with a saved ride on the device. The link opens the requested 
 
 Windows are half open. Midnight at the end of a day is 1440 and a late night carries into the next morning. A row for one kind of day, such as a city holiday, replaces the usual hours on its own weekdays then. Places that never close still say so when entry at night may be limited. The zone's own rules settle the hours that clocks skip or repeat.
 
-A date named as an exception means the usual hours do not hold that day. It does not mean closed. [Hours posted for one date](../../../src/city-guide/service-hours.json) sit beside the edition under `dates`: windows, none for a closing, or null when nobody has found them. They come first for every service of that place. `notes` there hold what the reviewed text says and no hours can: an unclear weekday, a gate's hours at a restroom, a counter that may shut early.
+A date named as an exception means the usual hours do not hold that day. It does not mean closed. [Hours posted for one date](../../../src/city-guide/service-hours.json) sit beside the edition under `dates`: windows, none for a closing, or null when nobody has found them. They come first for every service of that place. `notes` there hold what the reviewed text says and no hours can: an unclear weekday, a gate's hours at a restroom, a counter that may shut early. The page and the server that reads a card aloud get a place’s hours from one rule, `src/city-guide/posted-hours.ts`, so both say the same words.
 
 - “Closed” from a weak record is as unsure as “open”. The list for a time leaves it out all the same, because nothing posted says open.
 - Hours that are not for what the place is, such as a cemetery's gates at its restroom, always carry their own name.
