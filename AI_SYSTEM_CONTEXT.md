@@ -3455,6 +3455,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core | Proposed 2026-12-07 | Self-contained |
 | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | A ride you can come back to | Recorded 2026-12-24, not live | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) |
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
+| [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
 
 ---
@@ -3532,6 +3533,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-083](ds-083-sound_effects_spec.md) | Sound effects and the opening | None | Living specification |
 | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) | Completed rides and private memories | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | Built behind a switch, not live |
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
+| [DS-086](ds-086-the_writers_desk_spec.md) | The writer’s desk | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Living specification |
 | [DS-087](ds-087-usage_meters_spec.md) | Usage meters | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
 
 ---
@@ -44509,7 +44511,7 @@ Because this transform feeds Planned Ride Risk, the change goes through the huma
 | Writer | Stable handle at `/journal/{writer}`. Display names can change. Reserve `places` for landmark pages. |
 | Post | Writer and slug at `/journal/{writer}/{slug}`. Preserve title, byline, original date, paragraphs, emphasis, captions, links, reading order and source. |
 | Passage | A block in that post. Give reviewed passages fragments. Link back to the named writer and story. See DS-072. |
-| Edition | Reviewed collection of posts. The first has one writer and no public composer. A second writer requires editorial and technical checks. |
+| Edition | Reviewed collection of posts. The first has one writer. They edit it [where they read it](ds-086-the_writers_desk_spec.md). There is no public composer. A second writer requires editorial and technical checks. |
 
 ## Before publishing another writer
 
@@ -44518,7 +44520,7 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 1. Record the intended pieces, rights, attribution, canonical originals, approved text, images and mapped landmarks separately. Keep the correspondence private. Check for collisions with existing handles, site paths and the shared photo directory before admitting a new writer. Where permission extends only to linking, use DS-073.
 2. Follow the [edition instructions](../../../scripts/journal/README.md). Compare the rendered copy with the original. Keep native video links, meaningful transcripts and article credits. Exclude drafts, subscriber data, private archive metadata and scripts.
 3. Preview byline, search, reading order, cross-links and image reversals. Require deliberate review of changes before refreshing digests. Preserve previous addresses or record their retirement. Never auto-publish an upstream edit.
-4. For a withdrawal, remove the affected copy, originals, illustrations, search results, excerpts and links from the served edition. Review cached copies and old direct asset paths. Record any remaining exposure. Other writers’ accounts remain intact.
+4. For a withdrawal, a writer uses [their desk](ds-086-the_writers_desk_spec.md) and the script it names. Without one, remove the affected copy, originals, illustrations, search results, excerpts and links from the served edition. Review cached copies and old direct asset paths. Record any remaining exposure. Other writers’ accounts remain intact.
 
 ## Acceptance
 
@@ -45666,6 +45668,95 @@ The list, the calendar and the map show one plan. Choosing a night in one shows 
 | Finishes, early or not | The end. The attempt closes and can be read. |
 
 Older rows in `route_expeditions` are not departures. They are not brought in.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-086-the_writers_desk_spec.md
+
+# DS-086 — The writer’s desk
+
+**Status** Living specification · 2026-12-24
+
+**ADR parent** [ADR-090 · Writers edit their stories where they read them](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md)
+
+**Related** [DS-071](ds-071-ride_journals_and_the_writing_community_spec.md), [DS-072](ds-072-linking_passages_places_and_routes_spec.md), [DS-077](ds-077-illustrations_and_original_photographs_spec.md)
+
+## What a change is
+
+A story is the import plus a flat list of changes. Nothing else about a story can change: not its address, date, source, series, pictures, their order or its credits.
+
+| Key | Holds |
+| --- | --- |
+| `title`, `subtitle` | One line of plain words. The title can’t be blank. |
+| A passage’s ID, like `b5` | Words with bold, italics, line breaks and links. No words at all removes the passage and keeps its address. |
+| `<photo>/caption`, `<photo>/ink-caption` | The caption under the photo, and under the drawing. Blank means no caption. |
+| `<photo>/alt`, `<photo>/ink-alt` | What each one shows, for people who can’t see it. Never blank. |
+
+Every change carries a mark of the words it replaces. The page and the database both check the whole list (`cleanChanges`, `journal_changes_ok`). A link is `https`, or a page of ours outside admin. There is no HTML anywhere: the editor reads letters, bold, italics, links and breaks back out of the box and drops the rest.
+
+Quotes, videos and magazine credits keep what they had.
+
+## Who may do what
+
+| Person | May |
+| --- | --- |
+| Anyone | Read what is published. |
+| Someone signed in, with a confirmed address | Ask for a journal nobody has. Five requests a month. |
+| The linked writer | Draft, publish, take down, put back, flag a drawing and answer a new one, in their own journal. |
+| Staff | Link and unlink an account, check a map link, draw, propose, close and undo. They can’t read a draft here. |
+
+The tables are closed. Every action is a database function that checks the account in the session, and the account the page thinks it speaks for. When the two differ, it refuses.
+
+## Drafts
+
+- A draft saves a moment after typing stops. Saves go one at a time, each over the version it last saw.
+- Words that haven’t reached the server are kept on the device under the account. They are sent when it can. Signing out, or signing in as someone else, removes them.
+- Every save gets a new number, and no number is used twice for a story, even after a draft is published or thrown away. So a page that slept can’t save over, publish or throw away a draft it never saw.
+- When another device saved first, changes to different things are joined. For the same words, the writer sees both and picks. Nothing is saved until then.
+- Undo steps back through this visit, one thing at a time. It leaves alone whatever another device changed since. History goes back through every edition, down to the original.
+- Publishing names the draft and the edition it began from. If either moved, nothing is published.
+- Taking a story down or putting it back waits until the last words are saved. If it can’t save them, nothing changes for readers.
+- If signing out removes words that were never saved, the page says so.
+- Edit puts the keyboard in the field, or on the picture. Escape or Done keeps the words and goes back to the Edit button.
+
+## What an edit does to the map
+
+A passage keeps its place while most of its original words are still there (`stillAbout`), with every word it had of the place’s own name and of our name for that stop. If not, the place comes off the passage, the map card and search. An old link to that place still opens the passage. A quote stays only while the passage still says exactly those words.
+
+Before publishing, the writer is told which place or quote comes off. Staff see it in Journals. They keep the place, choose a new quote from the passage or none, or take the place off. Their answer comes before the first quote, and counts for those exact words only.
+
+## Drawings
+
+A flag names three files by the start of their SHA-256: the drawing readers see, the one in the app and the photograph. There is one open flag for a picture. Only the writer whose photograph it is can change what it shows.
+
+1. The writer picks a reason and says what to change. They can show the photo until it is fixed.
+2. Staff start on it, or close it with a note.
+3. Staff add a WebP file and send it. Its name is its own digest. Readers don’t see it.
+4. The writer sees the photo, the drawing now and the new one. They use it, or send it back and say what is still wrong. The page first checks that the file is the one that was offered.
+5. An accepted drawing is shown only over the same photograph and the same drawing it was made to replace. A newer app with other files ignores it.
+6. The writer or staff can go back to the one before.
+
+A flag starts no job and calls no provider. Drawing is a person’s decision, and Lanterne’s cost.
+
+## Taking a story down
+
+The story leaves the shelf, its series, the map, search, the Places list and the Field Notes library. Its address says the writer took it down. A landmark that only that story names goes from the map, the Places list and search with it. A place the guide lists too stays, without the journal. With no connection the app can’t know, so it shows what it has. The writer can still open it and put it back.
+
+To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs <writer> <slug>`, remove what it lists and release that change. Without it, the words can still be found by somebody reading the app’s files.
+
+## Files
+
+[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · [Database](../../../supabase/migrations/20261224000300_journal_desk.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
+
+## Acceptance
+
+- Signed out, or as another account, a story has no tools, and every direct request is refused.
+- Every imported passage goes through the editor and back unchanged.
+- Two devices that change the same words ask. Neither overwrites the other, not by a late save, a publish or an undo. A writer is never told that their words are out when other words are.
+- Letters typed in the middle of a line stay where they were typed, at any speed.
+- An edit that loses its place says so first, and the place stays off until staff answer.
+- One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
 
 
 ---
@@ -61363,6 +61454,43 @@ ADR-068 said that owning a multi-day planning and tracking experience “waits f
 **One attempt per direction.** This allows two departures at once. It also leaves two places to resume, and a memory could land on the wrong trip.
 
 **Followable maps now.** An update to someone else’s map would look like a change to the rider’s own plan.
+
+
+---
+
+## Source File: docs/03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md
+
+# ADR-090 — Writers edit their stories where they read them
+
+**Status** Recorded · 2026-12-24. Derek asked for it. The working rules are the builder’s.
+
+**Companion DS** [DS-086 · The writer’s desk](../02-architecture/design/ds-086-the_writers_desk_spec.md)
+
+**Related** [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-080](adr-080-illustrations_and_original_photographs.md), [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md)
+
+## Context
+
+A ride journal was a file. Its writer could not fix a typo, blank a caption, take a story down or say that a drawing was wrong without asking somebody to change the app.
+
+## Decision
+
+1. **The import never changes.** What a writer edits is a small list of changes laid over it. Each change names the words it replaces. If the import is ever corrected underneath, that change steps aside instead of covering the correction.
+2. **Editing happens in the story.** Its writer taps Edit beside the title, a passage or a picture. Everybody else sees only the story.
+3. **A draft is private until it is published.** Every published edition is kept. Any of them, and the original, can be the start of a new draft.
+4. **Ownership is a link staff make.** A name, a handle or an address that looks right gives nothing. A person asks for a journal, staff check them, and staff link one account.
+5. **Changed words lose their place until somebody looks.** When an edit takes away the words a map link or a quote stood on, the link or the quote comes off by itself. Staff decide whether it goes back. Nothing is attached again by a machine.
+6. **A flag on a drawing is a request.** It spends nothing and replaces nothing. Staff draw. The writer compares and decides. The drawing before it can always come back.
+7. **Lanterne pays for repairs.** They are our mistakes. They never count against a writer.
+
+## What stays out
+
+A writer’s edit is never a Field Note, a report about a road or a safety claim. Private Journey entries stay with the Journey work. No story is sent anywhere.
+
+## Consequences
+
+- Reading asks the server for what is published, at most once a minute. When it doesn’t answer, readers see the last edition their device had, or the import.
+- A story that was taken down is hidden at once. Its words and pictures stay in the app’s files until somebody runs the withdrawal script and that change is released. Copies on other sites, in browsers and in search engines are not ours to remove.
+- One journal has one account. Two people can’t edit the same story yet.
 
 
 ---
