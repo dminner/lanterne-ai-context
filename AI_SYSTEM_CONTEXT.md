@@ -3453,6 +3453,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | One app for the map and the reading pages | Recorded 2026-12-23 | [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) |
 | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) |
 | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core | Proposed 2026-12-07 | Self-contained |
+| [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | A ride you can come back to | Recorded 2026-12-24, not live | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) |
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 
 ---
@@ -3528,6 +3529,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) | Shop profiles, listing claims and business relationships | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) | Reading aloud, one word at a time, and author voices | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Living specification |
 | [DS-083](ds-083-sound_effects_spec.md) | Sound effects and the opening | None | Living specification |
+| [DS-084](ds-084-completed_rides_and_private_memories_spec.md) | Completed rides and private memories | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | Built behind a switch, not live |
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
 
 ---
@@ -45300,6 +45302,100 @@ It lasts 10 seconds. A tap or a key skips it. The same sound plays with every ri
 
 ---
 
+## Source File: docs/02-architecture/design/ds-084-completed_rides_and_private_memories_spec.md
+
+# DS-084 — Completed rides and private memories
+
+**Status** Built behind a switch, not live · 2026-12-24
+
+**Parent** [ADR-088 · A ride you can come back to](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md)
+
+**Related** [DS-071 · Ride journals](ds-071-ride_journals_and_the_writing_community_spec.md), [DS-072 · Linking passages](ds-072-linking_passages_places_and_routes_spec.md), [DS-081 · Map and reading](ds-081-moving_between_the_map_and_reading_spec.md)
+
+## Where it is
+
+`/journal/mine` is **My rides**. `/journal/mine/<id>` is one ride. Code is in `src/completed/`. The page `mine` in `src/shell/Reading.tsx` loads it only when `VITE_COMPLETED_RIDES_ENABLED` is `true`. The name `mine` can never be a writer’s address.
+
+## One ride
+
+| Screen | What it does |
+|---|---|
+| Cover | One picture, one line and three doors: **Relive the ride**, **Photos**, **Planned vs. ridden**. After the first visit it offers the way back. After the last page it offers a second reading, if the rider made one. |
+| As I remember it | Every published word once, in the story’s order, with the rider’s own things beside it. The page darkens where the story does. Sleep is an empty dark screen. |
+| As I experienced it | One chosen moment to a screen |
+| As I rode it | Stops in order, with unknown hours, other transport and missing stretches shown |
+| Photos | Every picture once. The original is behind each drawing. |
+| Planned vs. ridden | What the rider meant, what happened and why. A blank stays blank. |
+
+**The same moment.** Switching view keeps the moment. If the other order leaves it out, the page goes to the last one before it in the story.
+
+**Coming back.** The browser keeps the moment, the side of each picture, how far each recording played and the scroll place. These are ids and numbers, kept per rider and ride, never words.
+
+**When something is gone.** A quote shows only while its passage still says it. If a story is taken down, its words, its moments and any names taken from it go. The rider’s own things stay, with the moment that held them. A missing file says so in its own spot.
+
+## A memory
+
+A memory is a voice, a picture or some words. Only that is required. Place, time and ride can come later or never.
+
+- It is saved on the phone first, words and file together or not at all. If the phone is full, the recording stays on screen to try again.
+- A correction keeps what it said before. The rider can see it.
+- Deleting removes the words, the file and every earlier version.
+- Deleting a ride gives its memories back. Deleting a memory leaves the moment that held it. If a moment or a ride goes, what sat beside it returns to the pile.
+- Things kept while signed out stay on the phone. They join an account only when the rider says “They’re mine”.
+
+## Whose it is
+
+Everything on the phone is filed by rider. The page starts over when the account changes, and shows nothing until it knows who is here. With no signal, an old sign-in can’t renew. The phone still counts as that rider’s until they sign out. Signing out needs a signal. Until it goes through, their rides still show here. There is no share link and no search entry. Page counts skip these addresses. The offline copy of the app holds none of it.
+
+**Sharing a tip** opens a blank box and the place’s own public form. It is given no memory, so it can send none. Today that form takes tips only for the Philadelphia guide.
+
+## Backup
+
+Written and tested. The database step waits for the owner. Until then the phone is the only copy, and the page says so.
+
+- One table, `ride_memories`, and one private bucket. Row rules let a rider reach only their own. All writes go through `ride_memory_put`.
+- A write lands only on the version it was made from. Otherwise the phone gets the newer one back.
+- Words changed on two phones: the account’s stand and the other’s stay under “What it said before”. A ride changed on two phones becomes two rides.
+- A deletion wins over everything and leaves an empty marker, so an old phone can’t bring it back.
+- Each round asks for a fresh key for the rider it began for, and stops if the account changes. What changed meanwhile goes in the next round, right away.
+- The phone notes what it sent before it hears back, so a lost answer is never mistaken for another phone.
+- One thing the account turns down never holds up the rest.
+- An account holds 20,000 things and 5 GB. A deletion always fits.
+
+## Help from the story
+
+`suggest.ts` reads a published story with plain rules. It offers bookmarks, pictures, videos, hours, dates, sleep, other transport, lost stretches and plans, each with the reason. Nothing is added until the rider presses **Use** or **Use all**. A **Skip** is remembered.
+
+A rule never fills in an hour, place, outcome or reason the words leave out. It never says what mattered. It leaves wishes alone, because it can’t tell a small one from a large one. **Find a moment in your story** makes a moment of any sentence the rules missed, or gives the sentence to the moment already there.
+
+## The shared history
+
+A ride can link to one journey. `journey.ts` uses the contract in `src/lib/journey/contract.ts` ([DS-085](ds-085-personal_journeys_spec.md)) and asks `readJourneyV1` about each linked moment by its exact visit, every time.
+
+| Answer | What the rider sees |
+|---|---|
+| Available | The moment sits at that visit |
+| Changed | “Your ride history changed here.” The rider picks. |
+| Gone | The moment stays, unplaced |
+
+It never picks another visit to the same place. This feature writes nothing to a journey, and stores its ids as plain text so deleting one never deletes a memory.
+
+## Local previews
+
+`scripts/completed/private-books.ts` serves `*.ride.json` files from a folder outside the repository, to the local app only, behind a key. It runs only when `LANTERNE_PRIVATE_BOOKS` names a folder. `VITE_PRIVATE_BOOKS` also adds one made-up ride history, labeled as made up. Never set either in a real build.
+
+## Before it goes live
+
+1. Apply `20261224020000_ride_memories.sql`.
+2. Connect the real `readJourneyV1` and a list of the rider’s own journeys.
+3. Turn on `VITE_COMPLETED_RIDES_ENABLED` and add a way in from Journals.
+4. Record on a real iPhone and Android phone.
+5. Let `/journal/mine` open with no signal. The offline app covers the map and routes today, so this page must already be open, or be reached from the map. The list is in the protected `scripts/app-shell/service-worker.template.js` and needs the owner’s word.
+6. When an account is closed, empty its folder in the `ride-memories` bucket. The rows go by themselves. Lanterne has no close-account step yet.
+
+
+---
+
 ## Source File: docs/02-architecture/design/ds-085-personal_journeys_spec.md
 
 # DS-085 — Personal journeys
@@ -60906,6 +61002,47 @@ Safety alone also does not get opened often enough. For most riders a route-risk
 - "No Gamification" was written for ultra-distance riders and is narrowed to competitive gamification. "No Leaderboards", "No Segments", "No Kudos", "No Social Feed" and "No Training Analytics" are unchanged.
 - A new feature is judged by one test: does it make the next ride better, for an adventure rider or a rider who might become one? Safer is one way to be better, not the only one.
 - Public and packaging wording ("digital multi-tool") still needs Derek's yes, as ADR-068 required for rider-facing wording.
+
+
+---
+
+## Source File: docs/03-adrs/adr-088-a_ride_you_can_come_back_to.md
+
+# ADR-088 — A ride you can come back to
+
+**Status** Recorded, not live · 2026-12-24
+
+**Companion DS** [DS-084 · Completed rides and private memories](../02-architecture/design/ds-084-completed_rides_and_private_memories_spec.md)
+
+**Related** [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-080](adr-080-illustrations_and_original_photographs.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md), [ADR-085](adr-085-one_app_for_the_map_and_reading.md) · [Why I built it](../writing/wri-001-the-trio.md)
+
+## Context
+
+A public journal is for readers. The rider needs something else after a ride: a private place to go back to it. A ride is ridden in one order, felt in another and told in a third. A recording, when there is one, covers only the first.
+
+## Decision
+
+A completed ride has three orders over the same moments.
+
+| Order | Whose it is | What it may claim |
+|---|---|---|
+| As I rode it | The evidence | Only what was recorded or what the rider said, with gaps and other transport shown |
+| As I experienced it | The rider’s choice of pictures, voices and lines | Nothing about time or distance |
+| As I remember it | The rider’s words, in the rider’s order | Nothing beyond the words |
+
+Changing one order never changes another. A moment is one record, so a rider who switches view stays at the same moment.
+
+**Private until shared.** Everything here belongs to one owner. It has no public address, share link, search result or page view of its own. A private capture never carries consent to report anything. Sharing starts from a blank box in a separate, public control, and what is sent holds no link back to the private moment.
+
+**Arrangement, not history.** This feature stores moments and their order. Plans, attempts, departures and actual events belong to Expedition Plan and are read through `readJourneyV1`. When that read cannot name the exact pass, the moment stays unplaced. It never moves to a nearby one.
+
+**No staff in the loop.** A voice clip with no GPS, no place and no essay is a complete memory. Suggestions come from plain rules over text the rider already published, and each one waits for the rider.
+
+**Off by default.** The pages are left out of a build unless `VITE_COMPLETED_RIDES_ENABLED` is `true`.
+
+## Tradeoff
+
+The rider does the arranging. Rules find times, places and plans but cannot tell which moments mattered, so a first pass takes a few minutes and feels plainer than a hand-made one. Refusing to guess a pass leaves some moments unplaced until the rider places them.
 
 
 ---
