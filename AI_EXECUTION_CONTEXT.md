@@ -79,6 +79,7 @@ This is where scoring and index math lives.
 Important files:
 - `anal-001-indices_calculation.md`
 - `anal-002-score_calculation.md`
+- [ANAL-003 · East Coast Greenway study](../02-architecture/analysis/anal-003/README.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.

@@ -3350,6 +3350,17 @@ Route Safety Score must remain:
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-003-east_coast_greenway_stress_and_road_risk.md
+
+# ANAL-003 · East Coast Greenway study
+
+[Read the internal study and open the interactive maps](./anal-003/README.md). The study compares the Alliance’s stress ratings with Lanterne’s estimates for roads and crossings. Its findings and supporting data stay in the private analysis folder.
+
+[DS-015](../design/ds-015-safety_scoring_model.md) defines the scoring model.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
