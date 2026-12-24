@@ -45092,7 +45092,7 @@ One page that several works cite is listed once. A shared web address is not eno
 
 # DS-082 — Reading aloud, one word at a time, and author voices
 
-**Status** Living specification · 2026-12-23. Piece 1 is built. The rest is planned.
+**Status** Living specification · 2026-12-24. Piece 1 is built, and so is the saved audio in piece 2. The rest is planned.
 
 **Parent** [ADR-086 · Value-added services at our cost plus 40%](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
 
@@ -45107,17 +45107,34 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 | When each word is spoken | `lib/narration/marks.ts` | `src/lib/read-aloud/marks.ts` |
 | One word at a time | `word-cursor.tsx`, `words.ts`, `cursor-setting.ts`, `cursor-delay.ts` | `src/components/read-aloud/OneWord.tsx`, `marks.ts` |
 | Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx` | Piece 4 |
-| Saved audio | `storage.ts`, `once.ts` | Piece 2 |
+| Saved audio | `storage.ts`, `complete.ts` | `api/_saved-speech.ts`, `src/lib/read-aloud/mp3.ts` |
 | Minutes, price and packs | `minutes.ts`, `ledger.ts`, `topup.ts` | Pieces 3 and 5 |
 
 ## The pieces
 
 1. **Philadelphia notes and Almanac stories.** Listen on every card, with the one-word reader.
-2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too. The voice server throws them away today.
+2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too.
+   - Built: the saved audio, below.
+   - Next: Field Notes on the one-word reader.
 3. **Measure.** Record who listened, how much and what it cost. Charge no one.
 4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
 5. **Charge.** Price, balance and receipt. Derek approves the first sale.
 6. **Journals.** Long posts, read in parts, with the place kept.
+
+## Saved audio
+
+`api/_saved-speech.ts`, the private bucket `spoken-clips`
+
+- We pay for a clip once. It holds the sound and when each word falls.
+- It holds only words anyone may hear: Philadelphia cards and the shared Field Note clips (miles, phrases, sides, hazards, public places).
+- **A rider’s own words are never saved here.** They are private, and would have to go when the note goes.
+- A clip is named by its words, voice and model. A changed word makes a new name, so old audio is never played for new words. (Of Me)
+- Only the server can open the bucket. No rule lets the app or a rider in.
+- The clip is saved before the first listener gets it, because the server may stop as soon as it answers.
+- A recording too short to hold all its words is played but not saved. The voice service has dropped whole lines before. (`src/lib/read-aloud/mp3.ts`, from Of Me)
+- If the store is slow or down, the reading still plays. We pay for that clip again.
+- Two servers asked for a new clip in the same second may both pay. Of Me stops that with a database lock. Here the CDN and each server’s own memory make it rare.
+- To replace a bad recording, delete its file. The next release empties the CDN, and then the clip is made again. Don’t raise a version number for one clip: installed phone apps would lose every clip under the old number.
 
 ## Piece 1
 
@@ -45150,14 +45167,14 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - It says only words published in the Philadelphia edition. The app and the server build those words with the same code, `src/lib/read-aloud/city-clips.ts`.
 - The whole address must match. Anything else is refused before Speechify is asked, so no one can run up the bill with made-up addresses.
 - A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in that file when the voice or model changes.
-- The CDN keeps each clip until the next release of the site. After a release, the first listener’s press makes it again. Piece 2 fixes that.
+- The CDN keeps each clip until the next release of the site. After that it comes from the saved audio.
 - After a failure it waits a minute before asking Speechify for that clip again.
 - It refuses requests the CDN would never answer from its cache, such as ones with a sign-in header.
-- Each server instance asks Speechify for at most 250,000 letters a day, nearly twice the whole edition. After that, the phone’s own voice reads. The count is per instance and starts over with a new one. Piece 3 brings one shared count.
+- Each server instance asks Speechify for at most 250,000 letters a day, nearly twice the whole edition. Saved clips don’t count. After that, the phone’s own voice reads. The count is per instance and starts over with a new one. Piece 3 brings one shared count.
 
 ### Known limits
 
-- Of Me checks each recording for skipped words by writing it back down. Lanterne does not do that yet.
+- Of Me also checks each recording for skipped words by writing it back down. Lanterne only checks its length.
 - Timings come from Speechify. Of Me measured them as close, within about a quarter of a second.
 - No lock-screen buttons yet.
 
