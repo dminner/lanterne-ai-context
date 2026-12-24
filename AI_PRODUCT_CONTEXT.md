@@ -1029,9 +1029,9 @@ does not decide hazard semantics, weather calculations, or Field Note meaning.
 
 # Product Positioning
 
-> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+> **Revised 2026-12-07 under [ADR-087](../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md)** (Proposed), which would replace ADR-068's "bike safety brand" identity and its planning-to-riding limit. These revisions stand or fall with ADR-087 when Derek decides.
 
-Lanterne is a bike safety brand. The app is one expression of it.
+**Lanterne is a digital multi-tool for the ride, with safety at its core.** It is what a rider opens before, during and around a ride: whether to go now or later, what the weather will feel like, where the wind helps, what the road is like, when the light goes, and what is worth knowing about the places on the way.
 
 Lanterne occupies a unique position within the cycling ecosystem.
 
@@ -1049,7 +1049,7 @@ Instead, it sits **alongside them**.
 | RideWithGPS  | route planning and sharing             |
 | Garmin       | device ecosystem and ride recording    |
 | Komoot       | recreational route discovery           |
-| **Lanterne** | route safety: the check between planning and riding |
+| **Lanterne** | the multi-tool for the ride: road, weather, wind, light and places, with safety at the core |
 
 ------
 
@@ -1061,9 +1061,13 @@ Existing tools answer questions like:
 • How far did I go?
 • What route should I follow?
 
-Lanterne answers a different question:
+Lanterne answers different questions:
 
 **“What kind of road am I committing to?”**
+
+**“Should I go now or later, and what will it feel like out there?”**
+
+**“What is out there that I would be sorry to miss?”**
 
 ------
 
@@ -1082,33 +1086,28 @@ It reveals things that are otherwise invisible:
 
 These factors matter to anyone choosing a road, and they compound on long rides. They are rarely modeled.
 
-Lanterne is the **safety check between planning and riding**. Riders plan in the tools they already use, bring the route to Lanterne to see how risky it is and where, adjust, then navigate wherever they navigate.
+Weather is not only a safety question. It is comfort, timing and energy: whether to wait an hour, which direction to ride so the wind helps on the way home, how warm or wet it will be.
+
+Places have practical notes, and some have a story: see [Ride Journals and local knowledge](prod-016-ride_journals_and_local_knowledge.md).
+
+Lanterne is **not a bike computer and not Strava**. It does not compete on ride recording, turn-by-turn navigation, performance analytics or social feeds. Riders can draw a route in Lanterne, or bring one as a GPX file or from Ride with GPS, record where they like, and open Lanterne for everything around the ride.
 
 ------
 
 ## The Rider Lanterne Serves
 
-Lanterne serves any cyclist choosing a road.
+**Adventure riders are the core group:** riders who treat cycling as adventure, not sport. The explorer, the long-distance rider, the one who rides to see where the road goes. **The second group is riders doing more everyday rides who have latent adventure potential.** Both do different kinds of rides on different days (the usual ride, the spontaneous ride, the new road, the long day), and Lanterne is useful on all of them. The app assumes no special knowledge: the everyday profile is the default (Normal in the code today, to be renamed Road under ADR-068), and brevet words stay out of the default screens. See [The Rider, and Their Rides](prod-003-rider_archetypes.md).
 
-The default rider is the everyday rider: commuting, riding errands, doing a weekly loop, and not necessarily knowing what a brevet is. Every new rider-facing feature is designed for this rider first.
+Lanterne is not built for riders who treat cycling mainly as sport: racing, training plans, indoor riding.
 
-Long-distance riders are a served advanced audience, not the definition. Lanterne also serves riders who:
-
-• travel far from home
-• ride alone frequently
-• ride through the night
-• explore unfamiliar terrain
-• plan multi-day routes
-
-For every one of these riders, route choice is not trivial.
-
-It can be the difference between a great ride and a dangerous one.
 
 ---
 
 ## Source File: docs/05-product/prod-002-vision.md
 
 # Lanterne — Product Vision
+
+> **Superseded in part once ADR-087 is accepted (Proposed, 2026-12-07).** This vision was written for long-distance riders only. ADR-087 makes Lanterne a digital multi-tool for the ride, for riders who treat cycling as adventure rather than sport, with long days as one of the rides they do ([ADR-087](../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md), [Positioning](prod-001-positioning.md), [The Rider, and Their Rides](prod-003-rider_archetypes.md)). The questions and beliefs below still hold for the long day. Kept as written.
 
 Lanterne is a **route intelligence system for long-distance cyclists**.
 
@@ -1177,125 +1176,40 @@ Cyclists deserve to understand these differences before committing to hundreds o
 
 ## Source File: docs/05-product/prod-003-rider_archetypes.md
 
-# Rider Archetypes
+# The Rider, and Their Rides
 
-> **Revised 2026-10-19 under [ADR-068](../03-adrs/adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md)** (Proposed). These revisions stand or fall with ADR-068 at the owner gate.
+> **Rewritten 2026-12-07 under [ADR-087](../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md)** (Proposed). Replaces the archetype list of 2026-10-19 (ADR-068). It stands or falls with ADR-087 when Derek decides.
 
-Lanterne serves any cyclist choosing a road. The everyday rider is the default; the other archetypes are advanced lenses on the same safety check.
+## One rider, many rides
 
-Understanding these riders helps guide product decisions.
+Lanterne does not serve a list of separate personas. It serves one kind of rider across the different rides they do.
 
-------
+Derek, 2026-12-07, on a draft that split riders into a loop rider, a commuter, an explorer and a long-day rider: *"I'm number 1, I'm number 3, and I'm number 4. So I think all of these are different moments in a similar rider profile's range of rides."*
 
-## 1. The Everyday Rider
+Two groups, in this order (Derek, 2026-12-07: *"Adventure riders are the core group. People doing more mundane rides but have latent adventure potential are the other."*):
 
-The default rider. Commutes, runs errands, does the same local loop, rides with family. Assumes no knowledge of brevets, controls or randonneuring vocabulary.
+1. **Adventure riders: the core.** The rider who treats cycling as adventure, not sport: the explorer, the person who goes long, the one who rides to see where the road goes. *"This is more for the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
+2. **Riders with latent adventure potential.** People whose riding is more everyday (a commute, errands, the same short loop) and who could be drawn further. For them Lanterne is useful on the rides they already do, and it makes the next road out feel possible.
 
-Typical characteristics:
+## The rides
 
-• short and medium rides, often from home
-• routes repeated week after week
-• riding at whatever hour the day allows
+The same rider, on different days:
 
-Needs from Lanterne:
+- **The usual ride.** A loop they know by heart, or the commute. Lanterne is useful here for timing, weather, wind, light and comfort, and possibly a reflection at the start ([PROD-018](prod-018-ride-reflection.md), tentative). The roads hold no surprises; the day might.
+- **The new road.** A trip, a different town, a route someone shared, or just wanting something other than the loop. This is where the route check earns its keep: what kind of road am I committing to?
+- **The spontaneous ride.** Not the usual, not a new road, not long: a ride picked on the day for variety, out of the roads the rider half-knows. Derek, 2026-12-07: *"the spontaneous or variety ride - they might not be usual but also not new and not long."*
+- **The long day.** Rando, ultra, touring, bikepacking: far, often alone, sometimes through the night. Support, remoteness, fatigue and night conditions matter most here. This is what the advanced ride profiles are for. ADR-068 plans four (Rando, Ultra, Gravel, Touring/Bikepacking). Today the code has two, Randonneuring and Bikepacking, and no screen lets a rider pick one.
 
-• which roads are fast and busy, and where
-• where bike infrastructure and shoulder actually are
-• the crossings that matter on a familiar route
-• how the same road changes by the hour
+On any of them there may be a place worth stopping for ([Ride Journals and local knowledge](prod-016-ride_journals_and_local_knowledge.md)).
 
-Served by the default **Road** profile.
+A feature is good when it makes one of these rides better. It does not need to serve all four.
 
-------
+The app still assumes no special knowledge. Every rider gets the everyday profile today (Normal in the code, to be renamed Road under ADR-068). Choosing another profile is planned, not built.
 
-## Advanced lenses
+## Who Lanterne is not for
 
-The archetypes below are served through the other ride profiles: Rando, Ultra, Gravel, and Touring/Bikepacking. A rider's profile comes from the type of riding they give at registration, and they can change it. Existing work for these profiles stays; new profile-specific build-out is paused (ADR-068).
+Riders who think of cycling mainly as a sport: racing, training plans, indoor and studio riding, chasing times. Existing apps serve them well, and Lanterne does not compete there ([Anti-Features](prod-006-anti_features.md)).
 
-------
-
-## 2. The Randonneur
-
-The randonneur rides extremely long distances under time limits.
-
-Typical characteristics:
-
-• rides of 200–1200 km
-• overnight riding is normal
-• self-supported
-• rides through rural areas
-
-Needs from Lanterne:
-
-• safety awareness at night
-• support availability insight
-• fatigue-aware route understanding
-
-------
-
-## 3. The Bikepacker
-
-The bikepacker travels for days or weeks across varied terrain.
-
-Typical characteristics:
-
-• remote routes
-• mixed surface riding
-• unpredictable conditions
-
-Needs from Lanterne:
-
-• remoteness awareness
-• support location awareness
-• environmental context
-
-------
-
-## 4. The Endurance Soloist
-
-This rider pushes extreme personal challenges.
-
-Typical characteristics:
-
-• solo rides
-• very long distances
-• minimal external support
-
-Needs from Lanterne:
-
-• route risk awareness
-• infrastructure context
-• decision support during rides
-
-------
-
-## 5. The Nocturne Rider
-
-Many endurance cyclists ride heavily at night.
-
-Typical characteristics:
-
-• significant night riding
-• changing visibility conditions
-• fatigue accumulation
-
-Needs from Lanterne:
-
-• sun/moon modeling
-• glare detection
-• night safety context
-
-------
-
-## Who Lanterne Is Not Designed For
-
-Lanterne does not try to serve these needs:
-
-• group ride coordination
-• social activity tracking
-• performance training
-
-Existing apps serve those well. Lanterne sits beside them.
 
 ---
 
@@ -1432,6 +1346,8 @@ The goal is to help them make **better route decisions**.
 
 # Anti-Features
 
+> **Revised 2026-12-07 under [ADR-087](../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md)** (Proposed). "No Gamification" was written for the ultra-distance audience and is narrowed below. The narrowing stands or falls with ADR-087. The rest is unchanged.
+
 These are features Lanterne intentionally avoids.
 
 This document protects the product from feature creep.
@@ -1470,11 +1386,13 @@ Training metrics belong in specialized training platforms.
 
 ------
 
-## No Gamification
+## No Competitive Gamification
 
-Long-distance cycling is already challenging.
+No points, streaks, badges, rankings, performance rewards or anything that scores one rider against another or against their own times.
 
-The product should not turn it into a game.
+Playful prompts on a ride (take in every climb nearby, find the oldest bridge) are not ruled out by this. They are play, not competition. The guiding rule below still applies: nothing that pushes a rider to go faster, or onto a road or into a moment that is less safe.
+
+Derek, 2026-12-07: this doc *"was written before I was thinking about how one would actually use it."*
 
 ------
 
@@ -5432,4 +5350,116 @@ For a new city or refresh, start with [SYS-011 · City research and publication]
 ## Review a change
 
 Walk it once from a map pin and once from a byline. Check the failure path with no signal, no permission, stale evidence or a missing picture. Verify useful information stays legible with the story closed, and that opening a story never alters the route. Try a second author, a second branch of a shop and a second pass through a place. A new version should make it easier to help another rider without rewarding attention, speed or distance.
+
+
+---
+
+## Source File: docs/05-product/prod-017-bike-maintenance-guide.md
+
+# Bike maintenance from mileage — tentative
+
+**Status: tentative. An idea, not a decision.** Raised by Derek on 2026-12-07. Nothing here is built.
+
+## The opening
+
+Strava, Garmin and similar tools are multisport, so bike care isn't their focus, even though they already know how far each bike has gone. Lanterne is only about the bike, so it can turn that mileage into maintenance reminders. That fits the multi-tool ([ADR-087](../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md)).
+
+## The data is there
+
+Checked on 2026-12-07 against a real account through Strava's API: the athlete's gear list returns each bike with its name, frame type, retired flag and **total distance**, and an activity carries the **gear id** of its bike when one was set. A ride with no bike set has no gear id. So mileage per bike, and mileage since a date, can be worked out for the rides a rider can share and that have the right bike on them, and only for those.
+
+Three cautions:
+
+- **Mileage is only as accurate as the rider's bike tagging.** Activities are credited to whatever bike was set for them, often a default. Lanterne should show which bike it is counting, and let the rider correct it.
+- **Some rides have no bike.** Lanterne should say how many rides it could not count, not guess a bike for them.
+- **Gear lists include indoor and retired bikes.** Smart trainers and virtual-riding "bikes" accumulate distance with no chain wear on the road bike. Retired bikes should be skipped, and trainers excluded or handled differently.
+
+## Three settings
+
+Derek's framing: the guide's reminders have three settings.
+
+1. **Off.**
+2. **Full-service.** Reminders to take the bike to the shop: "about due for a service".
+3. **Self-service.** Reminders for riders who maintain their own bikes, with what to check and how.
+
+**Lanterne encourages self-service.** Derek: *"encourage self service because it's a conduit to self-sufficiency which is part of rando ethos."* Being able to fix your own bike on the road is part of riding far, so the reminders also teach and don't just nag.
+
+## How it might work
+
+- The rider says what was done ("new chain", "had it serviced") and Lanterne resets that component's count from that date. Lanterne keeps this service log itself: Strava lets riders track parts on its own website, but the gear list Lanterne can read has the bike's distance and no parts. Lanterne's reason to exist here is the reminder and the how-to, not the odometer.
+- Reminders arrive through the guide, in the same voice as everything else, and only when something is actually due.
+
+## Open questions
+
+- **Intervals.** How many miles between chain checks, tire checks or a full service depends on the component, conditions and riding. These numbers have to come from a cited source and be presented as guidance, never as Lanterne's own claim. None are set yet.
+- **Shops.** Full-service mode could name the rider's own shop. Local shops are already Lanterne's distribution path (ADR-068), so this could be a reason for shops to carry it. A shop's name could not be bought: [ADR-083](../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) keeps recommendations apart from business deals. Not designed.
+- **Strava API terms** for this use, as in [PROD-018](prod-018-ride-reflection.md).
+
+
+---
+
+## Source File: docs/05-product/prod-018-ride-reflection.md
+
+# Ride reflection — tentative
+
+**Status: tentative. An idea with a cost estimate, not a decision.** Raised by Derek on 2026-12-07. Nothing here is built.
+
+## The idea
+
+On a ride a rider already knows (familiar roads, familiar weather), a navigation app has little to add. A ride reflection gives a reason to open Lanterne anyway. It is a short spoken piece at the start of the ride, about 45 seconds. Then the app is quiet.
+
+Derek: *"… I would like that, personally, if I were just a user of an app."*
+
+The model is a short daily piece that connects the reader to something bigger than them, without reading their own life back to them. The practical details of the ride (weather, when the rider will get back, blue hour and lights) can come with it. They are not what makes it worth hearing.
+
+## How it should read
+
+- **The place is the best source.** The ground the rider is on is what no other app has: what the ridge used to be, who built the road, what migrates over it this week. It is close to the rider without reciting the rider back to them.
+- **The rider's history only when it's news.** A ride from years ago works if the rider had forgotten it. If it comes up every time, it is a parlor trick. This can only be history the rider keeps in Lanterne, not Strava's (see Strava, below).
+- **The connection is why it was chosen, not a line it owes the rider.** Tell the thing well and trust the rider to make the link. Never connect through something everyone has done ("you've looked at the sky too").
+- **Once, at the start, then silence.** Commentary during the ride competes with the bike computer. Lanterne should not.
+
+## Integrated, or run through the rider's own AI
+
+The two paths:
+
+1. **Bring your own AI.** Lanterne writes the prompt and contributes the ride context; the rider runs it in their own AI assistant. Some assistants can also read the rider's own Strava (see Strava, below). This costs Lanterne nothing in tokens.
+2. **Lanterne owns it.** The app generates and speaks the reflection itself.
+
+**Tentative recommendation: Lanterne owns the reflection, and the rider's own AI is an optional add-on for deeper personal material.**
+
+- **Timing.** It has to arrive when the rider starts, with their gloves on. A scheduled task in another app doesn't know a ride is starting, and copying and pasting a prompt is friction at the worst possible moment.
+- **Audio.** A spoken piece at the ride start belongs in the app that is open. Another app's text reply does not fit.
+- **The inputs are already here.** Route, location, weather, lights and blue hour are Lanterne's own data. The rider's AI would have to be given them.
+- **The cost is affordable** (below).
+- **Where bringing your own AI still fits:** depth. A rider who keeps a personal record elsewhere may already have an AI that knows them. That layer can come from there, where it already lives, instead of Lanterne duplicating it.
+
+## Cost estimate
+
+**Estimated, not measured.** Model prices are Anthropic list API rates as of 2026-12-07: Sonnet 5.5 at $2 / $10 per million input / output tokens, Opus 5.5 at $4 / $20. The web search price is from memory (about $10 per 1,000 searches) and needs checking. The speech cost is a placeholder.
+
+The reflection should be one call, not an agent. The server collects the inputs first, then makes a single call with a short fixed prompt plus one or two searches.
+
+| Per ride | Sonnet 5.5 | Opus 5.5 |
+|---|---|---|
+| About 15,000 tokens in, 2,500 out | ~$0.06 | ~$0.11 |
+| 2 web searches | ~$0.02 | ~$0.02 |
+| About 45 seconds of speech | ~$0.01 | ~$0.01 |
+| **Per ride** | **~$0.09** | **~$0.14** |
+| **22 rides a month** | **~$2** | **~$3** |
+
+Two ways to bring this down, neither tried:
+
+- **Generate the date-based part ("on this day") once a day for everyone,** using batch pricing at half off. It is about half of each call.
+- **Cache facts about places by road segment or region,** so a rider's usual loop is researched once, not on every ride.
+
+If the first halved the model cost and the second removed every search, 22 rides would come to about $0.90 a month on Sonnet and about $1.40 on Opus.
+
+## Open questions
+
+- **Playful prompts.** Allowed only as far as [Anti-Features](prod-006-anti_features.md) allows: play, never competition, and nothing that pushes a rider to go faster. One idea that came up, taking in every climb in 30 minutes, is out for that reason: it is a race against the clock.
+- **Beside the Almanac.** The [Almanac](../03-adrs/adr-079-cyclists_almanac.md) already tells checked stories about places. A reflection should draw on those before it writes anything new, and it should never state an unchecked fact as if it were checked.
+- **Who pays.** By [ADR-086](../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md), the rider who asks for it, at Lanterne's cost plus 40%: from the table above, about $0.13 a ride on Sonnet and $0.20 on Opus. Nothing in Lanterne charges by use yet. Whether a membership covers some is open there too.
+- **Which model.** The writing quality matters more than the cost difference between Sonnet and Opus. Test both against real routes before choosing.
+- **Strava.** Its [API policy](https://www.strava.com/legal/api_policy) (sections 3.5 and 5.3, read 2026-12-23) bars using Strava data in the working of an AI application. So a reflection Lanterne writes cannot use it, even with the rider's permission. A rider who pays for Strava may connect a supported assistant to their own Strava, for personal use, through [Strava's official connector](https://support.strava.com/en-us/articles/15401531-how-do-i-connect-strava-to-an-ai-assistant). It listed Claude and Gemini on 2026-12-23, not ChatGPT. That is the other path above, and Lanterne takes no part in it.
 

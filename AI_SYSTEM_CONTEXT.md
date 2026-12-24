@@ -3452,6 +3452,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) | Moving between the map and the reading pages | [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | Living specification |
 | [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | One app for the map and the reading pages | Recorded 2026-12-23 | [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) |
 | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) |
+| [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core | Proposed 2026-12-07 | Self-contained |
 
 ---
 
@@ -60568,4 +60569,67 @@ Lanterne has one paid membership. It has no way to charge by use: no lasting rec
 - What a replay costs, since playing saved audio again costs us almost nothing.
 - Pack sizes, refunds and what happens to unused time.
 - Whether an author ever earns from listening. This record does not promise it.
+
+
+---
+
+## Source File: docs/03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md
+
+# ADR-087 — Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core
+
+**Status:** Proposed. Drafted 2026-12-07 from Derek's positioning conversation that day, brought up to date with main 2026-12-23. It takes effect only when Derek accepts it.
+
+**Would change, once accepted,** in [ADR-068 (Safety First)](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md), and nothing else in it:
+
+| ADR-068 | What changes | What stays |
+| --- | --- | --- |
+| Decision 1 | "Lanterne is a bike safety brand" and "safety is the identity" | Physical products are a Lanterne product line, kept outside this repository |
+| Decision 2 | The first sentence, "the everyday rider is the default user" | Road is the default profile, the five planned profiles, and no brevet words on default screens |
+| Decision 4 | "The safety check between planning and riding, not an end-to-end planner", and the line that Lanterne does not compete on route drawing (Draw now makes routes) | Lanterne does not compete on turn-by-turn navigation or ride recording |
+| Consequences | The planning test, "does this serve the everyday safety default?" The new test is under Consequences below | Work that serves only an advanced profile still needs a reason |
+
+Decisions 3 (advanced profiles are lenses, and their build-out is paused), 5 (multi-day tracking) and 6 (safety is never paid) stay as they are.
+
+**Companion DS:** none required.
+
+**Related:** ADR-027 (modes, including Ride), ADR-044 (routing and Draw), ADR-074 to ADR-083 (journals, places and local knowledge), PROD-001 (Positioning), PROD-003 (The Rider, and Their Rides), PROD-006 (Anti-Features), PROD-017 (Bike maintenance, tentative), PROD-018 (Ride reflection, tentative)
+
+---
+
+## Owner statement this records
+
+Derek, 2026-12-07, asked whether Lanterne is still a safety brand that adds a moment of delight, or is becoming a companion for the ride itself:
+
+> *"I think it has to be the latter … It's not just safety. The weather has nothing to do with just its impact on safety. Sure, that's part of it, but it's also, are you going to be comfortable? Do you want to go now or later? Do you want to catch a tailwind to make your ride easier? … It's already more than just safety."*
+
+He called it *"a digital multi-tool"* in the same answer.
+
+On what Lanterne should not become: *"I don't want the bike computer to be a replacement or a competitor for a real bike computer or for Strava."*
+
+On who it is for: *"This is more for the adventurer, the explorer, the long distance person, not the people that just think of cycling as a sport."*
+
+## Context
+
+ADR-068 made safety the identity and limited Lanterne to the check between planning and riding. The product has already gone further:
+
+1. **Before the ride.** Weather and Plan are about comfort, timing and energy as well as danger: go now or later, catch a tailwind. Draw makes and changes routes.
+2. **On the ride.** Ride mode has its cue sheet (ADR-027), and Field Notes tell riders about the places they pass (ADR-070, ADR-077).
+3. **Around the ride.** Journals, the Almanac, places, group rides and local shops give riders something to read and somewhere to go (ADR-074 to ADR-083).
+
+Safety alone also does not get opened often enough. For most riders a route-risk check is occasional. A tool someone reaches for before most rides has to be useful on the ride they already know.
+
+## Decision
+
+1. **Lanterne is a digital multi-tool for the ride.** It is what a rider opens before, during and around a ride: whether to go now or later, what the weather will feel like, where the wind helps, what the road is like, when it gets dark, and what is worth knowing about the places on the way.
+2. **Safety stays at the core, and is never paid.** It is the multi-tool's most trusted blade, not the brand's whole identity. ADR-068's tier rule stands: the free tier never holds safety hostage.
+3. **Adventure riders are the core group.** Riders whose rides are more everyday, and who could be drawn further, come second. Lanterne is not built for riders who treat cycling mainly as sport. The screens still assume no special knowledge.
+4. **Still not a bike computer, and still not Strava.** Lanterne does not compete on ride recording, performance analytics, segments or social feeds. A companion for the ride does not replace the device on the handlebars.
+5. **Facts and generated writing are kept visibly apart.** Risk, traffic, road and weather values come from named sources and calculations, and a best guess looks like one (`~`). Anything an AI makes up for one rider on the spot, such as a reflection, is opt-in and labelled. A rider never has to wonder whether a risk number was invented. Writing that Lanterne researched and sourced (its own notes, the Almanac, the guides) keeps its rules in ADR-076, ADR-077 and ADR-079. Riders' reports and imported notes are neither: they stay marked as reported or imported and not checked (ADR-070).
+
+## Consequences
+
+- PROD-001 (Positioning), PROD-003 (now The Rider, and Their Rides) and PROD-006 (Anti-Features) are rewritten to match, and PROD-002 (Vision) is marked superseded in part. **Those edits stand or fall with this ADR.** If Derek declines it, they go back.
+- "No Gamification" was written for ultra-distance riders and is narrowed to competitive gamification. "No Leaderboards", "No Segments", "No Kudos", "No Social Feed" and "No Training Analytics" are unchanged.
+- A new feature is judged by one test: does it make the next ride better, for an adventure rider or a rider who might become one? Safer is one way to be better, not the only one.
+- Public and packaging wording ("digital multi-tool") still needs Derek's yes, as ADR-068 required for rider-facing wording.
 
