@@ -45497,8 +45497,9 @@ It never picks another visit to the same place. This feature writes nothing to a
 | Part | State |
 | --- | --- |
 | §2 The shared read | Built. `readJourneyV1` is in `src/lib/journey/store.ts`. |
-| §3 The record, §4 Where it is kept | Built. No screen uses them yet. |
-| §5 Setting off, pausing and coming back | Design. The older trip record still runs. |
+| §3 The record, §4 Where it is kept | Built. |
+| §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
+| §6 Setting off, pausing and coming back | Design. The older trip record still runs. |
 
 ## 1. Words
 
@@ -45602,7 +45603,19 @@ A stop of more than three hours starts a new push unless the rider undoes that (
 
 **Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route.
 
-## 5. Setting off, pausing and coming back
+## 5. Planning
+
+The list, the calendar and the map show one plan. Choosing a night in one shows it in all three.
+
+- **Next decision.** The first night with nowhere to stay, or else the first stretch with no nights planned.
+- **Moving a night** shows the day before it and the day after it. The rider picks whether the next night stays or moves too. The old spot stays on the map until they accept.
+- **A far place** can be fixed before the nights on the way to it. Those nights stay open. The list shows about how many pushes and days off it takes, and how much room is left.
+- **Accepting** shows every change first. Moving something confirmed needs its own yes. Undo brings back the plan before it.
+- **The other direction** is another idea for the same trip. Accepting it replaces the plan. The rider’s pace carries over. Dates and nights do not.
+- **Ideas** are drafts. A rider can keep several. Only an accepted plan is the trip.
+- **Estimates** show as “~”. A place the rider chose never does.
+
+## 6. Setting off, pausing and coming back
 
 | The rider | What is recorded |
 | --- | --- |
