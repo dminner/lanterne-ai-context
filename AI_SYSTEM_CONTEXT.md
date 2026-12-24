@@ -3438,7 +3438,6 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
-| [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | None yet |
 
 ---
 
@@ -17589,6 +17588,10 @@ Association note (Amendment 2026-12-23):
 
 #### 6.2.2 What each rung needs
 
+**The class averages are switched off** (`OFFICIAL_VOLUME_LADDER_LIVE` is `false`). Where this document calls the ladder, its table or one of its
+lookups live, read: tested and ready. Until it is on again, a road without a volume has the legacy class value, and results saved
+with the averages stay readable.
+
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
@@ -17605,7 +17608,7 @@ it passes Appendix H.3. Some rungs may never pass. A rung that fails stays liste
 here as inactive with the measured reason.
 
 One constant, `OFFICIAL_VOLUME_LADDER_LIVE`, switches the whole ladder: ridden, adjacent and crossed roads, the
-runtime policy version, and the loading of state and area files. It is on. Turning it off is the rollback (§L.4.3).
+runtime policy version, and the loading of state and area files. It is off again, by the rollback of §L.4.3.
 
 #### 6.2.3 Rules for the whole ladder
 
@@ -18490,9 +18493,9 @@ Required outcomes:
 - traffic and speed align to the same family/source model
 - speed gains the same local-area predicted layer
 - precedence and confidence stay monotonic
-- traffic uses the ladder of §6.2.1, strongest first: `authoritative_posted`,
-  `authoritative_inferred`, `local_area_predicted`, `regional_prior`,
-  `highway_area_baseline`, `highway_baseline`, `unknown`
+- traffic uses its compact ladder: `authoritative_posted`,
+  `authoritative_inferred`, `highway_area_baseline`, `highway_baseline`,
+  `unknown`
 - speed and traffic remain comparable through shared families and confidence
   treatment without requiring identical source ladders
 
@@ -19625,8 +19628,7 @@ type TrafficExposureBasis =
       readonly unit: 'vehicles_per_day_per_lane';
       readonly sourceForm:
         | 'authoritative_direct'
-        | 'highway_class_proxy'
-        | 'empirical_class_estimate';
+        | 'highway_class_proxy';
     };
 ```
 
@@ -19635,8 +19637,8 @@ may appear only as a compatibility alias. Neither form is to be called "total
 traffic" generically: one carries total AADT plus a lane basis, the other carries
 a per-lane value.
 
-**Third source form (2026-12-23).** `empirical_class_estimate` marks a
-per-lane value taken from official volumes under Appendix H.3. Policy `official-volume-ladder.v7` writes it. It exists so that a reader can tell an evidence-based class value from the legacy
+**Reserved source form (2026-12-23).** `empirical_class_estimate` is reserved for a
+per-lane value taken from official volumes under Appendix H.3. It exists so that a reader can tell an evidence-based class value from the legacy
 `highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
 every existing receipt.
 
@@ -19835,13 +19837,11 @@ Rules for the first official-volume table:
 
 | Selector policy | Baseline table (producer) | Source forms for a class value | Classes a receipt may name |
 | --- | --- | --- | --- |
-| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four older classes, listed below |
-| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four older classes, listed below |
-| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four older classes, listed below |
+| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four live classes |
+| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four live classes |
+| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four live classes |
 | `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
 
-- **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
-  `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
 - **v7 has four active class lookups:** `state_class_area`, `class_area`, `class` and `legacy_class`,
   plus the official, carried and nearby rungs. `state_class` did not pass development (H.3.5). It has no rows in the table,
   and a receipt that names it is invalid. Each class value records which lookup produced it, because the selection
@@ -44189,9 +44189,7 @@ The original plan below is retained as provenance, not a claim that all phases a
 
 ## 10. Free or paid: resolved owner policy
 
-**Amended 2026-12-23.** Speechify read-aloud is no longer part of membership. The listener pays for it by use under [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md). The phone’s own voice stays free.
-
-**All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
+**All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
 
 - **The cost that scales is not expected to be transcription alone.** The earlier estimate used 20-second notes and a 30-note/45-second cap, but that cap is superseded by the 2026-10-24 long-clip decision. Recalculate provider cost from measured trimmed seconds, retry rates, and the owner-approved hard cap before making a budget or membership claim. Phase 1A must set explicit per-rider seconds, command, fallback-call, and cost pause thresholds.
 - **The cost that scales is moderation**, and that is driven by volume and openness, not by price. Reports, auto-hide and a review queue are needed whether or not notes are paid.
@@ -44543,7 +44541,7 @@ One publication can support many claims. Two accounts can describe one route wit
 
 # DS-074 — Screening, reconciling and researching places
 
-**Status** Living specification · 2026-12-23
+**Status** Living specification · 2026-12-22
 
 **ADR parent** [ADR-077 · Official Stops and practical Field Notes](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md)
 
@@ -44563,123 +44561,9 @@ Apply these rules to each new batch. The edition compiler alone cannot perform t
 4. Classify each disposition. A verified basic facility can stay an Official Stop. Write a Field Note when directions, access, limitations or rider experience add value. Allow discoverable public leads only with an explicit qualification. Hold sensitive or misleading records privately. Keep closures visible when they prevent a wasted trip. Offer DS-076 separately.
 5. Review changed text for verbatim or closely copied descriptions. Compare evidence, exact route POI identifiers, stable listing IDs and discussion allowlist before refreshing edition hashes. See the [release procedure](../../../scripts/city-guide/README.md). Reprocessing unchanged evidence must add zero listings.
 
-## Written notes
-
-Some places deserve more than a stock line. For those, Lanterne writes its own note. The words live in [`written-notes.json`](../../../src/lib/field-notes/written-notes.json) and replace the importer's title and text on screen, in the Library, in search and in speech. The place, kind, tags, applicability and hazards still come from the importer.
-
-How a note should read:
-
-- The title names the place or says what is ahead: "Soft sand for about a mile", not "Route caution".
-- One to five short sentences. Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it.
-- Plain and warm, said to one rider. One light joke at most. History only where a public source has it.
-- Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed.
-- When there is nothing to add, the title is the whole note.
-- It reads right on any route that passes, in either direction. No mile, no turn, no "from here to". Say "between here and Friendship".
-- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say who said so: "The route's author marked it as drinking water."
-
-How a note is made:
-
-- Work from the place, the importer's facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
-- Correct a wrong or stale fact from a public source.
-- Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
-- The note says "Written by Lanterne" and "not checked in person". It never changes a safety score, makes a stop official or drops a caution.
-- Our words never decide what kind of place or stop it is. The importer's do.
-- Mark a note `careful` when it limits something: a pump that may be off, a tower that is locked. Its text is then read aloud on a ride too. Speech says the title as written and adds no kind of place.
-- Put our words on before any rule that hides an empty import. A bare pin named "Mount" has a story once we write it.
-
-Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
-
-## Street View
-
-A place with a valid pin gets an automatic Street View link. It gives Google the pin, and Google picks the photo. A Field Note that records a direction of travel asks Google to face that way. Guide, Almanac and Journal links let Google pick the direction too. Often that's enough. Sometimes it shows a rider the wrong thing. For a few places, a person or an agent picks the view by hand.
-
-**Which places.** A place needs both:
-
-1. We researched it for a city guide, or Lanterne wrote its note. Leave bulk imports and lightly researched stops on the automatic link.
-2. The answer is yes to this question: *Would more thoughtful camera placement make this Street View incredibly more helpful?*
-
-It's usually yes when a rider could be standing close by and still miss it: a public toilet, a fountain, a trail connection, steps, a ramp, a side entrance, a repair stand. It's usually no for a shop or café with its sign on the street, or for a whole park. The kind of place is a hint. The question decides.
-
-Ask the question from the note, before opening anything. Most places stop there. For a likely yes, open the automatic link. If it already shows the thing clearly, save nothing and move on.
-
-**The example.** 15th & Arch · Philly Phlush, a public toilet on a sidewalk, seen on a computer:
-
-| | Automatic link | Picked by hand |
-|---|---|---|
-| Photo | One person's upload, September 2019 | Google's own, September 2026 |
-| Faces | North, away from the toilet | South, at the toilet |
-| Zoom | Wide | Close (15) |
-| Rider sees | A street. No toilet, even after turning around | The door, the "Public Restroom" sign and the corner it stands on |
-
-[Open the picked view.](https://www.google.com/maps/@?api=1&map_action=pano&pano=X4LC_1a_P8TlWXXJsGYRIw&viewpoint=39.954627,-75.164747&heading=179&pitch=0&fov=15) Turning the automatic view toward the pin would not have fixed it. The photo itself was wrong.
-
-**How to pick a view.**
-
-- Say what the rider needs to find: the door, the tap, the bottom of the steps, the start of the ramp. That goes in the middle of the picture, not just the building or park around it.
-- Look from where a rider would come from, on the side with the door or the way in.
-- Zoom in until it's easy to spot, about half the height of the picture. Keep something around it that a rider can match on the street: a corner, a wall, a sign. Leave room on both sides, because a phone held upright shows a narrower slice.
-- Use the newest photo that shows it clearly. Check the photo's date. It must be from after the thing was built, moved or changed.
-- Use Google's own photos. Avoid ones uploaded by other people.
-- Read our note next to the picture. If they disagree about the door, the side or the street, find out which is right before publishing either one.
-- If no photo shows it, save no view. Make the written directions do the work.
-- Don't center the picture on a person, a private home or a license plate.
-
-A photo shows where something is and what it looked like that day. It never proves that a toilet is open, that water runs or is safe to drink, or that a path is passable. It doesn't count as checking a place in person.
-
-**What to save.** Take these from the address bar once the view looks right:
-
-| Save | Where to find it | Example |
-|---|---|---|
-| Photo ID | After `!1s` | `X4LC_1a_P8TlWXXJsGYRIw` |
-| Camera spot | The two numbers after `@`, to six decimal places | `39.954627, -75.164747` |
-| Direction | The number before `h`, to the nearest whole number. Write 360 as 0 | `179` |
-| Tilt | The number before `t`, minus 90, to the nearest whole number | `0` |
-| Zoom | The number before `y`, to the nearest whole number, from 10 to 100 | `15` |
-| Photo date | On the page, not in the address | `2026-09` |
-| What it shows | Your words | `Door facing Arch Street` |
-| Last check | Today's date | `2026-12-23` |
-
-Build the link from those parts, as in the example above. Don't store the long address. Google [lets us keep photo IDs](https://developers.google.com/maps/documentation/urls/get-started) for good, and uses the camera spot if a photo ID stops working. So always save both, and save where the camera stands, not where the place is. Link to the photo. Never copy it into Lanterne.
-
-Then open the finished link on a computer. The thing must be in the picture without moving anything.
-
-**Phones.** On December 23, 2026 Derek opened the 15th & Arch link in the Google Maps app on his iPhone. It landed right on the toilet door. So checking each link on a computer is enough. Keep the thing in the middle, because the phone shows a narrower slice.
-
-A phone without the app is different. In Safari on a simulated iPhone 17, the same link opened the saved photo but ignored the direction and zoom. It faced across the street, away from the toilet. The long address and an older link style did the same. We haven't tested Android. So the written note must be enough to find the thing without the picture. Never write "see Street View" in place of directions.
-
-Don't save the link from the app's Share button, the kind that starts with `maps.app.goo.gl`. On a computer, Derek's opened facing the toilet but zoomed far out. On the simulated iPhone without the app, it stopped at an extra page and then faced the wrong way. Build the link from the saved parts instead.
-
-**Rules for the app.**
-
-- A saved view belongs to the place. A city place keeps it in the guide, a Lanterne-written note keeps it beside its words, and a public route place keeps it in the database. Every card for that place opens the same view.
-- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today.
-- A saved view only changes the link. It never moves the pin or changes a distance, a route, a score or which direction a note applies to. Never put the camera's direction in `bearingDeg`, which decides whether a note applies to a rider's direction.
-- If any part is missing or out of range, use the automatic link.
-
-**Keeping it fresh.** Check the view whenever the listing is checked, and whenever the place moves or changes. Swap in a newer photo when it shows the place better.
-
-**Status, December 23, 2026.** This is the rule for new work. The app can't store or open a saved view yet, so every place still uses the automatic link, 15th & Arch included. Until it can, keep picked views in the private batch notes. Before building it, decide what a phone without the Google Maps app should open.
-
-## Originals, for admins
-
-An admin can compare what we show with where we got it. Admin is its own mode in the Lantern, first in line, left of Account, and only an admin sees it. Its **Originals** switch is remembered on that device.
-
-With Originals on, open anything the usual way: a field note, a stop, a note in the Library, or a Philadelphia card. The left side is exactly what riders see. The right side, "Where we got it", shows:
-
-- **Ride with GPS.** The author's title and words for that place, read live from the public route. It says so when the words have changed since we imported them.
-- **OpenStreetMap.** The stop's own entry.
-- **Web pages.** Links to the pages we used, shown only when the words on the left came from them. We link to a page such as Atlas Obscura or Yelp and do not copy its words.
-
-Rules:
-
-- Nothing from a source is saved: not on the device, not on our server, not in a log. Closing the card, or signing out, stops the read and drops it. An Admin read asks the relay not to file a copy either, and a redirect does not change that.
-- With the switch off, or for anyone who is not an admin, nothing is fetched and the card is exactly what it was. The page reads the admin role once, and the mode, the switch and the right side all go by that one answer.
-- A stop card on the map moves into view once, when it opens or when the right side joins it. After that only the person moves the map.
-- If a source cannot be read, say so and give the link. Never show a guess. Say a note is gone only after every one of its routes was read.
-
 ## Acceptance
 
-A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score. Where we picked a Street View by hand, its link shows the door, tap, steps or ramp on a computer, and the note alone is enough to find it.
+A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
 
 ## One map for city editions
 
@@ -44751,7 +44635,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+5. Only commission art when it adds something. The text stands on its own. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
 
 ## How the Almanac sounds
 
@@ -44830,28 +44714,7 @@ In *Ride of My Life*, the Caldwell Drive drawing lets the new owner’s sequoia 
 
 Would the reader miss these letters if they vanished? Strip small background text, map labels, labels on props, stray numbers and filler writing when the answer is no. Ask for blank surfaces in the brief. An intact clock face, the scale on a tape measure and the tag on a room key can make an object recognizable. Prefer accurate ticks to made-up measurements. A sign can be the subject. “Trail CLOSED” and “Sandcastle” work because the words are the point. Recognizable details such as FLO on the rims and Mountain Dew on the can may stay when they help tell the story and read correctly. Check every retained word, numeral and logo against the source at full size and again on a phone. Inspect for invented destinations, gibberish and incorrect distances. Text recognition can flag candidates but a human reading takes precedence. If uncertain, simplify. Keep captions and essential information in the accessible page text. Leave the original photograph or document intact.
 
-Inspect drawings at full size as well as on a phone. Avoid floating fragments, distorted lettering and invented hardware.
-
-### The machine has to work
-
-A cyclist who knows the equipment should recognize it and believe it would work. Interpret what the ride meant. Get the mechanics right. This review covers every picture in the Journal, the [Almanac](ds-076-cyclists_almanac_spec.md) and a rider’s completed expedition, including gear in the background and cropped fragments.
-
-1. **Look at the original first.** Open the photograph at full size next to its passage, the author’s caption and the literal description. Name what is actually there before writing a brief. A description, a file name or a prompt is a claim about the photograph. It is never a substitute for it. Settle any contradiction in the source record before drawing. Include unusual cycles, adaptive equipment and personal modifications as they are. Consider a recumbent, a velomobile or a handcycle on its own terms and never redraw one as a road bike.
-2. **Find a reference for anything added.** An object that is not in the photograph needs a reference for that mechanism. For a distinctive machine use the photograph itself.
-3. **Try to use it.** Ask how the rider would clip in, pedal, steer, brake and reach the controls. Then follow each of these with a finger. The details below describe a conventional bicycle. A tricycle or velomobile has more tracks than one, a handcycle often has parallel cranks, and other adaptive machines differ again. Check those against the pictured machine or a reference for that model.
-   - Wheels are round, on the ground and held by the frame or fork. On a bicycle they are in line. Tires, rims and spokes agree.
-   - The chain runs over the chainring and a cog on the same side. On a bicycle the cranks are opposite each other, with a pedal on each.
-   - Brakes and cables reach something. Bars, extensions and levers point where hands and arms can use them.
-   - Two-bolt cleats sit across the sole with the bolts side by side and the nose toward the toe. Three-bolt cleats point their single front bolt at the toe.
-   - Bags, lights, computers and bottles are attached to something that could carry them.
-   - Shadows, weight and rider position agree with one another.
-4. **Ask whether a reader gets it.** Read the passage, then look. A drawing may leave the photograph behind when the connection is clear from the writing. When a particular machine is the story, keep the details that identify it. Never infer which gear a rider used from a prop somebody drew.
-5. **Decide.** Keep it, fix the description or caption, redraw it, or hold the drawing and show the author’s original. When a detail cannot be verified, change the angle, simplify, or draw something else from the passage. A questionable drawing leaves the reader until it is corrected.
-6. **Look again after rendering, in both directions.** Compare the result with the photograph and the brief at full size and at phone width, on paper and on black. Then read both descriptions without the pictures. The description on the front has to match the drawing and the description on the back has to match the photograph.
-
-Record the photo ID, the revisions of the photograph and drawing, what was seen, the reference used and the decision. A changed story, crop, caption or image reopens the check. Lanterne pays for correcting its own drawings. A rider’s allowance never does.
-
-Two corrections show why. A photograph of Bill in his white Bülk velomobile was described at import as an overturned portable toilet, and a drawing made from that description showed one. An invented cycling shoe carried its cleat a quarter turn off, on a page about stamping a brevet card at an old time clock. Both had passed checks of file names, captions and image loading. Nobody had compared the drawing with the photograph.
+Inspect drawings at full size as well as on a phone. Check that gear could actually work, including where bags attach, how a wheel joins the frame and how the bars point. Avoid floating fragments, distorted lettering and invented hardware. If a detail looks wrong, simplify the composition or show the original photograph.
 
 An editorial illustration never supplies map evidence or licenses publication of private coordinates.
 
@@ -44876,7 +44739,7 @@ Derek’s examples show the range. “Dawntawn” lets you hear Pittsburgh. “T
 
 ## Acceptance
 
-Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch. Read the accessible name on both faces and compare it with what that face shows.
+Check the caption is visible above the controls on both faces in the gallery, in the essay, in the compact place preview and when the picture leads a passage opened from a pin. Test touch and keyboard, visible focus, pressed state, turning both ways, reduced motion, enlargement and dismissal. In mobile WebKit verify which face actually paints at rest. A hidden reverse must never bleed through transparent ink. Keep the picker inside 320 pixels. Verify each file behind each picture, including after a story switch.
 
 Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md). The black title bar stays visible on place sheets. Expand onto warm paper by day and black by night. Keep the map appearance unchanged. No appearance picker inside the story. Check loading, error and return states for bright flashes.
 
@@ -48264,8 +48127,8 @@ choice, the record control, or the lantern's open action. An empty-area tap or E
 dismisses without changing the active selection.
 
 The existing short-gesture path remains available. Its horizontal movement uses the
-context- and access-filtered function order (which can include Account, Help, or, for
-admins, the Admin mode left of Account), previewing and committing on release; it is broader than the four-mode
+context- and access-filtered function order (which can include Account, Help, or admin
+functions), previewing and committing on release; it is broader than the four-mode
 gear. Upward movement previews the shared layer order and commits on release; the
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
@@ -59142,36 +59005,10 @@ The form is the account registration flow at `/auth?mode=signup`, Step 2 (`src/c
 
 ## Still open
 
-- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it. *Resolved 2026-12-19: the form now offers Randonneuring (see the amendment below).*
+- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it.
 - **More than one answer.** Riding styles is multi-select. Which profile wins when a rider picks several (for example Commuting and Gravel)?
-- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around. *No longer asked as of 2026-12-19: the form offers Ultra Racing, not Racing (see the amendment below).*
+- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around.
 - Rider-facing wording for the free tier and for "Protect the magic" as a public line.
-
-## Amendment — 2026-12-19 (PR #949): twelve riding types at registration
-
-Derek, 2026-12-19: Lanterne is no longer only for long-distance riding, so short fatbike, gravel and recumbent rides count too. He replaced the registration riding question's options with his own list and asked for this ADR to say so.
-
-- **The question.** Registration Step 2 and Account → Rider profile now ask "What type of riding do you do? Check all that apply." It stays multi-select and is still saved to `user_metadata.rider_profile.ridingStyles` (profile version 1).
-- **The options**, in order: Road, Gravel, Randonneuring, Ultra Racing, Bike Touring, Bikepacking (Road), Bikepacking (Offroad), Commuting (City), Commuting (Suburbs), Commuting (Rural), Enduro MTB, Fatbiking.
-- **The old options are retired, not mapped.** Commuting, Local cruising, Local fitness, Racing, Ultra-distance, Touring / bikepacking and Other are never offered or saved again. A profile that holds one keeps its states and interests and asks the riding question again in Rider profile. Gravel stayed, so a Gravel-only answer still stands.
-- **The mapping table above is superseded.** Its answers no longer exist. Proposed mapping for the twelve, for the implementing ticket to confirm:
-
-| Registration answer | Profile |
-| --- | --- |
-| Road | Road |
-| Gravel | Gravel |
-| Randonneuring | Rando |
-| Ultra Racing | Ultra |
-| Bike Touring | Touring/Bikepacking |
-| Bikepacking (Road) | Touring/Bikepacking |
-| Bikepacking (Offroad) | Touring/Bikepacking |
-| Commuting (City), (Suburbs), (Rural) | Road |
-| Enduro MTB | Open: no profile covers it |
-| Fatbiking | Open: Gravel is the nearest |
-| No answer (legacy accounts, skipped step, retired answers not yet replaced) | Road |
-
-- **Still open:** which profile wins when a rider picks several, and whether Enduro MTB and Fatbiking need a profile of their own.
-- **Separate from this:** the opening picture picker's three labels became Bikepack/Touring, Rando/Adventure and Road/Gravel in the same PR. That picker is display-only and never sets the profile.
 
 
 ---
@@ -59408,8 +59245,6 @@ Two alternatives were offered and not taken, recorded so they are not re-derived
 
 **Related:** ADR-004 (Field Notes Deferred), ADR-028 (Field Note Confirmation Model), ADR-040 (User Observations as Overlay Evidence), ADR-046 (Cyclist Mobility Substrate), ADR-055 (Ride Plan Scenario Engine), ADR-068 (Safety First), ADR-069 (Modes by Views), DS-068 (Mode/View Registry and Ride Plan Record)
 
-**Amended 2026-12-23** by [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md): listening in a Speechify voice is paid for by use, at our cost plus 40%, once charging exists. Voice mode is charged; notes, commands and transcription stay free. An author’s own voice may be heard only by the author’s choice.
-
 ---
 
 ## Context
@@ -59465,7 +59300,7 @@ A plan can be saved, listed and loaded, and its rows re-measured for display (DS
 
 ### 5. Tiers
 
-Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery (Speechify read-aloud is now paid for by use, ADR-086); spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
+Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
 
 ## Consequences
 
@@ -59492,7 +59327,7 @@ Planning is paid and free during early access (ADR-069). All voice input is free
 
 1. **Visibility: governed public-by-default with staged voice carveouts.** Existing validated non-voice creation retains the public default, subject to effective privacy and moderation. Phase 1A voice output is always author-only; Phase 1B is the separate public-text gate. The author can make any note private, and the public read never exposes the author.
 2. **Privacy distance is a global account setting, not a field-note rule.** The rider gives their home address and chooses a distance from 300 m through 1,600 m; 300 m is the default and non-disableable minimum, and zero is invalid. It applies to everything Lanterne would otherwise show near home: public field notes, recorded rides, shared routes and plans. When no usable home point exists, otherwise-public-eligible content remains author-only. No per-note confirmation or client flag may bypass the zone or minimum. Asking for the address carries a **separate, optional** consent to occasional mailed goodies (for example reflectors from the Lanterne product line, ADR-068 §1); the privacy use never depends on that consent. Wording goes through the human gate.
-3. **Free or paid: resolved, and amended by ADR-086 for read-aloud, which is now paid for by use.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
+3. **Free or paid: resolved.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
 4. **Kinds: start open, police later.** *"We can always police it and shut it down if it gets out of hand … I'd like to start open."* The list gains a General kind, a general Hazard kind, Busy road and Dangerous intersection, and the 140-character text limit is lifted. DS-069 §3 is revised.
 5. **Voice is the primary way to make a note on the bike, but pull-down is universal input.** *"Typing is basically worthless on the bike."* Record-and-submit with transcription in the background is preferred over live dictation, so the rider never looks down to check the words. The 2026-10-24 owner amendment makes pull-down a command-first input that may become a Field Note, correction, supported question, or nothing. **Add note** presets Field Note intent. DS-069 §7 is revised. This does not change the note's place anchor, lifecycle, access, or ADR-040 boundary.
 6. **Phase 1A is author-only and additive.** It has no pre-action confirmation, uses an exact ten-second post-action undo, and keeps mute actor-scoped across reload, new rides, and logout/login until explicit unmute. Fixed confirmations and eligible live readback use Speechify, with device speech only as the availability fallback and with external provider evidence still required. The server dispatcher may enable available `pg_net` only through a new additive Phase 1A migration; the landed Field Notes migration is never edited or replayed, and production deployment remains separately gated.
@@ -60254,101 +60089,4 @@ The source release selector must reject incomplete consumers or mixed snapshot i
 ## Consequences
 
 Nürnberg remains the source host. A temporary larger GraphHopper construction worker is created only after the common input and construction resources are ready, and is retired after the verified graph is returned. Expansion is planned as a shared data release rather than a new permanent per-country infrastructure stack. This keeps future growth and maintenance costs visible and constrains duplicated data storage.
-
-
----
-
-## Source File: docs/03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md
-
-# ADR-086 — Value-added services at our cost plus 40%
-
-**Status** Recorded · 2026-12-23. The decision is Derek’s. The working rules under it are proposed. No one is charged by use yet.
-
-**Changes** [ADR-070](adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md) §2 and §5, [DS-069](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) §10 and the [voice spec](../features/voice-walkie-talkie-spec.md) §16
-
-**Related** [ADR-068](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md), [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-080](adr-080-illustrations_and_original_photographs.md)
-
-## Context
-
-Some things Lanterne does cost money each time a person uses them. A computer voice charges by the letter. A drawing charges by the picture. An AI answer charges by the token, a small piece of a word. A flat membership hides that cost until a few heavy users spend more than everyone pays.
-
-Derek wants writers to be heard in their own voices without paying for their own listeners. His words, December 23, 2026:
-
-> Port over voice dictation so that everyone who is author can let people hear it in their voice - just like in of me. Dictation minutes should be billed to the listener not the author - at a cost markup. Same for AItokens we burn
-
-> Don’t recreate the wheel just reuse of me code
-
-> 40% markup image generation (for journals not field notes those are our sunk cost), and voice mode. No charge for transcription.
-
-## Decision
-
-**The person who uses a paid service pays what it costs us plus 40%.** The price is the provider’s cost × 1.4.
-
-| Service | Who pays |
-| --- | --- |
-| Listening to a Field Note or an Almanac story in a Speechify voice | The listener. Never the author |
-| Voice mode, a spoken back-and-forth with Lanterne | The person talking |
-| Pictures made for a journal | The writer who asks for them |
-| AI work a person asks for | The person who asks |
-| Pictures for Field Notes | Lanterne |
-| Turning speech into text | Lanterne. Free to riders |
-
-**Authors may be heard in their own voices, and that code comes from Of Me.** Bring the code over and change only what Lanterne needs. Lanterne keeps its own keys, storage, accounts and billing. No Of Me recording, voice or private writing comes with it.
-
-### Rules already in place
-
-These do not change.
-
-**What stays free**
-
-- Safety information and its warnings on screen. No balance, membership or purchase changes them. (ADR-068)
-- Reading, writing, confirming and correcting.
-- Speaking a note or a command.
-- The phone’s own voice.
-
-**What money cannot change**
-
-- Paying never affects safety claims, recommendations, confirmation counts, research, route scores or which stories are chosen. (ADR-068, ADR-083)
-
-**Whose voice and whose words**
-
-- A copied voice is made only through the voice provider’s own check, by the person whose voice it is. No one can add another person’s voice. (Voice spec §12.4)
-- Permission to copy a voice, permission to share a recording and permission to read a piece of writing aloud are three separate things. Even the standard voice needs permission to read someone else’s work. (ADR-076, voice spec §12.4)
-- Public Field Notes never show who wrote them. (ADR-070)
-
-## Proposed working rules
-
-Derek has not decided these. They are the starting point for the build, and he can change any of them.
-
-1. **Say the price first.** A person sees the price and chooses to buy before anything is charged. A refill is automatic only for someone who turns it on.
-2. **Measure, then price.** Record the service, the amount used, what the provider charged and who asked. When we don’t know the cost yet, say so. Never record it as free, and don’t sell it.
-3. **Use the real cost.** Check each rate against the provider’s bill before selling. Card fees come out of the 40%.
-4. **Never charge for our mistakes.** Failed audio, retries and remakes are ours. So is the research, review and writing Lanterne does for its own guides.
-5. **Derek approves the first sale.**
-
-### An author’s own voice
-
-1. It is a choice, and it is off until the author turns it on. Without it, the standard Lanterne voice reads the words.
-2. Lanterne records each permission and when it was given.
-3. An author can take it back. Lanterne deletes the voice at the provider and stops handing out audio made with it. Audio a rider already saved for a trip with no signal can still play until its key runs out.
-4. An author who wants their voice on a public Field Note is told first that people may recognize it.
-
-## What this changes
-
-- ADR-070 §5 made read-aloud part of the paid membership. Speechify listening is now paid for by use. Membership still covers the other things it covered.
-- ADR-070 §2 keeps note authors unnamed. That stays. An author’s own voice is the one exception, and only by the author’s choice.
-- “All voice input is free” still covers notes, commands, corrections and transcription. Voice mode is a conversation, so it is charged.
-
-## Where things stand
-
-Speechify already reads some Field Notes and places aloud, in Derek’s voice unless a setting names another. A signed-in rider has a daily limit on letters, held in the server’s memory. Automatic note review already records its own AI use and cost.
-
-Lanterne has one paid membership. It has no way to charge by use: no lasting record of what each person used, no balance, no receipt. Until those are built and checked, listening stays as it is now and no one is charged by use.
-
-## Not decided
-
-- Whether a membership includes some listening.
-- What a replay costs, since playing saved audio again costs us almost nothing.
-- Pack sizes, refunds and what happens to unused time.
-- Whether an author ever earns from listening. This record does not promise it.
 
