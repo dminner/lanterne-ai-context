@@ -45337,7 +45337,9 @@ A stored route holds the whole file as Ride with GPS gave it. What its author wr
 - A route whose author says it is for reference only still says so, in our words.
 - If the archive function is down, a route that has cues does not open. A bare line would look like a route without any.
 - Whole files go only to a caller that sends `x-stored-route-archive-key`, which will be our scoring computer, and to a signed-in admin. A wrong key gets nothing. This starts when `STORED_ROUTE_ARCHIVE_KEY` is set on the function. Until then a caller that does not ask for the reader view still gets the whole file. Give the scoring computer its key first.
-- Still open: a US Bicycle Route's stored file goes to the app whole, because the app checks the hash of all of it.
+- A US Bicycle Route comes from another server, through `p7-route-compile-read-proxy`. A rider gets the same kind of copy there. Nobody can hash a copy back to the original, so our server hashes the whole file first. The app then checks that the copy names that hash and the route's ID, holds as many points and cues as it says, starts and ends in the right places, and crosses the same map squares. It would not notice a point moved inside its square, or other words in a cue. Scoring asks for the original, hashes all of it, and refuses a copy.
+- Before the key is set: no code of ours sends it yet, so scoring would stop. First teach the scoring reads to send it. An app installed before December 24, 2026 asks for a US Bicycle Route's original, and could no longer open one.
+- Still open: a route the Library has updated opens from a public file, and that file keeps the author's route description and what they wrote about each place. There are two such files, both US Bicycle Routes, with a description and no places. `scripts/admin/library-editions/project.ts` makes them.
 - The table behind it, `imported_routes`, no longer opens its `raw_json` to anyone but the server.
 
 ## Originals, for admins
