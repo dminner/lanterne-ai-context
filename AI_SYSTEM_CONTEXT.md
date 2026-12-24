@@ -46068,6 +46068,7 @@ It never picks another visit to the same place. Changing the trip takes moments 
 | §3 The record, §4 Where it is kept | Built. |
 | §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
 | §6 Setting off, pausing and coming back | Built. `src/lib/journey/ride.ts`, `src/hooks/useTripRide.ts` and `TripNow.tsx`. The app no longer reads or writes `route_expeditions`. |
+| §7 Working on it somewhere else | Built. `src/lib/journey/exchange.ts`, `TripExchange.tsx` and `PlaceField.tsx`. |
 
 ## 1. Words
 
@@ -46169,7 +46170,7 @@ A stop of more than three hours starts a new push unless the rider undoes that (
 
 **Deleting.** Remove the content everywhere. Keep the empty ID, so an old device that reconnects cannot bring it back.
 
-**Not stored.** Scores, forecasts, tracks, booking numbers and other people’s words.
+**Not stored.** Scores, forecasts, tracks, booking numbers and other people’s words, unless the rider brings them in (§7).
 
 **Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route. A device that never held a trip does not open it until the planner is used: a small mark outside the database says whether there is one. Where there is, and no route or recording is back yet, the trip’s copy is first read three seconds after the app starts.
 
@@ -46234,6 +46235,62 @@ The list, the calendar and the map show one plan. Choosing a night in one shows 
 **Asking once.** A long route still asks if it is one day or several. Neither answer starts a trip.
 
 Older rows in `route_expeditions` are not departures. They are not brought in.
+
+## 7. Working on it somewhere else
+
+A rider can take part of a plan to any assistant or friend, and bring back what they say. It is text both ways. Lanterne connects to nothing and sends nothing.
+
+**Going out.** The rider sees every word, can change it, and copies it or saves a file.
+
+| In the text | Kept back |
+| --- | --- |
+| Part of the route, its miles, and a few points on a published route | Where the rider is now. Once they are riding, the part begins with a night they planned. |
+| The route’s public name | What the rider calls the trip. A rider’s own route: its name and where it is |
+| Dates, usual day, and each night’s place, stay and mile. A guessed date has a ~. | Notes, and how to get to the bed |
+| Which nights to keep | A night with friends: its name, day and exact mile. It reads “around mile 160 · a place I’m keeping”. |
+| What the rider wants, and a short code | Past rides, account, and home |
+
+The code matches the answer to the question. It stays the same while the question is open. The question stays on the device. After 90 days it is not used, and the next question clears it away.
+
+**Coming in.** The rider pastes text or opens a file: a list, a table, a spreadsheet saved as CSV, or JSON. A route file is not a plan, and the app says so.
+
+- Only nights are read. Links are never opened, and instructions are never followed. Lines that are not nights are shown and not used.
+- A mile, a date, a distance or a stay counts only when it stands alone in its part of the line. “2 miles off the route” and “I called on Apr 15” are words. A number that can be read two ways, such as 1.250, is not read.
+- A place without a mile waits. The rider can look it up. The app never guesses one.
+- **Nothing comes ticked.** Reading someone else’s words is a best guess, so the rider looks first and chooses.
+- The question asks for one form: “Night 1 · mile 50 · Marathon”. There the night, the mile and the place are settled by where they stand. After them come a date, a bed and a number of nights, together or apart: “Apr 16 · motel, 2 nights”. The rest of the line is a note. “If full, sleep in Oldton” and “Good place for a rest day” change nothing. When the note or two dates ask for a longer stay, or the note gives another mile, the app says “Check the nights” or “Check the mile”.
+- A table, JSON and a list in someone’s own words are read too.
+- **One tap ticks every night that can be read one way.** That is a line that says which night it is, or, in a list with no code and no night numbers, one that opens with a date, and a row of a table with a column for the night, the date or the stay. When nothing says it is a night, the app asks “Is this a night?”. It may be a bridge, a shop or a tip. When that is the question beside every one of them, the button says “They are all nights” instead of “Tick all”. The tap adds to what the rider ticked. It leaves out friends, nights changed since asking, and every night with a question beside it. Below, “not ticked” means the tap leaves it out. The rider can still tick it.
+- **An answer** has a code. It lists only what to add or change, so it moves no start, and the tap takes no night out. Its dates are shown and not used. Its numbers are the ones it was sent, whatever the rider changed since.
+- **An answer to a question that is not here**, or that was about another trip, direction or edition: the app says so, and one tap ticks nothing.
+- **A list** has no code and two nights or more. It can also replace nights, take them out, say how long they stay, and suggest a start. The tap leaves out a new start when the rider already chose one. When its numbers skip a night, or it has a night nobody is sure of, the tap takes no night out, for it may be an answer that lost its code. When they skip one, it also replaces only the nights it numbers. After a stay of two nights, the number after the next one is a skip too, unless the list has both numbers (“Nights 1–2”, or a line for the rest day) or the dates agree.
+- The same place, or one within a mile, is the same night. After that, the night’s number decides, and then the order. When the answer has counted the nights again, its numbers no longer say which night. Then the app counts how many nights still have a number between two that it names. A night it leaves out whose number another line now has is the one replaced. A stay of two nights may take one number or two. When that changes which nights are left, the app says “Check the place”. So it does when the number is a night of the plan, but counting that stay twice makes it another night nobody speaks for, and nearer. The same holds after the last night it names. With nothing new there, the app shows “Take out Btown · Not in the answer”, not ticked. A night that would go past one the rider confirmed waits for the rider.
+- “Days 1–3: Key West to Miami” is three days of riding. “Nights 2–3: Marathon” is two nights there.
+- Two ideas for one night are a choice. The tap leaves both out, and only one can be ticked. The same place said twice is one idea.
+- A mile on the route says where a night is. The miles that day only say how far. When a line gives both, the mile on the route is used: “Oldton at mile 75 (43 mi)”. It belongs to the name it stands beside, so a bridge or a shop keeps its own: “Newton, 35 mi, Seven Mile Bridge (mile 40)” is Newton at 35. These are the questions the app asks:
+  - The first place on the line is where they sleep. A town may be named after a bridge or a ferry, such as Harpers Ferry. When the name may be a bridge on the way to the next one, the app says “Check the place”.
+  - The mile is written with that place, or is the only one there is. When it may be another place’s, the app says “Check the mile”. That goes away when the miles that day come to the same number: “Oldton · KOA · mile 75 · 40 mi”, after a night at mile 35.
+  - The miles go up as the nights do. When they do not, they may be each day’s miles. An answer about one night may also put it past another one in the plan. The app says “Check the mile”.
+  - No other place on the line is farther on. Nobody rides past where they sleep. “Next water at mile 48” is only good to know.
+- A ride ends where the night is. “Newton (mile 35) to Oldton (mile 75)” is Oldton at 75. “Key West – Marathon” is a ride when the next day starts in Marathon. Alone, Marathon may be where they sleep in Key West, so it is not ticked.
+- A line of sentences sleeps where one of them says so: “Lunch in Smallton (mile 17). Sleep in Newton (mile 35).” is Newton at 35. The others are notes. With no such words it is the first one that is not a shop, a bridge or a start. When another is farther on, the app says “Check the mile”.
+- “2 nights”, “stay two nights” and “x2 nights” are a number of nights. “+ rest day” or “a few nights” in a note may be, so the app says “Check the nights”. “Marathon (2 nights)” in a table is read the same way.
+- A line under a day’s title says where they sleep: “Day 1: Island Hopping (50 mi)” and then “Overnight: Marathon”. When the title is a ride, “Key West to Marathon”, the town is known, and a bed under it is a note.
+- “60 mi” counts from the night before it. When that night has no mile, is a choice of two, or is not in the list, nobody can say where the day ends, so it waits for a mile. A line about a night that nobody can read still counts as that night, and so does a date with no place: “Apr 16 · camping”. The day after it waits.
+- A rest day, a day off, a day of 0 miles or the same town again is one more night there, when its number or date comes right after. When it gives neither, it is the day after the last one said there. “Nights 1–2: Newton” and then “Rest day” is two nights, not three. Any other is shown and not used.
+- Kilometers are read as kilometers, in a line, a table or JSON. A column that only says “km” may be the route or the day, so its rows are not ticked.
+- A place starts with a capital letter, or a number and then one: “7 Mile Camp”. Words about a change are not a place: “new”, “easier”, “was Aville”, “$25”, a weekday. When the first words may be the place or may not (“Big day · Newton”), the line is not ticked.
+- A line that starts by saying to skip or remove a night is shown and not read, and so is one that moves a night from one place to another. Later in the line it is only a note: “Skip the first motel”. So is what comes after the place: “next to Publix”, “last shop at mile 33”.
+- A line that says “no change” changes nothing, unless it also names another place, another mile or a note. Then it is shown and not ticked. A row for the total is not a night. JSON is read by the same rules as a table.
+- “Miles” may be each day’s, or counted from the start. When one is longer than the rider’s longest day, nobody can tell, so those lines are not ticked. A column called “Miles (total)” is not each day’s, so its places wait for a mile.
+- **Left alone:** anything confirmed. **Shown, but not ticked:** a night the rider changed or took out since asking, any change to a night with friends, and any night outside the part they asked about.
+- Nothing that comes in can be confirmed, booked or accepted. A price or a free room is only something they said.
+- What was said about a night goes in the rider’s private note for it. The rider’s own words stay whole.
+- Bringing in the same answer twice changes nothing.
+
+Ticked changes become a draft (§5). The same change made by hand gives the same plan, the same comparison and the same questions.
+
+**Finding a place.** The rider can type a mile or a name. A name is looked up only when they tap, with the existing place search. It is sent with the name and a rounded point on the route, never the rider’s position. If the route passes a place twice, the rider picks the pass.
 
 
 ---
