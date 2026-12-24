@@ -17783,6 +17783,29 @@ national suburban class. `suburban` is therefore not a traffic area type unless 
 later amendment adds a validated definition. The area type may not be guessed from
 road class, speed, lane count or a nearby count.
 
+#### 6.2.7 When the traffic counts do not load
+
+The app asks for the official counts in pieces: one request for each stretch of about 3 miles, each state it touches, and
+each of the two years. A count that exists is always better than an estimate, so a missing answer must never be read
+as "no count here".
+
+| What happened | What the app does |
+| --- | --- |
+| The request failed: no answer, an error, no answer in 15 seconds, or an answer that does not say what was read (DS-067 §18.2) | It tries again (ADR-063). If the third try fails too, the analysis ends without a score |
+| The answer is too big, also for the smallest piece of the stretch (ADR-063) | The counts exist and were not read, so the analysis ends without a score |
+| The answer says that there are no counts here | A finished read. The road takes the next rung of §6.2.1 |
+| No counts are due: Canada, or a stretch outside every US state | Nothing is asked for. The road takes the next rung of §6.2.1 |
+
+- **One year is not enough.** 2020 does not stand in for a 2024 request that failed, and 2024 does not stand in for 2020. 2020
+  is used only where 2024 was read and has no count.
+- **The whole route ends without a score**, not only the stretch. The rider reads DS-067 §11.2. Nothing is saved.
+- **Until `live-crosswalk.v22`** a failed request was not tried again and the score went on without its counts. Nothing said
+  so. On two test routes the same upload gave ~51.98 with all counts, ~39.39 without 2024, ~50.91 without 2020
+  and ~28.59 without both; and ~5.12 and ~4.66 without 2024. A result saved before `v22` cannot always show that it was
+  affected, so it counts as old. A rider's own partial route is analyzed again the next time its owner opens it from
+  My Routes or Recent (DS-067 §18.5).
+- **Published and Library routes** are not touched. Their compiler already refuses a route with a failed count request.
+
 ### 6.3 Bike Lane / Facility
 
 - `observed`
@@ -19848,7 +19871,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v21` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v22` | live |
+| Runtime policy `live-crosswalk.v21`, with the same table and selection policy | historical, 23 December 2026. Its results can lack counts (§6.2.7) |
 | Runtime policy `live-crosswalk.v20`, with the same table and selection policy | historical, 23 December 2026. Its results can lack an area file (§6.2.5) |
 
 Rules for the first official-volume table:
@@ -42660,6 +42684,23 @@ rider sees, including risk.
 
 A value that is not an estimate has no mark. A complete score of 0.00 is still written as 0.00.
 
+### 11.2 An analysis that ends without a score (Amendment 2026-12-23)
+
+| What happened | The rider reads | Button |
+| --- | --- | --- |
+| The traffic counts, a state and area file or the map data did not load, or the time ran out | Couldn't load road data | Try again |
+| Every other end without a score | The check didn't finish | Try again |
+
+- These are the only words. The code of the cause goes to the log, not to the screen.
+- They stand at the bottom of the screen and stay until the rider tries again, closes them or changes the route. Analyze shows the
+  same words and the same button, on a phone and on a desktop.
+- On a phone, the large Pre-Ride Review would cover them. Without a score it is the small card above them.
+- **Try again** starts a new, full analysis of the same route. It is not a new upload. Nothing from the failed analysis is
+  used or saved.
+- A partial result is a result and keeps its own screens (§18), also a map with colors and no number (ADR-072).
+- While a saved result is on screen, its own status says that it couldn't be updated (§18.5), and these words are not shown.
+- An analysis that the rider cancelled says neither.
+
 ---
 
 ## 12. QuickPaint And RobustPaint
@@ -43261,7 +43302,8 @@ All of these must hold:
    from is complete. The official traffic counts were read in full: no read failed, none was cut short,
    and every answer says what was read. An answer without a list of rows, with an error, for another
    state or year, or with another number of rows than it declares does not. A list with no rows is a
-   valid answer. Otherwise a value could be missing only because the read failed.
+   valid answer. Otherwise a value could be missing only because the read failed. Since `live-crosswalk.v22` such a read ends
+   the analysis without any score (DS-029 §6.2.7), so no estimate is made from it either.
 3. The truth bundle, the crossing selection and the RigidScoreLedger exist for this same run, axis and
    material. The runtime, the bundle's score readiness and the ledger are all `blocked`.
 4. At least one crossing in the ledger is blocked by its own inputs, and the cause of every blocked
@@ -43457,7 +43499,7 @@ A selector added later must record its causes the same way. That includes the mo
 | Save with an unknown outcome | The write may have happened although its answer was lost, the read back failed or the run was cancelled during it. One write replaces the whole analysis, so the row holds the old result or the new one, never a mix. The app does not guess which. The next deliberate open checks the stored row and analyzes only if that is still out of date |
 | Refresh that gives a complete result | The complete result is shown. Saving its score also notes, in the same write, that it came after the estimate (below). The older estimate is then neither shown nor refreshed |
 | Resume, recovery, cancelled or replaced run | Never starts a refresh, and never begins a save |
-| Retry by the rider | One new analysis, as today |
+| Retry by the rider | One new analysis (§11.2). An analysis that ended without a score saved nothing |
 | Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
 | Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
 | Older complete score in the saved-routes list | See §18.6 |
@@ -43584,7 +43626,7 @@ release already reads.
 | Fully matched, one road interval blocked, no crossing blocked | As before this change |
 | Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 row left out |
 | Fully matched, no road interval scored | No estimate |
-| Source read refused, material gap, incomplete hazard material, official traffic read failed or cut short, run cancelled | As before this change. No estimate |
+| Source read refused, material gap, incomplete hazard material, official traffic read failed or cut short, run cancelled | As before this change. No estimate. Since `live-crosswalk.v22` a failed or cut short traffic read ends without any score (§11.2) |
 | Official traffic answered with nothing, with an error, without a list, for another state or year, or with fewer rows than it declares; answered with an empty list | No estimate; estimate |
 | One crossed road cannot be examined (error, exceeded budget, source row that fails its check), beside another crossing that is blocked by a missing input | No estimate |
 | The source row of the crosswalk fails its check; the list of crosswalks cannot be read. Each beside a blocked crossing elsewhere | No estimate |
@@ -58728,7 +58770,7 @@ on-demand saved-route compiler's local material profile.
 
 # ADR-063 — HPMS Window Deadline Ladder and Truncation Subdivision
 
-**Status:** Proposed (requires the Derek/ChatGPT human gate; touches an Edge fallback policy, a host proxy setting and the acquisition completeness proof)
+**Status:** Proposed, amended 2026-12-23 (see the end; requires the Derek/ChatGPT human gate; touches an Edge fallback policy, a host proxy setting and the acquisition completeness proof)
 **Date:** 2026-09-24
 **Author:** Claude (builder), from Finding 23 of `docs/04-execution/reports/p7-full-cutover-overnight-20260924.md`, on Codex's host diagnosis of the same day
 **Implementation ticket:** `docs/04-execution/exec-063-hpms-deadline-ladder-implementation-ticket.md`
@@ -58841,6 +58883,39 @@ inside one answer, take a subsection approach.
 2. The Nginx change on the host, under the host's own change governance and receipt.
 3. The Edge change: 12,000 ms, truncation passthrough instead of fallback, bounded fallback.
 4. The subdivision semantics and the three-part completeness proof.
+
+## Amendment 2026-12-23: a failed request is tried again, and never scored around
+
+Decision 2 says that a failed window lets the rider's own analysis go on with baselines. That is replaced. A guess took the place
+of a count that exists, the score changed, and nothing said so (DS-029 §6.2.7). It also left a failed 2020 request
+as it was, although Derek had asked to "get 2020 not to fail".
+
+This is for an analysis in the app. The compiler of published routes keeps its own rules: no new tries for a failed request, and
+no route without complete counts.
+
+1. **Three tries.** The shared scheduler repeats a failed request after 0.5 seconds and again after 2 seconds. It stays the only
+   retrier. A try has failed when there is no answer, an error, no answer in 15 seconds, an answer that does not say what
+   was read (DS-067 §18.2), or an answer "too many requests" after its own three pauses. "Split this window" is not a failure.
+2. **Then the analysis ends without a score.** One lost request is enough. The other count requests and the map requests stop
+   at once, because nothing they bring can be used.
+3. **Only a failed or incomplete read does this.** An answer without counts, Canada, and a stretch outside every US state are not
+   failures (DS-029 §6.2.7). They also no longer count toward the limit of four failed windows, after which the rest of
+   the route was not asked for.
+4. **Time.** One request takes at most 47.5 seconds itself: three times 15, and 2.5 of pauses. It can also wait: for one of the
+   four places, which it gives up during a pause, and when the server says "too many requests". All count requests of a route together get the 480 seconds that the map data has. They
+   load beside it, so the slowest route is not slower. What has not arrived then is lost, and the analysis ends without a score. That leaves
+   30 seconds before the worker's limit of 510, and 45 before the app's limit of 525.
+
+| Case | Ends after |
+| --- | --- |
+| Every request fails at once, for example without a connection | 2.5 seconds |
+| Every request gets no answer | 75 seconds |
+| 82 requests of 1 second, none fails | 21 seconds, with a score |
+| 8 of the 82, side by side on the route, need a third try after two timeouts | 82 seconds, with a score |
+| 8 of the 82, far apart on the route, need a third try after two timeouts | 277 seconds, with a score |
+| All 82 need a third try after two timeouts | 480 seconds, without a score |
+
+5. **Cancelling** ends the requests, the pauses and the requests that still wait for a place.
 
 
 ---
