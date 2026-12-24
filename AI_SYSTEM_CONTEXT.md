@@ -3457,6 +3457,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
+| [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 
 ---
 
@@ -45155,6 +45156,7 @@ How a note should read:
 
 How a note is made:
 
+- First read how Derek changed our words: `node scripts/tasks.mjs edits` ([DS-089](ds-089-derek_teaches_the_writers_spec.md)). Write in that voice.
 - Work from the place, the importer's facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
 - Correct a wrong or stale fact from a public source.
 - Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
@@ -46738,6 +46740,77 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 - Some routes loaded from June 6 to September 13, 2026, and some scores from June 6 to October 24, when nothing recorded them.
 - Actions a blocker stopped or a phone never sent.
 - What we paid before December 24, 2026.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-089-derek_teaches_the_writers_spec.md
+
+# DS-089 — Derek teaches the writers
+
+**Status** Living specification · 2026-12-24
+
+**Related** [DS-074 · Written notes](ds-074-official_stops_and_practical_field_notes_spec.md), [DS-086 · The writer’s desk](ds-086-the_writers_desk_spec.md)
+
+Derek changes a line where it stands. It is live at once. With one tap it also goes to every agent that writes for Lanterne, so the next lines sound more like it.
+
+## Which lines
+
+| Part | Lines | Kept under |
+| --- | --- | --- |
+| `guide` | A place’s practical note and its limits. The title and words of each Almanac story. | The place’s ID, like `P068` |
+| `ride` | A group ride’s note | The place and the group, like `bok nomadic` |
+| `source` | What we say about a publication | Its address |
+| `note` | The title and words of a Field Note we wrote (`written-notes.json`) | Its `rwgps:poi:` ID. A note that stands on several routes has several IDs. A change is kept under the first, and shows on all of them |
+
+Riders’ words, journals, imported notes and the stock lines the importer builds are not here. Neither is anything read from the public places table, such as RUSA stops.
+
+## What Derek sees
+
+A signed-in admin can type in any of these lines. Everyone else gets plain words and never loads the editor. Under a changed line there are three buttons:
+
+- **Teach the writers** saves it and hands it to the agents.
+- **Just change it** saves it. Use it for a fact, like new hours.
+- **Never mind** puts the words back.
+
+Nothing is saved before a tap. After it, **Undo** takes the change back.
+
+## How it shows
+
+Our words stay in the app’s own files. Changes are kept beside them in `writing_edits`. If nothing answers, the file’s words show.
+
+A phone app has the files of the day it was built, so it can be older than the site. One rule covers both:
+
+- If the file has any words the line had before, the app shows what the line says now.
+- If the file has other words, the app shows those. They are a writer’s, and those are not kept here.
+
+So a change steps aside once its words are in the file, and most old apps still get the newest ones. The one that doesn’t: an app older than a writer’s own last change to the line keeps showing its old words. A change made there may not show on the site either. The writer sees it in `put_in_the_files`. The public list carries marks of the older words, not the words, since they may be a slip Derek fixed a minute later. If a file goes back to words Derek once changed, Derek’s newest still show. Ask Derek to change the line instead.
+
+Until the words are in the file, the search box and links to a story still have the old ones, and a guide card is read aloud with the old ones. The address of a change is one line. When a line has a newer change than the words on the page, the page shows it as soon as Derek types, and keeps what Derek typed. A save names the newest change the page had. If there is a newer one, nothing is saved and the page shows it.
+
+A Field Note with new words is always read aloud in full on a ride, because they may hold a limit.
+
+## What a writer does
+
+Before writing words riders will read, run `node scripts/tasks.mjs edits`. In ChatGPT, Claude, Duet or Dot, call `read_derek_edits` in DonutMaker.
+
+- `learn_from` holds the lines Derek taught with, before and after, the newest first. Ask why each one is better: shorter, warmer, a fact first, a joke cut. Write that way from then on. Never copy a line, and never swap a word everywhere because it was swapped once. A lesson belongs to its kind of line: `part` and `field` say which. A joke Derek adds to a story is no reason to joke in a limit, or in a note marked `careful`.
+- `put_in_the_files` holds what each line says now. Where a file has any of the words in `replaces`, put `now` there. If it has `now` already, it is done. If it has other words, compare the file’s history with `at`: when Derek’s change is newer, ask Derek. Check a new fact against its source first, and ask Derek when they disagree. If a warning, a “check first” or who said it went missing, ask Derek too. If a note’s new words limit something, mark it `careful` in the file, or riders stop hearing the limit.
+
+| Part | Where the words live |
+| --- | --- |
+| `guide` | `src/city-guide/philadelphia.json` is built by `scripts/city-guide/philadelphia.py`. Put the change in a new edition script beside it, or the next build loses it |
+| `ride` | `src/city-guide/ride-times.json`, `changes`. The older notes are in the built file above |
+| `source` | `publications` in `src/city-guide/edition.ts` |
+| `note` | `src/lib/field-notes/written-notes.json`, under every ID with the same words. Leave `was` and `direct` alone: they are the author’s, not ours |
+
+The words before a change are always ours, since only our own lines can be changed. The words after it are Derek’s.
+
+A lesson is about voice. It never outranks DS-074: facts first, limits kept, an author’s words never reused.
+
+## Who may do what
+
+Only an admin can change a line or take a change back. Anyone can read the newest words, because they are on the page. Agents read with the key they use for DonutMaker, and are never told who made a change. The table itself is closed (`20261224070000_teach_the_writers.sql`).
 
 
 ---
