@@ -3535,6 +3535,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
 | [DS-086](ds-086-the_writers_desk_spec.md) | The writer’s desk | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Living specification |
 | [DS-087](ds-087-usage_meters_spec.md) | Usage meters | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
+| [DS-088](ds-088-who_uses_lanterne_spec.md) | Who uses Lanterne: people, feed and one person’s history | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
 
 ---
 
@@ -46412,6 +46413,104 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 
 - Taking money.
 - Any screen that makes a drawing. `BeforeDrawing` is ready for it.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-088-who_uses_lanterne_spec.md
+
+# DS-088 — Who uses Lanterne
+
+**Status** Living specification. People is built. The feed, one person’s page and rides are planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
+
+**Code** `supabase/migrations/20261224040000_people.sql`, `src/lib/usage/people.ts`, `src/components/admin/people/`
+
+**Related** [DS-087 · Usage meters](ds-087-usage_meters_spec.md), [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md)
+
+## What staff can ask
+
+| Question | Screen |
+| --- | --- |
+| Who is using it, and how far did each person get? | Admin, People |
+| What is happening, newest first? | Admin, Usage, Feed |
+| What did this person do? | One person’s page |
+| What does each person cost us? | People, and their page |
+
+## The code comes from Of Me
+
+Copy a part over and trim it. Name the Of Me file it came from. Take code only: no data, keys or private writing.
+
+| Part | In Of Me |
+| --- | --- |
+| How far someone got | `lib/beta-analytics/stage.ts` |
+| How many reached each step, and where most stop | `funnel.ts` |
+| The feed | `feed.ts` |
+| One person’s history | `timeline.ts` |
+| Cost for each person | `lib/usage/ledger.ts` (`spendByAccount`, `actionsForAccount`) |
+
+Of Me’s accounts, GitHub steps and screens stay behind. Lanterne reads its own Supabase accounts.
+
+## Rules kept from Of Me
+
+- **How far someone got is worked out, never stored.** A stored copy would drift from the facts. Only the date of each first time is kept (see below).
+- **How far and how recently are two facts.** Someone can be fully set up and gone for three weeks.
+- **Each step counts everyone who got that far or farther.** Counting only who stands on a step now makes a busy step look empty.
+- **Never seen is not “a long time ago”.**
+- **An unknown cost is said, never shown as zero.**
+- **The feed says where a line came from:** something recorded when it happened, or a date kept on the account.
+
+## The steps
+
+| Step | What shows it |
+| --- | --- |
+| Signed up | The account |
+| Opened the app | Any recorded action, new record or old |
+| Loaded a route | A saved route, or a route that was scored or tried |
+| Got a score | `route.analysis.terminal` with `ready`, an older saved score, or `route_analyzed` in the old record |
+
+A step for riding is missing on purpose. Opening Ride mode is not riding, and nothing yet records that a ride began. It needs one new action, with no place in it.
+
+`route.geometry.loaded` is in the list of actions, but nothing has sent it since the route code changed in June 2026. Finished scores and saved routes stand in for it. The Rides piece should send it again.
+
+## The dates we keep
+
+Recorded actions are deleted after 90 days. Without a lasting date, people would seem to go back a step. So `people_steps` keeps one date for each person and step: the first time.
+
+- `people_note()` fills it every night, ten minutes before old actions are deleted, and each time staff open the page.
+- It never says which route, or where. It goes when the account goes.
+
+## Last seen and cost
+
+- **Last seen** is the latest of: a sign-in, a recorded action, a new route, a play, or the old record’s last visit. With none of these it says “Never”. Signing up is not a visit.
+- **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted.
+
+## What we already have
+
+- `feature_usage_events`: what a signed-in person did, since October 24, 2026. It allows only listed actions and values.
+- `route_history`: saved routes. New ones have carried no score since spring 2026.
+- `meter_attempts` and `meter_jobs`: what each person’s work cost us.
+- `listening_plays`: what they listened to.
+- `user_events` and `user_usage`, the older record. It is kept for good, so it can show a first time or a last visit. Its counts are not used: a “login” is one opening of the app, and it stopped counting routes on June 6, 2026.
+
+## What stays out
+
+- Route names, places, note words, recordings and search words. A line says “Loaded a route”, never which one. Admin’s list of saved routes shows a name only on your own.
+- People who are not signed in. Page views counts them, with no names.
+- Anything a rider could see. Only staff can read these screens, and the server checks.
+
+## The pieces, one pull request each
+
+1. **People. Built.** Steps, last seen and cost for each account, and how many reached each step.
+2. **Feed.** Everyone, newest first, with staff left out unless asked for.
+3. **One person.** Their history and what they cost, opened from either screen.
+4. **Rides.** Record that a ride began, and that a route was loaded. Then add the step.
+
+## What the numbers leave out
+
+- Anything done signed out.
+- Some routes loaded from June 6 to September 13, 2026, and some scores from June 6 to October 24, when nothing recorded them.
+- Actions a blocker stopped or a phone never sent.
+- What we paid before December 24, 2026.
 
 
 ---
