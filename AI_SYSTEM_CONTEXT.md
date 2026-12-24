@@ -3438,7 +3438,6 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
-| [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | None yet |
 
 ---
 
@@ -11115,7 +11114,7 @@ Notes:
 
 - stronger than generic baseline
 - adapts to geography
-- for traffic it needs the state, the road class and the area type (DS-029 §6.2)
+- inactive for traffic. DS-029 §6.2 decides when it is used there
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -11128,7 +11127,7 @@ Notes:
 
 - better than pure highway baseline
 - still a fallback
-- for traffic, DS-029 §6.2 lists the road classes that have a value by area
+- inactive for traffic. DS-029 §6.2 decides when it is used there
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -17548,8 +17547,9 @@ This section is the authority for traffic order and for which traffic classes ar
 active (Amendment 2026-12-23). Other documents describe the ladder. Where one of
 them differs, this section governs. The speed ladder in §6.1 is unchanged.
 
-Two states are kept apart below. **Live** is what the production engine does.
-**Inactive** means no builder may emit that class or lookup, whatever another document says.
+Three states are kept apart below. **Live** is what the production engine does.
+**Approved target** is the order the ladder is moving to. **Inactive** means no
+builder may emit that class yet, whatever another document says.
 
 #### 6.2.1 Live ladder
 
@@ -17560,15 +17560,13 @@ Two states are kept apart below. **Live** is what the production engine does.
 - `predicted`
   - `local_area_predicted`
 - `baseline`
-  - `regional_prior`
-  - `highway_area_baseline`
   - `highway_baseline`
 - `unknown`
 
-Live policy: `traffic-selection.official-volume-ladder.v7` on the rider's own roads, on roads beside a sidewalk or
-cycleway, and on crossed roads. Before it, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
-`traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
-estimate. A rollback goes back to those two.
+Live policy: `traffic-selection.track-low-exposure.v6` on the rider's own roads.
+Adjacent roads and mapped crosswalks run a separate selection pinned to
+`traffic-selection.national-owner-bound-source-vintage.v3`. The two policies share
+this ladder. They differ only in that v6 has a `track` baseline row (§L.4.2).
 
 Implementation note:
 
@@ -17578,8 +17576,9 @@ Implementation note:
 - `observed`, `admin_approved`, OpenStreetMap sources and `user_observation` are
   not traffic ladder rungs, live or target, even though several remain global
   source types in the master source table
-- `regional_prior` answers for traffic only by state, road class and area type. Its lookup by state and road class
-  alone is **inactive** (§6.2.2)
+- `regional_prior` and `highway_area_baseline` are **inactive** for traffic. They
+  are approved targets (§6.2.2). No traffic table exists for either, and no state
+  or area context reaches traffic selection today
 
 Association note (Amendment 2026-12-23):
 
@@ -17587,25 +17586,22 @@ Association note (Amendment 2026-12-23):
 - A fetched count that fails association stays visible with its rejection reason. It may not raise the class, value or confidence of any other rung on that interval. The ladder continues to the next complete class.
 - A matching road number, shared inventory id, or short distance is a lead. None of them is an association.
 
-#### 6.2.2 What each rung needs
+#### 6.2.2 Approved target ladder, activation pending measurement
 
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
 | `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; it has never produced a value in production, for the reasons in §N.0 |
 | `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
-| `regional_prior` | State × road class × area type. State × road class alone was planned as a fallback and is not enabled. | `effective_right_lane_aadt` | state × class × area: live, passed (H.3.11). 275 cells in 30 states. State × class: inactive, it did not pass development (H.3.5) |
-| `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | live, passed (H.3.11). `motorway`, `trunk`, `primary`, `secondary` and `tertiary` |
-| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live. New values for 10 classes, passed (H.3.11). Five classes keep the legacy value (H.3.6) |
+| `regional_prior` | State × road class × area type. If that cell is unsupported or the area type is unknown, state × road class. | `effective_right_lane_aadt` | inactive |
+| `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | inactive |
+| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live with the legacy table (§L.4), replacement inactive |
 | `unknown` | No defensible basis. The reason is kept. | none | live |
 
 A rung leaves the inactive state only when this table, its table identity (§L.4.3)
 and its policy version change in the same release as the code that reads them, after
 it passes Appendix H.3. Some rungs may never pass. A rung that fails stays listed
 here as inactive with the measured reason.
-
-One constant, `OFFICIAL_VOLUME_LADDER_LIVE`, switches the whole ladder: ridden, adjacent and crossed roads, the
-runtime policy version, and the loading of state and area files. It is on. Turning it off is the rollback (§L.4.3).
 
 #### 6.2.3 Rules for the whole ladder
 
@@ -17660,6 +17656,9 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 
 #### 6.2.4 Examples
 
+These show the approved target order. Rows marked * depend on an inactive rung. Until it
+is active the interval falls to `highway_baseline`.
+
 | Evidence on the interval | Result |
 | --- | --- |
 | Count of 9,100 tied to this road, four two-way through lanes | `authoritative_posted`, 9,100 over 4, scored once as 2,275 |
@@ -17668,88 +17667,24 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 | Count of 9,100, no lane count of the same scope | not complete. Continue to the next class. No lane count is invented |
 | Count of 9,100 on the parallel road, same route number | rejected, reason kept. It does not raise any other rung |
 | Two different totals tied to the same interval and year | conflict recorded, class rejected. No average |
-| No count, state and area type known, state × class × area cell supported | `regional_prior` |
-| No count, state known, area type unknown | `highway_baseline`. The lookup by state and class alone is inactive |
-| No count, state unknown, area type known | `highway_area_baseline` |
+| No count, state and area type known, state × class × area cell supported | * `regional_prior`, area cell |
+| No count, state known, area type unknown | * `regional_prior`, state × class cell |
+| No count, state unknown, area type known | * `highway_area_baseline` |
 | No count, state and area type unknown, class known | `highway_baseline` |
 | No count, class unknown | `unknown`, reason kept |
 | Certified separated path, no traffic value | not a gap. Continuous-road risk is zero without one |
 
 #### 6.2.5 State and area context
 
-`regional_prior` needs a known state and a known area type. `highway_area_baseline` needs
-only the area type. Both facts may be supplied only as an upstream route-indexed evidence layer that is admitted
-to the ledger before P03, like `road_context`. That layer must:
+`regional_prior` and `highway_area_baseline` need context that traffic selection does
+not have today. It may be supplied only as an upstream route-indexed evidence layer
+that is admitted to the ledger before P03, like `road_context`. That layer must:
 
-- record the state and the area type for each span, with a version that fixes its source files and their dates
+- record the state and the area type for each span, with source, version and date
 - be bounded in size and read from precomputed data, with no lookup per unresolved span
 - use the same area definition as the table it feeds
 - return unknown within its stated boundary tolerance, and where sources disagree
 - split intervals at a boundary, so that no interval spans two areas
-
-The layer is `traffic_area`. How it meets those rules:
-
-- **Files.** The outlines tested in H.3.11, version `traffic-area-2020-adjusted.v1`, in 449 files of two by two
-  degrees under `public/traffic-areas/`. Together 1.0 MB compressed, the largest 24 KB.
-  `scripts/research/traffic_area_to_app.py` writes them and accepts only the tested outlines, by checksum. It also lists
-  each file with the checksum of its text, and the app uses a file only if it has that checksum.
-- **When they load.** Only while the ladder is on, and only for places where the route's map data has a
-  `motorway`, `trunk`, `primary`, `secondary` or `tertiary` road. Whether a count covers that road is not known yet
-  at that point, so a route whose roads all have counts loads its files too, and can wait for them within the limit
-  below. A road needs every file its line crosses or comes within 0.001 degrees of, also between two of its points. A route through several states takes the state at each stretch.
-- **Source.** Each span and the source manifest name the outlines version and FHWA. The version stands for two files:
-  FHWA's 2020 adjusted urban areas and the Census 2025 TIGER/Line state outlines, with their checksums (H.3.11). A span
-  has no date of its own and does not name the Census file.
-- **Time limit.** The files load beside other work. When that work is done, scoring takes the files that have begun to
-  arrive. If less than a second has passed since the request, it first waits until that second is over or all files are
-  there. A file that has begun to arrive then gets up to a quarter of a second to be read. That reading is all the time
-  the files can add when the other work took longer than a second. While the app is busy the browser cannot report an
-  answer, so after longer work it gets one turn to report what has begun to arrive, and what it reports in that turn
-  counts. A file that begins to arrive later is left out, even if it is read first. Then the result is fixed, and nothing changes after it is shown. The end of the other work
-  counts, and not only the one second, because a file that is there before scoring costs no wait, and leaving it out
-  would give the same route two scores more often.
-- **When a file is missing, late or not the listed one.** The class value is used and the reason is saved. That holds for
-  every stretch between two samples that passes the file's place, also if it only clips a corner. The analysis never fails
-  because of a file. A later analysis may find it, and can then give the same route a different score.
-- **Outside every state** there is no answer and the class value is used, because the values are for the United States.
-  That holds right up to the border, where the state itself is `unknown`. Here the app is stricter than the tested lookup,
-  which says `rural`, or the type of an urban area that reaches over the border. The simplified outlines also leave
-  narrow gaps between some states, and a road in such a gap gets the class value too. Of the 9,757,095 measured sections
-  186 lose their area this way, 22 of 1.67 million miles. A road can also cross such a gap between two samples of the route.
-  Where the state is unknown, the app therefore checks that the route between the two samples stays inside the outlines,
-  with 6 cm more on both sides, so that the check covers the rounded cut and is the same in both directions. If it does
-  not, that stretch of at most 50 m has no answer.
-- **Exactly 100 m from a boundary** the answer is `unknown`. The app adds one millimetre, so that rounding cannot make
-  it more certain than the tested lookup.
-- **Spans.** The route is sampled at most 50 m apart, on one grid for the whole route. Between two samples the state and
-  the area are each what both samples say, and `unknown` where they differ. The answer is therefore the same in both
-  directions and for every road along the route. A cut between two spans lies on an eighth of a metre, so that rounding
-  its two sides to millimetres leaves no gap. The answer is `unknown`
-  within 100 m on both sides of a boundary, so a route cannot pass from one area to another between two samples. It can
-  clip the edge of that band for less than 50 m and keep its area there. It is then still inside that area, at least 75 m from
-  the boundary.
-- **Splitting.** Under a policy with values by area, a boundary splits every interval it lies in, whether or not it has a
-  count. Every rule about counts is judged on the whole interval: which counts are proven there, which are carried from a
-  neighbour, and which nearby counts may predict it. Beside a sidewalk, a count must also be proven for the whole stretch and
-  not only up to the boundary. Several official records can give a road the same count. Which of them is named is still
-  decided on the whole interval, and as the policy before the ladder decided it, so neither the split nor the new policy
-  changes the source of a count, also where the count is carried from a neighbour. After a turn, a crossing takes the count and
-  the posted speed that begin a few metres into the entered road. That rule reads the whole intervals too. A split therefore
-  changes nothing but the class estimate. The older policies do not read the areas.
-- **Crossed roads** are not split. The estimate takes the area of the point where the route crosses, so both sides of it
-  always agree.
-
-#### 6.2.6 What a saved estimate keeps, and what a rider sees
-
-- The saved value names the lookup, the table row (such as `FL|primary|urbanized`), and, for a class value of a class
-  that has values by area, why none was used: `missing_area_context`, `ambiguous_area_boundary` or
-  `area_data_unavailable`.
-- On the map and the road card an estimate is `~` and the number, like every other best guess. No other wording is
-  added there.
-- The source is a few taps deeper, in one line: "Typical for primary roads in Florida urban areas", "Typical for primary
-  roads in US urban areas", "Typical for primary roads in the US". The last one adds the reason when an area value exists
-  and was not used. Beside a cycleway several stretches of the road can share one estimate. Where only their reasons differ, the
-  line gives no reason. A legacy value reads "Assumed for residential streets", because no count supports it.
 
 HPMS records rural, small urban and urbanized areas. The Census and HPMS define no
 national suburban class. `suburban` is therefore not a traffic area type unless a
@@ -17870,7 +17805,7 @@ table makes implementation and audit faster.
 | Traffic | `official_imported` | `authoritative_posted` | no | yes | exact AADT/lane or exact AADT total + lane count | retain exact AADT total, AADT/lane, lane count, factor math, agency/feed link |
 | Traffic | `relationship_inferred` | `authoritative_inferred` | no | yes | official total AADT with inferred lane basis or carried official traffic | retain exact AADT inputs, lane inference basis, propagation path, factor math |
 | Traffic | `predicted` | `local_area_predicted` | yes | yes | nearby same-class AADT average converted to right-lane AADT and factor | retain contributor roads, source AADT values, radius, lane-count basis, aggregation math, fallback reasons |
-| Traffic | `baseline` | `regional_prior`, `highway_area_baseline`, `highway_baseline` | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the first two also state, area type, support and source years |
+| Traffic | `baseline` | `highway_baseline` (live); `regional_prior`, `highway_area_baseline` (approved target, inactive, §6.2.2) | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the target rungs also state, area type, support and source years |
 | Bike lane / facility | `observed` | `observed`, `admin_approved` | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, side context if relevant, source or Street View verification link |
 | Bike lane / facility | `official_imported` | authoritative imported facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class and source link |
 | Bike lane / facility | `geometry_derived` | explicit mapped OSM / geometry-linked facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, tag basis, OSM or lat/lon link |
@@ -18068,6 +18003,8 @@ valueFinal = dataset defaultMph for best matching row
 
 Traffic math:
 
+Inactive for traffic, approved target (§6.2.2). When active:
+
 ```text
 if (state, highwayTag, areaType) is a supported cell:
   valueFinal = stored per-lane value for that cell
@@ -18105,6 +18042,8 @@ else:
 
 Traffic math:
 
+Inactive for traffic, approved target (§6.2.2). When active:
+
 ```text
 if (highwayTag, areaType) is a supported national cell:
   valueFinal = stored per-lane value for that cell
@@ -18138,16 +18077,16 @@ valueFinal = generic highway-class baseline(highwayType)
 Traffic math:
 
 ```text
-perLane = class row of the table that the policy names (§L.4.3), by highwayType
-trafficFactor = ds015TrafficFactorFromAADTPerLane(perLane)
+classProxyAadtPerLane = DS015 highway-type proxy table(highwayType)
+trafficFactor = ds015TrafficFactorFromAADTPerLane(classProxyAadtPerLane)
 ```
 
 For traffic, `highway_baseline` is the last rung with a value. It is used only when
-no stronger active rung can be defended. The live values are the national per-lane
-values taken from official volumes under Appendix H.3, for the 10 classes that passed
-(H.3.11). The five classes of H.3.6 keep their value from the legacy table in §L.4.
-Both are read from one table with its own identity (§L.4.3). The legacy table is never
-edited in place.
+no stronger active rung can be defended. The live values are the legacy table in
+§L.4. The approved replacement is a national per-lane value for each supported
+`highway` tag, taken from official volumes under Appendix H.3. It is inactive until
+that evidence passes, and it will carry a new table identity (§L.4.3). The legacy
+table is never edited in place.
 
 Required trace:
 
@@ -18490,9 +18429,9 @@ Required outcomes:
 - traffic and speed align to the same family/source model
 - speed gains the same local-area predicted layer
 - precedence and confidence stay monotonic
-- traffic uses the ladder of §6.2.1, strongest first: `authoritative_posted`,
-  `authoritative_inferred`, `local_area_predicted`, `regional_prior`,
-  `highway_area_baseline`, `highway_baseline`, `unknown`
+- traffic uses its compact ladder: `authoritative_posted`,
+  `authoritative_inferred`, `highway_area_baseline`, `highway_baseline`,
+  `unknown`
 - speed and traffic remain comparable through shared families and confidence
   treatment without requiring identical source ladders
 
@@ -18710,7 +18649,8 @@ for a given field in the current model.
 | Field | Source type / truth form | Status | Notes |
 | --- | --- | --- | --- |
 | Speed | `admin_approved`, `authoritative_posted`, `osm_posted`, `user_observation`, `authoritative_inferred`, `osm_inferred`, `observation_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | full ladder |
-| Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | compact traffic ladder. `regional_prior` only by state, class and area (§6.2.2) |
+| Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `highway_baseline`, `unknown` | active | compact traffic ladder |
+| Traffic | `regional_prior`, `highway_area_baseline` | inactive, approved target | may not be emitted until §6.2.2 records activation |
 | Traffic | `observed`, `admin_approved`, `osm_posted`, `user_observation`, `osm_inferred`, `observation_inferred` | inactive | retained globally but not traffic rungs |
 | Bike lane / facility | `observed`, `admin_approved`, authoritative imported facility, geometry-derived mapped facility, continuity-carried facility, `unknown` | active | no predicted/baseline |
 | Shoulder | `observed`, `admin_approved`, authoritative imported shoulder, geometry-derived shoulder, continuity-carried shoulder, `unknown` | active | no predicted/baseline |
@@ -18830,15 +18770,14 @@ older speed table versions remain immutable.
 Live order for traffic when no official count or proven carry applies:
 
 1. use `local_area_predicted` when eligible contributors satisfy §7.2
-2. otherwise use the value for state × class × area type as `regional_prior`, where the
-   table has that cell. State × class alone is inactive (§6.2.2) and is not emitted
-3. otherwise use the national value for class × area type as `highway_area_baseline`
-4. otherwise use the national class value as `highway_baseline`
-5. derive the factor from canonical DS-015 traffic-factor math, in P05 only
-6. if the tag has no row, the interval is `unknown`
+2. otherwise use the class value in the live table (§L.4) as `highway_baseline`
+3. do not emit `regional_prior` or `highway_area_baseline`
+4. derive the factor from canonical DS-015 traffic-factor math, in P05 only
+5. if the tag has no row, the interval is `unknown`
 
-An unknown state skips step 2, and an unknown area type skips steps 2 and 3. The reason
-is kept.
+Approved target order, inactive until measured: `local_area_predicted`, then
+`regional_prior` (state × class × area type, then state × class), then
+`highway_area_baseline`, then `highway_baseline`, then `unknown` (§6.2.2).
 
 All baseline lookups must carry table identity, version, and source document
 link.
@@ -18851,103 +18790,30 @@ threshold being chosen after seeing the answer. It has its own version,
 stated reason, and test roads whose results nobody has seen. A new version alone does
 not make seen results independent again.
 
-Some rules below were amended while the program was being reviewed, before the manifest was made
-and before any national volume was averaged. They are the source year and which volumes count as
-evidence (H.3.1), the reason for unusable lines (H.3.1), ramps and continuing roads (H.3.3), which
-states can be held out (H.3.3), rebuilding the values as a step of its own (H.3.5) and exact halves
-(H.3.7).
-
 RES-010 is the starting evidence. It covers New Jersey only and activates nothing.
-
-**What the evidence contains.** Federal records of the whole country and OpenStreetMap. No stress rating of any
-kind is read, in fitting, selection or testing. The records do include public traffic counts on roads that rated
-lines follow, among them the East Coast Greenway lines whose ratings are withheld for a later comparison. The
-live route engine reads the same counts. A later comparison with those ratings is therefore independent of the
-ratings, and not of the traffic counts on those roads.
 
 #### H.3.1 What counts as one observation
 
-- **One source year.** A table uses one HPMS year and blends none. The first uses 2024, read from
-  the public federal service for the fifty states and DC: every record with a volume, with its
-  line. The service gives no version or edit time, so each state is read twice, and only two equal
-  readings that are not empty are accepted. The downloader keeps a fingerprint of the records. The
-  matcher records the checksum of the file it read. The manifest step checks that checksum, works
-  out the fingerprint again from the file and compares it. It is the year the app's own official counts come from, and the first national file that
-  says how each volume was found. The 2020 file does not say, so none of it is used.
-- **Only volumes marked as counts are evidence.** Each record carries the state's own mark: A for an
-  actual count, B for a model or trend, E for another method, and C and D for the private-source
-  versions of A and B. A volume is evidence only if all three hold:
-  1. it is marked A
-  2. it is not a likely default
-  3. it is not on a road the federal system calls local (class 7). Some states mark nearly every
-     local road A, and nothing was found to show that any state counts that many. A 2006 study for
-     Pennsylvania (FHWA-PA-2006-009-050210) says over 72,000 miles of its local roads had no
-     systematic counts. So the mark is not trusted there, in any state
-
-  Every other volume is still matched and still takes part in the overlap rules, but it is used in
-  neither fitting nor testing. Gaps are not filled with it. A road class or state with too few
-  counted volumes gets no value of its own, and its roads fall to the next rung.
-- **Likely defaults.** A state may give one volume to many roads it has not counted. Such volumes
-  are found by how often they repeat, with nothing averaged, over every record of the state. Exact
-  repeats, with the same values and the same line, count once, and nothing else is left out first.
-  Each source route has one vote in each federal class, county and part. The parts are rural and
-  urban, and small urban is urban. A missing county is a part of its own. The vote goes to the volume
-  on most of the route's listed miles there, or to the higher volume on equal miles. These miles are
-  whole ten-thousandths, and a one-way road is not halved. Ramps do not vote.
-  A volume is a likely default in its state and class if it has at least 100 votes, and also at
-  least 10 times the median votes of its neighbours, with that median taken as one if it is lower.
-  Neighbours are the volumes above zero that lie one or more rounding steps away on either side, out
-  to a quarter of the volume and at least four steps. A neighbour no route shows has no votes and
-  still counts in the median. The step is the coarsest of 1,000, 500, 100, 50, 25, 10, 5 and 1 that
-  divides the volume. Every record that is not a ramp and has that class and volume is flagged. The
-  rule misses estimates that differ from road to road, and it can flag a round number many counts
-  share.
-- **The default rule reads the test roads too.** It counts repeats over the whole state, so a road
-  that is later tested can help decide whether a volume is a default, and so whether other roads with
-  that volume are learned from. It reads only how often a volume repeats, never an error or a mean.
-  The held-out errors are therefore conditional on this screening, and the release says so. The
-  results with likely defaults added show how much the screening matters.
-- **What this does not settle.**
-  - The mark is the state's own word. It was not checked against count records.
-  - A count can be some years old and brought forward to 2024 by the state. The release gives the
-    number of records counted before 2021, and the number with no date, by mark.
-  - Counted roads are not a random sample. States count busier roads more often, so the mean of a
-    partly counted class probably runs high. The release states this beside the values. It also gives
-    each class mean at a quarter, half and three quarters of the class covered, which shows whether
-    the mean falls as more of a class is counted.
-- **Other evidence, for information only.** The final test also shows what the
-  same rungs would give, at the same supports, with private-source counts (C) added, with every other mark added, with
-  likely defaults added, with federal local roads added, with every volume, at the two other coverage
-  limits, and without the states that mark at least half of their local road miles A. The values file
-  shows only the plain national means of the same evidence, with their numbers of observations. No
-  support or pooling rule is applied to those, so they are not what a rung would give. None of this
-  decides anything. The comparisons have limits:
-  - No comparison learns from a road that another is tested on. The sections learned from do differ,
-    because that is what is being compared.
-  - Each is judged on two sets. The counted test sections are the same for all, so those errors can be
-    compared. Its own test sections differ, so those errors cannot.
-  - Where two routes share a mile, the counted section is kept and the other is gone from the
-    comparisons as well. They cannot show what ranking counted sections first changed.
+- **One source year.** A table uses one HPMS year and blends none. The first uses 2020,
+  the only year held for every state with geometry, volumes and lanes. 2020 volumes are
+  low because of the pandemic. That bias is stated, not corrected. A later year is a
+  separate comparison.
 - **Each mile once.** Overlapping records on one source route are resolved by the
   RES-010 method: every route is cut at each section end, and the shortest section
-  covering a piece owns it, or the first in the service's own order if several are equally short.
-  A piece whose records disagree on volume, lanes or facility
+  covering a piece owns it. A piece whose records disagree on volume, lanes or facility
   type is left out.
 - **A section, from here on,** is one unbroken stretch of pieces with the same owner. Its line
   is the owner's line cut to that stretch, in proportion to milepoints. Miles a record does not
   own play no part in the overlap test, the class match or anything after.
-- **Two route ids on one mile.** Sections whose volume meets all three conditions for evidence rank
-  first. Within each of the two groups, the order is by miles before any halving, most first, then by
-  route id, then by starting milepoint. A higher-ranked section still counts here if it is a repeat
-  itself. Each section's line is divided into
+- **Two route ids on one mile.** Sections are ranked by miles, most first, then by
+  route id, then by starting milepoint. Each section's line is divided into
   `n = max(1, ceil(length in metres / 100))` equal steps, tested at the fractions
   `(i + 0.5) / n` for `i = 0` to `n - 1`. A step is a repeat if, at that point, a
   higher-ranked section of another source route lies within 10 m and runs within 25 degrees.
   A section's miles are reduced by the share of its steps that are repeats, and a section
-  with no other steps is left out. Its line is not shortened, and the match tests all of it.
-  Partial overlaps are therefore counted once, to within a
-  step. Ramps are compared only with ramps. A pair with a one-way section in it is not compared,
-  because the two may be opposite sides of one road. The miles removed are published by state.
+  with no other steps is left out. Partial overlaps are therefore counted once, to within a
+  step. Ramps are compared only with ramps. One-way sections are not compared, because they
+  may be opposite sides of one road. The miles removed are published by state.
 - **Miles** are centre-line miles, taken from the route's own milepoints. A one-way section
   that is not a ramp counts half, for every use in this appendix: coverage, averages and
   error.
@@ -18965,20 +18831,12 @@ ratings, and not of the traffic counts on those roads.
   AADT and through lanes are both two-way on a two-way section and both one-way on a
   one-way section, and are never mixed.
 - **Exclusions** are counted in miles under one reason each, in this order:
-  non-inventory direction, no facility type, no lanes, no length, records that
-  disagree, line empty or in separate pieces, repeated under another route id, no road of this
-  kind near, nearest road too far, more than one class near. Records without a volume are not
-  downloaded, so their miles are not listed. A record without geometry still
-  takes part in the overlap rule, and is left out only after ownership is settled. A section
-  that fails the match (H.3.2) is listed under more than one class if its matched points
-  disagree. Otherwise it takes the first of the last three reasons that any of its failed points
-  has. A line in separate pieces is left out because joining the pieces would invent road. It
-  held at most 0.4% of listed miles in twelve states of the 2020 file. In the seven states of the
-  2024 file checked so far there are only empty lines, two records in all.
+  non-inventory direction, no facility type, no volume, no lanes, no length, records that
+  disagree, repeated under another route id, no road of this kind near, nearest road too far, more than one class near.
 - Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
   matches are never inputs.
-- The table is described as an estimate made from official counts. A value in it is never
-  described as a count of the road it is used on.
+- HPMS mixes counted and state-estimated volumes and the file does not say which. The
+  table is described as official volumes, not measurements.
 
 #### H.3.2 Road class and which states qualify
 
@@ -18988,10 +18846,8 @@ The federal functional system does not establish it and is never used in its pla
 The match uses geometry only, the same way in every state. The section is tested at one
 sixth, one half and five sixths of its length. At each point the roads considered lie
 within 25 m, run within 25 degrees of the section, and are ramps if and only if the
-section is a ramp. A ramp is facility type 4 in HPMS and any of the five `_link` values on the map.
-Every other facility type that is left is an ordinary road here, non-mainlanes included. Distances
-and angles at a limit count as within it. The point is matched if those roads all have one class and
-the nearest is within 15 m. The section is matched if at least two points are matched and all matched
+section is a ramp. The point is matched if those roads all have one class and the nearest
+is within 15 m. The section is matched if at least two points are matched and all matched
 points agree. Parallel carriageways of one class therefore match. Parallel roads of
 different classes do not.
 
@@ -19004,7 +18860,7 @@ In New Jersey the state's own route id gives an independent answer. No member wa
 the section's id on 1.7% of the checkable miles. No other state has a shared id, so every
 state, New Jersey included, must meet the same three conditions:
 
-1. At least 90% of its miles with a volume are matched, whatever the mark.
+1. At least 90% of its counted miles are matched.
 2. **Route number.** The check covers matched sections, ramps aside, that HPMS signs as
    an Interstate, U.S. or state route with a number, and that have a member way whose map
    tag has a number. A section agrees if any member way carries its number, compared as
@@ -19021,9 +18877,6 @@ a neighbouring class. Errors at the limit would be small beside the spread withi
 if they were spread evenly, but they could gather in one sparse class, and the check says
 less about local streets than about numbered roads.
 
-These conditions judge the match, not the volumes. A state can qualify and still give little or no
-evidence, because few of its volumes are marked as counts.
-
 A state that does not qualify is used in neither fitting nor testing. It is listed with
 its reason and is not filled from its neighbours. Roads there still get the national
 values. The release publishes the matched share, the routes checked, the failures and the
@@ -19033,34 +18886,22 @@ outcome for every state.
 
 - A manifest records source files, checksums, cut date, code revision, library versions
   and procedure version before any value is fitted.
-- Every later step stops unless the matched files are the ones in the manifest and name the same
-  sources, record counts, map dates, matching programs and libraries. Each time it reads a file,
-  it checks the very bytes it uses, so a file replaced for a moment cannot reach a result.
 - **What one road is.** Within a state, source route ids that share a member way are one
   road. Its id is the alphabetically first of its route ids. Two roads continue each other
   when their member ways share an unbroken stretch of one name or number, or meet end to
-  end within 30 degrees of straight, ramp with ramp or other road with other road. A ramp does
-  not make a road out of the motorway it leaves. Counting it would let one ramp in group 0 take
-  its whole motorway out of training: 99% of the motorway miles in groups 1 to 4 in both
-  Maryland and Connecticut, measured on the 2020 file. With the rule as written here it is 72%
-  and 86% in the 2024 file, which is still high, because numbered roads overlap and meet. The manifest publishes the miles each class
-  loses this way.
+  end within 30 degrees of straight.
 - **Road groups.** A road's group is the SHA-256 of
   `lanterne-traffic-roads.v1:<two-letter state>:<road id>`, read as a whole number,
   modulo 5.
 - **Held-out states.** In each of the nine Census divisions, the qualifying state with
-  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`, among those that count
-  toward (H.3.6) at least three of `motorway`, `trunk`, `primary`, `secondary` and `tertiary`. A state
-  with little counted road would test little. New Jersey has been looked at (RES-010) and is
-  not drawn. A division with no such state supplies none, and the release says so. If either final
-  test would have no section at all, the experiment stops before development and no rung is activated.
+  the lowest SHA-256 of `lanterne-traffic-holdout.v1:<two-letter state>`. New Jersey has
+  been looked at (RES-010) and is not drawn. A division with no other qualifying state
+  supplies none, and the release says so.
 - The largest road's share of each state's matched miles is published. Joining route ids
   through shared ways can make one very large road, which then falls in one group.
 - The District of Columbia and Puerto Rico are reported and are not used.
 
-The groups, the margin below and the roads left out as continuations are worked out on every matched
-section, whatever its volume rests on. The four populations then hold only the sections that are
-evidence (H.3.1) in states that count toward their class (H.3.6). Nothing else is used:
+Four populations follow, and nothing else is used:
 
 | Name | Sections | Used for |
 | --- | --- | --- |
@@ -19072,8 +18913,7 @@ evidence (H.3.1) in states that count toward their class (H.3.6). Nothing else i
 - Sections within 10 miles of any section of a held-out state are left out of the first two
   populations, measured straight between section midpoints.
 - **Training for a development group** is the other three development groups, less every
-  road that continues a road in the tested group. This too is worked out on every matched section,
-  as are the roads that a held-out state's own cells leave out (H.3.5).
+  road that continues a road in the tested group.
 - **The tested table** is built from the whole development population. It is the only table
   used in the final test.
 - Continuation of a road across a state line is not detected in the road test. That is a
@@ -19133,17 +18973,7 @@ development, in both tests and in the release.
 
 #### H.3.5 The final test
 
-- It is run once, after the chosen supports are committed. The commit is recorded. The program
-  first works out the manifest's decisions and the development result again and stops if either
-  differs. It then records the start in the repository, and records the finished result there
-  before writing it out. A second run is refused from any folder or worktree of that clone, and
-  two runs cannot overlap. A run that crashed before it had a result may be resumed, with
-  exactly the same inputs only. If a finished result's file is lost, it is restored from the
-  record and not computed again. The record belongs to one clone. It is not shared by pushing.
-- The shipped values are rebuilt in a separate step, from the committed final result. That step
-  tests nothing and can be repeated, in the clone that holds the record. It stops if the
-  committed result is not the recorded one, or if its active rungs, its pooling of small links
-  or its tested table do not follow from its own numbers.
+- It is run once, after the chosen supports are committed. The commit is recorded.
 - It goes bottom up. Each rung that passed development is compared again, using only rungs
   that have already survived the final test. A rung that fails is removed before the next is
   judged.
@@ -19189,8 +19019,8 @@ Every tag in the live table gets one stated outcome: official-volume value, pool
 value, or legacy value kept, with the reason. Which states count toward a class uses match
 results and mapped miles only, and is fixed in the manifest before any value is fitted.
 
-- **Too little of the class is counted.** A state counts toward a class only if its matched
-  sections with a counted volume (H.3.1) cover at least half of that class's mapped miles there. A national
+- **Too little of the class has a volume.** A state counts toward a class only if its
+  matched sections cover at least half of that class's mapped miles there. A national
   value ships only if those states lie in at least five of the nine Census divisions. Both
   limits are judgments fixed in advance, not findings. Results at a quarter and three
   quarters are published beside them.
@@ -19204,9 +19034,9 @@ results and mapped miles only, and is fixed in the manifest before any value is 
   also halves true one-way streets. Where many streets are one-way, measured coverage can
   pass the limit while true coverage does not, and then the guarantee above does not hold.
   The one-way share of each class's mapped miles is published for each state.
-- Most `residential` and `unclassified` roads are local in the federal system, so these classes will
-  probably not qualify and will keep their legacy values. Held-out error cannot reveal the problem of
-  uncounted roads, because only counted roads can be held out.
+- HPMS samples few `residential` and `unclassified` roads, and probably the busier ones, so
+  these may not qualify. Held-out error cannot reveal this problem, because only roads
+  with a volume can be held out.
 - **What counting toward a class means.** Where a state does not count toward a class, its
   sections of that class are used in neither fitting nor testing, for any rung.
 - **Links** get a national class value only, never a state or area value. `motorway_link` and
@@ -19243,238 +19073,23 @@ The details most likely to change a result are:
 | Share matched | Miles matched over miles left after every exclusion that comes before the match |
 | Local scale | Used for the overlap test, the match and the straightness test. Longitude times `111320 * cos(latitude)`, latitude times `111320`. One latitude per state: the median, over sections left before the overlap test, of each line's southernmost latitude |
 | Sphere | Radius 6,371,008.8 m. Used for lengths of mapped ways, the 10-mile distance and the nearby report. Always the straight line between two points on it. One mile is 1,609.344 m |
-| Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run. On the other line, the point is the nearest one to the tested point |
-| No road near, or too far | Where the match finds no answer at a point, it looks out to 45 m for a road that runs the same way and is a ramp or not, as the section is. None there is "no road of this kind near". One beyond 15 m is "nearest road too far". This only names the reason. The match itself never looks beyond 25 m |
+| Direction of a line at a point | From 10 m before to 10 m after the point, cut at the line's ends. Two lines are compared without regard to which way they run |
 | Straight on, between two ways | At a shared end point, the angle between the first or last mapped segment of each |
-| Route number | HPMS `routenumber`, where not zero and `routesigning` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
-| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. A mean within a millionth of a half counts as the half, because dividing in binary can land just under it. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
+| Route number | HPMS `ROUTE_NUMBER`, where not zero and `ROUTE_SIGNING` is 2, 3 or 4. On the map, the `ref` tag only, split at semicolons, each part reduced to its digits. Leading zeros are dropped on both |
+| Rounding | Full precision until a cell's mean is final, then once to whole vehicles, in each build. The tested table's rounded values are the ones tested. The final rebuild rounds its own means, and those ship. Which cells ship was already frozen by the tested table |
 | Published percentiles | Over a cell's observations, each counted once, by linear interpolation. Errors and medians of errors are by mile |
 | Bias | Predicted minus official, by mile |
 | Sensitivity | The mean by mile, the mean of state means, and the mean when each road counts once. The last stands in for station density, because there is no station id |
-| States that mark most local roads A | Listed miles of class 7 marked A are at least half of the mapped miles of `residential`, `unclassified` and `living_street` together. Used in one comparison only (H.3.1) |
-| Nearby report | One contributor for each observation (for the variant, each observation keyed by area type), at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
+| Nearby report | One contributor for each observation, at the midpoint of its section with the most miles. Distance on the sphere, up to 8,047 m, the nearest 2 to 10, ties by road id. As built: same class with `_link` dropped, mean of totals to the nearest 100, over the target's lanes. Variant: also the same area type, mean of per-lane values to whole vehicles. The share answered is by mile. This is a stand-in for the live rule, not a copy: production measures along the route and tells contributors apart by source record, so two records with one volume count as two there and as one here |
 
 #### H.3.8 What each table version publishes
 
 For every class and cell: observations, roads, states, miles, mean, mean by mile, median,
 10th and 90th percentile, exclusions by reason, source year and the shipped value. For the
-table: the sensitivity results; the results with other evidence (H.3.1); for each state, listed
-miles by mark, likely default miles and records counted before 2021; held-out errors by
+table: the sensitivity results; held-out errors by
 class, area type and state; every abstention with its reason; the checksums, code revision,
 procedure version, thresholds and units; and the command that rebuilds it. Raw datasets
 stay out of the repository and out of the client.
-
-#### H.3.9 Where the app gets the state and the area type
-
-Written after the final test of `traffic-table-procedure.v1` and before the lookup below was measured. It
-changes no value, support or decision of that test.
-
-The federal records name the area type of every section. A route has no such record where the class value is
-needed, so the app must find the area itself. It may use an area or state value only through this lookup, and
-only if the lookup passes the test below.
-
-- **Area type.** The 2020 Census urban areas (TIGER/Line 2023, full detail). A point inside an area with 50,000
-  people or more is `urbanized`, inside a smaller one `small urban`, outside all of them `rural`. Population is
-  the Census list of July 2023. These are the size classes of the federal codes. States may adjust the federal
-  boundaries, so the two will not agree everywhere.
-- **State.** The 2025 TIGER/Line state outlines.
-- **Simplified, with an unknown band.** The app carries simplified outlines. No original point is moved more than
-  the band, 100 m, including rounding. A point within 100 m of a simplified outline is `unknown` for what that
-  outline decides, so every definite answer equals the answer of the full outline. An unknown area falls to the
-  class value, an unknown state to the national value for class and area.
-- **Test.** The held-out roads and the held-out states of the final test, with its tested values and supports. Each
-  section takes its area and state from the lookup, at its midpoint. `class_area` must beat the class value, and
-  `state_class_area` must beat what is below it, by the rules of H.3.5 for that rung. A rung that fails stays
-  inactive in the app.
-- **What this reuse means.** These roads were already used once. Source, sizes, band and rules are fixed here first,
-  so the result can only switch a rung on or off. It is not a fresh measurement of the values.
-- **Also published:** agreement with the federal codes by mile, by class and state, the share of miles in the band,
-  and the size of the outlines.
-
-#### H.3.10 The shipped values, one state left out at a time
-
-Written after the values were built and before this check was run. The shipped values are refitted from
-everything, so no road is left to test them. The class values moved: `primary` is 4,910 in the tested table and
-3,894 in the shipped one. This check shows how well the same way of building them predicts a state it has not
-seen. It reports only. No value, cell or rung changes because of it.
-
-- For each state that counts toward a class, the national cells are built again from every other state. Sections
-  within ten miles of the state are left out too, as in the state test. Supports, treatment of links and the list
-  of cells are those of the shipped table.
-- The state's own sections are then predicted, by class value only and with `class_area` on top, using the federal
-  area code. State cells cannot be tested this way.
-- Published for each state, each class and all miles together: the average miss, the bias, the share of miles where
-  the value is too low, the average shortfall on those miles, and the 90th percentile of the shortfall over all miles.
-- **Clearly worse** is decided now. It means any of these: on the nine held-out states together the average miss
-  with `class_area` is more than a tenth above the state test's 1,374; over all states together `class_area` does not
-  beat the class value; or in any state it does not beat the legacy value. If so, the values are not released before
-  that is discussed.
-
-**Result: not clearly worse on any of the three measures** (`left-out-states.json`). Vehicles per day per lane,
-weighted by miles:
-
-| States | Values | Average miss | Too low on | By, on average |
-|---|---|---:|---:|---:|
-| Every state that counts toward a class | legacy | 10,630 | 4% of miles | 2,173 |
-| | class | 2,335 | 24% of miles | 2,811 |
-| | class and area | 1,434 | 32% of miles | 2,004 |
-| The nine held-out states | legacy | 11,275 | 2% of miles | 2,304 |
-| | class | 2,377 | 19% of miles | 2,814 |
-| | class and area | 1,386 | 27% of miles | 2,004 |
-
-With the area type the values are closer, and too low more often but by less. No state does better with the legacy
-values.
-
-The check was run twice. The first program did not test whether the small links, which share one value, still had enough
-observations together once a state was left out. The corrected program does. Every figure came out the same. The second
-file adds only the number of observations those links share.
-
-#### H.3.11 Second and last attempt: the federal adjusted boundaries
-
-**What happened first.** The Census lookup of H.3.9 failed its test (`area-lookup.json`, program at `9881563c1`). With
-it, `class_area` had a similar average miss on held-out roads (1,418, and 1,426 with the federal codes), but it broke
-the road test's rule on values that are too low: the change in the 90th percentile of the shortfall has a 95% interval
-of 23 to 573, and the rule needs it to reach zero. States may widen the Census boundaries for federal reporting, and the federal codes follow
-the widened ones. Of the miles coded urbanized the lookup called 78% urbanized, 12% rural and 10% unknown.
-
-**Why a second source.** The tested values were built from federal codes. The Federal Highway Administration
-publishes the adjusted boundaries those codes are meant to follow. They are the definition the values depend on,
-and the Census outlines stood in for it. The coordinator of this work accepted one more attempt for that reason, and
-not because the first failure was narrow. The same held-out roads and states are used again, so a pass is weaker
-evidence than a first pass would be. Every report shows both attempts. There is no third source.
-
-Everything below was written before any point was looked up in the new boundaries. Only the file's own description,
-fields, areas and populations had been read.
-
-- **Source.** "2020 Adjusted Urban Areas", National Transportation Atlas Database, 2,411 areas, files dated
-  2026-06-30, SHA-256 `470233b5de9d1214f05201c983ec2110dbe4b723a851033ec9600f4aab803b3c`. The publisher states
-  unrestricted public use. It has areas in all 50 states and DC. The 233 Census areas it lacks are 227 with fewer than
-  5,000 people, which federal rules count as rural, and six in island territories that no value covers.
-- **Size class.** The file's own population, with the same line at 50,000. It equals the Census list for every area
-  but Box Elder, South Dakota.
-- **Unchanged.** The state outlines, the simplification, the 100 m band, the tested values and supports, and both
-  comparisons with their rules.
-- **How the band is measured.** In metres of a sphere with 111,320 m to a degree, within 0.6% of the ground. Longitude
-  uses its shortest degree in each one-degree square, so the band is never narrower than 100 m. It is up to 2.1%
-  wider in the lower 48 states and 5.4% in Alaska. The Census run used the middle of the square, so its band could be
-  1% too narrow in the lower 48 and 2.5% in Alaska. Repaired outlines keep every polygon they contain.
-  The Census files use the NAD83 datum and the federal boundaries WGS 84. Coordinates are taken as they are. The two lie
-  within about 2 m of each other here.
-- **One run.** The test builds the outlines itself from the committed files, and stops unless every definite answer
-  equals that of the full outlines. It accepts only the frozen manifest and final result. It then records its start
-  in the clone, and its result, before writing the file, like the final test (H.3.5). A second run is refused.
-- **Outlines that disagree.** A few areas overlap slightly. A point inside two areas of different type is `unknown`.
-- **A condition that uses no traffic figure.** By mile, over every matched section with a federal code:
-
-  | | Census lookup | Needed |
-  | --- | --- | --- |
-  | Coded urbanized and answered urbanized | 78.3% | 89.1% |
-  | Agreement where both answer | 95.1% | 97.5% |
-  | Coded small urban and answered small urban | 53.4% | 53.4% |
-  | Coded rural and answered rural | 99.3% | 98.0% |
-
-  The first two close half of what the Census lookup got wrong. An unknown answer counts as not right in every row
-  but the second. The rural line may fall a little, because wider boundaries can take in roads that are still coded
-  rural.
-- **Expected.** 90 to 95% of urbanized miles answered urbanized, 75 to 85% of small urban, 98 to 99% of rural, and 97
-  to 99% agreement where both answer. Two things could make it worse. A state's 2024 records may still follow
-  boundaries from the 2010 Census. And adjusted boundaries often run along a road, which puts that road in the band.
-- **Decision.** `class_area` may be used in the app only if the condition and both comparisons pass.
-  `state_class_area` also needs its own road comparison, on top of `class_area`. If the condition or `class_area`
-  fails, both stay off, `state_class_area` is not judged, and the class value is used.
-
-**Result: it passes, and both steps may be used in the app** (`area-lookup-adjusted.json`, program at `aeb7bd20e`).
-The first launch, at `17abd6adb`, stopped with an error while it joined the two source files, before any point was
-looked up and before its start record. This is a second attempt on held-out roads that had already been used, so it is
-weaker evidence than a first pass.
-
-| Share of miles | Census, first attempt | Adjusted, second attempt | Needed |
-| --- | --- | --- | --- |
-| Coded urbanized and answered urbanized | 78.3% | 94.6% | 89.1% |
-| Agreement where both answer | 95.1% | 99.6% | 97.5% |
-| Coded small urban and answered small urban | 53.4% | 80.2% | 53.4% |
-| Coded rural and answered rural | 99.3% | 99.2% | 98.0% |
-| Area unknown, all matched miles | 4.5% | 2.9% | none set |
-
-| Average miss, vehicles per day per lane | Class value only | Census | Adjusted | Federal codes |
-| --- | --- | --- | --- | --- |
-| `class_area`, held-out roads | 2,462 | 1,418 | 1,425 | 1,426 |
-| `class_area`, held-out states | 2,640 | 1,381 | 1,380 | 1,374 |
-| `state_class_area`, held-out roads | 2,462 | 1,537 | 1,350 | 1,348 |
-
-| 90th percentile of the shortfall | Class value only | Census | Adjusted | Federal codes |
-| --- | --- | --- | --- | --- |
-| `class_area`, held-out roads | 2,283 | 2,513, fails | 2,231 | 2,256 |
-| `class_area`, held-out states | 1,253 | 1,954 | 1,743 | 1,767 |
-
-- In the Census column `class_area` had failed, so `state_class_area` was measured straight on the class value there.
-- **Values that are too low.** In the held-out states `class_area` raises the 90th percentile of the shortfall from 1,253
-  to 1,743 vehicles per day per lane (last row). The state test's rule (H.3.5) judges the average miss only, so this does
-  not fail it. The final test with federal codes showed the same.
-- **How far it reaches.** `class_area` answers on 93.1% of the held-out road miles and 93.7% of the held-out state miles.
-  The rest have an unknown area or a class without such a value, and keep the class value.
-- **Where the lookup is weakest.** Where both answer, North Carolina agrees on 95.8% of miles and Louisiana on 96.6%.
-  Every other state is above 98%.
-
-#### H.3.12 Known limits
-
-1. **More very low values in new states.** On one held-out mile in ten the ladder's value is at least 1,743 vehicles per
-   day per lane too low, with the class value where the area is unknown. With the class value alone that is 1,253. The
-   rule set in advance judges the average miss, which fell from 2,640 to 1,380, so the step passed (H.3.5, H.3.11).
-2. **Trunk roads on the East Coast Greenway stay too low.** This comes from a comparison on recorded sections of that
-   route, not from the held-out test. On its 245 miles of trunk road with a volume marked as counted in 2024 the ladder's value is below
-   that volume on 77% of the miles, and 1,873 vehicles per day per lane too low on average. On all 369 trunk miles with an official or
-   predicted volume it is 75% and 1,753. In the
-   held-out test the trunk values are too high on average: by 471 on the held-out roads, which lie in 24 states,
-   and by 244 in the held-out states. The trunk value is not corrected for this route. A correction fitted to it
-   would undo the held-out test.
-3. **North Carolina and Louisiana fit the federal area codes least.** The lookup agrees on 95.8% and 96.6% of their miles. Elsewhere it
-   is above 98%. North Carolina also has no state values, because its route numbers disagree too often (H.3.2). On the Greenway
-   181 ridden miles of North Carolina road use an estimate. The Greenway does not pass through Louisiana.
-4. **Roads with a count may be busier than roads without one.** The two are compared only where there is a
-   count, so "too low" there may overstate the error on the roads that use an estimate. That difference has not been measured.
-5. **A few values lie close to the crossing rule.** Among other rules, a crossed road with a limit of 30 mph or more counts from
-   2,000 vehicles per day per lane (DS-015). A two-lane road at 35 mph, crossed straight ahead, counts by that rule alone. For
-   such crossings a value just above or below the line decides for every road of its kind at once, although the roads behind
-   it differ widely:
-
-   | Value | Vehicles per day per lane | From the line | Middle 80% of its counts | Average miss for the class, held-out roads |
-   | --- | --- | --- | --- | --- |
-   | `primary`, rural | 2,044 | +44 | 500 to 4,009 | 1,402 |
-   | `tertiary`, urbanized | 2,357 | +357 | 577 to 4,676 | 685 |
-   | `trunk_link`, class value | 2,381 | +381 | 291 to 5,120 | 1,929 |
-   | `secondary`, small urban | 2,412 | +412 | 728 to 4,485 | 1,137 |
-   | `tertiary`, class value | 1,485 | -515 | 116 to 3,591 | 1,289 |
-   | `tertiary`, small urban | 1,331 | -669 | 331 to 2,689 | 685 |
-   | `secondary`, rural | 1,161 | -839 | 183 to 2,520 | 1,137 |
-   | `secondary`, class value | 2,938 | +938 | 410 to 6,191 | 2,298 |
-   | `trunk`, rural | 2,979 | +979 | 1,018 to 5,454 | 1,620 |
-
-   The last column covers the whole class: with area and state for the area rows, with the class value alone for the class rows.
-
-   State values fall on the other side for rural `primary` in 15 of the 25 states that have one (AZ, CO, IL, KS, KY, LA, MN, MT, NM,
-   NV, NY, OK, OR, TX, WY), urbanized `tertiary` in 7 of 13 (KS, MT, NE, OK, RI, WA, WY), rural `trunk` in 4 of 19 (MT, NM, NV, WY),
-   small urban `secondary` in 3 of 27 (KS, NE, NM) and rural `secondary` in 1 of 28 (FL). No value was moved to keep or drop a crossing.
-6. **A slow connection can change the score.** Without its area file a stretch keeps the class value for that
-   analysis, and a later one may find the file (§6.2.5). The saved source says `area_data_unavailable`.
-
-#### H.3.13 Effect on the East Coast Greenway
-
-Made on 23 December 2026, after every value and rule was final. It changed none of them. "Before" is a replay of the app at commit `de70682d3`
-with the legacy values. "After" is commit `4a65bddc6` with the averages switched on. It is calculated from the first replay, and six sections were
-replayed as a check.
-
-| Each place counted once | Risk before | Risk after | Change | Crossings that count |
-| --- | --- | --- | --- | --- |
-| Northbound | 20,324.7 | 15,993.1 | -21.3% | 1,127, then 1,109 |
-| Southbound | 20,419.2 | 15,392.7 | -24.6% | 1,146, then 1,125 |
-| Both | 40,743.9 | 31,385.8 | -23.0% | 2,273, then 2,234 |
-
-- It covers 77 of the 78 sections the route was cut into. The other one was scored completely and has a total only.
-- Gaps between sections, 13.9 km northbound and 14.3 km southbound in a straight line, are in no section.
-- Items 2 and 3 of H.3.12 are the known limits on this route.
-
-Pull request #1117 has the rest: risk and traffic by rung and class, official coverage, distance without a score, and the comparison with counted volumes.
 
 ### H.4 Acceptance for the runtime release
 
@@ -19594,8 +19209,9 @@ because:
   authorized (DS-015 forbids multiplying an already per-lane/class-proxy value by
   total lane count).
 
-(Amendment 2026-12-23: this list records the four classes of June 2026. `regional_prior` and
-`highway_area_baseline` have been added since, §6.2.1.)
+(Amendment 2026-12-23: this list records the four classes of June 2026. They are still
+the live classes. The approved target adds `regional_prior` and `highway_area_baseline`,
+both inactive, §6.2.2.)
 
 Therefore the prior implicit expectation that **every** P03 class must emit a
 `total_aadt` value was incorrect. This amendment preserves the four classes
@@ -19625,8 +19241,7 @@ type TrafficExposureBasis =
       readonly unit: 'vehicles_per_day_per_lane';
       readonly sourceForm:
         | 'authoritative_direct'
-        | 'highway_class_proxy'
-        | 'empirical_class_estimate';
+        | 'highway_class_proxy';
     };
 ```
 
@@ -19635,8 +19250,9 @@ may appear only as a compatibility alias. Neither form is to be called "total
 traffic" generically: one carries total AADT plus a lane basis, the other carries
 a per-lane value.
 
-**Third source form (2026-12-23).** `empirical_class_estimate` marks a
-per-lane value taken from official volumes under Appendix H.3. Policy `official-volume-ladder.v7` writes it. It exists so that a reader can tell an evidence-based class value from the legacy
+**Reserved source form (2026-12-23).** `empirical_class_estimate` is reserved for a
+per-lane value taken from official volumes under Appendix H.3. It is not in the code
+yet. It exists so that a reader can tell an evidence-based class value from the legacy
 `highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
 every existing receipt.
 
@@ -19672,16 +19288,18 @@ Class composition:
 - `local_area_predicted` — predicted total AADT plus the target's own official lane
   basis (§7.2; an inferred lane basis was allowed here before 2026-12-23). P03 preserves the components and performs no
   per-lane division.
-- `highway_baseline` — direct `effective_right_lane_aadt` from the class rows of the
-  table that the policy names (§L.4.3). No total AADT is fabricated, no lane count is
+- `highway_baseline` — direct `effective_right_lane_aadt` from the canonical
+  class-proxy table (§L.4). No total AADT is fabricated, no lane count is
   fabricated, and no reverse multiplication is permitted.
-- `regional_prior`, `highway_area_baseline` — direct
+- `regional_prior`, `highway_area_baseline` (approved target, inactive) — direct
   `effective_right_lane_aadt` from an official-volume table. The same prohibitions apply: no
   total, no lane count and no reverse multiplication.
 
-The live order is in §6.2.1. `unknown` remains non-score-bearing and unresolved.
+Live selection precedence is unchanged: `authoritative_posted` >
+`authoritative_inferred` > `local_area_predicted` > `highway_baseline`. The approved
+target order is in §6.2.2. `unknown` remains non-score-bearing and unresolved.
 
-### L.4 Pinned Highway Baseline table (legacy values, live for the classes of H.3.6)
+### L.4 Pinned Highway Baseline table (legacy values, still live)
 
 The previously implicit DS-015 highway-type class-proxy table is made explicit and
 versioned here. It is **effective right-lane AADT** (a per-lane proxy), **not total
@@ -19778,7 +19396,7 @@ approval before merge or deployment.
 #### L.4.2 Low-exposure track policy v6 (live)
 
 Live on the rider's own roads since 2026-11-05 (021d9f45a). The text that follows is the
-proposal as written. Policy v7 keeps its traffic value and its rules for tracks, so the traffic rule is unchanged. Its speed ladder has since been
+proposal as written. Its traffic rule is unchanged. Its speed ladder has since been
 replaced by the later version that adds link classes (Appendix H.1).
 
 This proposal supersedes v5 as the **live** track policy while preserving v1–v5
@@ -19814,14 +19432,14 @@ not a claim of observed traffic or a zero-risk path.
 
 | Identity | State |
 | --- | --- |
-| Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | historical, used again after a rollback |
+| Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | live for adjacent roads and mapped crosswalks |
 | Table `...effective-right-lane-aadt.v2` | historical |
-| Table `...effective-right-lane-aadt.v3` (v1 plus `track` at 5) | historical, used again after a rollback |
+| Table `...effective-right-lane-aadt.v3` (v1 plus `track` at 5) | live on the rider's own roads |
 | Policies `traffic-selection.v1` to `track-designation.v5`, except v3 | historical, kept for receipts |
-| Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
-| Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
-| Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v20` | live |
+| Policy `traffic-selection.national-owner-bound-source-vintage.v3` | live for adjacent roads and mapped crosswalks |
+| Policy `traffic-selection.track-low-exposure.v6` | live on the rider's own roads |
+| Table `traffic-lane-volume-by-class.v1` | reserved, does not exist |
+| Policy `traffic-selection.official-volume-ladder.v7` | reserved, does not exist |
 
 Rules for the first official-volume table:
 
@@ -19835,85 +19453,36 @@ Rules for the first official-volume table:
 
 | Selector policy | Baseline table (producer) | Source forms for a class value | Classes a receipt may name |
 | --- | --- | --- | --- |
-| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four older classes, listed below |
-| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four older classes, listed below |
-| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four older classes, listed below |
+| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four live classes |
+| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four live classes |
+| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four live classes |
 | `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
 
-- **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
-  `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
-- **v7 has four active class lookups:** `state_class_area`, `class_area`, `class` and `legacy_class`,
-  plus the official, carried and nearby rungs. `state_class` did not pass development (H.3.5). It has no rows in the table,
-  and a receipt that names it is invalid. Each class value records which lookup produced it, because the selection
-  class alone does not say so: `class` and `legacy_class` are both `highway_baseline`.
-  If ordinary nearby prediction is ever retired while the Natchez Trace Parkway
+- **v7 lists its active lookups by name:** `state_class_area`, `state_class`, `class_area`,
+  `class` and `legacy_class`, plus the official, carried and nearby rungs. Each class value
+  records which lookup produced it, because the first two share the class `regional_prior` and
+  can pass or fail separately. A receipt that names a lookup the policy does not list is
+  invalid. If ordinary nearby prediction is ever retired while the Natchez Trace Parkway
   exception stays, those are listed as two lookups.
 - Any other combination is invalid, and a reader rejects it. Widening a list of allowed
   names is not enough.
 - To make that check possible the saved result must keep the selector policy version and
-  digest, the producer identity, the lookup and the source form: the **selector**. A value from the
-  official-volume table also keeps its table row. The table must have that row for that lookup, with exactly the saved
-  number per lane, and the row must be for the class of the road where the record has it. A record that keeps the whole
-  estimate must also have the row's number of observations. A value of an older table must be
-  the one that table has for the class of the road. The digest must be the one of the named policy, and the producer the one
-  that makes such a value: the policy's own table, HPMS for a count or a carried count, the local model for a nearby one.
-  Whatever else a record says about the source must be what that class has: source type, provenance family, confidence and
-  provider (§N.8). A record that keeps the whole value (a road beside a sidewalk, a crossed road) must have all of them. A
-  count names its source record in a dataset that §N.8 accepts, and its source year and comparison of source years are
-  those of that record. A class estimate and a nearby prediction name no measured source, no source year and no comparison
-  of source years. No record holds a traffic value without the class that chose it. A total with lanes has no source form, and a value per lane has one. A partial record holds the numbers of its own kind only. A class value of a
-  class that has values by area must say why none was used, and no other value may give a reason. Four saved
-  records hold a selected traffic value, and each has a new schema version that keeps it:
-
-| Saved record | Before | Keeps the selector |
-| --- | --- | --- |
-| Road detail of a complete route | `active-road-info-detail.v3` | `active-road-info-detail.v4` |
-| Road details of a partial route | `p7-partial-road-details.v4` | `p7-partial-road-details.v5` |
-| Road beside a sidewalk | `route-surface-sidewalk-adjacent-exposure.v1` | `...v2` |
-| Road beside a cycleway | `p7-cycleway-road-risk.v1` | `...v2` |
-
-  A record with an older schema version may name only policies v1 to v6 and is read without
-  the selector. It is refused if it holds one. It is held to the same rules as far as it keeps the parts. The old cycleway
-  receipt names policy v3, so its estimate must be from that policy's table. The other three do not name a policy, and an
-  estimate in them must be one that one of the three older tables has for the class of the road. Every version of the
-  selector since June 2026 has written its values so. A record with the new schema version may name
-  any policy in the table above, must hold every field of the selector on every traffic value,
-  and is checked against that policy's row and against the value beside it. A cycleway receipt can hold several selectors for one
-  road, because the reason or the area can change along it. They must be of one policy and one class of road, none twice, and
-  no more than the selections it names. If a field is
-  missing it is rejected, and it is never read as an old record. A v5 partial record holds only
-  the new versions of the two receipts inside it, and a v4 record only the old ones. Under an
-  older policy the lookup is `legacy_class`, official, carried or nearby. The crossed-road
-  receipt keeps the whole selected value and no selector. Its value must be one that some policy gives to
-  that class of road. It is never saved, so its version does not change. A road beside a sidewalk or at a crossing has a
-  count proven for it or a class estimate (ADR-072). Both receipts refuse a carried or predicted value.
+  digest, the producer identity and the lookup. The saved road detail
+  (`active-road-info-detail.v3`) omits the first three today, so v7 needs a new schema version
+  of it. A record with an older schema version may name only policies v1 to v6 and is read
+  without those fields. A record with the new schema version may name any policy in the table
+  above, must hold every added field, and is checked against that policy's row. If a field is
+  missing it is rejected, and it is never read as an old record. Under an older policy the
+  lookup is `legacy_class`, official, carried or nearby.
 - **Rollback** changes the selector policy and its table back to v6 and v3. It does not change
   the writer, so new results under those policies use the new schema version, fully filled in.
   Results saved under v7 stay readable.
-- **With the ladder off** speeds, traffic values, scores and map colors are the same as before the merge. The saved detail of a new
-  result is not: it has the new schema version and the selector. The ledger's revision number is made from that detail, so
-  it changes, and with it the key under which the app keeps an opened road card in memory. No score or shown value depends on either.
-- **The readers that serve Library routes come first.** They run in the backend from their own
-  pinned copies of these contracts, and accept only the older schema versions. Until every one
-  of them accepts the new versions, no Library route may be compiled by an app build that has
-  the new writer. This holds under any policy, so a rollback of the policy does not lift it.
-  A private upload is saved and read by the app itself and does not wait for them. The app
-  enforces this: `NOT_YET_IN_LIBRARY_READERS` stops a Library publication that holds one of the new versions.
-- **What that costs.** From the merge of the new writer until the readers are released, a compiler package built from
-  `main` cannot publish or refresh a Library route, whoever builds it and for whatever reason. The packages already
-  installed keep working, and the app still accepts what they publish.
-- **The Library compiler has no area files yet.** It passes no reader for them, so its estimates would be class values.
-  It needs one before it compiles with this ladder.
 - An old receipt keeps its original values, labels and policy. Saved and published
-  routes are not rescored. A new analysis of the same route uses the current policy. One kind of saved result asks for
-  one: a rider's own route scored in part is analyzed again when the rider opens it from the saved list, because its
-  policy differs (DS-067 §18.5). That holds in both directions. A tab still open with the older app then saves its older
-  result over the newer one, until the route is opened in a new tab. Every change of the runtime policy has worked this way.
+  routes are not rescored. A new analysis of the same route uses the current policy.
 - The client carries only the table values, support counts and identity.
-- A second copy of the legacy values stays in `src/shared/scoring/ds015-contract.ts`. No score, map line or
-  road card reads a new traffic value from it: the live road inspector calls that code only when it has a count. Two uses remain.
-  Results saved without a table row are explained with it. The older score trace, which the engine still builds
-  and saves next to the live result, also keeps these values, so its traffic figures and totals stay on the old values. Only the developer receipt view, which is off by default, shows that trace.
+- A second copy of the legacy values in `src/shared/scoring/ds015-contract.ts` still feeds
+  older display paths. The release must retire it, or show that no live traffic value is
+  read from it.
 
 ### L.5 Highway Baseline identity (separately typed)
 
@@ -19922,7 +19491,7 @@ Rules for the first official-volume table:
 - **provenance family:** `baseline`
 - **provider identity:** `lanterne_highway_baseline_model.v1`
 - **provider kind:** `model`
-- **producer / model identity:** the table the policy names, `traffic-lane-volume-by-class.v1` today (§L.4.3)
+- **producer / model identity:** the table the policy names, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
 
 Highway Baseline is the **selection class and truth form**. "Highway Baseline" is
 **not** a provider label, and `highway_baseline` must **not** be used as a
@@ -19930,7 +19499,7 @@ provider id. Provider identity, selection class, source type, provenance family,
 model identity, lookup key, and table version remain separately typed. P03 creates
 this typed candidate **before** selection evaluates it.
 
-`regional_prior`, `highway_area_baseline` and the
+For the approved target rungs, `regional_prior`, `highway_area_baseline` and the
 official-volume `highway_baseline` keep provenance family `baseline` and provider kind `model`. Their
 producer identity is the table identity in §L.4.3. The state, area type and support of
 the chosen cell are recorded as model inputs, never as a provider or a jurisdiction that
@@ -19979,8 +19548,8 @@ total_aadt_with_lane_basis  ->  effective_right_lane_aadt   (P05 only)
 | `authoritative_posted` | agency and year, else Authoritative Posted | official count | total, lanes, source year |
 | `authoritative_inferred` | agency and year, else Authoritative Inferred | inferred from an official count | the road section the volume was reported for |
 | `local_area_predicted` | Local Area Predicted | local-area prediction | number of counts used |
-| `regional_prior` | Regional Prior | regional estimate | state, area type |
-| `highway_area_baseline` | Highway Area Baseline | road-type estimate (area) | area type |
+| `regional_prior` (inactive) | Regional Prior | none yet; speed uses "regional estimate" | state, area type if used |
+| `highway_area_baseline` (inactive) | Highway Area Baseline | none yet; speed uses "road-type estimate (area)" | area type |
 | `highway_baseline` | Highway Baseline | road-type estimate | road class |
 | `unknown` | Unknown | no value | why |
 
@@ -19996,8 +19565,8 @@ Every class below `authoritative_inferred` must read as an estimate. It may not 
 agency, a station or a year as if someone counted the road the rider is on. The internal
 label `class_proxy` maps to `highway_baseline` and is never shown.
 
-Reasons why a class lookup gives no answer: `missing_state_context`,
-`missing_area_context`, `ambiguous_area_boundary`, `area_data_unavailable`, `unsupported_class_cell` and
+Reserved reasons for the target rungs, none in the code yet: `missing_state_context`,
+`missing_area_context`, `ambiguous_area_boundary`, `unsupported_class_cell` and
 `traffic_rung_inactive`. Existing blocker codes keep their meaning.
 
 ## Appendix M. P02B Road Context — highway-class source (2026-06-25)
@@ -20239,7 +19808,7 @@ anchor and records the anchor candidate IDs (§N.7). It never mints a provider.
 
 - `providerId`: `lanterne_highway_baseline_model.v1`
 - `providerKind`: `model`
-- producer / model identity: the table in use, `traffic-lane-volume-by-class.v1` today (§L.4.3)
+- producer / model identity: the table in use, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
 
 A finite candidate without a valid explicit provider identity is ineligible and
 creates an integrity blocker; a stronger-class candidate missing provider identity
@@ -42203,7 +41772,7 @@ It owns:
 - scoring eligibility
 - unresolved diagnostics
 
-It owns only **route-indexed source-evidence candidates** (authoritative direct source measurements) and typed unresolved source evidence admitted through the P01/P02 source pipeline. It does **not** own completion-stage derived/model candidates (`authoritative_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`); those are constructed later, by `completeTrafficCandidateSet(...)`, and live in `CompletedTrafficCandidateSet` — never in this ledger.
+It owns only **route-indexed source-evidence candidates** (authoritative direct source measurements) and typed unresolved source evidence admitted through the P01/P02 source pipeline. It does **not** own completion-stage derived/model candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`); those are constructed later, by `completeTrafficCandidateSet(...)`, and live in `CompletedTrafficCandidateSet` — never in this ledger.
 
 It may not:
 
@@ -42804,8 +42373,9 @@ authority gap without inventing a highway-class total-AADT table.
 
 Which traffic classes are live, and in what order, is decided by DS-029 §6.2
 (Amendment 2026-12-23). This section decides which stage does what. `regional_prior`
-and `highway_area_baseline` are live there, and follow every P03, P04 and P05 rule below
-that applies to `highway_baseline`.
+and `highway_area_baseline` are approved targets there and are inactive. When they are
+activated they follow every P03, P04 and P05 rule below that applies to
+`highway_baseline`.
 
 ### 16.1 Canonical selected unit
 
@@ -42816,8 +42386,8 @@ The selected traffic unit carried through the pipeline is a typed
   (`count`), retaining all `totalAadtCandidateIds` and `laneCountCandidateIds`.
 - `effective_right_lane_aadt` — `effectiveRightLaneAadt`
   (`vehicles_per_day_per_lane`), with `sourceForm` of `authoritative_direct` or
-  `highway_class_proxy`, or `empirical_class_estimate` for a value from a class table
-  built from official volumes (DS-029 §L.2).
+  `highway_class_proxy`. `empirical_class_estimate` is reserved for class tables
+  built from official volumes (DS-029 §L.2) and is not in the code yet.
 
 The canonical term is **effective right-lane AADT**; `aadtPerLane` is a
 compatibility alias only. Neither form is "total traffic" generically.
@@ -42832,7 +42402,7 @@ and `authoritative_inferred` enters as the `road_context` evidence layer **befor
 P02B: OpenStreetMap highway=* tag / existing route-road source facts
         -> project / admit route-indexed road_context evidence
         -> RouteIndexedEvidenceLedger
-P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context + traffic_area) + CanonicalRouteAxis
+P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + CanonicalRouteAxis
         -> completeTrafficCandidateSet(...)
         -> CompletedTrafficCandidateSet
         -> selectStableTraffic(...)
@@ -42850,7 +42420,7 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context + tra
 
 - `completeTrafficCandidateSet(...)` is the only completion authority; it consumes
   only `RouteIndexedEvidenceLedger` public contracts (the `traffic_aadt`, `lane_count`,
-  `road_context` and `traffic_area` layers), `CanonicalRouteAxis` public contracts, and immutable
+  and `road_context` layers), `CanonicalRouteAxis` public contracts, and immutable
   versioned authority policy; it **may use** the public `road_context` layer for
   road-class-dependent eligibility but may not query OpenStreetMap, read source clients,
   read route-line internals, infer class from route name / HPMS facility type / geometry
@@ -42858,8 +42428,8 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context + tra
 - when a sealed ownership snapshot is supplied (for the rider's own route), completion associates each official count with the interval's sealed owner before it builds a posted candidate (DS-043 §10B). It reads the snapshot. It never chooses, changes or repairs the owner. An interval with an unresolved owner receives no official count;
 - when a sealed owner is supplied, a newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. Without one, as on adjacent and crossed roads today, only records of one comparable series are compared, as defined in DS-029 §6.2.3;
 - it constructs the documented completion-stage pre-selector candidates —
-  `authoritative_inferred`, `local_area_predicted`, `regional_prior`,
-  `highway_area_baseline` and `highway_baseline`, those that DS-029 §6.2.2 records active — which
+  `authoritative_inferred`, `local_area_predicted`, and `highway_baseline`, plus the two
+  target classes once DS-029 §6.2.2 records them active — which
   live **only** in `CompletedTrafficCandidateSet` and are **not** written back into
   `RouteIndexedEvidenceLedger`;
 - `selectStableTraffic(...)` consumes `CompletedTrafficCandidateSet` **only**; it does
@@ -42873,7 +42443,7 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context + tra
 - may look up the versioned Highway Baseline effective-right-lane value in the table
   its policy version names (DS-029 §L.4.3);
 - may use state or area type only from a route-indexed layer admitted before P03
-  (DS-029 §6.2.5). That layer is `traffic_area`. P03 may not look either one up, and may
+  (DS-029 §6.2.5). No such layer exists today. P03 may not look either one up, and may
   not infer area type from class, speed, lanes or a nearby count;
 - performs **no** total-to-per-lane and **no** per-lane-to-total conversion;
 - performs **no** Traffic Factor or risk calculation;
@@ -44189,9 +43759,7 @@ The original plan below is retained as provenance, not a claim that all phases a
 
 ## 10. Free or paid: resolved owner policy
 
-**Amended 2026-12-23.** Speechify read-aloud is no longer part of membership. The listener pays for it by use under [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md). The phone’s own voice stays free.
-
-**All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
+**All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
 
 - **The cost that scales is not expected to be transcription alone.** The earlier estimate used 20-second notes and a 30-note/45-second cap, but that cap is superseded by the 2026-10-24 long-clip decision. Recalculate provider cost from measured trimmed seconds, retry rates, and the owner-approved hard cap before making a budget or membership claim. Phase 1A must set explicit per-rider seconds, command, fallback-call, and cost pause thresholds.
 - **The cost that scales is moderation**, and that is driven by volume and openness, not by price. Reports, auto-hide and a review queue are needed whether or not notes are paid.
@@ -44543,7 +44111,7 @@ One publication can support many claims. Two accounts can describe one route wit
 
 # DS-074 — Screening, reconciling and researching places
 
-**Status** Living specification · 2026-12-23
+**Status** Living specification · 2026-12-22
 
 **ADR parent** [ADR-077 · Official Stops and practical Field Notes](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md)
 
@@ -44563,123 +44131,9 @@ Apply these rules to each new batch. The edition compiler alone cannot perform t
 4. Classify each disposition. A verified basic facility can stay an Official Stop. Write a Field Note when directions, access, limitations or rider experience add value. Allow discoverable public leads only with an explicit qualification. Hold sensitive or misleading records privately. Keep closures visible when they prevent a wasted trip. Offer DS-076 separately.
 5. Review changed text for verbatim or closely copied descriptions. Compare evidence, exact route POI identifiers, stable listing IDs and discussion allowlist before refreshing edition hashes. See the [release procedure](../../../scripts/city-guide/README.md). Reprocessing unchanged evidence must add zero listings.
 
-## Written notes
-
-Some places deserve more than a stock line. For those, Lanterne writes its own note. The words live in [`written-notes.json`](../../../src/lib/field-notes/written-notes.json) and replace the importer's title and text on screen, in the Library, in search and in speech. The place, kind, tags, applicability and hazards still come from the importer.
-
-How a note should read:
-
-- The title names the place or says what is ahead: "Soft sand for about a mile", not "Route caution".
-- One to five short sentences. Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it.
-- Plain and warm, said to one rider. One light joke at most. History only where a public source has it.
-- Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed.
-- When there is nothing to add, the title is the whole note.
-- It reads right on any route that passes, in either direction. No mile, no turn, no "from here to". Say "between here and Friendship".
-- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say who said so: "The route's author marked it as drinking water."
-
-How a note is made:
-
-- Work from the place, the importer's facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
-- Correct a wrong or stale fact from a public source.
-- Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
-- The note says "Written by Lanterne" and "not checked in person". It never changes a safety score, makes a stop official or drops a caution.
-- Our words never decide what kind of place or stop it is. The importer's do.
-- Mark a note `careful` when it limits something: a pump that may be off, a tower that is locked. Its text is then read aloud on a ride too. Speech says the title as written and adds no kind of place.
-- Put our words on before any rule that hides an empty import. A bare pin named "Mount" has a story once we write it.
-
-Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
-
-## Street View
-
-A place with a valid pin gets an automatic Street View link. It gives Google the pin, and Google picks the photo. A Field Note that records a direction of travel asks Google to face that way. Guide, Almanac and Journal links let Google pick the direction too. Often that's enough. Sometimes it shows a rider the wrong thing. For a few places, a person or an agent picks the view by hand.
-
-**Which places.** A place needs both:
-
-1. We researched it for a city guide, or Lanterne wrote its note. Leave bulk imports and lightly researched stops on the automatic link.
-2. The answer is yes to this question: *Would more thoughtful camera placement make this Street View incredibly more helpful?*
-
-It's usually yes when a rider could be standing close by and still miss it: a public toilet, a fountain, a trail connection, steps, a ramp, a side entrance, a repair stand. It's usually no for a shop or café with its sign on the street, or for a whole park. The kind of place is a hint. The question decides.
-
-Ask the question from the note, before opening anything. Most places stop there. For a likely yes, open the automatic link. If it already shows the thing clearly, save nothing and move on.
-
-**The example.** 15th & Arch · Philly Phlush, a public toilet on a sidewalk, seen on a computer:
-
-| | Automatic link | Picked by hand |
-|---|---|---|
-| Photo | One person's upload, September 2019 | Google's own, September 2026 |
-| Faces | North, away from the toilet | South, at the toilet |
-| Zoom | Wide | Close (15) |
-| Rider sees | A street. No toilet, even after turning around | The door, the "Public Restroom" sign and the corner it stands on |
-
-[Open the picked view.](https://www.google.com/maps/@?api=1&map_action=pano&pano=X4LC_1a_P8TlWXXJsGYRIw&viewpoint=39.954627,-75.164747&heading=179&pitch=0&fov=15) Turning the automatic view toward the pin would not have fixed it. The photo itself was wrong.
-
-**How to pick a view.**
-
-- Say what the rider needs to find: the door, the tap, the bottom of the steps, the start of the ramp. That goes in the middle of the picture, not just the building or park around it.
-- Look from where a rider would come from, on the side with the door or the way in.
-- Zoom in until it's easy to spot, about half the height of the picture. Keep something around it that a rider can match on the street: a corner, a wall, a sign. Leave room on both sides, because a phone held upright shows a narrower slice.
-- Use the newest photo that shows it clearly. Check the photo's date. It must be from after the thing was built, moved or changed.
-- Use Google's own photos. Avoid ones uploaded by other people.
-- Read our note next to the picture. If they disagree about the door, the side or the street, find out which is right before publishing either one.
-- If no photo shows it, save no view. Make the written directions do the work.
-- Don't center the picture on a person, a private home or a license plate.
-
-A photo shows where something is and what it looked like that day. It never proves that a toilet is open, that water runs or is safe to drink, or that a path is passable. It doesn't count as checking a place in person.
-
-**What to save.** Take these from the address bar once the view looks right:
-
-| Save | Where to find it | Example |
-|---|---|---|
-| Photo ID | After `!1s` | `X4LC_1a_P8TlWXXJsGYRIw` |
-| Camera spot | The two numbers after `@`, to six decimal places | `39.954627, -75.164747` |
-| Direction | The number before `h`, to the nearest whole number. Write 360 as 0 | `179` |
-| Tilt | The number before `t`, minus 90, to the nearest whole number | `0` |
-| Zoom | The number before `y`, to the nearest whole number, from 10 to 100 | `15` |
-| Photo date | On the page, not in the address | `2026-09` |
-| What it shows | Your words | `Door facing Arch Street` |
-| Last check | Today's date | `2026-12-23` |
-
-Build the link from those parts, as in the example above. Don't store the long address. Google [lets us keep photo IDs](https://developers.google.com/maps/documentation/urls/get-started) for good, and uses the camera spot if a photo ID stops working. So always save both, and save where the camera stands, not where the place is. Link to the photo. Never copy it into Lanterne.
-
-Then open the finished link on a computer. The thing must be in the picture without moving anything.
-
-**Phones.** On December 23, 2026 Derek opened the 15th & Arch link in the Google Maps app on his iPhone. It landed right on the toilet door. So checking each link on a computer is enough. Keep the thing in the middle, because the phone shows a narrower slice.
-
-A phone without the app is different. In Safari on a simulated iPhone 17, the same link opened the saved photo but ignored the direction and zoom. It faced across the street, away from the toilet. The long address and an older link style did the same. We haven't tested Android. So the written note must be enough to find the thing without the picture. Never write "see Street View" in place of directions.
-
-Don't save the link from the app's Share button, the kind that starts with `maps.app.goo.gl`. On a computer, Derek's opened facing the toilet but zoomed far out. On the simulated iPhone without the app, it stopped at an extra page and then faced the wrong way. Build the link from the saved parts instead.
-
-**Rules for the app.**
-
-- A saved view belongs to the place. A city place keeps it in the guide, a Lanterne-written note keeps it beside its words, and a public route place keeps it in the database. Every card for that place opens the same view.
-- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today.
-- A saved view only changes the link. It never moves the pin or changes a distance, a route, a score or which direction a note applies to. Never put the camera's direction in `bearingDeg`, which decides whether a note applies to a rider's direction.
-- If any part is missing or out of range, use the automatic link.
-
-**Keeping it fresh.** Check the view whenever the listing is checked, and whenever the place moves or changes. Swap in a newer photo when it shows the place better.
-
-**Status, December 23, 2026.** This is the rule for new work. The app can't store or open a saved view yet, so every place still uses the automatic link, 15th & Arch included. Until it can, keep picked views in the private batch notes. Before building it, decide what a phone without the Google Maps app should open.
-
-## Originals, for admins
-
-An admin can compare what we show with where we got it. Admin is its own mode in the Lantern, first in line, left of Account, and only an admin sees it. Its **Originals** switch is remembered on that device.
-
-With Originals on, open anything the usual way: a field note, a stop, a note in the Library, or a Philadelphia card. The left side is exactly what riders see. The right side, "Where we got it", shows:
-
-- **Ride with GPS.** The author's title and words for that place, read live from the public route. It says so when the words have changed since we imported them.
-- **OpenStreetMap.** The stop's own entry.
-- **Web pages.** Links to the pages we used, shown only when the words on the left came from them. We link to a page such as Atlas Obscura or Yelp and do not copy its words.
-
-Rules:
-
-- Nothing from a source is saved: not on the device, not on our server, not in a log. Closing the card, or signing out, stops the read and drops it. An Admin read asks the relay not to file a copy either, and a redirect does not change that.
-- With the switch off, or for anyone who is not an admin, nothing is fetched and the card is exactly what it was. The page reads the admin role once, and the mode, the switch and the right side all go by that one answer.
-- A stop card on the map moves into view once, when it opens or when the right side joins it. After that only the person moves the map.
-- If a source cannot be read, say so and give the link. Never show a guess. Say a note is gone only after every one of its routes was read.
-
 ## Acceptance
 
-A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score. Where we picked a Street View by hand, its link shows the door, tap, steps or ramp on a computer, and the note alone is enough to find it.
+A park and its toilet may share an address and have different hours. A named creek gives no assurance of drinking water. A post office gives no assurance of overnight access. A rural food lead gains no implied restroom. A caution from a route stays bound to its applicable segment. A story can trigger research without silently changing a place or road score.
 
 ## One map for city editions
 
@@ -48264,8 +47718,8 @@ choice, the record control, or the lantern's open action. An empty-area tap or E
 dismisses without changing the active selection.
 
 The existing short-gesture path remains available. Its horizontal movement uses the
-context- and access-filtered function order (which can include Account, Help, or, for
-admins, the Admin mode left of Account), previewing and committing on release; it is broader than the four-mode
+context- and access-filtered function order (which can include Account, Help, or admin
+functions), previewing and committing on release; it is broader than the four-mode
 gear. Upward movement previews the shared layer order and commits on release; the
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
@@ -55805,7 +55259,7 @@ TruthSelectionBuilders / RouteBuilders consume the ledger only. They may select 
 
 **Amendment 2026-06-25 — P03A completion-stage candidates.** Truth-selection production code may not discover or fetch external source evidence; all external source evidence must come through `RouteIndexedEvidenceLedger` via source projection / ledger admission. Within that boundary, `completeTrafficCandidateSet(...)` may mechanically construct documented completion-stage **derived/model** candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`) from ledger facts, route-axis context, and immutable versioned authority policy. Those candidates are **not** source evidence and do **not** become ledger entries (they are never written back to `RouteIndexedEvidenceLedger`); they live only in `CompletedTrafficCandidateSet` and exist **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be present before the selector executes. `selectStableTraffic(...)` consumes only the completed candidate set and never reads the ledger directly. No presentation, scoring, cache/history, or runtime state may influence completion or selection. This preserves — and does not weaken — the ledger-first / no-leak architecture: discovery and admission of source evidence remain confined to source projection and the ledger. Associating an admitted count with a sealed road owner is truth selection over ledger evidence, not source discovery. The geometric proof it reads is produced during source projection and is valid only for that same run. A copied or deserialized receipt cannot authorize a count.
 
-**Amendment 2026-12-23 — two further completion classes.** `regional_prior` and `highway_area_baseline` are further completion-stage model candidates for traffic, under the same rules. DS-029 §6.2.2 says what each needs and which lookups are active. The state and area type they need are source evidence. They must be admitted to the ledger upstream like any other layer, and completion may not look them up.
+**Amendment 2026-12-23 — two further completion classes.** The completion list above names the classes that are live. `regional_prior` and `highway_area_baseline` are approved as further completion-stage model candidates for traffic, under the same rules, and are inactive until DS-029 §6.2.2 records their activation. The state and area type they need are source evidence. They must be admitted to the ledger upstream like any other layer, and completion may not look them up.
 
 ### RouteSurfaceTruthBundle is selected truth
 
@@ -59142,36 +58596,10 @@ The form is the account registration flow at `/auth?mode=signup`, Step 2 (`src/c
 
 ## Still open
 
-- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it. *Resolved 2026-12-19: the form now offers Randonneuring (see the amendment below).*
+- **The form has no randonneuring answer.** Rando is a profile, but no riding style maps to it. Add a "Randonneuring / brevets" option, or decide that Ultra-distance covers it.
 - **More than one answer.** Riding styles is multi-select. Which profile wins when a rider picks several (for example Commuting and Gravel)?
-- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around. *No longer asked as of 2026-12-19: the form offers Ultra Racing, not Racing (see the amendment below).*
+- **Racing.** Road is the nearest profile, but racing is not what the safety default is built around.
 - Rider-facing wording for the free tier and for "Protect the magic" as a public line.
-
-## Amendment — 2026-12-19 (PR #949): twelve riding types at registration
-
-Derek, 2026-12-19: Lanterne is no longer only for long-distance riding, so short fatbike, gravel and recumbent rides count too. He replaced the registration riding question's options with his own list and asked for this ADR to say so.
-
-- **The question.** Registration Step 2 and Account → Rider profile now ask "What type of riding do you do? Check all that apply." It stays multi-select and is still saved to `user_metadata.rider_profile.ridingStyles` (profile version 1).
-- **The options**, in order: Road, Gravel, Randonneuring, Ultra Racing, Bike Touring, Bikepacking (Road), Bikepacking (Offroad), Commuting (City), Commuting (Suburbs), Commuting (Rural), Enduro MTB, Fatbiking.
-- **The old options are retired, not mapped.** Commuting, Local cruising, Local fitness, Racing, Ultra-distance, Touring / bikepacking and Other are never offered or saved again. A profile that holds one keeps its states and interests and asks the riding question again in Rider profile. Gravel stayed, so a Gravel-only answer still stands.
-- **The mapping table above is superseded.** Its answers no longer exist. Proposed mapping for the twelve, for the implementing ticket to confirm:
-
-| Registration answer | Profile |
-| --- | --- |
-| Road | Road |
-| Gravel | Gravel |
-| Randonneuring | Rando |
-| Ultra Racing | Ultra |
-| Bike Touring | Touring/Bikepacking |
-| Bikepacking (Road) | Touring/Bikepacking |
-| Bikepacking (Offroad) | Touring/Bikepacking |
-| Commuting (City), (Suburbs), (Rural) | Road |
-| Enduro MTB | Open: no profile covers it |
-| Fatbiking | Open: Gravel is the nearest |
-| No answer (legacy accounts, skipped step, retired answers not yet replaced) | Road |
-
-- **Still open:** which profile wins when a rider picks several, and whether Enduro MTB and Fatbiking need a profile of their own.
-- **Separate from this:** the opening picture picker's three labels became Bikepack/Touring, Rando/Adventure and Road/Gravel in the same PR. That picker is display-only and never sets the profile.
 
 
 ---
@@ -59408,8 +58836,6 @@ Two alternatives were offered and not taken, recorded so they are not re-derived
 
 **Related:** ADR-004 (Field Notes Deferred), ADR-028 (Field Note Confirmation Model), ADR-040 (User Observations as Overlay Evidence), ADR-046 (Cyclist Mobility Substrate), ADR-055 (Ride Plan Scenario Engine), ADR-068 (Safety First), ADR-069 (Modes by Views), DS-068 (Mode/View Registry and Ride Plan Record)
 
-**Amended 2026-12-23** by [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md): listening in a Speechify voice is paid for by use, at our cost plus 40%, once charging exists. Voice mode is charged; notes, commands and transcription stay free. An author’s own voice may be heard only by the author’s choice.
-
 ---
 
 ## Context
@@ -59465,7 +58891,7 @@ A plan can be saved, listed and loaded, and its rows re-measured for display (DS
 
 ### 5. Tiers
 
-Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery (Speechify read-aloud is now paid for by use, ADR-086); spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
+Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
 
 ## Consequences
 
@@ -59492,7 +58918,7 @@ Planning is paid and free during early access (ADR-069). All voice input is free
 
 1. **Visibility: governed public-by-default with staged voice carveouts.** Existing validated non-voice creation retains the public default, subject to effective privacy and moderation. Phase 1A voice output is always author-only; Phase 1B is the separate public-text gate. The author can make any note private, and the public read never exposes the author.
 2. **Privacy distance is a global account setting, not a field-note rule.** The rider gives their home address and chooses a distance from 300 m through 1,600 m; 300 m is the default and non-disableable minimum, and zero is invalid. It applies to everything Lanterne would otherwise show near home: public field notes, recorded rides, shared routes and plans. When no usable home point exists, otherwise-public-eligible content remains author-only. No per-note confirmation or client flag may bypass the zone or minimum. Asking for the address carries a **separate, optional** consent to occasional mailed goodies (for example reflectors from the Lanterne product line, ADR-068 §1); the privacy use never depends on that consent. Wording goes through the human gate.
-3. **Free or paid: resolved, and amended by ADR-086 for read-aloud, which is now paid for by use.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
+3. **Free or paid: resolved.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
 4. **Kinds: start open, police later.** *"We can always police it and shut it down if it gets out of hand … I'd like to start open."* The list gains a General kind, a general Hazard kind, Busy road and Dangerous intersection, and the 140-character text limit is lifted. DS-069 §3 is revised.
 5. **Voice is the primary way to make a note on the bike, but pull-down is universal input.** *"Typing is basically worthless on the bike."* Record-and-submit with transcription in the background is preferred over live dictation, so the rider never looks down to check the words. The 2026-10-24 owner amendment makes pull-down a command-first input that may become a Field Note, correction, supported question, or nothing. **Add note** presets Field Note intent. DS-069 §7 is revised. This does not change the note's place anchor, lifecycle, access, or ADR-040 boundary.
 6. **Phase 1A is author-only and additive.** It has no pre-action confirmation, uses an exact ten-second post-action undo, and keeps mute actor-scoped across reload, new rides, and logout/login until explicit unmute. Fixed confirmations and eligible live readback use Speechify, with device speech only as the availability fallback and with external provider evidence still required. The server dispatcher may enable available `pg_net` only through a new additive Phase 1A migration; the landed Field Notes migration is never edited or replayed, and production deployment remains separately gated.
@@ -60254,101 +59680,4 @@ The source release selector must reject incomplete consumers or mixed snapshot i
 ## Consequences
 
 Nürnberg remains the source host. A temporary larger GraphHopper construction worker is created only after the common input and construction resources are ready, and is retired after the verified graph is returned. Expansion is planned as a shared data release rather than a new permanent per-country infrastructure stack. This keeps future growth and maintenance costs visible and constrains duplicated data storage.
-
-
----
-
-## Source File: docs/03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md
-
-# ADR-086 — Value-added services at our cost plus 40%
-
-**Status** Recorded · 2026-12-23. The decision is Derek’s. The working rules under it are proposed. No one is charged by use yet.
-
-**Changes** [ADR-070](adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md) §2 and §5, [DS-069](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) §10 and the [voice spec](../features/voice-walkie-talkie-spec.md) §16
-
-**Related** [ADR-068](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md), [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-080](adr-080-illustrations_and_original_photographs.md)
-
-## Context
-
-Some things Lanterne does cost money each time a person uses them. A computer voice charges by the letter. A drawing charges by the picture. An AI answer charges by the token, a small piece of a word. A flat membership hides that cost until a few heavy users spend more than everyone pays.
-
-Derek wants writers to be heard in their own voices without paying for their own listeners. His words, December 23, 2026:
-
-> Port over voice dictation so that everyone who is author can let people hear it in their voice - just like in of me. Dictation minutes should be billed to the listener not the author - at a cost markup. Same for AItokens we burn
-
-> Don’t recreate the wheel just reuse of me code
-
-> 40% markup image generation (for journals not field notes those are our sunk cost), and voice mode. No charge for transcription.
-
-## Decision
-
-**The person who uses a paid service pays what it costs us plus 40%.** The price is the provider’s cost × 1.4.
-
-| Service | Who pays |
-| --- | --- |
-| Listening to a Field Note or an Almanac story in a Speechify voice | The listener. Never the author |
-| Voice mode, a spoken back-and-forth with Lanterne | The person talking |
-| Pictures made for a journal | The writer who asks for them |
-| AI work a person asks for | The person who asks |
-| Pictures for Field Notes | Lanterne |
-| Turning speech into text | Lanterne. Free to riders |
-
-**Authors may be heard in their own voices, and that code comes from Of Me.** Bring the code over and change only what Lanterne needs. Lanterne keeps its own keys, storage, accounts and billing. No Of Me recording, voice or private writing comes with it.
-
-### Rules already in place
-
-These do not change.
-
-**What stays free**
-
-- Safety information and its warnings on screen. No balance, membership or purchase changes them. (ADR-068)
-- Reading, writing, confirming and correcting.
-- Speaking a note or a command.
-- The phone’s own voice.
-
-**What money cannot change**
-
-- Paying never affects safety claims, recommendations, confirmation counts, research, route scores or which stories are chosen. (ADR-068, ADR-083)
-
-**Whose voice and whose words**
-
-- A copied voice is made only through the voice provider’s own check, by the person whose voice it is. No one can add another person’s voice. (Voice spec §12.4)
-- Permission to copy a voice, permission to share a recording and permission to read a piece of writing aloud are three separate things. Even the standard voice needs permission to read someone else’s work. (ADR-076, voice spec §12.4)
-- Public Field Notes never show who wrote them. (ADR-070)
-
-## Proposed working rules
-
-Derek has not decided these. They are the starting point for the build, and he can change any of them.
-
-1. **Say the price first.** A person sees the price and chooses to buy before anything is charged. A refill is automatic only for someone who turns it on.
-2. **Measure, then price.** Record the service, the amount used, what the provider charged and who asked. When we don’t know the cost yet, say so. Never record it as free, and don’t sell it.
-3. **Use the real cost.** Check each rate against the provider’s bill before selling. Card fees come out of the 40%.
-4. **Never charge for our mistakes.** Failed audio, retries and remakes are ours. So is the research, review and writing Lanterne does for its own guides.
-5. **Derek approves the first sale.**
-
-### An author’s own voice
-
-1. It is a choice, and it is off until the author turns it on. Without it, the standard Lanterne voice reads the words.
-2. Lanterne records each permission and when it was given.
-3. An author can take it back. Lanterne deletes the voice at the provider and stops handing out audio made with it. Audio a rider already saved for a trip with no signal can still play until its key runs out.
-4. An author who wants their voice on a public Field Note is told first that people may recognize it.
-
-## What this changes
-
-- ADR-070 §5 made read-aloud part of the paid membership. Speechify listening is now paid for by use. Membership still covers the other things it covered.
-- ADR-070 §2 keeps note authors unnamed. That stays. An author’s own voice is the one exception, and only by the author’s choice.
-- “All voice input is free” still covers notes, commands, corrections and transcription. Voice mode is a conversation, so it is charged.
-
-## Where things stand
-
-Speechify already reads some Field Notes and places aloud, in Derek’s voice unless a setting names another. A signed-in rider has a daily limit on letters, held in the server’s memory. Automatic note review already records its own AI use and cost.
-
-Lanterne has one paid membership. It has no way to charge by use: no lasting record of what each person used, no balance, no receipt. Until those are built and checked, listening stays as it is now and no one is charged by use.
-
-## Not decided
-
-- Whether a membership includes some listening.
-- What a replay costs, since playing saved audio again costs us almost nothing.
-- Pack sizes, refunds and what happens to unused time.
-- Whether an author ever earns from listening. This record does not promise it.
 
