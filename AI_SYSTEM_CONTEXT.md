@@ -8647,6 +8647,9 @@ to left turns, and it has the same known cost: a control that cannot be tied to 
 own crossing, so one junction can count twice. The encounter lists each control it could not tie, and
 the release report must say how often a scored or blocked crossing has one.
 
+One exception: a signal, stop, turn or mapped crosswalk that is blocked only because its traffic counts did not load represents what
+it would represent with a score (DS-067 §18.10). Otherwise another event would be scored in its place.
+
 The rider's control value comes from the same proof. A signal on the shared node, `stop=all` on the
 shared node, or a proven approach control supplies it. A bare stop on the shared node, two controls
 that disagree, and a control past the junction leave it `unknown`.
@@ -17987,14 +17990,20 @@ as "no count here".
 
 | What happened | What the app does |
 | --- | --- |
-| The request failed: no answer, an error, no answer in 15 seconds, or an answer that does not say what was read (DS-067 §18.2) | It tries again (ADR-063). If the third try fails too, the analysis ends without a score |
-| The answer is too big, also for the smallest piece of the stretch (ADR-063) | The counts exist and were not read, so the analysis ends without a score |
+| The request failed: no answer, an error, no answer in 15 seconds, or an answer that does not say what was read (DS-067 §18.2) | It tries again (ADR-063). If the third try fails too, the stretch is left out |
+| The answer is too big, also for the smallest piece of the stretch (ADR-063) | The counts exist and were not read, so the stretch is left out |
+| No stretch of the route could be read | The analysis ends without a score |
 | The answer says that there are no counts here | A finished read. The road takes the next rung of §6.2.1 |
 | No counts are due: Canada, or a stretch outside every US state | Nothing is asked for. The road takes the next rung of §6.2.1 |
 
 - **One year is not enough.** 2020 does not stand in for a 2024 request that failed, and 2024 does not stand in for 2020. 2020
   is used only where 2024 was read and has no count.
-- **The whole route ends without a score**, not only the stretch. The rider reads DS-067 §11.2. Nothing is saved.
+- **Only the stretch is left out**, with every crossing on it. It takes no estimate, no count of a neighbor and no zero. The share
+  that was scored drops, and the route shows its `~` score. Receipts say why: "Left out: the traffic counts didn't load". DS-067 §18.10 has
+  the exact rule and the record.
+- **It heals.** When the rider opens a saved route with such a stretch from My Routes or Recent, it is analyzed again.
+- **Status:** implemented by `live-crosswalk.v24`.
+- **In `live-crosswalk.v22` and `v23`** one lost request ended the whole route without a score.
 - **Until `live-crosswalk.v22`** a failed request was not tried again and the score went on without its counts. Nothing said
   so. On two test routes the same upload gave ~51.98 with all counts, ~39.39 without 2024, ~50.91 without 2020
   and ~28.59 without both; and ~5.12 and ~4.66 without 2024. A result saved before `v22` cannot always show that it was
@@ -20067,7 +20076,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v23` (`v22` is the same without the crossings of Appendix P) | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v24` | live |
+| Runtime policy `live-crosswalk.v23`, with the same table and selection policy. `v22` is the same without the crossings of Appendix P | historical, 24 December 2026. One lost request for counts ended the route without a score (§6.2.7) |
 | Runtime policy `live-crosswalk.v21`, with the same table and selection policy | historical, 23 December 2026. Its results can lack counts (§6.2.7) |
 | Runtime policy `live-crosswalk.v20`, with the same table and selection policy | historical, 23 December 2026. Its results can lack an area file (§6.2.5) |
 
@@ -43068,7 +43078,7 @@ A value that is not an estimate has no mark. A complete score of 0.00 is still w
 
 | What happened | The rider reads | Button |
 | --- | --- | --- |
-| The traffic counts, a state and area file or the map data did not load, or the time ran out | Couldn't load road data | Try again |
+| No stretch of the traffic counts loaded, or a state and area file or the map data did not, or the time for the map data ran out | Couldn't load road data | Try again |
 | Every other end without a score | The check didn't finish | Try again |
 
 - These are the only words. The code of the cause goes to the log, not to the screen.
@@ -43077,7 +43087,8 @@ A value that is not an estimate has no mark. A complete score of 0.00 is still w
 - On a phone, the large Pre-Ride Review would cover them. Without a score it is the small card above them.
 - **Try again** starts a new, full analysis of the same route. It is not a new upload. Nothing from the failed analysis is
   used or saved.
-- A partial result is a result and keeps its own screens (§18), also a map with colors and no number (ADR-072).
+- A partial result is a result and keeps its own screens (§18), also a map with colors and no number (ADR-072). A route where only some
+  stretches of the counts did not load is one (§18.10). Its first level says nothing about them.
 - While a saved result is on screen, its own status says that it couldn't be updated (§18.5), and these words are not shown.
 - An analysis that the rider cancelled says neither.
 
@@ -43766,14 +43777,14 @@ All of these must hold:
    from is complete. The official traffic counts were read in full: no read failed, none was cut short,
    and every answer says what was read. An answer without a list of rows, with an error, for another
    state or year, or with another number of rows than it declares does not. A list with no rows is a
-   valid answer. Otherwise a value could be missing only because the read failed. Since `live-crosswalk.v22` such a read ends
-   the analysis without any score (DS-029 §6.2.7), so no estimate is made from it either.
+   valid answer. Otherwise a value could be missing only because the read failed. The one exception is a stretch that §18.10
+   lists and leaves out.
 3. The truth bundle, the crossing selection and the RigidScoreLedger exist for this same run, axis and
    material. The runtime, the bundle's score readiness and the ledger are all `blocked`.
 4. At least one crossing in the ledger is blocked by its own inputs, and the cause of every blocked
    crossing is one of the inputs in §18.4. Two things look like a missing input and are not: a crossing
    or crossed road that could not be examined (below), and another event that claims the same place.
-   Either refuses the estimate.
+   Either refuses the estimate. A stretch of §18.10 can take the part of the blocked crossing.
 5. The crossing selection has no conflict and no unresolved source event. A handoff or crossing whose
    position on the route is not proven has no row to count, so it is a failure here. The one exception is
    a mapped crosswalk (§18.9).
@@ -43911,6 +43922,7 @@ geometry-first proofs of ADR-072 (`geometryFirstUnresolvedOwnerProofs`). There t
 | `lanes` differs | the two sides of the road have different lane counts |
 | `speed` or `traffic` differs | the two sides of the road have different speed evidence, or traffic evidence |
 | A crosswalk of §18.9 | the map shows a crosswalk here, but where the route crosses is not confirmed |
+| A stretch of §18.10, or a crossing on it | the traffic counts didn't load |
 
 The record holds neither the name of the crossed road nor the values of each side, so the row does not
 give them.
@@ -43928,7 +43940,7 @@ cause:
 | Field | Values |
 | --- | --- |
 | `input` | `road_identity`, `movement`, `control`, `speed`, `traffic`, `speed_or_traffic`, `lanes` |
-| `cause` | `missing` (no usable value), `sides_differ` (both sides have a value and they disagree) |
+| `cause` | `missing` (no usable value), `sides_differ` (both sides have a value and they disagree), `not_loaded` and `too_many` (only for `traffic`, and only for a stretch of §18.10) |
 
 The selector that withholds the values records the cause, because it withholds speed, traffic and lanes
 together when only one of them differs. It records the cause beside the selected fact, so no fact,
@@ -43991,6 +44003,8 @@ A selector added later must record its causes the same way. That includes the mo
 | Saving an owned private route | Saved as an owned partial, by the existing path and its checks. Before this change nothing was saved, so every open analyzed the route again |
 | Reopening | The saved estimate is shown without a new analysis, with the same number and Receipts |
 | Refresh | Only when the owner deliberately opens a route saved under another scoring policy or from another map source, as today. One open causes one analysis, also when both changed. Once the new result is saved and read back, the next open does not refresh, even if a crossing can never be scored |
+| Refresh of a stretch whose counts did not load | When its owner deliberately opens the route from My Routes or Recent, also under the same policy and map source. One open causes one analysis. Only the cause `not_loaded` of §18.10 does this. No other reason for a partly scored route does |
+| Result that lacks more of the counts than the saved one | Not saved and not shown over it. It counts as a refresh that failed, and the next deliberate open tries again (§18.10) |
 | Refused save | The row was not changed. One analysis makes at most two save attempts, also when the screen updates while it is shown. The earlier saved result remains readable, and the new result is shown for that visit only. The next deliberate open sees the old policy or source and analyzes once more |
 | Save with an unknown outcome | The write may have happened although its answer was lost, the read back failed or the run was cancelled during it. One write replaces the whole analysis, so the row holds the old result or the new one, never a mix. The app does not guess which. The next deliberate open checks the stored row and analyzes only if that is still out of date |
 | Refresh that gives a complete result | The complete result is shown. Saving its score also notes, in the same write, that it came after the estimate (below). The older estimate is then neither shown nor refreshed |
@@ -43999,7 +44013,7 @@ A selector added later must record its causes the same way. That includes the mo
 | Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
 | Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
 | Older complete score in the saved-routes list | See §18.6 |
-| Collections | The member is listed as provisional, with `~` before its number |
+| Collections | The member is listed as provisional, with `~` before its number. A member with a stretch whose counts did not load has no number and is checked again (§18.10) |
 | Published and Library routes | No change. Publishing accepts only the results it accepts today, and refuses this one. Public use needs its own decision |
 
 **What a save compares.** A save replaces the row only if the row is still the one that was read. It
@@ -44132,10 +44146,9 @@ release already reads.
 | Fully matched, one road interval blocked, no crossing blocked | As before this change |
 | Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 row left out |
 | Fully matched, no road interval scored | No estimate |
-| Source read refused, material gap, incomplete hazard material, run cancelled | As before this change. No estimate |
-| Official traffic read failed or cut short, with or without a blocked crossing | No score and no estimate. The analysis ends as in §11.2 |
+| Source read refused, material gap, incomplete hazard material, no stretch of official traffic read, run cancelled | As before this change. No estimate. Without any traffic read there is no score at all (§11.2) |
+| Official traffic answered with nothing, with an error, without a list, for another state or year, or with fewer rows than it declares; answered with an empty list | After three tries that stretch is left out (§18.10); a finished read, and estimates by class |
 | The ride ends at a signal or a stop, or 2 m before it, beside a blocked crossing; route length rounded down, and rounded up | Partial estimate with the risk and the warning of that signal or stop. The same for a ride with incomplete matching |
-| Official traffic answered with nothing, with an error, without a list, for another state or year, or with fewer rows than it declares; answered with an empty list | No estimate; estimate |
 | One crossed road cannot be examined (error, exceeded budget, source row that fails its check), beside another crossing that is blocked by a missing input | No estimate |
 | The source row of the crosswalk fails its check; the list of crosswalks cannot be read. Each beside a blocked crossing elsewhere | No estimate |
 | The rider uses a mapped crosswalk of 150 m over a road, beside a blocked crossing elsewhere; the same with nothing blocked | Partial estimate that lists the crosswalk; the complete result, byte for byte as before |
@@ -44176,6 +44189,22 @@ release already reads.
 | Opened after both the scoring policy and the shared map source changed, then opened again | 1 analysis, then 0 |
 | Saved estimate, with full distance and with a grey interval, read by the release before this one | Refused by its own reader, route analyzed again, nothing lost |
 | Collection summary with a crossing count, also with a risk per mile of exactly zero, read by the release before this one | Refused by its own reader, no number shown. A summary without a count is read as before |
+| One of several stretches lost, on a fully matched route and on one with incomplete matching; every request of one year lost for one stretch | Estimate. The road there is grey and left out, for both years. Every other piece of road and every other crossing has the value, source and risk that it has with all counts, except for a `local_area_predicted` value that used a count of the lost stretch |
+| Recorded sections, with each stretch lost in turn | The same, for every one of them |
+| A lost stretch that is all trail without cars and without a crossing | The complete result, unchanged. Nothing is listed |
+| A lost stretch with a trail, and a road that crosses it | The trail keeps its value. The crossing has its own row in Receipts |
+| A crossing on the first and on the last millimetre of a lost stretch; 1 mm outside it | Left out; scored |
+| Every stretch lost; five lost one after another at the start | No score (§11.2) |
+| Five lost one after another, after others were read | The rest is not asked for and is left out. Estimate |
+| A blocker of another kind on a lost stretch, such as an invalid curvature binding | No estimate |
+| Saved with a lost stretch, then opened twice, all counts there the second time | 1 analysis and a save without the stretch, then 0 |
+| The same, and the counts fail again: more left out; the same distance or less | The saved result stays on screen and in storage; the new one is saved. Both times the next open analyzes again |
+| Complete score saved, then an analysis that loses a stretch | The complete score stays in the list and in storage |
+| Collection member, or a detour, that loses a stretch | No number, and it is checked again; "Couldn't load road data for the detour" |
+| Saved with counts that are too many to read, then opened | 0 analyses |
+| Saved with a blocked crossing or a grey road for any other reason, then opened | 0 analyses, as before this change |
+| Read by the release before this one, live, saved and in Receipts | Refused by its own reader, route analyzed again |
+| Resume, recovery, reload or a public reader | No analysis because of a lost stretch |
 | Ready runtime or ready ledger | Never makes the accounting receipt or the owner cover |
 | Opened by anyone but its owner, or from a shared row | Refused as before |
 | Detour check given an otherwise valid estimate | Incomplete coverage, no number |
@@ -44257,6 +44286,99 @@ because its crossing has its own row or adds nothing. Its stretch can still be g
 that stretch counts like the stretch of a listed crosswalk, so the route keeps its estimate. This can leave
 an estimate with no crossing and no crosswalk left out. It must then have at least one interval without a
 color, and that distance is named as missing.
+
+### 18.10 A stretch whose traffic counts did not load
+
+**Status: implemented by runtime policy `live-crosswalk.v24`.** It is `v23` with this section.
+
+The app asks for the official counts in stretches of about 3 miles, and longer ones on a route of more than 200 miles (DS-029 §6.2.7). When one of them is lost after all its tries
+(ADR-063), only that stretch has no score. The rest of the route is scored as usual, and the result is a partial estimate. A stretch is
+a part of the route by distance. A road that is ridden twice can be lost on the way out and read on the way back.
+
+**What is left out.**
+
+- Every piece of road that touches the lost stretch and needs a traffic value, as a whole piece. A piece is what the traffic
+  selection judges as one. It is not cut at the edge, because a count can cover the whole piece and be known only from the lost part.
+- A sidewalk or a street-side cycleway beside such a piece. It takes its traffic from that road. Where several roads run beside a
+  cycleway, one such piece is enough. The other roads do not decide alone, because with all counts they could disagree with it.
+- Every crossing on the lost stretch, also when the count of the crossed road came with a neighboring stretch, and also when only that
+  count could say whether it is one (DS-015 §9.1). It is recorded as a crossing without traffic. The exception is a driveway or
+  other service road that only its count could make a crossing. It is not recorded, because nothing tells it from the many that are none.
+- A crossing outside the stretch, if a piece of the route that is left out holds it or is the road it crosses.
+- The crossing that such a signal, stop, turn or mapped crosswalk stands for (DS-015 §9.6 and §9.8.4). It is not scored under
+  another event at the same junction instead. In one case a crossing goes that is scored with all counts: the signal, stop or turn is
+  then below the limits of DS-015 §9.1, so the other event is scored. Without the counts nobody can tell, so that crossing is left
+  out too. A signal whose road is not known stands for nothing, as before.
+- Nothing else. A trail without cars needs no count and keeps its value.
+
+**What can differ elsewhere.** Every other piece of road and every other crossing has the count, value and risk that it has with all
+counts. There are two exceptions:
+
+- An estimate from counts on other roads of the route, up to 5 miles away (`local_area_predicted`, DS-029 §7.2). Without the counts of
+  the lost stretch it can use fewer of them, or become the estimate of the road's class. Such a piece never had a count of its own.
+- A street-side cycleway, on a route that is complete with all counts. A complete result counts no risk for it. A partial estimate
+  counts half the risk of the road beside it, and leaves the cycleway out where that road has no single value. A crossing on a
+  cycleway that is left out is then not counted. These rules are older than this section. So on such a route a lost stretch changes
+  these cycleways and crossings, however far away they are. On a route that is a partial estimate also with all counts, they keep
+  their value.
+
+**No guess and no half answer.** The lost stretch takes no estimate by class or area, no count from a neighboring stretch, and no
+2020 count when only the 2024 request failed. The selection marks its pieces as unresolved with the reason
+`official_counts_not_loaded`. That is an input of the selection and not a new rule for choosing a value, so the policy and its digest do
+not change.
+
+**Admission.** The rules of §18.2 hold, with these changes:
+
+| Condition of §18.2 | With a lost stretch |
+| --- | --- |
+| 2, the counts were read in full | Every stretch was read in full or is listed here. At least one was read |
+| 4, a crossing is blocked | Not needed. A listed stretch that left out a road or a crossing is enough |
+| 6, every blocker is explained | A road or crossing without traffic on a listed stretch explains its blocker. Every other blocker needs its own explanation, as before |
+
+If the route also has incomplete matching, the usual partial estimate is made, with the same list. It names the causes of §18.4 too,
+because every stretch was read in full or is listed here. A crossing that lost its count names that cause.
+
+Known limit: on a route that also runs outside every US state, condition 2 fails with all counts, because there is no source to read
+there. With a lost stretch only the stretches inside a state are judged. So a blocked crossing can refuse the estimate with all counts
+and not with a lost stretch. The numbers themselves are the same.
+
+**The record.** The accounting carries `countsNotLoaded` under the version `traffic-counts-not-loaded.v1`. It has two lists: the parts of
+the road that were left out, each with a start, an end and a cause, and the crossings that are on none of them, each with its id and a
+cause:
+
+| Cause | Meaning | Analyzed again when opened |
+| --- | --- | --- |
+| `not_loaded` | A request failed three times, the time ran out, or it was not asked for after five lost stretches | Yes |
+| `too_many` | The answer is too big, also for the smallest piece of the stretch | No. A new analysis would end the same way |
+
+The assessment names the same version in `countsNotLoadedVersion`, for every estimate that was made while a stretch was lost. The release
+before this one does not know that field or that list and refuses both, as in §18.5 under Rollback. The saved digests cover them. A record is
+refused if both lists are empty, if parts overlap or lie outside the route, if a part holds a scored road, or if a crossing with that
+cause is on no listed part and not listed itself. The readers of Library routes do not know this record, so its version is on the
+list of versions that the compiler may not publish. The compiler does not make it.
+
+**What the rider sees.** The number has `~`. The share that was scored drops by the distance left out, as for every partial
+result. On the map the stretch is grey. Receipts have one row for each part of the road.
+Parts with at most a tenth of a mile between them, and no scored road there, share a row. Its length is only what was left out.
+
+| Row | Risk | Fact |
+| --- | --- | --- |
+| Mile 12.4–15.5 | — | Left out: the traffic counts didn't load |
+
+The row stands for everything on that part, so crossings there have no rows of their own. A crossing on a trail inside the lost
+stretch has its own row, with the same fact. There is no other word about it on any screen.
+
+**Repairing a saved route.** Its owner opens it from My Routes or Recent, and it is analyzed again (§18.5). The new result replaces
+the saved one unless it lacks more of the counts: more distance with the cause `not_loaded`, or as much distance and more crossings
+with it. A saved complete score lacks nothing. So a bad connection never makes a saved route worse, also when the saved result comes from
+an older policy. The cause `too_many` does not count here, or a route in a very dense place would never be saved again. A resume, a
+reload and a recovery never start this.
+
+**A collection** cannot repair a member that has a number. So a member with the cause `not_loaded` gets none, and it is checked again with the
+others that have none.
+
+**A detour** is not compared while its own line has a lost stretch. The rider reads "Couldn't load road data for the detour", as
+before this change. The part of the route that it replaces is compared only when all of that part has a score, as today.
 
 
 ---
@@ -60324,7 +60446,7 @@ on-demand saved-route compiler's local material profile.
 
 # ADR-063 — HPMS Window Deadline Ladder and Truncation Subdivision
 
-**Status:** Proposed, amended 2026-12-23 (see the end; requires the Derek/ChatGPT human gate; touches an Edge fallback policy, a host proxy setting and the acquisition completeness proof)
+**Status:** Proposed, amended 2026-12-23 and 2026-12-24 (see the end; requires the Derek/ChatGPT human gate; touches an Edge fallback policy, a host proxy setting and the acquisition completeness proof)
 **Date:** 2026-09-24
 **Author:** Claude (builder), from Finding 23 of `docs/04-execution/reports/p7-full-cutover-overnight-20260924.md`, on Codex's host diagnosis of the same day
 **Implementation ticket:** `docs/04-execution/exec-063-hpms-deadline-ladder-implementation-ticket.md`
@@ -60470,6 +60592,40 @@ no route without complete counts.
 | All 82 need a third try after two timeouts | 480 seconds, without a score |
 
 5. **Cancelling** ends the requests, the pauses and the requests that still wait for a place.
+
+## Amendment 2026-12-24: only the lost stretch has no score
+
+Points 2 and 4 of the amendment above are replaced. One lost request ended the whole analysis, so a route of 200 miles had no score because of 3 of
+them. Points 1, 3 and 5 stay.
+
+1. **A lost request loses its stretch, and nothing else.** A stretch is one window of the plan, with both years and every state it touches. If one
+   of its requests is lost, or its answer is too big in the smallest piece, the whole stretch is left out (DS-067 §18.10). The other
+   requests go on.
+2. **When the service is down, the app stops asking.** After five stretches lost one after another, with none read in between, the rest is not
+   asked for and counts as lost. The app reads them in groups of four, so the fifth shows that a new group fails too. An answer that is too big
+   shows that the service works, so it does not count here.
+3. **Nothing read, no score.** If no stretch was read, the analysis ends as before, with "Couldn't load road data".
+4. **Time.** All count requests of a route together keep the 480 seconds. What has not arrived then is lost, and the rest is scored.
+
+| Case, with 41 stretches and 82 requests of 1 second | Ends after | Read |
+| --- | --- | --- |
+| None fails | 21 seconds | all |
+| One request gets no answer in all three tries | 66.5 seconds | 40 of 41 |
+| 8 requests side by side get no answer | 109 seconds | 37 of 41 |
+| 8 requests far apart get no answer | 389 seconds | 33 of 41 |
+| The service stops after 40 requests: every other one fails at once; gets no answer | 15; 175 seconds | 20 of 41 |
+| Every request fails at once; gets no answer | 5; 165 seconds, no score | none |
+| Every request is answered at the third try, after two timeouts | 480 seconds | 28 of 41 |
+
+A test with a clock holds these times.
+
+**Not chosen**
+
+- *Leave out only the roads without a 2024 count when just the 2020 request failed.* It would save some distance. But then one stretch holds
+  read and unread roads side by side, and a reader could no longer tell which is which from the stretch alone.
+- *Leave out only the small piece of a split window.* Windows are split in very dense places only: 4 of them in 95 recorded sections, and
+  none of those was too big in its pieces.
+- *A smallest share that must be scored.* No partial result has one today. The share is on the screen.
 
 
 ---
