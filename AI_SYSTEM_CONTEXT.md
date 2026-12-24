@@ -44645,10 +44645,12 @@ Ask the question from the note, before opening anything. Most places stop there.
 
 - Say what the rider needs to find: the door, the tap, the bottom of the steps, the start of the ramp. That goes in the middle of the picture, not just the building or park around it.
 - Look from where a rider would come from, on the side with the door or the way in.
-- Zoom in until it's easy to spot, about half the height of the picture. Keep something around it that a rider can match on the street: a corner, a wall, a sign. Leave room on both sides, because a phone held upright shows a narrower slice.
-- Use the newest photo that shows it clearly. Check the photo's date. It must be from after the thing was built, moved or changed.
-- Use Google's own photos. Avoid ones uploaded by other people.
-- Read our note next to the picture. If they disagree about the door, the side or the street, find out which is right before publishing either one.
+- Zoom in until it's easy to spot, about half the height of the picture. Keep something around it that a rider can match on the street: a corner, a wall, a sign. Leave room on both sides, because a phone held upright shows a narrower slice. A computer stops at zoom 15. If the thing is still tiny there, the photo is too far away to use.
+- Use the newest photo that shows it clearly. "See more dates" often has a newer one than the photo that opens first. Check the photo's date. It must be from after the thing was built, moved or changed.
+- Use Google's own photos. Avoid ones uploaded by other people. In the address, `!2e0` after the photo ID means Google took it. `!2e10` means someone uploaded it. If the nearest photo is an upload, try a point a few steps away on the street or the trail. Google has photographed many park trails too.
+- Read our note next to the picture. If they disagree about the door, the side or the street, find out which is right before publishing either one. If the camera would stand more than 200 meters from our pin, fix the pin first.
+- Be sure it's the right thing. If a door has no sign you can read and our note doesn't describe it, save no view.
+- One picture shows one way in. If our note asks the rider to choose between two ramps, save no view for the place. If the note names one first, show that one.
 - If no photo shows it, save no view. Make the written directions do the work.
 - Don't center the picture on a person, a private home or a license plate.
 
@@ -44656,37 +44658,43 @@ A photo shows where something is and what it looked like that day. It never prov
 
 **What to save.** Take these from the address bar once the view looks right:
 
-| Save | Where to find it | Example |
-|---|---|---|
-| Photo ID | After `!1s` | `X4LC_1a_P8TlWXXJsGYRIw` |
-| Camera spot | The two numbers after `@`, to six decimal places | `39.954627, -75.164747` |
-| Direction | The number before `h`, to the nearest whole number. Write 360 as 0 | `179` |
-| Tilt | The number before `t`, minus 90, to the nearest whole number | `0` |
-| Zoom | The number before `y`, to the nearest whole number, from 10 to 100 | `15` |
-| Photo date | On the page, not in the address | `2026-09` |
-| What it shows | Your words | `Door facing Arch Street` |
-| Last check | Today's date | `2026-12-23` |
+| Save | Name in the file | Where to find it | Example |
+|---|---|---|---|
+| Photo ID | `pano` | After `!1s` | `X4LC_1a_P8TlWXXJsGYRIw` |
+| Camera spot | `lat`, `lng` | The two numbers after `@`, to six decimal places | `39.954627`, `-75.164747` |
+| Direction | `heading` | The number before `h`, to the nearest whole number. Write 360 as 0 | `179` |
+| Tilt | `pitch` | The number before `t`, minus 90, to the nearest whole number | `0` |
+| Zoom | `fov` | The number before `y`, to the nearest whole number, from 10 to 100 | `15` |
+| Photo date | `photo` | On the page, not in the address | `2026-09` |
+| What it shows | `shows` | Your words | `Door facing Arch Street` |
+| Last check | `checked` | Today's date | `2026-12-23` |
 
-Build the link from those parts, as in the example above. Don't store the long address. Google [lets us keep photo IDs](https://developers.google.com/maps/documentation/urls/get-started) for good, and uses the camera spot if a photo ID stops working. So always save both, and save where the camera stands, not where the place is. Link to the photo. Never copy it into Lanterne.
+The app builds the link from those parts, as in the example above. Don't store the long address. Google [lets us keep photo IDs](https://developers.google.com/maps/documentation/urls/get-started) for good, and uses the camera spot if a photo ID stops working. So always save both, and save where the camera stands, not where the place is. Link to the photo. Never copy it into Lanterne.
 
 Then open the finished link on a computer. The thing must be in the picture without moving anything.
 
 **Phones.** On December 23, 2026 Derek opened the 15th & Arch link in the Google Maps app on his iPhone. It landed right on the toilet door. So checking each link on a computer is enough. Keep the thing in the middle, because the phone shows a narrower slice.
 
-A phone without the app is different. In Safari on a simulated iPhone 17, the same link opened the saved photo but ignored the direction and zoom. It faced across the street, away from the toilet. The long address and an older link style did the same. We haven't tested Android. So the written note must be enough to find the thing without the picture. Never write "see Street View" in place of directions.
+A phone without the app is different. In Safari on a simulated iPhone 17, the same link opened the saved photo but ignored the direction and zoom. It faced across the street, away from the toilet. The long address and an older link style did the same. We haven't tested Android. Every phone still gets the same link, because we found none that works better. So the written note must be enough to find the thing without the picture. Never write "see Street View" in place of directions.
 
 Don't save the link from the app's Share button, the kind that starts with `maps.app.goo.gl`. On a computer, Derek's opened facing the toilet but zoomed far out. On the simulated iPhone without the app, it stopped at an extra page and then faced the wrong way. Build the link from the saved parts instead.
 
+**Where to save it.** Add one line to [picked-views.json](../../../src/lib/field-notes/picked-views.json), under the place's city guide ID, such as `P001`. A Lanterne-written note uses its own key from `written-notes.json`. Notes we write for public places live in the database, and can't have a saved view yet.
+
+A route pin linked to a place in [philadelphia-links.json](../../../src/lib/field-notes/philadelphia-links.json) opens that place's view. If the pin marks a different way in, such as the stairs when the picture shows the ramp, add a line under the pin's own key. Give it its own view, or `null` to keep the automatic link.
+
+Then run `npx vitest run src/lib/field-notes/picked-views.test.ts`. It checks that the place exists, that no part is missing, and that the camera stands within 200 meters of the pin. It can't tell a right picture from a wrong one. Only your eyes can.
+
 **Rules for the app.**
 
-- A saved view belongs to the place. A city place keeps it in the guide, a Lanterne-written note keeps it beside its words, and a public route place keeps it in the database. Every card for that place opens the same view.
-- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today.
+- A saved view belongs to the place. These cards open the same view: the guide, the Almanac, a Ride Journal place that names the guide place, and a linked pin on a route, unless that pin has its own line. Other stops on the map, such as cafés and shops, keep the automatic link.
+- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today. The guide says Google may show an older image or a nearby street only when the link is automatic. It always says that a pin doesn't establish an entrance.
 - A saved view only changes the link. It never moves the pin or changes a distance, a route, a score or which direction a note applies to. Never put the camera's direction in `bearingDeg`, which decides whether a note applies to a rider's direction.
 - If any part is missing or out of range, use the automatic link.
 
 **Keeping it fresh.** Check the view whenever the listing is checked, and whenever the place moves or changes. Swap in a newer photo when it shows the place better.
 
-**Status, December 23, 2026.** This is the rule for new work. The app can't store or open a saved view yet, so every place still uses the automatic link, 15th & Arch included. Until it can, keep picked views in the private batch notes. Before building it, decide what a phone without the Google Maps app should open.
+**Status, December 24, 2026.** The app opens saved views. We asked the question of 74 Philadelphia places that looked easy to miss, and saved views for 38. Another 8 stay automatic because a picked view would add little. For the other 28 we found no picture good enough, so they stay automatic too. At two of those 28, Borski Park and the Pennovation repair stand, Google finds no photo at our pin, and the automatic link opens a black page. One route pin, the west ramp at 34th Street, has its own view. Android is still untested.
 
 ## Originals, for admins
 
