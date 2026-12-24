@@ -45318,9 +45318,11 @@ Then run `npx vitest run src/lib/field-notes/picked-views.test.ts`. It checks th
 A stored route holds the whole file as Ride with GPS gave it. What its author wrote stays on our server.
 
 - A rider's screen asks the archive function for the **reader** view. It gets the line, the cues and the official controls with what their pins say. A pin is a control by its type, or when its name starts with Start, Finish, Control or Checkpoint. Of every other pin it gets the place, the kind, and the name when a person has reviewed that name. [`reader-row.ts`](../../../supabase/functions/_shared/rwgps-place-notes/reader-row.ts) lists every field that may leave. A field nobody listed stays behind.
+- When a rider opens a GPX or a saved route, the app checks whether its line is one of our known routes. That check uses the rider's copy too. It compares the line and the stored copy's hash. Scoring a route still reads the original, because its proof covers the whole file. A caller that wants the original and may not have it gets a rider's copy without that hash, so scoring stops instead of using it.
 - A route whose author says it is for reference only still says so, in our words.
 - If the archive function is down, a route that has cues does not open. A bare line would look like a route without any.
 - Whole files go only to a caller that sends `x-stored-route-archive-key`, which will be our scoring computer, and to a signed-in admin. A wrong key gets nothing. This starts when `STORED_ROUTE_ARCHIVE_KEY` is set on the function. Until then a caller that does not ask for the reader view still gets the whole file. Give the scoring computer its key first.
+- Still open: a US Bicycle Route's stored file goes to the app whole, because the app checks the hash of all of it.
 - The table behind it, `imported_routes`, no longer opens its `raw_json` to anyone but the server.
 
 ## Originals, for admins
