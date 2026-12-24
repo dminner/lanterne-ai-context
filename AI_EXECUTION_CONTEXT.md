@@ -64634,6 +64634,8 @@ For groups, keep starts, pickups, stops, finishes, post-ride gatherings, nearby 
 
 ## 5. Publish and verify within scope
 
+- Add ride times to `src/city-guide/ride-times.json`: one row for each date or usual time, with the page it was read on. Read a sample back against the pages before release.
+- Add hours for a place that has none to `src/city-guide/service-hours.json`, with the page they were read on. Hours in the edition always win. A directory or a news story is never a published schedule. Leave out a place whose pages disagree, or that may have closed. Put hours for one date under `dates`, for places in the edition too, and what the hours cannot say under `notes`.
 - Compare the reviewed batch against the baseline before refreshing digests. Compile twice and compare outputs. Check deduplication, changed facts, names, language, permissions, original wording, evidence dates, numeric hours, warnings and stable links. Confirm there are no unreviewed files or private fields in the public output.
 - Review new and revised cards under [DS-076](../../02-architecture/design/ds-076-cyclists_almanac_spec.md#reviewing-the-writing). Record the evidence check and the editorial decision separately in the private batch notes. Include a reason for a held card. Keep an independently verified practical listing available when its story needs more work.
 - Open every hand-picked Street View link on a computer. The door, tap, steps or ramp must be in the middle of the picture without moving it. Record the photo date. List the places you picked, the ones you kept automatic and the ones with no good photo in the batch notes.

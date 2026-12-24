@@ -44740,7 +44740,25 @@ Check a city link with a saved ride on the device. The link opens the requested 
 
 ## Shipped in Philadelphia
 
-[Service records](../../../src/city-guide/edition.ts) use days 1–7 from Monday, minute offsets from local midnight or named events, conditions and a basis. The [compiler](../../../scripts/city-guide/philadelphia.py) checks America/New_York and rejects a supplied live-open value. The [reader](../../../src/city-guide/ReadingRoom.tsx) displays reported windows and withholds rules it cannot explain. The edition has no live availability guarantee or scheduled research worker.
+[Service records](../../../src/city-guide/edition.ts) use days 1–7 from Monday, minute offsets from local midnight or named events, conditions and a basis. The [compiler](../../../scripts/city-guide/philadelphia.py) checks America/New_York and rejects a supplied live-open value.
+
+[One function](../../../src/lib/pois/service-hours.ts) answers for one service at one moment. It reads the records each time, so nothing stores “open now”.
+
+| Answer | When |
+|---|---|
+| Fits | A published window holds the moment, and nothing below applies |
+| Maybe | A report or directory, a conflict, a season that is only words, staff or stock permitting, no posted closing time, a holiday the record does not mention, the half hour on each side of sunset or sunrise, a check older than 180 days, a day or a service whose hours the page leaves unclear |
+| Closed | No window holds the moment on a record we trust, or somebody posted or reported a closing |
+| Unknown | No hours |
+
+Windows are half open. Midnight at the end of a day is 1440 and a late night carries into the next morning. A row for one kind of day, such as a city holiday, replaces the usual hours on its own weekdays then. Places that never close still say so when entry at night may be limited. The zone's own rules settle the hours that clocks skip or repeat.
+
+A date named as an exception means the usual hours do not hold that day. It does not mean closed. [Hours posted for one date](../../../src/city-guide/service-hours.json) sit beside the edition under `dates`: windows, none for a closing, or null when nobody has found them. They come first for every service of that place. `notes` there hold what the reviewed text says and no hours can: an unclear weekday, a gate's hours at a restroom, a counter that may shut early.
+
+- “Closed” from a weak record is as unsure as “open”. The list for a time leaves it out all the same, because nothing posted says open.
+- Hours that are not for what the place is, such as a cemetery's gates at its restroom, always carry their own name.
+- Sunset is a best guess, to five minutes with a “~”. The half hour of doubt is never part of the time left.
+- The next opening says “Might open” when that day is in doubt.
 
 ## Target availability contract
 
@@ -44748,11 +44766,17 @@ Preserve service and entrance, IANA zone, source and observation dates, split sh
 
 | Mode | Evaluate at | Present |
 |---|---|---|
-| Explore | Selected local time or now | All eligible options, reported hours and caveats |
-| Plan | Predicted arrival at each route pass | Which stops fit, which are uncertain and what changes with departure |
-| Ride | Best available arrival estimate on the current pass | Closest practical choices, practical warnings first |
+| Explore | Selected local time or now | All eligible options, reported hours and caveats. Shipped: Places, the list beside the map and each place |
+| Plan | Predicted arrival at each route pass | Which stops fit, which are uncertain and what changes with departure. Shipped: each place, and “Open when I get there” in the list |
+| Ride | Best available arrival estimate on the current pass | Closest practical choices, practical warnings first. Shipped: as in Plan, from the rider’s place and pace |
 
 Return **fits posted hours**, **might be available** or **closed at that time**, with a reason. Exclude known closures from a needs search. Keep a closure visible on direct lookup. An unknown arrival, uncertain condition, disputed schedule or stale positive claim can never produce an assured result. Respect explicit closures over routine windows. Resolve local holidays, daylight-saving transitions and cross-midnight windows before classifying.
+
+### When a rider gets there
+
+[Arrivals](../../../src/lib/plan/route-passes.ts) come from the ride going on, else the plan, else the loaded route’s forecast. With none of them the guide answers for now only. A place counts when the route comes within half a mile. A route that comes by twice gives two times and two answers. A pass behind the rider is gone. Off the route, or before the first fix, there is no arrival.
+
+An arrival is a best guess, shown to five minutes with a “~”. If a tenth of the time still to go, from 10 to 45 minutes, would change the answer, it is a maybe that says “Cutting it close”. A doubt that starts within that stretch counts too. In a ride the rider’s place comes from settled progress along the route, so an out-and-back never mixes up its two passes. Each place is measured against a route once.
 
 ## Proposed recheck cycle
 
@@ -44974,6 +44998,14 @@ Ten helpful marks on a closure leave the service closed. The reporter never supp
 
 [Group rides](https://www.lanterne.io/philly/rides) lists organizations, recurring patterns and selected examples. The [compiler](../../../scripts/city-guide/philadelphia.py) works from reviewed evidence. The [directory](../../../src/city-guide/Directory.tsx) links back to organizers. No live cancellation service or club management is implied.
 
+Times read from the clubs’ own pages are kept in [one file](../../../src/city-guide/ride-times.json), apart from the compiled guide, each with its page. [One module](../../../src/city-guide/ride-times.ts) turns them into dates:
+
+- A date a club published wins on its day. A canceled or moved date stays on that date.
+- Listings within half an hour, on one weekday and in one season, are the same ride. Their middle is the usual time. Gathering and rolling out are never swapped.
+- The usual time goes on to other weeks only when an organizer calls the ride recurring or gives the time as usual. Past dates alone never do that, however close together.
+- Otherwise the card says when it was last listed, or the month a seasonal ride is back.
+- “Thursday evenings” matches an evening search and names no minute. A ride with no known time stays at the end of that search.
+
 ## Evidence for each relationship
 
 - Retain the organizer ID, series name, place ID, role, locality, source, evidence dates and date checked. Allow several clubs and weekday or evening patterns at the same lot. Allow rotating starts with no fixed pin. Record exact coordinates only for a verified public location. Publish only organization links for youth programs.
@@ -45078,6 +45110,8 @@ Add a section in `paths.ts` and nowhere else.
 ## Places
 
 [`directory.ts`](../../../src/places/directory.ts) makes one row for one real place. A journal landmark and a city listing share a row only where a reviewed record names both. Rides share a row when they meet at the same reviewed site. A row is a **Ride meeting place** only where a ride is documented to start or finish there again and again. Any other is an **Unconfirmed ride spot**, with its standing and its caveat on the card. A name or a short distance never joins two rows. A place without a confirmed spot stays in the list and says so.
+
+The page and the list beside the map ask the same questions through one search. The list’s own search lives in the browser entry, or in the address on a city map, so Back brings it back. The page never offers an answer that needs a map: distance, the area on screen and **Open when I get there** belong to the list. Hours follow [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) and rides follow [DS-079](ds-079-group_rides_and_meeting_places_spec.md).
 
 ## Sources
 
@@ -60467,7 +60501,7 @@ This requires private research records, repeated checks and explicit gaps. Rider
 
 # ADR-078 — Service hours and changes in access
 
-**Status** Recorded · 2026-12-22
+**Status** Recorded · 2026-12-22 · Amended 2026-12-23
 
 **Companion DS** [DS-075 · Evaluating service hours and rechecking changes](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md)
 
@@ -60485,7 +60519,11 @@ Revisit facts that could change. A closure or conflict deserves targeted follow-
 
 ## Tradeoff
 
-Some places will lack a simple answer. Showing fewer assured options is preferable to promising support a tired rider may never find. Automatic checks, departure-aware filtering and community escalation are design targets. Their operating details live in the specification.
+Some places will lack a simple answer. Showing fewer assured options is preferable to promising support a tired rider may never find. Automatic checks and community escalation are design targets. Their operating details live in the specification.
+
+## Amended 2026-12-23
+
+The guide now answers for a moment: now, a time the rider picks, or when their route gets there. The answer is worked out when it is asked for and is never stored. The strongest answer is that a time fits posted hours. Doubt of any kind makes it a maybe, and an arrival that is a best guess carries a “~”.
 
 
 ---
@@ -60577,7 +60615,7 @@ Separate actions require clear labels and separate records. They let a rider hel
 
 # ADR-082 — Group rides and meeting places
 
-**Status** Recorded · 2026-12-22
+**Status** Recorded · 2026-12-22 · Amended 2026-12-23
 
 **Companion DS** [DS-079 · Recurring rides, dated evidence and changes](../02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md)
 
@@ -60596,6 +60634,10 @@ Show the source, how recent the evidence is and a direct way to check with the o
 ## Tradeoff
 
 We will list fewer apparently certain departures. Riders still discover the local community and can confirm the day’s details with the people who run the ride.
+
+## Amended 2026-12-23
+
+A ride card may name the next likely date. A date the organizer published is said plainly. A usual time carries a “~” and the evidence is one tap away. Past dates alone never become a weekly ride.
 
 
 ---
