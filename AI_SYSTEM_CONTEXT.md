@@ -11114,7 +11114,7 @@ Notes:
 
 - stronger than generic baseline
 - adapts to geography
-- inactive for traffic. DS-029 §6.2 decides when it is used there
+- for traffic it needs the state, the road class and the area type (DS-029 §6.2)
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -11127,7 +11127,7 @@ Notes:
 
 - better than pure highway baseline
 - still a fallback
-- inactive for traffic. DS-029 §6.2 decides when it is used there
+- for traffic, DS-029 §6.2 lists the road classes that have a value by area
 - detailed admission and limiter rules for speed priors live in [DS-022](./ds-022-speed_prior_and_area_baseline_policy_spec.md)
 
 ------
@@ -17547,9 +17547,8 @@ This section is the authority for traffic order and for which traffic classes ar
 active (Amendment 2026-12-23). Other documents describe the ladder. Where one of
 them differs, this section governs. The speed ladder in §6.1 is unchanged.
 
-Three states are kept apart below. **Live** is what the production engine does.
-**Approved target** is the order the ladder is moving to. **Inactive** means no
-builder may emit that class yet, whatever another document says.
+Two states are kept apart below. **Live** is what the production engine does.
+**Inactive** means no builder may emit that class or lookup, whatever another document says.
 
 #### 6.2.1 Live ladder
 
@@ -17560,13 +17559,15 @@ builder may emit that class yet, whatever another document says.
 - `predicted`
   - `local_area_predicted`
 - `baseline`
+  - `regional_prior`
+  - `highway_area_baseline`
   - `highway_baseline`
 - `unknown`
 
-Live policy: `traffic-selection.track-low-exposure.v6` on the rider's own roads.
-Adjacent roads and mapped crosswalks run a separate selection pinned to
-`traffic-selection.national-owner-bound-source-vintage.v3`. The two policies share
-this ladder. They differ only in that v6 has a `track` baseline row (§L.4.2).
+Live policy: `traffic-selection.official-volume-ladder.v7` on the rider's own roads, on roads beside a sidewalk or
+cycleway, and on crossed roads. Before it, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
+`traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
+estimate. A rollback goes back to those two.
 
 Implementation note:
 
@@ -17576,8 +17577,8 @@ Implementation note:
 - `observed`, `admin_approved`, OpenStreetMap sources and `user_observation` are
   not traffic ladder rungs, live or target, even though several remain global
   source types in the master source table
-- `regional_prior` and `highway_area_baseline` are **inactive** for traffic. They
-  are approved targets (§6.2.2). The code that supplies them is built and switched off
+- `regional_prior` answers for traffic only by state, road class and area type. Its lookup by state and road class
+  alone is **inactive** (§6.2.2)
 
 Association note (Amendment 2026-12-23):
 
@@ -17585,16 +17586,16 @@ Association note (Amendment 2026-12-23):
 - A fetched count that fails association stays visible with its rejection reason. It may not raise the class, value or confidence of any other rung on that interval. The ladder continues to the next complete class.
 - A matching road number, shared inventory id, or short distance is a lead. None of them is an association.
 
-#### 6.2.2 Approved target ladder, built and switched off
+#### 6.2.2 What each rung needs
 
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
 | `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; it has never produced a value in production, for the reasons in §N.0 |
 | `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
-| `regional_prior` | State × road class × area type. State × road class alone was planned as a fallback and is not enabled. | `effective_right_lane_aadt` | state × class × area: passed (H.3.11), built, off. 275 cells in 30 states. State × class: inactive, it did not pass development (H.3.5) |
-| `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | passed (H.3.11), built, off. `motorway`, `trunk`, `primary`, `secondary` and `tertiary` |
-| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live with the legacy table (§L.4). Replacement passed, built, off |
+| `regional_prior` | State × road class × area type. State × road class alone was planned as a fallback and is not enabled. | `effective_right_lane_aadt` | state × class × area: live, passed (H.3.11). 275 cells in 30 states. State × class: inactive, it did not pass development (H.3.5) |
+| `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | live, passed (H.3.11). `motorway`, `trunk`, `primary`, `secondary` and `tertiary` |
+| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live. New values for 10 classes, passed (H.3.11). Five classes keep the legacy value (H.3.6) |
 | `unknown` | No defensible basis. The reason is kept. | none | live |
 
 A rung leaves the inactive state only when this table, its table identity (§L.4.3)
@@ -17603,7 +17604,7 @@ it passes Appendix H.3. Some rungs may never pass. A rung that fails stays liste
 here as inactive with the measured reason.
 
 One constant, `OFFICIAL_VOLUME_LADDER_LIVE`, switches the whole ladder: ridden, adjacent and crossed roads, the
-runtime policy version, and the loading of state and area files. It is off. Derek decides when it goes on.
+runtime policy version, and the loading of state and area files. It is on. Turning it off is the rollback (§L.4.3).
 
 #### 6.2.3 Rules for the whole ladder
 
@@ -17658,9 +17659,6 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 
 #### 6.2.4 Examples
 
-These show the approved target order. Rows marked * depend on an inactive rung. Until it
-is active the interval falls to `highway_baseline`.
-
 | Evidence on the interval | Result |
 | --- | --- |
 | Count of 9,100 tied to this road, four two-way through lanes | `authoritative_posted`, 9,100 over 4, scored once as 2,275 |
@@ -17669,18 +17667,18 @@ is active the interval falls to `highway_baseline`.
 | Count of 9,100, no lane count of the same scope | not complete. Continue to the next class. No lane count is invented |
 | Count of 9,100 on the parallel road, same route number | rejected, reason kept. It does not raise any other rung |
 | Two different totals tied to the same interval and year | conflict recorded, class rejected. No average |
-| No count, state and area type known, state × class × area cell supported | * `regional_prior`, area cell |
-| No count, state known, area type unknown | * `regional_prior`, state × class cell |
-| No count, state unknown, area type known | * `highway_area_baseline` |
+| No count, state and area type known, state × class × area cell supported | `regional_prior` |
+| No count, state known, area type unknown | `highway_baseline`. The lookup by state and class alone is inactive |
+| No count, state unknown, area type known | `highway_area_baseline` |
 | No count, state and area type unknown, class known | `highway_baseline` |
 | No count, class unknown | `unknown`, reason kept |
 | Certified separated path, no traffic value | not a gap. Continuous-road risk is zero without one |
 
 #### 6.2.5 State and area context
 
-`regional_prior` and `highway_area_baseline` need context that traffic selection does
-not have today. It may be supplied only as an upstream route-indexed evidence layer
-that is admitted to the ledger before P03, like `road_context`. That layer must:
+`regional_prior` needs a known state and a known area type. `highway_area_baseline` needs
+only the area type. Both facts may be supplied only as an upstream route-indexed evidence layer that is admitted
+to the ledger before P03, like `road_context`. That layer must:
 
 - record the state and the area type for each span, with a version that fixes its source files and their dates
 - be bounded in size and read from precomputed data, with no lookup per unresolved span
@@ -17688,7 +17686,7 @@ that is admitted to the ledger before P03, like `road_context`. That layer must:
 - return unknown within its stated boundary tolerance, and where sources disagree
 - split intervals at a boundary, so that no interval spans two areas
 
-The layer is `traffic_area` (built, off). How it meets those rules:
+The layer is `traffic_area`. How it meets those rules:
 
 - **Files.** The outlines tested in H.3.11, version `traffic-area-2020-adjusted.v1`, in 449 files of two by two
   degrees under `public/traffic-areas/`. Together 1.0 MB compressed, the largest 24 KB.
@@ -17871,7 +17869,7 @@ table makes implementation and audit faster.
 | Traffic | `official_imported` | `authoritative_posted` | no | yes | exact AADT/lane or exact AADT total + lane count | retain exact AADT total, AADT/lane, lane count, factor math, agency/feed link |
 | Traffic | `relationship_inferred` | `authoritative_inferred` | no | yes | official total AADT with inferred lane basis or carried official traffic | retain exact AADT inputs, lane inference basis, propagation path, factor math |
 | Traffic | `predicted` | `local_area_predicted` | yes | yes | nearby same-class AADT average converted to right-lane AADT and factor | retain contributor roads, source AADT values, radius, lane-count basis, aggregation math, fallback reasons |
-| Traffic | `baseline` | `highway_baseline` (live); `regional_prior`, `highway_area_baseline` (approved target, inactive, §6.2.2) | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the target rungs also state, area type, support and source years |
+| Traffic | `baseline` | `regional_prior`, `highway_area_baseline`, `highway_baseline` | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the first two also state, area type, support and source years |
 | Bike lane / facility | `observed` | `observed`, `admin_approved` | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, side context if relevant, source or Street View verification link |
 | Bike lane / facility | `official_imported` | authoritative imported facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class and source link |
 | Bike lane / facility | `geometry_derived` | explicit mapped OSM / geometry-linked facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, tag basis, OSM or lat/lon link |
@@ -18069,8 +18067,6 @@ valueFinal = dataset defaultMph for best matching row
 
 Traffic math:
 
-Inactive for traffic, approved target (§6.2.2). When active:
-
 ```text
 if (state, highwayTag, areaType) is a supported cell:
   valueFinal = stored per-lane value for that cell
@@ -18108,8 +18104,6 @@ else:
 
 Traffic math:
 
-Inactive for traffic, approved target (§6.2.2). When active:
-
 ```text
 if (highwayTag, areaType) is a supported national cell:
   valueFinal = stored per-lane value for that cell
@@ -18143,16 +18137,16 @@ valueFinal = generic highway-class baseline(highwayType)
 Traffic math:
 
 ```text
-classProxyAadtPerLane = DS015 highway-type proxy table(highwayType)
-trafficFactor = ds015TrafficFactorFromAADTPerLane(classProxyAadtPerLane)
+perLane = class row of the table that the policy names (§L.4.3), by highwayType
+trafficFactor = ds015TrafficFactorFromAADTPerLane(perLane)
 ```
 
 For traffic, `highway_baseline` is the last rung with a value. It is used only when
-no stronger active rung can be defended. The live values are the legacy table in
-§L.4. The approved replacement is a national per-lane value for each supported
-`highway` tag, taken from official volumes under Appendix H.3. It is inactive until
-that evidence passes, and it will carry a new table identity (§L.4.3). The legacy
-table is never edited in place.
+no stronger active rung can be defended. The live values are the national per-lane
+values taken from official volumes under Appendix H.3, for the 10 classes that passed
+(H.3.11). The five classes of H.3.6 keep their value from the legacy table in §L.4.
+Both are read from one table with its own identity (§L.4.3). The legacy table is never
+edited in place.
 
 Required trace:
 
@@ -18495,9 +18489,9 @@ Required outcomes:
 - traffic and speed align to the same family/source model
 - speed gains the same local-area predicted layer
 - precedence and confidence stay monotonic
-- traffic uses its compact ladder: `authoritative_posted`,
-  `authoritative_inferred`, `highway_area_baseline`, `highway_baseline`,
-  `unknown`
+- traffic uses the ladder of §6.2.1, strongest first: `authoritative_posted`,
+  `authoritative_inferred`, `local_area_predicted`, `regional_prior`,
+  `highway_area_baseline`, `highway_baseline`, `unknown`
 - speed and traffic remain comparable through shared families and confidence
   treatment without requiring identical source ladders
 
@@ -18715,8 +18709,7 @@ for a given field in the current model.
 | Field | Source type / truth form | Status | Notes |
 | --- | --- | --- | --- |
 | Speed | `admin_approved`, `authoritative_posted`, `osm_posted`, `user_observation`, `authoritative_inferred`, `osm_inferred`, `observation_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | full ladder |
-| Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `highway_baseline`, `unknown` | active | compact traffic ladder |
-| Traffic | `regional_prior`, `highway_area_baseline` | inactive, approved target | may not be emitted until §6.2.2 records activation |
+| Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | compact traffic ladder. `regional_prior` only by state, class and area (§6.2.2) |
 | Traffic | `observed`, `admin_approved`, `osm_posted`, `user_observation`, `osm_inferred`, `observation_inferred` | inactive | retained globally but not traffic rungs |
 | Bike lane / facility | `observed`, `admin_approved`, authoritative imported facility, geometry-derived mapped facility, continuity-carried facility, `unknown` | active | no predicted/baseline |
 | Shoulder | `observed`, `admin_approved`, authoritative imported shoulder, geometry-derived shoulder, continuity-carried shoulder, `unknown` | active | no predicted/baseline |
@@ -18836,14 +18829,15 @@ older speed table versions remain immutable.
 Live order for traffic when no official count or proven carry applies:
 
 1. use `local_area_predicted` when eligible contributors satisfy §7.2
-2. otherwise use the class value in the live table (§L.4) as `highway_baseline`
-3. do not emit `regional_prior` or `highway_area_baseline`
-4. derive the factor from canonical DS-015 traffic-factor math, in P05 only
-5. if the tag has no row, the interval is `unknown`
+2. otherwise use the value for state × class × area type as `regional_prior`, where the
+   table has that cell. State × class alone is inactive (§6.2.2) and is not emitted
+3. otherwise use the national value for class × area type as `highway_area_baseline`
+4. otherwise use the national class value as `highway_baseline`
+5. derive the factor from canonical DS-015 traffic-factor math, in P05 only
+6. if the tag has no row, the interval is `unknown`
 
-Approved target order, inactive until measured: `local_area_predicted`, then
-`regional_prior` (state × class × area type, then state × class), then
-`highway_area_baseline`, then `highway_baseline`, then `unknown` (§6.2.2).
+An unknown state skips step 2, and an unknown area type skips steps 2 and 3. The reason
+is kept.
 
 All baseline lookups must carry table identity, version, and source document
 link.
@@ -19427,14 +19421,15 @@ weaker evidence than a first pass.
    day per lane too low, with the class value where the area is unknown. With the class value alone that is 1,253. The
    rule set in advance judges the average miss, which fell from 2,640 to 1,380, so the step passed (H.3.5, H.3.11).
 2. **Trunk roads on the East Coast Greenway stay too low.** This comes from a comparison on recorded sections of that
-   route, not from the held-out test. On its 239 counted miles of trunk road the ladder's value is below the count on 71%
-   of the miles, and 1,881 vehicles per day per lane too low on average (H.3.13). In the
+   route, not from the held-out test. On its 245 miles of trunk road with a volume marked as counted in 2024 the ladder's value is below
+   that volume on 77% of the miles, and 1,873 vehicles per day per lane too low on average. On all 369 trunk miles with an official or
+   predicted volume it is 75% and 1,753. In the
    held-out test the trunk values are too high on average: by 471 on the held-out roads, which lie in 24 states,
    and by 244 in the held-out states. The trunk value is not corrected for this route. A correction fitted to it
    would undo the held-out test.
 3. **North Carolina and Louisiana fit the federal area codes least.** The lookup agrees on 95.8% and 96.6% of their miles. Elsewhere it
    is above 98%. North Carolina also has no state values, because its route numbers disagree too often (H.3.2). On the Greenway
-   174 miles of North Carolina road use an estimate (H.3.13). The Greenway does not pass through Louisiana.
+   181 ridden miles of North Carolina road use an estimate. The Greenway does not pass through Louisiana.
 4. **Roads with a count may be busier than roads without one.** The two are compared only where there is a
    count, so "too low" there may overstate the error on the roads that use an estimate. That difference has not been measured.
 5. **A few values lie close to the crossing rule.** Among other rules, a crossed road with a limit of 30 mph or more counts from
@@ -19464,32 +19459,21 @@ weaker evidence than a first pass.
 
 #### H.3.13 Effect on the East Coast Greenway
 
-This table was made after every value and rule was final, and it changed none of them. It covers both directions, in 59 of the
-77 sections the route was cut into. The rest had not been replayed on 23 December 2026. "Before" is a replay of the whole route analysis with today's
-values. "After" is calculated from it: only the estimates are exchanged. Where the new version was replayed too, in
-5 sections that hold 37% of the change, the two agree within 0.03%.
+Made on 23 December 2026, after every value and rule was final. It changed none of them. "Before" is a replay of the app at commit `de70682d3`
+with the legacy values. "After" is commit `4a65bddc6` with the averages switched on. It is calculated from the first replay, and six sections were
+replayed as a check.
 
-| | Amount | Risk before | Risk after |
-| --- | --- | --- | --- |
-| All 59 sections | 3,035 mi | 34,863.6 | 27,267.0 (-21.8%) |
-| Northbound | | 18,216.3 | 14,311.9 (-21.4%) |
-| Southbound | | 16,647.3 | 12,955.0 (-22.2%) |
-| Ridden roads with a count | 2,250 mi | 22,246.9 | 22,246.9 |
-| Ridden roads on an estimate | 740 mi | 10,765.8 | 3,372.9 |
-| of which `trunk` | 52 mi | 6,252.7 | 1,069.7 |
-| of which `primary` | 73 mi | 2,454.8 | 1,120.1 |
-| of which `secondary` | 31 mi | 416.1 | 217.3 |
-| of which `tertiary` | 277 mi | 1,309.3 | 634.3 |
-| Roads beside a ridden sidewalk or cycleway | 45 mi | 436.9 | 435.7 |
-| Crossings with a count | 557 counted | 625.3 | 625.3 |
-| Crossings on an estimate | 835, then 798 counted | 788.7 | 586.2 |
+| Each place counted once | Risk before | Risk after | Change | Crossings that count |
+| --- | --- | --- | --- | --- |
+| Northbound | 20,324.7 | 15,993.1 | -21.3% | 1,127, then 1,109 |
+| Southbound | 20,419.2 | 15,392.7 | -24.6% | 1,146, then 1,125 |
+| Both | 40,743.9 | 31,385.8 | -23.0% | 2,273, then 2,234 |
 
-- **Which lookup answers.** Of the 740 ridden miles, 113 get a value by state, class and area, 287 by class and area, 34 by class, and 307
-  keep today's value (H.3.6).
-- **Crossings.** None starts to count. 37 stop: 32 on `tertiary` roads and 5 on `secondary` roads, with a risk of 29.8 together. The
-  other 798 go from 758.9 to 586.2.
-- **Against the counts on the same route.** The share of counted road miles where the value lies below the count, and how far it leans
-  on average, in vehicles per day per lane: `trunk` 71%, -1,881; `primary` 47%, -11; `secondary` 29%, +482; `tertiary` 38%, +19.
+- It covers 77 of the 78 sections the route was cut into. The other one was scored completely and has a total only.
+- Gaps between sections, 13.9 km northbound and 14.3 km southbound in a straight line, are in no section.
+- Items 2 and 3 of H.3.12 are the known limits on this route.
+
+Pull request #1117 has the rest: risk and traffic by rung and class, official coverage, distance without a score, and the comparison with counted volumes.
 
 ### H.4 Acceptance for the runtime release
 
@@ -19609,9 +19593,8 @@ because:
   authorized (DS-015 forbids multiplying an already per-lane/class-proxy value by
   total lane count).
 
-(Amendment 2026-12-23: this list records the four classes of June 2026. They are still
-the live classes. The approved target adds `regional_prior` and `highway_area_baseline`,
-both inactive, §6.2.2.)
+(Amendment 2026-12-23: this list records the four classes of June 2026. `regional_prior` and
+`highway_area_baseline` have been added since, §6.2.1.)
 
 Therefore the prior implicit expectation that **every** P03 class must emit a
 `total_aadt` value was incorrect. This amendment preserves the four classes
@@ -19641,7 +19624,8 @@ type TrafficExposureBasis =
       readonly unit: 'vehicles_per_day_per_lane';
       readonly sourceForm:
         | 'authoritative_direct'
-        | 'highway_class_proxy';
+        | 'highway_class_proxy'
+        | 'empirical_class_estimate';
     };
 ```
 
@@ -19650,9 +19634,8 @@ may appear only as a compatibility alias. Neither form is to be called "total
 traffic" generically: one carries total AADT plus a lane basis, the other carries
 a per-lane value.
 
-**Reserved source form (2026-12-23).** `empirical_class_estimate` is reserved for a
-per-lane value taken from official volumes under Appendix H.3. It is not in the code
-yet. It exists so that a reader can tell an evidence-based class value from the legacy
+**Third source form (2026-12-23).** `empirical_class_estimate` marks a
+per-lane value taken from official volumes under Appendix H.3. Policy `official-volume-ladder.v7` writes it. It exists so that a reader can tell an evidence-based class value from the legacy
 `highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
 every existing receipt.
 
@@ -19688,18 +19671,16 @@ Class composition:
 - `local_area_predicted` — predicted total AADT plus the target's own official lane
   basis (§7.2; an inferred lane basis was allowed here before 2026-12-23). P03 preserves the components and performs no
   per-lane division.
-- `highway_baseline` — direct `effective_right_lane_aadt` from the canonical
-  class-proxy table (§L.4). No total AADT is fabricated, no lane count is
+- `highway_baseline` — direct `effective_right_lane_aadt` from the class rows of the
+  table that the policy names (§L.4.3). No total AADT is fabricated, no lane count is
   fabricated, and no reverse multiplication is permitted.
-- `regional_prior`, `highway_area_baseline` (approved target, inactive) — direct
+- `regional_prior`, `highway_area_baseline` — direct
   `effective_right_lane_aadt` from an official-volume table. The same prohibitions apply: no
   total, no lane count and no reverse multiplication.
 
-Live selection precedence is unchanged: `authoritative_posted` >
-`authoritative_inferred` > `local_area_predicted` > `highway_baseline`. The approved
-target order is in §6.2.2. `unknown` remains non-score-bearing and unresolved.
+The live order is in §6.2.1. `unknown` remains non-score-bearing and unresolved.
 
-### L.4 Pinned Highway Baseline table (legacy values, still live)
+### L.4 Pinned Highway Baseline table (legacy values, live for the classes of H.3.6)
 
 The previously implicit DS-015 highway-type class-proxy table is made explicit and
 versioned here. It is **effective right-lane AADT** (a per-lane proxy), **not total
@@ -19796,7 +19777,7 @@ approval before merge or deployment.
 #### L.4.2 Low-exposure track policy v6 (live)
 
 Live on the rider's own roads since 2026-11-05 (021d9f45a). The text that follows is the
-proposal as written. Its traffic rule is unchanged. Its speed ladder has since been
+proposal as written. Policy v7 keeps its traffic value and its rules for tracks, so the traffic rule is unchanged. Its speed ladder has since been
 replaced by the later version that adds link classes (Appendix H.1).
 
 This proposal supersedes v5 as the **live** track policy while preserving v1–v5
@@ -19832,14 +19813,14 @@ not a claim of observed traffic or a zero-risk path.
 
 | Identity | State |
 | --- | --- |
-| Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | live for adjacent roads and mapped crosswalks |
+| Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | historical, used again after a rollback |
 | Table `...effective-right-lane-aadt.v2` | historical |
-| Table `...effective-right-lane-aadt.v3` (v1 plus `track` at 5) | live on the rider's own roads |
+| Table `...effective-right-lane-aadt.v3` (v1 plus `track` at 5) | historical, used again after a rollback |
 | Policies `traffic-selection.v1` to `track-designation.v5`, except v3 | historical, kept for receipts |
-| Policy `traffic-selection.national-owner-bound-source-vintage.v3` | live for adjacent roads and mapped crosswalks |
-| Policy `traffic-selection.track-low-exposure.v6` | live on the rider's own roads |
-| Table `traffic-lane-volume-by-class.v1` | built from `traffic-table-procedure.v1`, switched off (§6.2.2) |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v20` | built, switched off |
+| Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
+| Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
+| Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v20` | live |
 
 Rules for the first official-volume table:
 
@@ -19853,11 +19834,13 @@ Rules for the first official-volume table:
 
 | Selector policy | Baseline table (producer) | Source forms for a class value | Classes a receipt may name |
 | --- | --- | --- | --- |
-| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four live classes |
-| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four live classes |
-| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four live classes |
+| all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four older classes, listed below |
+| `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four older classes, listed below |
+| `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four older classes, listed below |
 | `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
 
+- **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
+  `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
 - **v7 has four active class lookups:** `state_class_area`, `class_area`, `class` and `legacy_class`,
   plus the official, carried and nearby rungs. `state_class` did not pass development (H.3.5). It has no rows in the table,
   and a receipt that names it is invalid. Each class value records which lookup produced it, because the selection
@@ -19921,13 +19904,15 @@ Rules for the first official-volume table:
 - **The Library compiler has no area files yet.** It passes no reader for them, so its estimates would be class values.
   It needs one before it compiles with this ladder.
 - An old receipt keeps its original values, labels and policy. Saved and published
-  routes are not rescored. A new analysis of the same route uses the current policy.
+  routes are not rescored. A new analysis of the same route uses the current policy. One kind of saved result asks for
+  one: a rider's own route scored in part is analyzed again when the rider opens it from the saved list, because its
+  policy differs (DS-067 §18.5). That holds in both directions. A tab still open with the older app then saves its older
+  result over the newer one, until the route is opened in a new tab. Every change of the runtime policy has worked this way.
 - The client carries only the table values, support counts and identity.
 - A second copy of the legacy values stays in `src/shared/scoring/ds015-contract.ts`. No score, map line or
   road card reads a new traffic value from it: the live road inspector calls that code only when it has a count. Two uses remain.
   Results saved without a table row are explained with it. The older score trace, which the engine still builds
-  and saves next to the live result, also keeps these values, so its traffic figures and totals stay on the old values
-  when the ladder is on. Only the developer receipt view, which is off by default, shows that trace.
+  and saves next to the live result, also keeps these values, so its traffic figures and totals stay on the old values. Only the developer receipt view, which is off by default, shows that trace.
 
 ### L.5 Highway Baseline identity (separately typed)
 
@@ -19936,7 +19921,7 @@ Rules for the first official-volume table:
 - **provenance family:** `baseline`
 - **provider identity:** `lanterne_highway_baseline_model.v1`
 - **provider kind:** `model`
-- **producer / model identity:** the table the policy names, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
+- **producer / model identity:** the table the policy names, `traffic-lane-volume-by-class.v1` today (§L.4.3)
 
 Highway Baseline is the **selection class and truth form**. "Highway Baseline" is
 **not** a provider label, and `highway_baseline` must **not** be used as a
@@ -19944,7 +19929,7 @@ provider id. Provider identity, selection class, source type, provenance family,
 model identity, lookup key, and table version remain separately typed. P03 creates
 this typed candidate **before** selection evaluates it.
 
-For the approved target rungs, `regional_prior`, `highway_area_baseline` and the
+`regional_prior`, `highway_area_baseline` and the
 official-volume `highway_baseline` keep provenance family `baseline` and provider kind `model`. Their
 producer identity is the table identity in §L.4.3. The state, area type and support of
 the chosen cell are recorded as model inputs, never as a provider or a jurisdiction that
@@ -19993,8 +19978,8 @@ total_aadt_with_lane_basis  ->  effective_right_lane_aadt   (P05 only)
 | `authoritative_posted` | agency and year, else Authoritative Posted | official count | total, lanes, source year |
 | `authoritative_inferred` | agency and year, else Authoritative Inferred | inferred from an official count | the road section the volume was reported for |
 | `local_area_predicted` | Local Area Predicted | local-area prediction | number of counts used |
-| `regional_prior` (inactive) | Regional Prior | none yet; speed uses "regional estimate" | state, area type if used |
-| `highway_area_baseline` (inactive) | Highway Area Baseline | none yet; speed uses "road-type estimate (area)" | area type |
+| `regional_prior` | Regional Prior | regional estimate | state, area type |
+| `highway_area_baseline` | Highway Area Baseline | road-type estimate (area) | area type |
 | `highway_baseline` | Highway Baseline | road-type estimate | road class |
 | `unknown` | Unknown | no value | why |
 
@@ -20010,8 +19995,8 @@ Every class below `authoritative_inferred` must read as an estimate. It may not 
 agency, a station or a year as if someone counted the road the rider is on. The internal
 label `class_proxy` maps to `highway_baseline` and is never shown.
 
-Reserved reasons for the target rungs, none in the code yet: `missing_state_context`,
-`missing_area_context`, `ambiguous_area_boundary`, `unsupported_class_cell` and
+Reasons why a class lookup gives no answer: `missing_state_context`,
+`missing_area_context`, `ambiguous_area_boundary`, `area_data_unavailable`, `unsupported_class_cell` and
 `traffic_rung_inactive`. Existing blocker codes keep their meaning.
 
 ## Appendix M. P02B Road Context — highway-class source (2026-06-25)
@@ -20253,7 +20238,7 @@ anchor and records the anchor candidate IDs (§N.7). It never mints a provider.
 
 - `providerId`: `lanterne_highway_baseline_model.v1`
 - `providerKind`: `model`
-- producer / model identity: the table in use, `ds015-highway-class-proxy-effective-right-lane-aadt.v1` or `.v3` today (§L.4.3)
+- producer / model identity: the table in use, `traffic-lane-volume-by-class.v1` today (§L.4.3)
 
 A finite candidate without a valid explicit provider identity is ineligible and
 creates an integrity blocker; a stronger-class candidate missing provider identity
@@ -42217,7 +42202,7 @@ It owns:
 - scoring eligibility
 - unresolved diagnostics
 
-It owns only **route-indexed source-evidence candidates** (authoritative direct source measurements) and typed unresolved source evidence admitted through the P01/P02 source pipeline. It does **not** own completion-stage derived/model candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`); those are constructed later, by `completeTrafficCandidateSet(...)`, and live in `CompletedTrafficCandidateSet` — never in this ledger.
+It owns only **route-indexed source-evidence candidates** (authoritative direct source measurements) and typed unresolved source evidence admitted through the P01/P02 source pipeline. It does **not** own completion-stage derived/model candidates (`authoritative_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`); those are constructed later, by `completeTrafficCandidateSet(...)`, and live in `CompletedTrafficCandidateSet` — never in this ledger.
 
 It may not:
 
@@ -42818,9 +42803,8 @@ authority gap without inventing a highway-class total-AADT table.
 
 Which traffic classes are live, and in what order, is decided by DS-029 §6.2
 (Amendment 2026-12-23). This section decides which stage does what. `regional_prior`
-and `highway_area_baseline` are approved targets there and are inactive. When they are
-activated they follow every P03, P04 and P05 rule below that applies to
-`highway_baseline`.
+and `highway_area_baseline` are live there, and follow every P03, P04 and P05 rule below
+that applies to `highway_baseline`.
 
 ### 16.1 Canonical selected unit
 
@@ -42831,8 +42815,8 @@ The selected traffic unit carried through the pipeline is a typed
   (`count`), retaining all `totalAadtCandidateIds` and `laneCountCandidateIds`.
 - `effective_right_lane_aadt` — `effectiveRightLaneAadt`
   (`vehicles_per_day_per_lane`), with `sourceForm` of `authoritative_direct` or
-  `highway_class_proxy`. `empirical_class_estimate` is reserved for class tables
-  built from official volumes (DS-029 §L.2) and is not in the code yet.
+  `highway_class_proxy`, or `empirical_class_estimate` for a value from a class table
+  built from official volumes (DS-029 §L.2).
 
 The canonical term is **effective right-lane AADT**; `aadtPerLane` is a
 compatibility alias only. Neither form is "total traffic" generically.
@@ -42847,7 +42831,7 @@ and `authoritative_inferred` enters as the `road_context` evidence layer **befor
 P02B: OpenStreetMap highway=* tag / existing route-road source facts
         -> project / admit route-indexed road_context evidence
         -> RouteIndexedEvidenceLedger
-P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + CanonicalRouteAxis
+P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context + traffic_area) + CanonicalRouteAxis
         -> completeTrafficCandidateSet(...)
         -> CompletedTrafficCandidateSet
         -> selectStableTraffic(...)
@@ -42865,7 +42849,7 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + Ca
 
 - `completeTrafficCandidateSet(...)` is the only completion authority; it consumes
   only `RouteIndexedEvidenceLedger` public contracts (the `traffic_aadt`, `lane_count`,
-  and `road_context` layers), `CanonicalRouteAxis` public contracts, and immutable
+  `road_context` and `traffic_area` layers), `CanonicalRouteAxis` public contracts, and immutable
   versioned authority policy; it **may use** the public `road_context` layer for
   road-class-dependent eligibility but may not query OpenStreetMap, read source clients,
   read route-line internals, infer class from route name / HPMS facility type / geometry
@@ -42873,8 +42857,8 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + Ca
 - when a sealed ownership snapshot is supplied (for the rider's own route), completion associates each official count with the interval's sealed owner before it builds a posted candidate (DS-043 §10B). It reads the snapshot. It never chooses, changes or repairs the owner. An interval with an unresolved owner receives no official count;
 - when a sealed owner is supplied, a newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. Without one, as on adjacent and crossed roads today, only records of one comparable series are compared, as defined in DS-029 §6.2.3;
 - it constructs the documented completion-stage pre-selector candidates —
-  `authoritative_inferred`, `local_area_predicted`, and `highway_baseline`, plus the two
-  target classes once DS-029 §6.2.2 records them active — which
+  `authoritative_inferred`, `local_area_predicted`, `regional_prior`,
+  `highway_area_baseline` and `highway_baseline`, those that DS-029 §6.2.2 records active — which
   live **only** in `CompletedTrafficCandidateSet` and are **not** written back into
   `RouteIndexedEvidenceLedger`;
 - `selectStableTraffic(...)` consumes `CompletedTrafficCandidateSet` **only**; it does
@@ -42888,7 +42872,7 @@ P03 : RouteIndexedEvidenceLedger (traffic_aadt + lane_count + road_context) + Ca
 - may look up the versioned Highway Baseline effective-right-lane value in the table
   its policy version names (DS-029 §L.4.3);
 - may use state or area type only from a route-indexed layer admitted before P03
-  (DS-029 §6.2.5). No such layer exists today. P03 may not look either one up, and may
+  (DS-029 §6.2.5). That layer is `traffic_area`. P03 may not look either one up, and may
   not infer area type from class, speed, lanes or a nearby count;
 - performs **no** total-to-per-lane and **no** per-lane-to-total conversion;
 - performs **no** Traffic Factor or risk calculation;
@@ -55818,7 +55802,7 @@ TruthSelectionBuilders / RouteBuilders consume the ledger only. They may select 
 
 **Amendment 2026-06-25 — P03A completion-stage candidates.** Truth-selection production code may not discover or fetch external source evidence; all external source evidence must come through `RouteIndexedEvidenceLedger` via source projection / ledger admission. Within that boundary, `completeTrafficCandidateSet(...)` may mechanically construct documented completion-stage **derived/model** candidates (`authoritative_inferred`, `local_area_predicted`, `highway_baseline`) from ledger facts, route-axis context, and immutable versioned authority policy. Those candidates are **not** source evidence and do **not** become ledger entries (they are never written back to `RouteIndexedEvidenceLedger`); they live only in `CompletedTrafficCandidateSet` and exist **before** `selectStableTraffic(...)` runs — Highway Baseline in particular must be present before the selector executes. `selectStableTraffic(...)` consumes only the completed candidate set and never reads the ledger directly. No presentation, scoring, cache/history, or runtime state may influence completion or selection. This preserves — and does not weaken — the ledger-first / no-leak architecture: discovery and admission of source evidence remain confined to source projection and the ledger. Associating an admitted count with a sealed road owner is truth selection over ledger evidence, not source discovery. The geometric proof it reads is produced during source projection and is valid only for that same run. A copied or deserialized receipt cannot authorize a count.
 
-**Amendment 2026-12-23 — two further completion classes.** The completion list above names the classes that are live. `regional_prior` and `highway_area_baseline` are approved as further completion-stage model candidates for traffic, under the same rules, and are inactive until DS-029 §6.2.2 records their activation. The state and area type they need are source evidence. They must be admitted to the ledger upstream like any other layer, and completion may not look them up.
+**Amendment 2026-12-23 — two further completion classes.** `regional_prior` and `highway_area_baseline` are further completion-stage model candidates for traffic, under the same rules. DS-029 §6.2.2 says what each needs and which lookups are active. The state and area type they need are source evidence. They must be admitted to the ledger upstream like any other layer, and completion may not look them up.
 
 ### RouteSurfaceTruthBundle is selected truth
 
