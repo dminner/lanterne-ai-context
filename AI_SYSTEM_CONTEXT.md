@@ -45157,6 +45157,19 @@ Add a section in `paths.ts` and nowhere else.
 
 The page and the list beside the map ask the same questions through one search. The list’s own search lives in the browser entry, or in the address on a city map, so Back brings it back. The page never offers an answer that needs a map: distance, the area on screen and **Open when I get there** belong to the list. Hours follow [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) and rides follow [DS-079](ds-079-group_rides_and_meeting_places_spec.md).
 
+## Search
+
+One search covers writers, stories, places, Almanac cards, clubs, group rides, sources and articles. Every reading page opens it from its header, at `/search`. The map’s own search shows the same answers under **In Lanterne**, beside places, cities, routes and notes.
+
+- [`public-index.ts`](../../../src/search/public-index.ts) builds the index on the device, from the same reviewed editions the pages show. It is loaded only when somebody searches. Publishing, correcting or withdrawing something changes the search in the same release. A draft, a private record, a rider’s note, a route’s original wording or a place without a confirmed spot shown as confirmed can never be in it.
+- Each result has one kind, one stable id and one way to open: a page here, a place on the map, or somebody else’s page. An exact name comes first. A story opens at the passage and shows the words that matched. A club, a story or a page is listed once, not again as a source. A place says when it is closed or unchecked, and a closed one comes last.
+- A few of each kind show first. **All … in Places** lists the rest on the same page, at `/search?q=…&kind=place`.
+- Accents, plurals and small words do not matter. Common other words do: toilet finds a restroom. A word has to begin a word, so “ice” is not in “police”. A very short other word has to be the whole word: “toilets” does not find “look”.
+- The reading search sends nothing to anyone. The map’s search asks its place services as before, but not for the exact name of a writer or a story, with or without a word like “route” after it, or for four words in a row from one. Then it says that this is something to read, not a place. The rider’s own routes, routes in the Library and their own notes are still searched.
+- The answers from Lanterne never wait for a place service, and stay when one fails. An answer to an older question is dropped.
+- **Search the map for …** hands the words to the map the rider has. A search with no place of its own waits until the map says where it is. It waits for a saved route that is on its way back. A place opened from search shows on the map, and the search can come back. A ride, a drawing and a route being edited stay as they are.
+- `/search` is counted as one page. Nobody’s words are counted or stored there.
+
 ## Sources
 
 One page that several works cite is listed once. A shared web address is not enough to join two sources. A link to the Almanac opens the story that cites the source. Sort by name in either direction, by last check or by how many places and rides use one. Filter by type, by area and by what a source is linked to. A source with no check date is shown last, never as fresh.
@@ -45174,8 +45187,9 @@ One page that several works cite is listed once. A shared web address is not eno
 9. Load a route, open Places, reload, and tap **Show on map**. The route and the place both show. Tap **Map** from another page: the route is there.
 10. Signed out, open a listing in the Almanac, tap **Comment**, sign in, then tap **Map**. A map opens.
 11. With a drawing open, press arrow keys and Backspace on a page. The page scrolls and the drawing keeps every point.
+12. Search for The Trellis, Julian Bender, water ice and Liberty Bell, on a page and on the map. Each finds the source, the writer, the passage and the place, in that order. On the map, the first two ask no city or place service.
 
-[Shell checks](../../../src/shell/KeepMap.test.tsx) · [Whole-app checks](../../../src/shell/map-application.test.tsx) · [Page checks](../../../src/shell/Reading.test.tsx) · [Map place checks](../../../src/city-guide/useCityNotes.test.tsx) · [Places checks](../../../src/places/directory.test.tsx) · [Source checks](../../../src/city-guide/sources.test.tsx)
+[Shell checks](../../../src/shell/KeepMap.test.tsx) · [Whole-app checks](../../../src/shell/map-application.test.tsx) · [Page checks](../../../src/shell/Reading.test.tsx) · [Map place checks](../../../src/city-guide/useCityNotes.test.tsx) · [Places checks](../../../src/places/directory.test.tsx) · [Source checks](../../../src/city-guide/sources.test.tsx) · [Search checks](../../../src/search/public-index.test.ts)
 
 
 ---
