@@ -12440,6 +12440,23 @@ If deeper off-route risk is needed later, it should be one of:
 
 It should not be recomputed synchronously for every visible road on every overlay activation.
 
+### 15.5 One line, one color
+
+The lightbulb joins touching pieces of a road that have the same name, so that a road is one line and not twenty. The joined line takes its look from its first piece.
+
+**The rule: a line has the color of the speed that a tap on it shows.** So only pieces with the same color may join. Two different speeds with one color, such as 40 and 45 mph, may still be one line.
+
+One difference is on purpose. A standalone path or track is blue even when it has a posted limit: blue marks the kind of way, not a speed. A track with a limit of 35 mph is a blue line, and its card says 35 in yellow.
+
+Two differences are faults that are still open:
+
+- **Roads shown ahead of a rider.** The same code joins them, but `drawRoad` in `RouteMap.tsx` paints them with its own formula. It counts a cycleway without a limit as 30 mph and draws it green. Its card shows a blue path.
+- **Rows from the older saved tiles (DS-035), for a road without a limit.** The map can use these rows while a route is loaded. The line and the card then use different fixed speeds. A tertiary road is a green line (30 mph), and its card says "~35" in yellow.
+
+Until 24 December 2026 pieces joined by speed class, which is coarser than color. 40 and 55 mph were one class but two colors, and so were 30 and 35. A 55 mph piece could be yellow like the 40 mph piece it was joined to, and a tap on it said 55 in red.
+
+What the rule costs, counted on that day over 48 views in and around Philadelphia and in Lancaster County (phone and desktop, zoom 12 to 15): at most 12 more lines in a view (567 became 579). The limit of 750 roads on a phone and 1,500 on a desktop (DS-061) counts roads, not lines. A line holds at least one road, so there can never be more lines than that limit.
+
 
 ---
 
