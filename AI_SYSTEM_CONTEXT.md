@@ -45773,6 +45773,7 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 - Every imported passage goes through the editor and back unchanged.
 - Two devices that change the same words ask. Neither overwrites the other, not by a late save, a publish or an undo. A writer is never told that their words are out, or still private, when that isn’t so.
 - Letters typed in the middle of a line stay where they were typed, at any speed.
+- Back and reload land the writer on the line they left, too. The room for “This is your story” is held while it loads.
 - An edit that loses its place says so first, and the place stays off until staff answer.
 - One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
 
