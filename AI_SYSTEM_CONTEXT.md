@@ -3527,6 +3527,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) | Recurring rides, dated evidence and changes | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Living specification |
 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) | Shop profiles, listing claims and business relationships | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) | Reading aloud, one word at a time, and author voices | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Living specification |
+| [DS-083](ds-083-sound_effects_spec.md) | Sound effects and the opening | None | Living specification |
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
 
 ---
@@ -45182,6 +45183,65 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - Of Me also checks each recording for skipped words by writing it back down. Lanterne only checks its length.
 - Timings come from Speechify. Of Me measured them as close, within about a quarter of a second.
 - No lock-screen buttons yet.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-083-sound_effects_spec.md
+
+# DS-083 — Sound effects
+
+**Status** Living specification · 2026-12-23
+
+**Related** [Account Preferences and sound](../../04-execution/account-preferences-sound-01-ticket.md), which this replaces where they differ.
+
+Derek listened to six sets of sounds and picked these on 23 December 2026.
+
+## The rules
+
+- One setting, **Sound effects**, turns every sound here on or off. It is in Preferences and on the opening picture.
+- Sound is on until the rider turns it off. A rider who turned it off before stays off.
+- Every sound is made with numbers (Web Audio). No sound files.
+- One action makes one sound. Paste, autofill and things Lanterne does by itself are quiet.
+- A sound may fail. The button must still work.
+- Add `data-sound-effects="submit"` to a button that sends or saves without a form. Add `data-sound-effects="off"` to keep something quiet.
+
+## The sounds
+
+| When | Sound | Code |
+| --- | --- | --- |
+| Tap | One low knock | `road-report-sound.ts` |
+| A sheet opens or closes | The gear click | `sheet-feel.ts` |
+| A switch or checkbox | A lever, up for on and down for off | `ui-sounds.ts` |
+| A dial or slider moves a step | A notch, higher the further it goes | `ui-sounds.ts` |
+| Typing | Faint keys, 3 of 10 | `ui-sounds.ts` |
+| Send or save | A bike bell, ding-ding. A search is a tap. | `ui-sounds.ts` |
+| An error message, or a form that will not go | Two dull knocks. They stop the bell. | `ui-sounds.ts` |
+| DonutMaker is open and an agent has news | The same bell. His comments do not ring it, and neither do changes made in that window. | `task-data.ts` |
+
+`SoundEffectsLifecycle.tsx` listens to the whole page and picks the sound. Gear sounds and the flap sound keep their own switches, off.
+
+DonutMaker needs one click after it loads, or the browser holds the bell back. In a hidden tab, the browser may make it late.
+
+## The opening
+
+It lasts 10 seconds. A tap or a key skips it. The same sound plays with every rider picture.
+
+| Seconds | See | Hear |
+| --- | --- | --- |
+| 0 to 1.6 | The picture fades in | Crickets fade in |
+| 1 to 2.5 | LANTERNE fades in | Crickets |
+| 2.8 to 4.6 | "Protect the magic" fades in | A freehub fades in |
+| 6.2 to 8.2 | Everything fades to black | The freehub fades out |
+| 6.2 to 9.9 | Black from 8.2 | The crickets fade out more slowly |
+| 9.4 to 10 | The first screen fades in | |
+
+- One set of curves, `OPENING` in `opening-sound.ts`, draws the picture and makes the sound. Change a time there and both change.
+- Sound takes time to reach a speaker. The picture follows the sound's clock, less that delay.
+- Most browsers hold sound back until the first tap. The picture plays in silence, with the speaker crossed out. A tap on the speaker brings the sound in at the right place. The phone app does not hold it back.
+- A worker makes the sound, and the audio starts only once the picture is up, so starting Lanterne stays fast.
+- In the dark, a tap where the speaker was skips too.
+- If the phone goes to another app, or an article opens over the map, the opening ends.
 
 
 ---
