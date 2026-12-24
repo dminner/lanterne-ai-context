@@ -46187,7 +46187,9 @@ It never picks another visit to the same place. Changing the trip takes moments 
 | §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
 | §6 Setting off, pausing and coming back | Built. `src/lib/journey/ride.ts`, `src/hooks/useTripRide.ts` and `TripNow.tsx`. The app no longer reads or writes `route_expeditions`. |
 | §7 Working on it somewhere else | Built. `src/lib/journey/exchange.ts`, `TripExchange.tsx` and `PlaceField.tsx`. |
-| §9 Stops on the way | Stops, ferries and times are built. `rideDay` in `src/lib/journey/itinerary.ts`, `dayAhead` in `options.ts` and `TripVisits.tsx`. Services along the route come next. |
+| §9 Stops on the way | Stops, ferries and times are built. `rideDay` in `src/lib/journey/itinerary.ts`, `dayAhead` in `options.ts` and `TripVisits.tsx`. |
+| §10 Water, food, toilets and beds | Built. `src/lib/journey/services.ts`, `src/hooks/useNearby.ts` and `TripServices.tsx`. |
+| §11 A brevet or another event | Built. `eventAhead` in `trip.ts`, `gear.ts`, `TripEvent.tsx` and `TripGear.tsx`. |
 
 ## 1. Words
 
@@ -46551,6 +46553,62 @@ A tap nobody has checked says “Not checked”.
 - “Plan to sleep here” moves that night, or adds one. The new place is “Planned”, also when the old one was confirmed, and that change is asked about by itself (§5). The phone number and website go in the rider’s note. What they wrote stays whole, under the old name. A motel with the same name more than a quarter mile away is another place, and then the note says the old mile too. Lanterne books nothing.
 
 **When it cannot be looked up**, it says so and offers to try again. The plan is unchanged.
+
+## 11. A brevet or another event
+
+A brevet is a ride against a clock. (Elsewhere here an event is something that happened, §1. In this section it is a ride like that.) It can be the whole trip or a part of it. The rider adds one from “Edit”. It is part of the plan, so it is accepted, compared and kept like any change (§3, §5).
+
+**All of it is what the rider was told, or wants.** Lanterne works out no closing time, knows no rulebook, and says of nobody that they are out. When a time is missed it says how much, and “Ask the organizer”. Only the organizer decides a result.
+
+| The event | |
+| --- | --- |
+| Name, start, and the miles it runs over | Its clock starts then, whenever they roll out |
+| Time limit | Nothing typed shows “Limit unknown” |
+| Link to the rules | A web page |
+| Your goal | Their own aim |
+
+- **It begins on its day.** A trip that begins with the event moves with it when its day changes.
+- **The clock never slides.** They come early: they wait for the start. More than a day early the dates do not go together: it says so, and shows no finish and nothing to spare. They come late: they start behind, “You’d start ~20 min late”, and the limit stays where it was. After a break it has run on too.
+- **The goal is theirs.** It shows what is left of it, and nothing more when they fall behind it. “Let go of the goal” is one tap, and changes no limit. The plan they left with still has it. Lanterne never says to ride faster, skip a stop or sleep less.
+- **The finish** counts the whole plan: riding, stops, sleep and waits. On the road, tonight and every day after are counted from now, so nothing moves at midnight but the date. (Where the nights are still open, a finish date is only a guess of so many days.) With the shortest lines at the controls and the longest it can be two answers. “Over the limit if the lines are long” is said when only the longest is too late.
+- With nights in it that nobody planned, no finish is shown. “I’ll ride it in one go” plans it as one push. A push in an event is never too long for the day’s limit (§5).
+- The times the rider wrote are for one start. With another start they are not used until the rider says “They still hold”. A new limit counts at once when no control has a closing time from before.
+- **A bed within a mile of its start** is for the night before. The event starts on the push that leaves that bed, and they set off in time for it.
+- **A sleep that begins after midnight** ends the same morning, at the time they usually set off (§5). It counts as the night before, so a bed booked for that night is not a day late. A nap by day is the sleep at a control, not a night.
+- **A bed they reach before noon after riding through the night**, inside the event, still counts as the night before. A rider three hours behind is not a day behind: they ride on from when they get there, and it says “No time to sleep at Motel”. “Done for today” before noon is the same. They can ride on that day, and until midnight what is ahead is counted from now. From noon on, it is for the night to come. So is every bed of an event ridden in short days, whatever the hour. They rode through the night when the recorder saw them set off the day before with no night since, or when they cannot have come so far since midnight. A wait at the start of the event is no night of riding.
+- **At the start of it on its day**, with a bed planned there or after “Done for today”, they set off in time for it. There after it began, and with one night planned there, they set off then: “You'd start ~10 min late”, and not a night later.
+- **Before it begins, off a train or past its start**, nobody knows when they ride on, so no finish is shown.
+- **A night of less than three hours** is said beside the finish: “~10 min to sleep at Motel”. When there is none and the finish is over the limit, one of more than twelve is: “~19 h at Motel”.
+- **At the end of it**, within half a mile, nothing is counted any more, whatever the clock says. It says “At the end”, or “Behind you”, and not how they got there.
+
+**A control** is a stop on the way (§9) inside the event. What they do there is in this order: the line, the stamp, food, sleep. Each has its minutes, and the line has a shortest and a longest.
+
+| | |
+| --- | --- |
+| The stamp is done before it closes, also with the longest line | “20 min to spare” |
+| Only with the shortest line | “Too late if the line is long” |
+| Not even then | “10 min too late. Ask the organizer” |
+| At the minute it closes | Too late. “No time to spare. Ask the organizer” |
+| The last order is after the stamp | “5 min to order food”, “The kitchen may be closed”, or “The kitchen is closed by then” |
+| No closing time | “Closing time unknown” |
+
+Everything after a control is counted from the longest line, so later times are the careful ones.
+
+**At a control**, within half a mile, or asleep at a night planned there, it says “You’re here” and when it closes, and nothing about being late. Lanterne does not know what they have done there. What comes after is counted as if they ride on now.
+
+**Where they sleep**, a control is stamped when they ride in, also when it is up to half a mile past the bed. Only the one at the start of the event is for the morning, and it is counted from that start. A stop at the end of the event can be typed as its last mile. It is a control, and the finish counts its stamp.
+
+**Its clock is the one where it starts.** On the road the times are the phone’s. Where a ride crosses into another time zone, or the clocks change on the way, a time can be an hour off, and nothing says so yet.
+
+**A push of more than 200 miles** is looked up a part at a time (§10). The rest comes when they tap “Look farther”.
+
+### What I’m bringing
+
+A list of the rider’s own. It is private, is kept with their options (§8), and changes no plan. Each thing can be ticked as packed, and can have a note and the last mile to get it. A tick says it is in the bag. It does not say that it works.
+
+- On the road, the push they are on shows what is still to get before the place is behind them.
+- For a light they can say how long it lasts. Lanterne counts the minutes of riding with the sun down on each push, at the place and time they would be there, to five minutes. Stops are not counted. When that is longer than the light lasts it says so: “~9 h 55 in the dark · 3 h 55 short. A spare, a place to charge, or wait for daylight.” Where nobody knows the day, it says nothing about the dark.
+- Each push is by itself, since a light can be charged where they sleep. A push of a day and a half counts both its nights.
 
 
 ---
