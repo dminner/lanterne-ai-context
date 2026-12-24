@@ -45098,7 +45098,7 @@ One page that several works cite is listed once. A shared web address is not eno
 
 # DS-082 — Reading aloud, one word at a time, and author voices
 
-**Status** Living specification · 2026-12-24. Piece 1 is built, and so is the saved audio in piece 2. The rest is planned.
+**Status** Living specification · 2026-12-24. Pieces 1 and 2 are built. The rest is planned.
 
 **Parent** [ADR-086 · Value-added services at our cost plus 40%](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
 
@@ -45111,6 +45111,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 | Part | In Of Me | In Lanterne |
 | --- | --- | --- |
 | When each word is spoken | `lib/narration/marks.ts` | `src/lib/read-aloud/marks.ts` |
+| Joining timings when clips are joined | `marks.ts` | `src/lib/read-aloud/timed-sound.ts` |
 | One word at a time | `word-cursor.tsx`, `words.ts`, `cursor-setting.ts`, `cursor-delay.ts` | `src/components/read-aloud/OneWord.tsx`, `marks.ts` |
 | Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx` | Piece 4 |
 | Saved audio | `storage.ts`, `complete.ts` | `api/_saved-speech.ts`, `src/lib/read-aloud/mp3.ts` |
@@ -45120,8 +45121,6 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 
 1. **Philadelphia notes and Almanac stories.** Listen on every card, with the one-word reader.
 2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too.
-   - Built: the saved audio, below.
-   - Next: Field Notes on the one-word reader.
 3. **Measure.** Record who listened, how much and what it cost. Charge no one.
 4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
 5. **Charge.** Price, balance and receipt. Derek approves the first sale.
@@ -45137,10 +45136,23 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - A clip is named by its words, voice and model. A changed word makes a new name, so old audio is never played for new words. (Of Me)
 - Only the server can open the bucket. No rule lets the app or a rider in.
 - The clip is saved before the first listener gets it, because the server may stop as soon as it answers.
-- A recording too short to hold all its words is played but not saved. The voice service has dropped whole lines before. (`src/lib/read-aloud/mp3.ts`, from Of Me)
+- A recording that seems too short for its words is played but not saved. The CDN still keeps it until the next release. The voice service has dropped whole lines before. (`src/lib/read-aloud/mp3.ts`, from Of Me)
 - If the store is slow or down, the reading still plays. We pay for that clip again.
 - Two servers asked for a new clip in the same second may both pay. Of Me stops that with a database lock. Here the CDN and each server’s own memory make it rare.
 - To replace a bad recording, delete its file. The next release empties the CDN, and then the clip is made again. Don’t raise a version number for one clip: installed phone apps would lose every clip under the old number.
+
+## Field Notes, one word at a time
+
+`src/components/read-aloud/NoteWords.tsx`
+
+- The switch sits under Play note while the note speaks, on the map and in the Library. It is the same switch and the same word screen as on Philadelphia cards.
+- The screen goes dark only after someone presses Play or the switch. A note that speaks because its pin was tapped leaves the map in view.
+- The dark screen has its own bar, with Stop, the switch and the word timing. Escape stops the note too. When the screen lifts, the keyboard goes back to Play.
+- One note never has two dark screens. When the map’s card lies over the Library, only the card shows the words.
+- It is never offered during a ride, as below.
+- A rider’s own recording and the phone’s own voice have no timings, so there is no switch.
+- A spoken note is several clips joined, such as “In 3 miles”, “on your left” and the place. Each clip’s words are moved by the measured length of the clips before it. If one clip has no timings, the note has none.
+- `/api/field-note-speak` sends timings only when asked, with `words=1`. Installed phone apps still get the plain mp3. A rider’s own words are sent back to that rider only, and are not kept.
 
 ## Piece 1
 
