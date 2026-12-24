@@ -3449,6 +3449,8 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
+| [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) | Moving between the map and the reading pages | [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | Living specification |
+| [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | One app for the map and the reading pages | Recorded 2026-12-23 | [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) |
 | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) |
 
 ---
@@ -44488,7 +44490,7 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 
 ## The two directions
 
-**Reading.** Show an optional place link at the relevant paragraph. Opening it gives the map, practical context, author credit, other linked passages and any independently researched card. Back restores the previous reading position in the tab. A fresh fragment link opens its own passage.
+**Reading.** Show an optional place link at the relevant paragraph. Opening it gives the map, practical context, author credit, other linked passages and any independently researched card. [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) says how that happens without a second map. Back restores the previous reading position in the tab. A fresh fragment link opens its own passage.
 
 **Passing through.** With Field Notes enabled on a local map at zoom 14 or closer, a book marker offers a link. Opening it is optional. Preserve the map, active route, draft and navigation. Avoid automatic speech, location requests, page changes and camera movement. Keep pins out of editing, search and shared preview states. A popup must survive a small map pan.
 
@@ -44515,7 +44517,7 @@ Use the original flame wordmark on black. Keep it small on the map and centered 
 2. [Liberty Bell](https://www.lanterne.io/journal/places/liberty-bell) links to the finish of Part 2 of *Ride of My Life* and guide place `C0021`. Part 3 starts the next morning. Looking back at the Bell does not place the writer there. The [Art Museum](https://www.lanterne.io/journal/places/rocky-steps) opens the same paragraph at the end of Part 2 with a different excerpt. The [Point State Park fountain](https://www.lanterne.io/journal/places/point-state-park) connects the end of Part 1 and the restart in Part 2.
 3. Turn off Field Notes or zoom out. The book disappears and the reader still works. A former home in the same story never becomes a book marker.
 
-[Place page](../../../src/journal/AtPlace.tsx) · [Passage checks](../../../src/journal/edition.test.tsx)
+[Place sheet](../../../src/journal/LandmarkSheet.tsx) · [Passage checks](../../../src/journal/edition.test.tsx)
 
 
 ---
@@ -45005,6 +45007,86 @@ A group meeting in a brewery lot establishes neither a purchase requirement nor 
 
 ---
 
+## Source File: docs/02-architecture/design/ds-081-moving_between_the_map_and_reading_spec.md
+
+# DS-081 — Moving between the map and the reading pages
+
+**Status** Living specification · 2026-12-23
+
+**ADR parent** [ADR-085 · One app for the map and the reading pages](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md)
+
+[Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+## The six sections
+
+[`paths.ts`](../../../src/shell/paths.ts) holds the only list. [`BrowseNav`](../../../src/shell/BrowseNav.tsx) draws it. Every section front has the same header with the current section marked. A story keeps a small header, so the writing comes first. On a wide map the list opens from **Browse**. On a phone it is in the Lantern menu. Pages inside a section, such as one writer’s entries, use `InsideNav`.
+
+Add a section in `paths.ts` and nowhere else.
+
+## What stays
+
+| The rider… | Must still be true when they come back |
+|---|---|
+| opens any section from the map | Same route, camera, layers, open place and cards. No reload. |
+| reads during a ride | The clock and the track keep going. Nothing ends, restarts or pauses the ride. |
+| taps a place in a story with a route loaded | The place opens over the map. The route, view and layers do not move. |
+| taps **See on map** in Places with a route loaded | The places open as a list over the ride. Without a route, the map frames them all. |
+| opens a place from a page with a route loaded | The map does not move, whether or not a ride is running. |
+| opens a place from a page during a drawing or a ride | The drawing tools or the ride screen stay. Places come as a sheet or a list over them. |
+| reloads on a page, then taps **Map** or **Show on map** | Their route or ride comes back, with the place open over it. |
+| signs in from a page | The page again. **Map** then opens a map, with the route they had. |
+| leaves a question open on the map | The same question, unanswered. |
+| goes back through several maps | Each one shows the place or list it was left with, and nothing older. |
+| goes Back or reloads | The same page, filters and reading position. |
+| opens a shared link in a new tab | The page or the place, with no sign-in, location or route. |
+
+## Rules for the code
+
+- [`KeepMap`](../../../src/shell/KeepMap.tsx) mounts the map once and freezes its location while a page covers it. The covered map is `inert` and hidden. Never mount a second one, and never give the map a `key` that changes with the page.
+- `MapStart` alone decides when a new map begins. It never does during a ride, a drawing or a detour. Whatever else must not be interrupted calls `useMapBusy(true)`.
+- What the map draws outside its own tree goes into `mapLayer()`, which is hidden with the map. Never use `document.body`. A dialog, sheet, menu or popover uses `MapPortal`. While a page covers the map, `MapPortal` draws nothing, so nothing traps focus or locks scrolling, and the open state stays with its owner.
+- `inert` does not stop a key. Every `keydown` or `keyup` listener on the window or the document goes through `whileMapShows()`. [A test](../../../src/shell/covered-map.test.ts) reads the source for both rules.
+- Code in the map that asks “is this still my page?” reads `mapEntry()` or `mapAddress()` from [`map-entry.ts`](../../../src/shell/map-entry.ts). `window.location` belongs to what the rider sees. A route that finishes loading behind an article must still land on the map.
+- Link to the map with `MapLink`. It opens the map the rider has. In a new tab it is an ordinary link to the public address. Never use `target="_blank"` or a plain anchor inside Lanterne.
+- The place or list the map shows belongs to its browser entry. `show(target)` opens one and `show(null)` closes it, on that entry only. A place a page asked for never moves the camera of a map with a route.
+- Only an address that draws a map is kept under a page. `isMapPath()` lists them. Sign-in, help, admin and a missing page are let go.
+- With no map open, or one that only shows places, `MapLink` asks [`routeWaiting()`](../../../src/lib/active-route/route-waiting.ts). If a route or a ride waits on this device, it goes to `/`, the one address that brings it back, and the place travels along. The link itself keeps the public address.
+- A place asked for while that route is on its way waits for it, 8 seconds at most. If no route comes, the map shows the place as it would have at once.
+- A requested place travels in `history.state`, so no private state gets into an address, a page count or a shared link. Filters and searches on reading pages are public and belong in the query.
+- [`useKeptScroll`](../../../src/shell/useKeptScroll.ts) keeps reading positions by the browser’s entry id in session storage. It stores no page names or searches.
+- Reading pages load on their own. They may not import the map, route or ride code.
+
+## Old addresses
+
+`/journal`, writer and story addresses with their fragments, `/journal/places/<landmark>`, `/philly` with its `place` and `card`, `/almanac`, `/philly/rides` and `/philly/sources` all still open the same thing. `/journal/places` now opens Places with the journal landmarks picked.
+
+## Places
+
+[`directory.ts`](../../../src/places/directory.ts) makes one row for one real place. A journal landmark and a city listing share a row only where a reviewed record names both. Rides share a row when they meet at the same reviewed site. A row is a **Ride meeting place** only where a ride is documented to start or finish there again and again. Any other is an **Unconfirmed ride spot**, with its standing and its caveat on the card. A name or a short distance never joins two rows. A place without a confirmed spot stays in the list and says so.
+
+## Sources
+
+One page that several works cite is listed once. A shared web address is not enough to join two sources. A link to the Almanac opens the story that cites the source. Sort by name in either direction, by last check or by how many places and rides use one. Filter by type, by area and by what a source is linked to. A source with no check date is shown last, never as fresh.
+
+## Acceptance
+
+1. Load a route, move the map, open Journals, then Places, then go Back twice. The map has the same view and route, and the browser loaded one document.
+2. Start a ride, open a story, follow a place in it, and go back. The ride clock never stops.
+3. During a loaded route, tap **See on map**, go Back, then tap one place. The place shows, not the old list.
+4. Reload on a section, then go Back. The route is restored by the [session contract](../session-resilience-contract.md).
+5. Open every old address above in a new private window.
+6. Start a ride on the city map, open a story, and let a route save finish. The ride is still recording on its new address.
+7. Draw until the trunk road question appears, go Back to the story, press Escape, and go forward. The question is still there and the drawing is whole.
+8. With a drawing open, tap **Show on map** in Places and close the listing. Every drawing tool is still there. Do the same in a ride without a route: the clock, the Lantern and the menu are still there.
+9. Load a route, open Places, reload, and tap **Show on map**. The route and the place both show. Tap **Map** from another page: the route is there.
+10. Signed out, open a listing in the Almanac, tap **Comment**, sign in, then tap **Map**. A map opens.
+11. With a drawing open, press arrow keys and Backspace on a page. The page scrolls and the drawing keeps every point.
+
+[Shell checks](../../../src/shell/KeepMap.test.tsx) · [Whole-app checks](../../../src/shell/map-application.test.tsx) · [Page checks](../../../src/shell/Reading.test.tsx) · [Map place checks](../../../src/city-guide/useCityNotes.test.tsx) · [Places checks](../../../src/places/directory.test.tsx) · [Source checks](../../../src/city-guide/sources.test.tsx)
+
+
+---
+
 ## Source File: docs/02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md
 
 # DS-082 — Reading aloud, one word at a time, and author voices
@@ -45043,8 +45125,8 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - Nothing plays until someone presses Listen. No automatic playback. (DS-076)
 - The practical note comes first, with its warning and limits. Then the story on screen.
 - Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
-- Leaving the card, turning to another story or folding the card ends the sound.
-- Field Notes speak first. A reading pauses when one starts, even in another tab. The Almanac opens in its own tab during a ride, so each tab shows the others when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
+- Leaving the card, turning to another story or folding the card ends the sound. So does opening a page over the map, even though the card stays open there.
+- Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
 - Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
 - When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
 - It is free for everyone today, signed in or not. (ADR-086, “Where things stand”)
@@ -60349,6 +60431,46 @@ The source release selector must reject incomplete consumers or mixed snapshot i
 ## Consequences
 
 Nürnberg remains the source host. A temporary larger GraphHopper construction worker is created only after the common input and construction resources are ready, and is retired after the verified graph is returned. Expansion is planned as a shared data release rather than a new permanent per-country infrastructure stack. This keeps future growth and maintenance costs visible and constrains duplicated data storage.
+
+
+---
+
+## Source File: docs/03-adrs/adr-085-one_app_for_the_map_and_reading.md
+
+# ADR-085 — One app for the map and the reading pages
+
+**Status** Recorded · 2026-12-23
+
+**Companion DS** [DS-081 · Moving between the map and the reading pages](../02-architecture/design/ds-081-moving_between_the_map_and_reading_spec.md)
+
+**Related** [ADR-059](adr-059-single_route_truth_and_score_ledger_pipeline.md), [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-075](adr-075-linking_passages_places_and_routes.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-082](adr-082-group_rides_and_meeting_places.md) · [Session resilience contract](../02-architecture/session-resilience-contract.md) · [Product guide](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+The map, the journals, the city guide, the Almanac, the group rides and the sources grew up as separate pages. Each had its own header. Some links opened a new tab and some replaced the page. A rider with a loaded route who tapped a story could come back to a map that had started over.
+
+## Decision
+
+Lanterne is one app with six sections: Map, Journals, Places, Almanac, Group rides and Sources. One list names them, and every page and the map show that list in the same order.
+
+The map application starts once in a tab. A reading page lies over it. The map stays loaded underneath with its route, camera, layers, open place and running ride. It is hidden and can’t be reached until the rider comes back. It takes no taps and no keys, and a question it was asking waits unanswered.
+
+A new address never restarts the map during a ride or a drawing. A route that is saved, shared or opened late gets its address on the map that is already running.
+
+A page asks the open map to show a place through the browser’s own history entry, never through the address. The public address of a place still works for a new tab, a copied link and a first visit.
+
+A visitor who starts on an article never loads the map. Reading needs no sign-in, location or route.
+
+## Rejected
+
+- **Save the route and load it again on return.** It is slow, and a running ride would have a gap in its track.
+- **A second, smaller map on each page.** Two maps can disagree about the route, and a phone pays for both.
+- **Close whatever the map had open when a page comes up.** Closing a question answers it. One of those answers throws away the last point of a drawing.
+- **Open reading pages in a new tab.** A phone may drop the first tab, and Back stops working.
+
+## Tradeoff
+
+The map uses memory while someone reads. Code in the map that asks for the current address must use the address the map was left on. DS-081 names the one function that answers.
 
 
 ---

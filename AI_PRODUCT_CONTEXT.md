@@ -5398,6 +5398,7 @@ Read the paired decision for the reason and the living specification for behavio
 | Images and galleries | [ADR-080 · Illustrations and the original photographs](../03-adrs/adr-080-illustrations_and_original_photographs.md) | [DS-077 · Reversible images, galleries and reading in the dark](../02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md) |
 | Rider participation | [ADR-081 · Rider contributions and independent confirmation](../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | [DS-078 · Helpful marks, comments, private notes and corrections](../02-architecture/design/ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | Group rides | [ADR-082 · Group rides and meeting places](../03-adrs/adr-082-group_rides_and_meeting_places.md) | [DS-079 · Recurring rides, dated evidence and changes](../02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md) |
+| Getting around | [ADR-085 · One app for the map and the reading pages](../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | [DS-081 · Moving between the map and the reading pages](../02-architecture/design/ds-081-moving_between_the_map_and_reading_spec.md) |
 | Local partners | [ADR-083 · Local shops, listing stewardship and partnerships](../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | [DS-080 · Shop profiles, listing claims and business relationships](../02-architecture/design/ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
 
 ## How one ride connects to another
@@ -5422,7 +5423,7 @@ A correction can change tomorrow’s advice without rewriting yesterday’s memo
 
 ## Release boundary
 
-**December 23 edition.** One writer, 21 public entries, 185 reversible illustrations and 15 mapped landmarks across two rides. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
+**December 23 edition.** One writer, 21 public entries, 185 reversible illustrations and 15 mapped landmarks across two rides. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The map and the six sections are one app: Map, Journals, Places, Almanac, Group rides and Sources. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
 
 **Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. [ADR-086](../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) sets what listeners and writers pay for voices, pictures and AI. Payment to writers, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
 
