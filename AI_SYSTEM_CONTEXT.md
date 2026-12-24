@@ -20153,15 +20153,18 @@ Rules for the first official-volume table:
   it changes, and with it the key under which the app keeps an opened road card in memory. No score or shown value depends on either.
 - **The readers that serve Library routes come first.** They run in the backend from their own
   pinned copies of these contracts, and accept only the older schema versions. Until every one
-  of them accepts the new versions, no Library route may be compiled by an app build that has
+  of them accepts the new versions, no Library route may be published through them by an app build that has
   the new writer. This holds under any policy, so a rollback of the policy does not lift it.
-  A private upload is saved and read by the app itself and does not wait for them. The app
-  enforces this: `NOT_YET_IN_LIBRARY_READERS` stops a Library publication that holds one of the new versions.
+  A private upload is saved and read by the app itself and does not wait for them. A rescore by the scoring
+  service doesn't either: the service serves its own files and the app decodes them. The app
+  helps to enforce this: `NOT_YET_IN_LIBRARY_READERS` stops a Library publication that names one of the new versions.
+  A partial record without road details names none, so it is not stopped.
 - **What that costs.** From the merge of the new writer until the readers are released, a compiler package built from
-  `main` cannot publish or refresh a Library route, whoever builds it and for whatever reason. The packages already
+  `main` must not publish a Library route through those readers, whoever builds it and for whatever reason. It can rescore one. The packages already
   installed keep working, and the app still accepts what they publish.
-- **The Library compiler has no area files yet.** It passes no reader for them, so its estimates would be class values.
-  It needs one before it compiles with this ladder.
+- **Area files.** The scoring service's compiler reads the app's own area files and checks each one, like an upload. The
+  Library compiler has no reader for them yet, so its estimates would be class values. It needs one before it compiles
+  with this ladder.
 - An old receipt keeps its original values, labels and policy. Saved and published
   routes are not rescored. A new analysis of the same route uses the current policy. One kind of saved result asks for
   one: a rider's own route scored in part, unless it is a saved detour, is analyzed again when the rider opens it from
