@@ -44719,6 +44719,10 @@ How a note is made:
 
 Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
 
+Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. The Alliance's own notes are the starting point: read the original first, keep every fact, tip and warning a rider can use, then check each against a public source and write it in our words. The originals stay private and never go in the app. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, says so: "The Greenway Alliance says NJ Transit's 344 bus stops here too." A rule that can strand someone also gets its date and where to check it.
+
+A place's website can lapse and be bought by someone else. [`retired-links.ts`](../../../src/lib/field-notes/retired-links.ts) lists links that no longer lead to the place. The place stays and its link goes, on new imports, on notes already saved on a device and on a stop's card. Add a link there only after it fails on two different days.
+
 ## Street View
 
 A place with a valid pin gets an automatic Street View link. It gives Google the pin, and Google picks the photo. A Field Note that records a direction of travel asks Google to face that way. Guide, Almanac and Journal links let Google pick the direction too. Often that's enough. Sometimes it shows a rider the wrong thing. For a few places, a person or an agent picks the view by hand.
