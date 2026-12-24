@@ -3438,6 +3438,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
+| [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | None yet |
 
 ---
 
@@ -44188,7 +44189,9 @@ The original plan below is retained as provenance, not a claim that all phases a
 
 ## 10. Free or paid: resolved owner policy
 
-**All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
+**Amended 2026-12-23.** Speechify read-aloud is no longer part of membership. The listener pays for it by use under [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md). The phone’s own voice stays free.
+
+**All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid.**
 
 - **The cost that scales is not expected to be transcription alone.** The earlier estimate used 20-second notes and a 30-note/45-second cap, but that cap is superseded by the 2026-10-24 long-clip decision. Recalculate provider cost from measured trimmed seconds, retry rates, and the owner-approved hard cap before making a budget or membership claim. Phase 1A must set explicit per-rider seconds, command, fallback-call, and cost pause thresholds.
 - **The cost that scales is moderation**, and that is driven by volume and openness, not by price. Reports, auto-hide and a review queue are needed whether or not notes are paid.
@@ -59379,6 +59382,8 @@ Two alternatives were offered and not taken, recorded so they are not re-derived
 
 **Related:** ADR-004 (Field Notes Deferred), ADR-028 (Field Note Confirmation Model), ADR-040 (User Observations as Overlay Evidence), ADR-046 (Cyclist Mobility Substrate), ADR-055 (Ride Plan Scenario Engine), ADR-068 (Safety First), ADR-069 (Modes by Views), DS-068 (Mode/View Registry and Ride Plan Record)
 
+**Amended 2026-12-23** by [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md): listening in a Speechify voice is paid for by use, at our cost plus 40%, once charging exists. Voice mode is charged; notes, commands and transcription stay free. An author’s own voice may be heard only by the author’s choice.
+
 ---
 
 ## Context
@@ -59434,7 +59439,7 @@ A plan can be saved, listed and loaded, and its rows re-measured for display (DS
 
 ### 5. Tiers
 
-Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
+Planning is paid and free during early access (ADR-069). All voice input is free. Core safety information and visual safety output are free. ~~Read-aloud and~~ Enhanced cue-sheet inclusion is paid membership delivery (Speechify read-aloud is now paid for by use, ADR-086); spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. A hazard record and its core visual warning are never paywalled. (ADR-068 §6's "safety is never paid".)
 
 ## Consequences
 
@@ -59461,7 +59466,7 @@ Planning is paid and free during early access (ADR-069). All voice input is free
 
 1. **Visibility: governed public-by-default with staged voice carveouts.** Existing validated non-voice creation retains the public default, subject to effective privacy and moderation. Phase 1A voice output is always author-only; Phase 1B is the separate public-text gate. The author can make any note private, and the public read never exposes the author.
 2. **Privacy distance is a global account setting, not a field-note rule.** The rider gives their home address and chooses a distance from 300 m through 1,600 m; 300 m is the default and non-disableable minimum, and zero is invalid. It applies to everything Lanterne would otherwise show near home: public field notes, recorded rides, shared routes and plans. When no usable home point exists, otherwise-public-eligible content remains author-only. No per-note confirmation or client flag may bypass the zone or minimum. Asking for the address carries a **separate, optional** consent to occasional mailed goodies (for example reflectors from the Lanterne product line, ADR-068 §1); the privacy use never depends on that consent. Wording goes through the human gate.
-3. **Free or paid: resolved.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
+3. **Free or paid: resolved, and amended by ADR-086 for read-aloud, which is now paid for by use.** All voice input is free; core safety information and visual safety output are free. Read-aloud and enhanced cue-sheet inclusion are paid membership delivery; spoken social playback, planning delivery, offline ride extras, and other convenience output may also be paid. The free tier never hides the underlying hazard or core visual warning.
 4. **Kinds: start open, police later.** *"We can always police it and shut it down if it gets out of hand … I'd like to start open."* The list gains a General kind, a general Hazard kind, Busy road and Dangerous intersection, and the 140-character text limit is lifted. DS-069 §3 is revised.
 5. **Voice is the primary way to make a note on the bike, but pull-down is universal input.** *"Typing is basically worthless on the bike."* Record-and-submit with transcription in the background is preferred over live dictation, so the rider never looks down to check the words. The 2026-10-24 owner amendment makes pull-down a command-first input that may become a Field Note, correction, supported question, or nothing. **Add note** presets Field Note intent. DS-069 §7 is revised. This does not change the note's place anchor, lifecycle, access, or ADR-040 boundary.
 6. **Phase 1A is author-only and additive.** It has no pre-action confirmation, uses an exact ten-second post-action undo, and keeps mute actor-scoped across reload, new rides, and logout/login until explicit unmute. Fixed confirmations and eligible live readback use Speechify, with device speech only as the availability fallback and with external provider evidence still required. The server dispatcher may enable available `pg_net` only through a new additive Phase 1A migration; the landed Field Notes migration is never edited or replayed, and production deployment remains separately gated.
@@ -60223,4 +60228,101 @@ The source release selector must reject incomplete consumers or mixed snapshot i
 ## Consequences
 
 Nürnberg remains the source host. A temporary larger GraphHopper construction worker is created only after the common input and construction resources are ready, and is retired after the verified graph is returned. Expansion is planned as a shared data release rather than a new permanent per-country infrastructure stack. This keeps future growth and maintenance costs visible and constrains duplicated data storage.
+
+
+---
+
+## Source File: docs/03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md
+
+# ADR-086 — Value-added services at our cost plus 40%
+
+**Status** Recorded · 2026-12-23. The decision is Derek’s. The working rules under it are proposed. No one is charged by use yet.
+
+**Changes** [ADR-070](adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md) §2 and §5, [DS-069](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) §10 and the [voice spec](../features/voice-walkie-talkie-spec.md) §16
+
+**Related** [ADR-068](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md), [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md), [ADR-079](adr-079-cyclists_almanac.md), [ADR-080](adr-080-illustrations_and_original_photographs.md)
+
+## Context
+
+Some things Lanterne does cost money each time a person uses them. A computer voice charges by the letter. A drawing charges by the picture. An AI answer charges by the token, a small piece of a word. A flat membership hides that cost until a few heavy users spend more than everyone pays.
+
+Derek wants writers to be heard in their own voices without paying for their own listeners. His words, December 23, 2026:
+
+> Port over voice dictation so that everyone who is author can let people hear it in their voice - just like in of me. Dictation minutes should be billed to the listener not the author - at a cost markup. Same for AItokens we burn
+
+> Don’t recreate the wheel just reuse of me code
+
+> 40% markup image generation (for journals not field notes those are our sunk cost), and voice mode. No charge for transcription.
+
+## Decision
+
+**The person who uses a paid service pays what it costs us plus 40%.** The price is the provider’s cost × 1.4.
+
+| Service | Who pays |
+| --- | --- |
+| Listening to a Field Note or an Almanac story in a Speechify voice | The listener. Never the author |
+| Voice mode, a spoken back-and-forth with Lanterne | The person talking |
+| Pictures made for a journal | The writer who asks for them |
+| AI work a person asks for | The person who asks |
+| Pictures for Field Notes | Lanterne |
+| Turning speech into text | Lanterne. Free to riders |
+
+**Authors may be heard in their own voices, and that code comes from Of Me.** Bring the code over and change only what Lanterne needs. Lanterne keeps its own keys, storage, accounts and billing. No Of Me recording, voice or private writing comes with it.
+
+### Rules already in place
+
+These do not change.
+
+**What stays free**
+
+- Safety information and its warnings on screen. No balance, membership or purchase changes them. (ADR-068)
+- Reading, writing, confirming and correcting.
+- Speaking a note or a command.
+- The phone’s own voice.
+
+**What money cannot change**
+
+- Paying never affects safety claims, recommendations, confirmation counts, research, route scores or which stories are chosen. (ADR-068, ADR-083)
+
+**Whose voice and whose words**
+
+- A copied voice is made only through the voice provider’s own check, by the person whose voice it is. No one can add another person’s voice. (Voice spec §12.4)
+- Permission to copy a voice, permission to share a recording and permission to read a piece of writing aloud are three separate things. Even the standard voice needs permission to read someone else’s work. (ADR-076, voice spec §12.4)
+- Public Field Notes never show who wrote them. (ADR-070)
+
+## Proposed working rules
+
+Derek has not decided these. They are the starting point for the build, and he can change any of them.
+
+1. **Say the price first.** A person sees the price and chooses to buy before anything is charged. A refill is automatic only for someone who turns it on.
+2. **Measure, then price.** Record the service, the amount used, what the provider charged and who asked. When we don’t know the cost yet, say so. Never record it as free, and don’t sell it.
+3. **Use the real cost.** Check each rate against the provider’s bill before selling. Card fees come out of the 40%.
+4. **Never charge for our mistakes.** Failed audio, retries and remakes are ours. So is the research, review and writing Lanterne does for its own guides.
+5. **Derek approves the first sale.**
+
+### An author’s own voice
+
+1. It is a choice, and it is off until the author turns it on. Without it, the standard Lanterne voice reads the words.
+2. Lanterne records each permission and when it was given.
+3. An author can take it back. Lanterne deletes the voice at the provider and stops handing out audio made with it. Audio a rider already saved for a trip with no signal can still play until its key runs out.
+4. An author who wants their voice on a public Field Note is told first that people may recognize it.
+
+## What this changes
+
+- ADR-070 §5 made read-aloud part of the paid membership. Speechify listening is now paid for by use. Membership still covers the other things it covered.
+- ADR-070 §2 keeps note authors unnamed. That stays. An author’s own voice is the one exception, and only by the author’s choice.
+- “All voice input is free” still covers notes, commands, corrections and transcription. Voice mode is a conversation, so it is charged.
+
+## Where things stand
+
+Speechify already reads some Field Notes and places aloud, in Derek’s voice unless a setting names another. A signed-in rider has a daily limit on letters, held in the server’s memory. Automatic note review already records its own AI use and cost.
+
+Lanterne has one paid membership. It has no way to charge by use: no lasting record of what each person used, no balance, no receipt. Until those are built and checked, listening stays as it is now and no one is charged by use.
+
+## Not decided
+
+- Whether a membership includes some listening.
+- What a replay costs, since playing saved audio again costs us almost nothing.
+- Pack sizes, refunds and what happens to unused time.
+- Whether an author ever earns from listening. This record does not promise it.
 
