@@ -45184,7 +45184,7 @@ One page that several works cite is listed once. A shared web address is not eno
 
 # DS-082 — Reading aloud, one word at a time, and author voices
 
-**Status** Living specification · 2026-12-24. Pieces 1 and 2 are built. The rest is planned.
+**Status** Living specification · 2026-12-24. Pieces 1 and 2 are built, and piece 4 for a rider’s own notes. The rest is planned.
 
 **Parent** [ADR-086 · Value-added services at our cost plus 40%](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
 
@@ -45199,7 +45199,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 | When each word is spoken | `lib/narration/marks.ts` | `src/lib/read-aloud/marks.ts` |
 | Joining timings when clips are joined | `marks.ts` | `src/lib/read-aloud/timed-sound.ts` |
 | One word at a time | `word-cursor.tsx`, `words.ts`, `cursor-setting.ts`, `cursor-delay.ts` | `src/components/read-aloud/OneWord.tsx`, `marks.ts` |
-| Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx` | Piece 4 |
+| Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx`, `lib/audio/wav.ts`, `to-wav.ts` | `api/_author-voice-handler.ts`, `src/components/account/MyVoiceSection.tsx`, `src/lib/author-voice/` |
 | Saved audio | `storage.ts`, `complete.ts` | `api/_saved-speech.ts`, `src/lib/read-aloud/mp3.ts` |
 | Minutes, price and packs | `minutes.ts`, `ledger.ts`, `topup.ts` | Pieces 3 and 5 |
 
@@ -45209,6 +45209,8 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too.
 3. **Measure.** Record who listened, how much and what it cost. Charge no one.
 4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
+   - Built: making a voice, and hearing your own notes in it, below.
+   - Next: letting other people hear it. That comes with the first place where others hear an author’s words, journals (piece 6). The app does not show riders’ public notes to each other yet.
 5. **Charge.** Price, balance and receipt. Derek approves the first sale.
 6. **Journals.** Long posts, read in parts, with the place kept.
 
@@ -45239,6 +45241,36 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - A rider’s own recording and the phone’s own voice have no timings, so there is no switch.
 - A spoken note is several clips joined, such as “In 3 miles”, “on your left” and the place. Each clip’s words are moved by the measured length of the clips before it. If one clip has no timings, the note has none.
 - `/api/field-note-speak` sends timings only when asked, with `words=1`. Installed phone apps still get the plain mp3. A rider’s own words are sent back to that rider only, and are not kept.
+
+## An author’s own voice
+
+Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `author_voice_log`
+
+### Making it
+
+1. The rider types their name and talks for about 15 seconds about anything.
+2. The voice service, Speechify, gives a sentence. The rider reads it out loud within five minutes.
+3. Speechify checks that the sentence was read and that both recordings are the same person. That is its own rule. It means no one can make a voice from a recording of someone else.
+
+- The recordings go to Speechify. Lanterne never saves them. Speechify keeps the name and the recording of the sentence as proof that the person agreed. Its pages don’t say when it deletes them.
+- The recordings are turned into WAV files on the device first. Safari’s own files say they are zero seconds long, and Speechify refuses those. (Of Me)
+- The voice is kept in Lanterne’s account at Speechify, not the rider’s. The screen says this, and what Speechify keeps, before the first recording.
+- Speechify’s answer can get lost after it made the voice. Each voice there is named with the rider’s id, never their name, so Lanterne looks for it by that. It looks right after a lost answer and keeps what it finds. It looks again before a new start and when the rider deletes, and deletes what it finds. A line in the log names the rider’s id when it can’t be settled (`author_voice_unsettled`, `author_voice_left_behind`). A voice that turns up after the look, for a rider who never comes back, stays until someone reads that line and deletes it.
+- Every request about voices names the version of Speechify’s API it was written for. The key has to be allowed to read voices as well as write them.
+- One voice for each rider. To change it, delete it and make another.
+- A rider can start five times a day, and send recordings five times a day. Speechify limits how often Lanterne may ask. Each server counts for itself, as for read-aloud, so this slows someone down and is not a hard cap.
+
+### Using it
+
+- It is off until the rider turns it on. Then their own notes are read back to them in it. No one else hears it.
+- Lanterne writes down when the voice was made, turned on, turned off and deleted.
+- Letting other people hear it will be a second choice, with a warning that they may know the voice.
+
+### Taking it back
+
+- “Delete my voice” turns it off, then deletes it at Speechify, and only then here. If that can’t be finished, it stays off and the screen says to try again. If only the look for a leftover copy fails, the delete is done and the log names the rider’s id. A note asked for in a voice that is gone is read in Lanterne’s voice.
+- Notes read in it were never saved on the server. Another tab that is already open can still play one it has until it is reloaded.
+- Lanterne has no way yet for a rider to delete their account. If an account is removed, the voice’s id stays in the table without the person, and the voice stays at Speechify, named with the old account id, until someone deletes it there. A delete button for accounts has to delete the voice first.
 
 ## Piece 1
 
