@@ -3455,6 +3455,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core | Proposed 2026-12-07 | Self-contained |
 | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | A ride you can come back to | Recorded 2026-12-24, not live | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) |
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
+| [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
 
 ---
 
@@ -3531,6 +3532,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-083](ds-083-sound_effects_spec.md) | Sound effects and the opening | None | Living specification |
 | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) | Completed rides and private memories | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | Built behind a switch, not live |
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
+| [DS-087](ds-087-usage_meters_spec.md) | Usage meters | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
 
 ---
 
@@ -45668,6 +45670,98 @@ Older rows in `route_expeditions` are not departures. They are not brought in.
 
 ---
 
+## Source File: docs/02-architecture/design/ds-087-usage_meters_spec.md
+
+# DS-087 — Usage meters
+
+**Status** Living specification
+
+**Decisions** [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md), [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
+
+**Code** `supabase/migrations/20261224000400_usage_meters.sql`, `supabase/functions/_shared/usage-meter.ts`, `supabase/functions/_shared/provider-prices.ts`, `src/lib/usage/meters.ts`
+
+## What is counted
+
+| | Drawing | Transcription |
+| --- | --- | --- |
+| Unit | One new picture, delivered | One second of sound |
+| Counts | A picture the writer asked for | Speech Lanterne turned into text |
+| Never counts | Pictures already there, looking at them, flipping them, uploads, flags, repairs, bad pictures, retries | Recordings kept but not transcribed, text the rider typed, work done elsewhere |
+
+A second version of a picture is a new drawing. It needs its own yes.
+
+## The life of a job
+
+| State | Meaning | Units |
+| --- | --- | --- |
+| Held | The server set the units aside. Up to 30 minutes from the last call to the provider | Held |
+| Uncertain | The provider went quiet and may still answer. Up to 24 hours | Held |
+| Counted | Delivered | Used |
+| Let go | It failed, was no good, was cancelled or ran out of time | None |
+| Given back | Staff returned it | None |
+
+- A job is named by a digest of the work. The same work asked for twice, on two pages or after a retry, is one job.
+- All changes to one account wait their turn, so two requests cannot both take the last unit.
+- Included units go first, then extra units the person has, then units at a price.
+- A drawing, and anything at a price, needs the person’s yes to the exact number. The server checks it again.
+- Work that arrives after its hold ran out is still given to the person. We pay for it.
+- A drawing that arrives after a cancel is dropped. Words from a free voice note are never dropped. A job can be cancelled only before it goes to the provider.
+- Where a limit is on, an account has a set number of tries in 24 hours, so failing work cannot spend without end.
+- One page cannot let a job go while another page is still waiting for it.
+
+## Months and plans
+
+- An allowance runs for one calendar month in UTC. The person sees the day it resets where they are.
+- Work belongs to the month in which it was asked for.
+- Unused included units do not carry over. Extra units do.
+- A change of plan takes effect at once. Work already held finishes on the old terms.
+- Work counted before a limit began does not use up that limit.
+- The meters know staff and granted memberships. **They do not know card memberships yet.** Billing has to write those to `meter_plans` before any limit is turned on.
+
+## What we pay
+
+- Every call made for a person is written down before it goes out, so one that never comes back is still listed. Our own work and repairs are written down when the call ends.
+- The cost comes from the provider’s own numbers and the price on that day. If any of them is missing, the cost is unknown. The phone’s own length is never used for cost.
+- Riders’ work, our own work and our repairs are listed apart.
+
+## Transcription
+
+- It is free, and the table refuses a price for it.
+- If the meter fails, the note is still transcribed. All meter calls for one note together get 3 seconds. After that it goes on without them.
+- Its seconds are the provider’s when it gives them. Otherwise they are the phone’s, and a file too big for that is counted as longer. **Measure the sound on the server before any limit on speech is turned on.**
+- Repeating a lost result is our cost.
+
+## What is on today
+
+| | State |
+| --- | --- |
+| Counting transcription, and listing every provider call | On |
+| Drawings | Off, on the server |
+| Holding units, stopping at a limit, limiting tries, asking for a yes | Built and tested with pretend providers. They start with the first limit |
+| Extra units and units at a price | Built and tested. Nothing sells them |
+
+## What people see
+
+- **Rider:** Account, Profile. What they used, what is left, when it resets, and a history. It appears only when there is something to say.
+- **Before a drawing:** what is left, what this one takes, then the button. When none are left it says what still works.
+- **Staff:** Admin, Usage, Meters. The rules, use, cost, latest jobs, and anything where the two books disagree. Staff can change a rule or give back what a job used. Each change is recorded.
+
+## Privacy
+
+No words, sound, pictures, file names or addresses are stored in these tables. Only the account can read its own use. Staff see a short form of the account’s id. Only Lanterne’s servers can hold or count.
+
+## Checks
+
+`supabase/tests/usage_meters/run-local.sh` runs the rules and the pretend providers on a throwaway database. It covers two requests for the last unit, retries, cancels, timeouts, late answers, refunds, corrections, a downgrade, the month change and agreement between the books.
+
+## Not built
+
+- Taking money.
+- Any screen that makes a drawing. `BeforeDrawing` is ready for it.
+
+
+---
+
 ## Source File: docs/02-architecture/design/focus-overlay-ux.md
 
 # Focus Overlay UX
@@ -61108,7 +61202,7 @@ Derek has not decided these. They are the starting point for the build, and he c
 
 Speechify already reads some Field Notes and places aloud, in Derek’s voice unless a setting names another. A signed-in rider has a daily limit on letters, held in the server’s memory. Automatic note review already records its own AI use and cost.
 
-Lanterne has one paid membership. It has no way to charge by use: no lasting record of what each person used, no balance, no receipt. Until those are built and checked, listening stays as it is now and no one is charged by use.
+Lanterne has one paid membership. It has no way to charge by use. [ADR-091](adr-091-count_use_before_charging_for_it.md) adds a lasting record and a balance for drawings and transcription. Listening has neither yet, and nothing has a receipt. Until those are built and checked, listening stays as it is now and no one is charged by use.
 
 ## Not decided
 
@@ -61269,4 +61363,43 @@ ADR-068 said that owning a multi-day planning and tracking experience “waits f
 **One attempt per direction.** This allows two departures at once. It also leaves two places to resume, and a memory could land on the wrong trip.
 
 **Followable maps now.** An update to someone else’s map would look like a change to the rider’s own plan.
+
+
+---
+
+## Source File: docs/03-adrs/adr-091-count_use_before_charging_for_it.md
+
+# ADR-091 — Count use before charging for it
+
+**Status** Recorded · 2026-12-24. Limits and prices are not set. No one is charged.
+
+**Builds on** [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md)
+
+**Specification** [DS-087](../02-architecture/design/ds-087-usage_meters_spec.md)
+
+## Context
+
+ADR-086 says who pays for paid services, and that Lanterne has no lasting record of what each person used. Of Me records what each provider call cost, but as a best effort: a lost row is only a gap in a report. A person’s balance cannot work that way.
+
+## Decision
+
+1. **Two meters, kept apart.** A drawing is one new picture, delivered. Transcription is seconds of sound.
+2. **A person’s use and our cost are separate books.** A failed call costs us money and costs the person nothing.
+3. **Hold, then count.** The server holds the units before the work starts, counts them once on delivery, and lets them go if the work fails. Page views and feature counts can never allow spending.
+4. **One path to the provider.** Code on our servers that turns speech into text or asks for a picture goes through the meter. A test looks for the known addresses for that work and fails if a new file uses one.
+5. **Unknown stays unknown.** A cost we do not know is empty, never zero.
+6. **Terms are settings.** Included amounts, limits and prices are rows that staff can change. A change starts now and never rewrites an old month.
+
+## Where it starts
+
+| Meter | Starts as | Why |
+| --- | --- | --- |
+| Transcription | Counted, no limit | It is free to riders (ADR-086) |
+| Drawings | Off | No terms yet. A drawing can never be set to “counted, no limit”, because that would be paid work without a limit |
+
+## What this does not decide
+
+- How many drawings a plan includes, and the price past that. Derek decides.
+- When a card is charged. Nothing here takes money.
+- Listening and voice mode. They need their own meters.
 
