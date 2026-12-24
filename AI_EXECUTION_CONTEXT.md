@@ -58417,6 +58417,8 @@ Phase 0 report: `docs/04-execution/reports/exec-058-phase-0-long-route-temporal-
 Rider Judgment Register: `docs/04-execution/reports/exec-058-rider-judgment-register.md`
 RES-003b rider-decision matrix: `docs/04-execution/reports/exec-058-res-003b-rider-decision-matrix.md`
 
+**Saving a trip is authorized separately**, in [ADR-089](../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), 2026-12-24. That opens nothing in Phase 3.
+
 ## 1. Program Thesis
 
 Lanterne must support a truthful route-distance-indexed timeline for rides of any length and execute route-scale temporal projection in bounded browser workers.
@@ -63228,6 +63230,8 @@ records the floors measured on Tims and Capitol.
 ## Source File: docs/04-execution/01_system_manuals/sys-001-expedition_system.md
 
 # System Manual — Expedition System
+
+> **Changing, December 24, 2026.** A rider’s trip is moving to personal journeys ([ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), [DS-085](../../02-architecture/design/ds-085-personal_journeys_spec.md)). DS-085 says which parts have moved. Until they do, the code still works as written here.
 
 ## Purpose
 

@@ -3426,7 +3426,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | ADR-028 | Field Note Confirmation Model | Accepted | DS-069 (was DS-016, never written; number claimed elsewhere) |
 | ADR-029 | Ride-Time Situational Awareness Mode | Proposed | DS-011, DS-012 |
 | ADR-030 | Ride Mode Display, Power, and Sensor Architecture | Proposed | DS-012 (partial); power/sensor specs not yet written |
-| ADR-031 | Multi-Day Events as Ordered References onto Canonical Geometry | Proposed | DS-014 (not yet written) |
+| ADR-031 | Multi-Day Events as Ordered References onto Canonical Geometry | Proposed | Not yet written. DS-014 became the expedition spec. |
 | ADR-032 | Comparative Traffic Context and Segment Cohorts | Accepted | DS-013 |
 | ADR-033 | Canonical Segment Identity and Route-to-Canonical Mapping | Accepted | DS-013 |
 | ADR-034 | Master Route Expeditions and Windowed Long-Route Analysis | Draft | DS-014 |
@@ -3453,6 +3453,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-085](../../03-adrs/adr-085-one_app_for_the_map_and_reading.md) | One app for the map and the reading pages | Recorded 2026-12-23 | [DS-081](ds-081-moving_between_the_map_and_reading_spec.md) |
 | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) |
 | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Lanterne Is a Digital Multi-Tool for the Ride, With Safety at Its Core | Proposed 2026-12-07 | Self-contained |
+| [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 
 ---
 
@@ -3526,6 +3527,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) | Recurring rides, dated evidence and changes | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Living specification |
 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) | Shop profiles, listing claims and business relationships | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) | Reading aloud, one word at a time, and author voices | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Living specification |
+| [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
 
 ---
 
@@ -3575,7 +3577,7 @@ ActiveTruthView is a deterministic, immutable, non-authoritative mechanical proj
 
 | Gap | Trigger |
 |-----|---------|
-| DS-014 — Multi-Day Event Schema | When ADR-031 is accepted |
+| Multi-Day Event Schema (no number yet) | When ADR-031 is accepted |
 | DS-016 — Predicted vs Observed Conditions Schema | When conditions persistence work begins |
 | ADR-029 → Accepted | When ride-time mode ships |
 | ADR-030 → Accepted | When ride mode power/sensor ships |
@@ -6388,6 +6390,7 @@ They change what Lanterne **knows**, **compares**, and can eventually **explain*
 **Date:** 2026-03-24
 
 **ADR parent:** ADR-034 (Master Route Expeditions and Windowed Long-Route Analysis)  
+**Changed by:** [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) and [DS-085](ds-085-personal_journeys_spec.md), 2026-12-24. A rider’s trip, its departures and its progress are moving there. DS-085 says which parts have moved. Until they do, the code still works as written here. This spec keeps the analysis windows.  
 **Related ADRs:** ADR-026 (Canonical Route Identity), ADR-033 (Canonical Segment Identity), ADR-016 (Ride Session Data Model)  
 **Related specs:** DS-005 (Canonical Route Schema), DS-010 (Slice Analysis Cache), DS-008 (Route Corridor Model)
 
@@ -43934,7 +43937,7 @@ Each phase is one cell or one contract, with a builder report and an independent
 - Automatic stop inference and POI-derived stops (EXEC-058 keeps these as later Push Intelligence work).
 - Any change to scoring, truth selection, evidence acquisition or the score ledger.
 - Rider-facing wording for the dials and for "optimal" (human gate).
-- Multi-day plans beyond the push-transition rule already in EXEC-058 (ADR-068 §5).
+- Multi-day plans beyond the push-transition rule already in EXEC-058 (ADR-068 §5). They now belong to [DS-085](ds-085-personal_journeys_spec.md).
 
 
 ---
@@ -44310,6 +44313,8 @@ Approach is measured along the route to the occurrence, from the rider's current
 **Status:** Draft for planning, 2026-10-23
 **ADR Parent:** [ADR-070](../../03-adrs/adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md), [ADR-069](../../03-adrs/adr-069-modes_by_views_grid_and_plan_mode.md)
 **Related:** ADR-055, DS-056, DS-059, DS-060, DS-063, DS-068 §3–4, DS-069, EXEC-058 (stops and pushes), `saved-route-axis.ts`, `saved-route-resume-store.ts`
+
+**Not for a trip of many days.** A personal journey keeps every accepted plan ([DS-085](ds-085-personal_journeys_spec.md)). Saving here replaces the last one.
 
 ---
 
@@ -45177,6 +45182,134 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - Of Me also checks each recording for skipped words by writing it back down. Lanterne only checks its length.
 - Timings come from Speechify. Of Me measured them as close, within about a quarter of a second.
 - No lock-screen buttons yet.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-085-personal_journeys_spec.md
+
+# DS-085 — Personal journeys
+
+**Status** Living specification · 2026-12-24
+
+**Decision** [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md)
+
+**Works with** [DS-014](ds-014-route_expedition_state_and_windowed_analysis_spec.md) (analysis windows), [DS-070](ds-070-ride_plan_persistence_and_application_spec.md) (a plan for one ride), [DS-051](ds-051-personal_coverage_ledger_and_history_heatmap_spec.md) (past rides), [EXEC-058](../../04-execution/exec-058-long-route-temporal-axis-and-scale-program.md) (pace, stops and pushes)
+
+| Part | State |
+| --- | --- |
+| §2 The shared read | Types, resolver and test cases are in `src/lib/journey/`. No stored journey yet. |
+| §3 The record, §4 Where it is kept | Design |
+| §5 Setting off, pausing and coming back | Design. The older trip record still runs. |
+
+## 1. Words
+
+| Word | Meaning |
+| --- | --- |
+| Published expedition | A route someone else publishes, such as the East Coast Greenway. It has one stable name. Its edition date and direction can change. |
+| Journey | One rider’s attempt |
+| Plan revision | A plan the rider accepted. It never changes. |
+| Draft | A plan the rider is still working on |
+| Push | One stretch of riding between rests. It can cross midnight. |
+| Event | Something that happened: a ride, a pass, a visit, a pause, a gap or a transfer |
+| History revision | The order and versions of the events at one moment. It never changes. |
+
+An ID says nothing about its subject. A day number, push number, chapter, place or coordinate can never stand in for one.
+
+## 2. The shared read
+
+```ts
+readJourneyV1({ journeyId, span?: { historyRevisionId, fromEventId, throughEventId } })
+```
+
+Only the owner may call it, and the reader must check that every time. The types are in `src/lib/journey/contract.ts`.
+
+- **No span** opens the whole journey.
+- **A span** is inclusive, in the order that history revision fixed. Equal ends mean one visit.
+
+| Answer | When |
+| --- | --- |
+| `available` | The span holds the same events, the same versions, in the same order as when it was linked |
+| `needs_review` | Something in the span was corrected, added, removed, split or put in another order. `changed` names the events. `now` is the same span today, for the rider to accept. It is empty until there is a settled answer. |
+| `unavailable` | Deleted, missing, or not yours. These look the same on purpose. |
+
+A link to one visit stays `available` when only that visit’s place in the order moves.
+
+**Never** pick a nearby visit, fill in a time, or relink for the rider.
+
+The read leaves out tracks, private notes, which recording an event came from, and anything about other riders. It returns copies, so a caller cannot change the record.
+
+`null` means unknown. `intent: null` does not mean there was no plan, and `ridden: null` on a push does not mean zero miles.
+
+**Journal keeps its own side.** A private moment can hold a `JourneyRefV1` as plain text, with no database link to the journey. Deleting a journey leaves the moment, unplaced. Deleting a moment changes nothing here.
+
+### The café passed twice
+
+A rider passes one café at E7 and again at E19. A voice note is linked to E19 in history H3.
+
+| What changes | The note |
+| --- | --- |
+| Tomorrow’s stop moves, or that change is undone | Still E19 |
+| The same recording is imported again | Still E19. No miles added. |
+| E19 is corrected | Asks for review |
+| E19 is deleted | Kept, unplaced. Never moves to E7. |
+| The rider starts another attempt | Still on this one |
+
+## 3. The record
+
+A journey is a list of entries. It is added to, never edited. Deleting is the one exception: the content goes and the empty ID stays (§4). The device makes each entry’s ID, so sending one twice is harmless.
+
+| Entry | Holds |
+| --- | --- |
+| Accepted plan | The plan, the revision it follows, and whether it was made here, brought in or an undo |
+| Departure | The push, when, where from, and the plan in force. Null when unknown. |
+| Event version | One statement of one event, with its source |
+| History revision | The order of events and the version of each |
+| Stage | Paused, back under way, or finished |
+| Erased | Which event the rider deleted |
+
+**The first departure seals the original plan.** First means the earliest to leave, not the first to arrive here. If a departure has no time and left with a different plan, the original is unknown. Later changes, even that day, do not reach back.
+
+**Two devices.** If both accept a change to the same revision, both are kept and the rider chooses. Events added on each are joined. If both corrected the same event, the rider chooses.
+
+**Counting miles.** Count a ridden stretch once. The same recording of the same stretch adds nothing. Riding a road again counts again. Transfers and gaps add no miles.
+
+**Fixed, planned and projected**
+
+| | |
+| --- | --- |
+| Confirmed | A field the rider fixed, such as a date. Nothing moves it but the rider. |
+| Planned | A stop the rider chose. Suggest changes. Wait for a yes. |
+| Projected | Worked out from the plan every time. Never stored. |
+
+A stop of more than three hours starts a new push unless the rider undoes that (EXEC-058). Several nights in one place are nights at a stop, not a long pause.
+
+## 4. Where it is kept
+
+- **Signed in.** The account holds the record. The device keeps a copy, and a queue of what has not been sent.
+- **Signed out.** The device holds it. When the rider signs in, offer once to move it.
+- **Drafts** stay on the device that made them, and say so.
+- **Older device plans** are only read. Their rests become a draft. No acceptance or departure is made up from them.
+
+**Deleting.** Remove the content everywhere. Keep the empty ID, so an old device that reconnects cannot bring it back.
+
+**Not stored.** Scores, forecasts, tracks, booking numbers and other people’s words.
+
+**Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route.
+
+## 5. Setting off, pausing and coming back
+
+| The rider | What is recorded |
+| --- | --- |
+| Opens Ride, or a push | Nothing |
+| Starts riding | A departure |
+| Stops the recording | The ride. The trip is not paused and the push is not over. |
+| Says they are done for today | The stop, once. The plan stays as it was. |
+| Pauses the trip | A pause. It does not expire. |
+| Comes back somewhere else | What they choose: carry on from the last mile, join here, or decide later. Joining leaves a gap. |
+| Finishes, early or not | The end. The attempt closes and can be read. |
+
+Older rows in `route_expeditions` are not departures. They are not brought in.
 
 
 ---
@@ -49971,7 +50104,8 @@ Map drift creates lineage, not silent mutation.
 **Status:** Draft  
 **Date:** 2026-03-24
 
-**Companion spec:** DS-034 (Route Expedition State and Windowed Analysis Spec)  
+**Companion spec:** DS-014 (Route Expedition State and Windowed Analysis Spec)  
+**Changed by:** [ADR-089](adr-089-one_personal_journey_per_published_expedition.md), 2026-12-24. A rider’s trip is moving to personal journeys. [DS-085](../02-architecture/design/ds-085-personal_journeys_spec.md) says which parts have moved. This ADR keeps the analysis windows.  
 **Related ADRs:** ADR-026 (Canonical Route Identity), ADR-033 (Canonical Segment Identity), ADR-016 (Ride Session Data Model), ADR-020 (Atomic Analysis Unit)
 
 ---
@@ -50499,6 +50633,7 @@ ADR-029 (Ride-Time Situational Awareness Mode)
 ADR-030 (Ride Mode Display, Power, and Sensor Architecture)
 
 Related specs:
+DS-085 (Personal Journeys: where accepted plans, pushes and what happened are kept)
 DS-001 (Route Intelligence Pipeline)
 DS-012 (Ride Computer Tile System)
 
@@ -59283,7 +59418,7 @@ The code already has the mechanism this needs. `src/config/modes.ts` defines `no
 
 4. **Lanterne is the safety check between planning and riding, not an end-to-end planner.** Riders plan in the tools they already use (Ride with GPS, Komoot, Strava, Garmin), bring the route to Lanterne to see how risky it is and where, adjust, then navigate wherever they navigate. Lanterne does not compete on route drawing, turn-by-turn navigation or ride recording. This restates PROD-001's "intelligence layer above the map" and makes it a scope rule.
 
-5. **Multi-day excursion tracking is deprioritized, not withdrawn.** ADR-031 and ADR-034 remain as they are (Proposed and Draft) and are not advanced now. The near-term requirement is only that the single-route safety check works on a route that happens to be long or span days; owning a multi-day planning and tracking experience waits for a later owner decision.
+5. **Multi-day excursion tracking is deprioritized, not withdrawn.** ADR-031 and ADR-034 remain as they are (Proposed and Draft) and are not advanced now. The near-term requirement is only that the single-route safety check works on a route that happens to be long or span days; owning a multi-day planning and tracking experience waits for a later owner decision. **Decided December 24, 2026** in [ADR-089](adr-089-one_personal_journey_per_published_expedition.md).
 
 6. **Product tiers: the line is pre-computed versus calculated on the fly, and safety is never paid.** (Refined by Derek on 2026-10-13; restated by him on 2026-10-19.)
    - **Free:** the **safety map for exploring local roads** (street, traffic and hazard data), and the **full safety route analysis on pre-computed routes**: library routes such as RUSA's, and community-submitted local routes. A submitted route is computed once and stored as an artifact, so the free library grows at near-zero marginal cost.
@@ -60649,4 +60784,53 @@ Safety alone also does not get opened often enough. For most riders a route-risk
 - "No Gamification" was written for ultra-distance riders and is narrowed to competitive gamification. "No Leaderboards", "No Segments", "No Kudos", "No Social Feed" and "No Training Analytics" are unchanged.
 - A new feature is judged by one test: does it make the next ride better, for an adventure rider or a rider who might become one? Safer is one way to be better, not the only one.
 - Public and packaging wording ("digital multi-tool") still needs Derek's yes, as ADR-068 required for rider-facing wording.
+
+
+---
+
+## Source File: docs/03-adrs/adr-089-one_personal_journey_per_published_expedition.md
+
+# ADR-089 — One personal journey per published expedition
+
+**Status** Recorded · 2026-12-24. The decisions are Derek’s.
+
+**Spec** [DS-085](../02-architecture/design/ds-085-personal_journeys_spec.md)
+
+**Changes** [ADR-068](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md) decision 5, [ADR-034](adr-034-master_route_expeditions_and_windowed_analysis.md) and [DS-014](../02-architecture/design/ds-014-route_expedition_state_and_windowed_analysis_spec.md) on who holds a rider’s trip
+
+**Related** [ADR-036](adr-036-push_based_ride_intelligence.md), [ADR-070](adr-070-ride_plans_and_field_notes_as_rider_authored_layers.md), [ADR-074](adr-074-ride_journals_and_the_writing_community.md), [ADR-076](adr-076-local_sources_and_contributor_relationships.md)
+
+## Context
+
+A rider can spend five months on the East Coast Greenway. They plan a few nights, ride, change their mind, go home and come back. Lanterne can open that route and mark rests on it. It cannot say what the rider had planned on the morning they left, or tell two attempts apart.
+
+ADR-068 said that owning a multi-day planning and tracking experience “waits for a later owner decision”. Derek made that decision on December 24, 2026, and authorized the full build.
+
+## Decision
+
+**A journey is one rider’s attempt at one published expedition.** It is private. It holds the plans the rider accepted, each departure, and what happened.
+
+1. **One open attempt per published expedition.** Paused counts as open. Northbound and southbound are both planning alternatives inside that attempt. A new attempt starts only after the rider ends the open one. Miles, bookings and memories do not move across.
+2. **Only the rider changes a plan.** Accepting makes a new revision. Undoing an accepted change makes another. A saved draft, a forecast, an imported plan and an assistant cannot.
+3. **Only setting off starts a trip.** Browsing, drafting, accepting and opening Ride do not. Each departure keeps the plan that was in force that morning.
+4. **What happened is kept apart from what was planned.** A new plan never rewrites a ride. A correction keeps the earlier version. A gap stays a gap.
+5. **Community maps begin as credited links and private saves.** Collections that riders can follow, with versions, come later. Permission, upkeep and withdrawal must be settled first.
+
+**Three ways to go back over it.** *As I rode it* is the order things happened, gaps and transfers included. *As I experienced it* is the rider’s own order of pictures, clips and notes. *As I remember it* is the writer’s. The journey holds the first. The Journal holds the other two and reads the first through one private read.
+
+## What this does not change
+
+- What Lanterne is and who it is for. (ADR-068. ADR-087 proposes changes to that, and this decision holds either way.)
+- Scores, evidence and forecasts. A journey stores what the rider chose, never a risk or a prediction. (ADR-055, ADR-059)
+- Ride recording and recovery. A journey never selects, clears or restores the open route. (Session resilience contract)
+- A place in a private plan is not evidence that anyone stopped there, and is not permission to publish. (ADR-074, DS-072)
+- With no home point saved, a field note stays with its author. (ADR-070) Derek confirmed on December 23, 2026 that this covers the exact place of a hazard.
+
+## Alternatives
+
+**Extend the existing trip table.** `route_expeditions` belongs to one saved route file. Deleting the file deletes the trip, and the Greenway has no single file. Its rows also begin as “active” when a rider only chose a setting, so they cannot show that anyone set off. It keeps its other job, analyzing long routes in windows.
+
+**One attempt per direction.** This allows two departures at once. It also leaves two places to resume, and a memory could land on the wrong trip.
+
+**Followable maps now.** An update to someone else’s map would look like a change to the rider’s own plan.
 
