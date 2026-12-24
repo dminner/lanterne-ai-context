@@ -17694,24 +17694,30 @@ The layer is `traffic_area`. How it meets those rules:
   degrees under `public/traffic-areas/`. Together 1.0 MB compressed, the largest 24 KB.
   `scripts/research/traffic_area_to_app.py` writes them and accepts only the tested outlines, by checksum. It also lists
   each file with the checksum of its text, and the app uses a file only if it has that checksum.
-- **When they load.** Only while the ladder is on, and only for places where the route's map data has a
-  `motorway`, `trunk`, `primary`, `secondary` or `tertiary` road. Whether a count covers that road is not known yet
-  at that point, so a route whose roads all have counts loads its files too, and can wait for them within the limit
-  below. A road needs every file its line crosses or comes within 0.001 degrees of, also between two of its points. A route through several states takes the state at each stretch.
+- **When they load.** Only while the ladder is on. The app asks for them at the start of the analysis, beside the map data.
+  It asks for every file the route's line passes or comes within 0.001 degrees of, also between two of its points,
+  whatever roads are there. A route that touches no listed file, such as one in Europe, asks for none. A route through
+  several states takes the state at each stretch.
 - **Source.** Each span and the source manifest name the outlines version and FHWA. The version stands for two files:
   FHWA's 2020 adjusted urban areas and the Census 2025 TIGER/Line state outlines, with their checksums (H.3.11). A span
   has no date of its own and does not name the Census file.
-- **Time limit.** The files load beside other work. When that work is done, scoring takes the files that have begun to
-  arrive. If less than a second has passed since the request, it first waits until that second is over or all files are
-  there. A file that has begun to arrive then gets up to a quarter of a second to be read. That reading is all the time
-  the files can add when the other work took longer than a second. While the app is busy the browser cannot report an
-  answer, so after longer work it gets one turn to report what has begun to arrive, and what it reports in that turn
-  counts. A file that begins to arrive later is left out, even if it is read first. Then the result is fixed, and nothing changes after it is shown. The end of the other work
-  counts, and not only the one second, because a file that is there before scoring costs no wait, and leaving it out
-  would give the same route two scores more often.
-- **When a file is missing, late or not the listed one.** The class value is used and the reason is saved. That holds for
-  every stretch between two samples that passes the file's place, also if it only clips a corner. The analysis never fails
-  because of a file. A later analysis may find it, and can then give the same route a different score.
+- **The files are required, like the map data.** Scoring waits for all of them. A request that fails or gives another file
+  than the listed one is repeated, up to three requests in all. One that has given nothing after 8 seconds gets a second
+  one beside it, then a third, and the first file to arrive counts. The seconds start when scoring is ready and waits,
+  because a busy app cannot report an answer that is already there. The whole wait ends after 25 seconds. That is less than the
+  30 seconds the app keeps for scoring after the slowest map data. So the same route on the same map data and the same
+  traffic counts gets the same score or no score, however long the files take.
+- **When a file cannot be read** the analysis fails, as it does when the map data cannot be read. Nothing is scored or
+  saved. It never goes on with the class value: next to the 2,000 line of the crossing rule (DS-015) that value can drop a
+  crossing.
+- **Old tabs.** A path names its version, and its files never change. A release with another version keeps the older files,
+  because a tab opened before it still asks for them.
+- **Until `live-crosswalk.v21`** a file had about a second, and the class value was used without it. The same route could get
+  two scores: 4.28 and 5.12 per mile on a test route in Miami, where two crossings dropped out. The reason
+  `area_data_unavailable` was saved for a road, and not for a crossing, so a saved result cannot always show that it was
+  affected. Every result saved under `v20` therefore counts as old. A rider's own partial route is analyzed again the next time its
+  owner opens it from My Routes or Recent. A saved detour is not (DS-067 §18.5). Until the new result is there the saved one
+  is shown with a note, also if the new analysis fails. New results do not have the reason, and readers keep accepting it.
 - **Outside every state** there is no answer and the class value is used, because the values are for the United States.
   That holds right up to the border, where the state itself is `unknown`. Here the app is stricter than the tested lookup,
   which says `rural`, or the type of an urban area that reaches over the border. The simplified outlines also leave
@@ -19456,8 +19462,8 @@ weaker evidence than a first pass.
    State values fall on the other side for rural `primary` in 15 of the 25 states that have one (AZ, CO, IL, KS, KY, LA, MN, MT, NM,
    NV, NY, OK, OR, TX, WY), urbanized `tertiary` in 7 of 13 (KS, MT, NE, OK, RI, WA, WY), rural `trunk` in 4 of 19 (MT, NM, NV, WY),
    small urban `secondary` in 3 of 27 (KS, NE, NM) and rural `secondary` in 1 of 28 (FL). No value was moved to keep or drop a crossing.
-6. **A slow connection can change the score.** Without its area file a stretch keeps the class value for that
-   analysis, and a later one may find the file (§6.2.5). The saved source says `area_data_unavailable`.
+6. **Results saved under `live-crosswalk.v20` can lack an area file.** They then have class values where a new analysis has
+   values by area (§6.2.5). Since `v21` an analysis has all its area files or fails.
 
 #### H.3.13 Effect on the East Coast Greenway
 
@@ -19822,7 +19828,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v20` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v21` | live |
+| Runtime policy `live-crosswalk.v20`, with the same table and selection policy | historical, 23 December 2026. Its results can lack an area file (§6.2.5) |
 
 Rules for the first official-volume table:
 
@@ -19907,8 +19914,8 @@ Rules for the first official-volume table:
   It needs one before it compiles with this ladder.
 - An old receipt keeps its original values, labels and policy. Saved and published
   routes are not rescored. A new analysis of the same route uses the current policy. One kind of saved result asks for
-  one: a rider's own route scored in part is analyzed again when the rider opens it from the saved list, because its
-  policy differs (DS-067 §18.5). That holds in both directions. A tab still open with the older app then saves its older
+  one: a rider's own route scored in part, unless it is a saved detour, is analyzed again when the rider opens it from
+  the saved list, because its policy differs (DS-067 §18.5). That holds in both directions. A tab still open with the older app then saves its older
   result over the newer one, until the route is opened in a new tab. Every change of the runtime policy has worked this way.
 - The client carries only the table values, support counts and identity.
 - A second copy of the legacy values stays in `src/shared/scoring/ds015-contract.ts`. No score, map line or
