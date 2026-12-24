@@ -45226,18 +45226,9 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
 
-### Ghost bikes
-
-A ghost bike is a white bicycle left where a rider was killed. Derek asked for these on December 24, 2026, and they matter to him.
-
-- They get a category of their own on the map. They are never a caution or a "historic site". This is not built yet.
-- When we know who the bike is for, the note says something kind and true about that person: what they loved, what they did, what people remember. Each person gets their own words.
-- It comes from a public account by people who knew them. No account of the crash, no blame, no joke.
-- When we can't find out, say only that the bike is there for a rider we couldn't name.
-
 ### History on the map
 
-On a phone, the Field notes layer has a History button beside Caution and Practical. It shows every place with an Almanac card and every note marked `history`, with or without a route loaded. A café with a story belongs to both Practical and History, keeps the color of a café, and stays on the map while either button is on. When all five categories are in use, Nature shares the Other button. A loaded route shows the places within the rider's Field Notes distance.
+On a phone, the Field notes layer has a History button beside Caution and Practical. It shows every place with an Almanac card and every note marked `history`, with or without a route loaded. A café with a story belongs to both Practical and History, keeps the color of a café, and stays on the map while either button is on. There are four places for buttons. When more categories are in use, Nature shares the Other button. If that is still too many, both share Practical's. Caution, History and Ghost bikes always keep their own. A loaded route shows the places within the rider's Field Notes distance.
 
 How a note is made:
 
@@ -45257,6 +45248,28 @@ Notes on public route places are served, searched and spoken from the database. 
 Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, says so: "The Greenway Alliance says NJ Transit's 344 bus stops here too." A rule that can strand someone also gets its date and where to check it.
 
 A place's website can lapse and be bought by someone else. [`retired-links.ts`](../../../src/lib/field-notes/retired-links.ts) lists links that no longer lead to the place. The place stays and its link goes, on new imports, on notes already saved on a device and on a stop's card. Add a link there only after it fails on two different days.
+
+### Ghost bikes
+
+A ghost bike is a white bike left for a rider who died, most often at the place it happened. Derek, December 24, 2026: "ghost bikes are important to me and candidly i think they should be their own category and to the extent we know who it's for, i think we say something nice about each of the people who perished there." And: "something that makes them remembered".
+
+They are their own category, with a white pin and their own button. A ghost bike is never also History or Caution, and its words are never read as a warning. In the Library it shows to every rider, a RUSA member included, though no RUSA route carries it. The list and the words are in [ghost-bikes.json](../../../src/lib/field-notes/ghost-bikes.json).
+
+**The words.** [The voice](#the-voice) holds here, and so do these:
+
+1. **Say who the person was.** What they made, what they loved, what their friends say about them. Not how they died.
+2. **No crash.** No driver, no speed, no blame, no lesson about safety, and no joke.
+3. **Only what people who knew them, or a reporter who asked them, have said in public.** Put it in our words. Their own few words can be quoted.
+4. **Leave out** relatives' names, home addresses, and anything a family would not want on a map.
+5. **If we know only a name, say the name,** and that we haven't learned more yet. Never fill the gap. If we can't find a name, say only that the bike is there for a rider we couldn't name.
+6. **Use the name their friends used.** Use "he" or "she" only where the sources do.
+7. **Keep the sources with the note.** Riders find them one tap below it, under "Where this comes from".
+
+**Which bikes.** Only one with evidence that it stands: the group that looks after it lists it as standing, or a dated report says so. If the last report is old, or the list isn't sure, the note says so. If it was taken down, stolen or never put up, it is not here. If a family asked for a bike to come down, it is never here. If a family asks us to change or remove a note, do it that day.
+
+**Aloud.** A tap says all of it, starting "A ghost bike, remembering". On a ride it stays quiet unless the rider turns Ghost bikes on under Read aloud. Nobody votes on one.
+
+**Where they come from.** The first 26 are on the [Bicycle Coalition of Greater Philadelphia's map](https://bicyclecoalition.org/what-is-a-ghost-bike/), read December 24, 2026. The other is on Stevens Canyon Road in Cupertino, California, where a RUSA route's author had marked it. OpenStreetMap has about 1,200 more around the world. Those need the same care, one person at a time.
 
 ## Street View
 
