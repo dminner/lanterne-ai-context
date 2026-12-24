@@ -45206,10 +45206,10 @@ How a note should read:
 
 - The title names the place or says what is ahead: "Soft sand for about a mile", not "Route caution".
 - Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it. Then [the voice](#the-voice).
-- Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed.
+- Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed. A route author's own mark is enough, though an old mark about something that changes, like a closure or loose gravel, still gets its date: see [Notes that start from a route](#notes-that-start-from-a-route).
 - When there is nothing to add, the title is the whole note.
 - It reads right on any route that passes, in either direction. No mile, no turn, no "from here to". Say "between here and Friendship".
-- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say it is only marked, or who said so: "Marked as drinking water. May be turned off in winter."
+- Say plainly what the business, the agency or the route's author says is there. When only a map shows it, say so: "Marked as drinking water. May be turned off in winter."
 
 - `history` marks a note that tells some of the past. The map's History button and the Library then find it. See [History on the map](#history-on-the-map).
 
@@ -45233,8 +45233,43 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 11. **Funny, never cryptic.** If a rider might not know what a line means, say it plainly. "They'll cancel the stamp by hand" became "they'll postmark it by hand."
 12. **Nobody's bad day is a punch line.**
 13. **"Fat bike" is two words.**
+14. **Serious business stays short.** "Cars getting on and off I-280 cross your path here." Save the color for the stories.
+15. **Don't guess what riders like.** Some live for a steep descent and some for the climb. Say what's there.
+16. **Don't sell.** "The Valero has a store and a public restroom." Never "Go to the Valero."
+17. **Call it what it is.** A Chevron is a gas station, maybe with a convenience store. It isn't "a store".
+18. **No steepness numbers.** Say "steep". The map does the measuring.
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
+
+### Notes that start from a route
+
+These rules are for turning a route author's notes into ours, from Ride with GPS or RUSA. Derek settled them on December 24, 2026, by marking up a whole RUSA permanent. The voice above still applies.
+
+1. **The author was there.** What they marked is a fact. "Public restrooms in park" becomes "Restrooms." A town that doesn't list a restroom proves nothing, so never write "there's supposed to be one." Change what the author said only when a source says something different, such as a café that closed. Then say what's there now. One thing beats that: a closure or a bad-water warning wins, whoever gives it, until something newer says that same thing is fixed. And a mark on a creek or a spring says water is there, not that it's safe to drink.
+2. **A control keeps its job.** Never drop what the author asks for at a control, such as a photo of a sign. It goes on the control. The place gets its own Field Note, and the two are never mixed. RUSA lets the rider choose the proof on a permanent: a receipt or a signed card, a machine's receipt, a photo that shows the time and the place, or a GPS track ([Article 8](https://rusa.org/pages/permRiderRules)). So say what the author asks for, and don't call it the only way.
+3. **"Be careful" means a hazard.** Any warning from a person is a possible hazard, not just a Field Note: tracks, a steep descent, tight bends, a busy junction, a hard left, trucks, loose gravel. Keep what they were really warning about. Where the map already finds the hazard, the note is only evidence. It never changes a safety score.
+4. **Hours are data first.** Save them in the [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) shape: the service, days from Monday as 1, start and end in minutes from midnight, `conditions` (`{}` if there are none), and `basis`, which is "Published schedule" only when the place itself posts the hours. Holidays go in `conditions.closed_holidays`, or in `dates` for one day. Save the time zone as a name like America/New_York, where the hours came from, and the day we checked. Unknown is a value. Then write the sentence from the data. Hours that live only in a sentence can't tell a rider what's open when they get there.
+5. **Stories come in layers.** First the business: what it is, what's there, when it's open. A spot's own story can sit right under that, like the Alpine Inn's. A chain's story goes on a second card, for whoever wants it. Look in this order: this very spot, the family or person behind it, then the chain. Anything with a family name is worth a look. So is what a place is quietly known for, such as a gas station with great breakfast burritos, if riders or locals say so.
+6. **One chain, several stories.** Write a small set for each big chain and use them at every branch. Nobody hears the same story twice on a ride, and no story repeats another chain's. Trader Joe's needs its own, not ALDI's again.
+7. **Sources stay in the source line.** Never "according to Google." The note stays short, and the source is there for anyone who looks.
+8. **The most-ridden routes go first and get the most digging.** A route nobody has ridden still gets every fact right.
+9. **A second reader checks every note** against the author's words and the sources: nothing lost, nothing added, no four words in a row (place names aside), and the voice.
+
+Each note is saved with these parts. Leave out what doesn't apply.
+
+| Part | What it holds |
+|---|---|
+| `title`, `text` | The first layer |
+| `control` | What the author asks for at a control |
+| `hazard`, `directionMatters` | The kinds of hazard, and whether it depends on which way you ride |
+| `hours`, `dates`, `timeZone`, `hoursSource`, `hoursChecked` | Opening hours as data, days that differ, where they came from and when we checked |
+| `more` | Second-layer stories, each with its own sources and a name, so no ride repeats one |
+| `careful`, `history` | Whether the note limits something, and whether it tells a story |
+| `sources` | Each source's name and link |
+| `notConfirmed` | What we couldn't find out, for us and not the rider |
+| `was`, `direct` | The hash of the author's words, as described below. Without a match our note never shows |
+
+Today the app reads only the title, the text, `careful`, `history` and the hashes. The rest is saved for later, and riders can't see it yet, sources included. So until the app can show a hazard, keep the warning in the note's words too, and mark the note `careful`. Until it can show `control`, leave the control's own card as it is.
 
 ### History on the map
 
@@ -45245,7 +45280,7 @@ How a note is made:
 - First read how Derek changed our words: `node scripts/tasks.mjs edits` ([DS-089](ds-089-derek_teaches_the_writers_spec.md)). Write in that voice.
 - Read the author's own note first, on every route. The importer's codes are not enough: they keep the hours and lose the reason to stop. A ride called Five Barrels of Eden once got a note with no barrels in it. Keep every fact, tip and warning a rider can use, and whatever made the author mark the spot. The original stays private and never goes in the app.
 - Then close it, and write from the facts and public sources. Never put the author's sentences through a rewriter, and never share four words in a row with them, place names aside. A joke or a turn of phrase of theirs is theirs even in other words. A test checks the word runs where the original is on file. A person checks the rest.
-- Say what the place is and why you'd stop before its hours. Sources go in the source line. "Listed as", "marked by a mapper" and "the author is a fan" are about our homework, not the place. When nobody can vouch for something a rider would count on, like water, say so once.
+- Say what the place is and why you'd stop before its hours. Sources go in the source line. "Listed as", "marked by a mapper" and "the author is a fan" are about our homework, not the place. When nobody, the author included, can vouch for something a rider would count on, like water, say so once.
 - Correct a wrong or stale fact from a public source.
 - Record the hash of the author's words with each note. Ours shows only over those exact words. If the author edits the place, or an old saved copy has no hash, the importer's sentence shows, because it may hold a warning ours does not.
 - The note says "Written by Lanterne" and "not checked in person". It never changes a safety score, makes a stop official or drops a caution.
@@ -45255,7 +45290,7 @@ How a note is made:
 
 Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file.
 
-Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, says so: "The Greenway Alliance says NJ Transit's 344 bus stops here too." A rule that can strand someone also gets its date and where to check it.
+Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, is still a fact: say it plainly. A rule that can strand someone also gets its date and where to check it.
 
 A place's website can lapse and be bought by someone else. [`retired-links.ts`](../../../src/lib/field-notes/retired-links.ts) lists links that no longer lead to the place. The place stays and its link goes, on new imports, on notes already saved on a device and on a stop's card. Add a link there only after it fails on two different days.
 
