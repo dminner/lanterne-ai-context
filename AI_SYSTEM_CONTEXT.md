@@ -45044,7 +45044,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - The practical note comes first, with its warning and limits. Then the story on screen.
 - Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
 - Leaving the card, turning to another story or folding the card ends the sound.
-- Field Notes speak first. A reading pauses when one starts, even in another tab. The Almanac opens in its own tab during a ride, so each tab shows the others when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends.
+- Field Notes speak first. A reading pauses when one starts, even in another tab. The Almanac opens in its own tab during a ride, so each tab shows the others when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
 - Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
 - When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
 - It is free for everyone today, signed in or not. (ADR-086, “Where things stand”)
