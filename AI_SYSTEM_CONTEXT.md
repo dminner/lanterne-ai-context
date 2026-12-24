@@ -46140,7 +46140,7 @@ It lasts 10 seconds. A tap or a key skips it. The same sound plays with every ri
 | Cover | One picture, one line and three doors: **Relive the ride**, **Photos**, **Planned vs. ridden**. After the first visit it offers the way back. After the last page it offers a second reading, if the rider made one. |
 | As I remember it | Every published word once, in the story’s order, with the rider’s own things beside it. The page darkens where the story does. Sleep is an empty dark screen. |
 | As I experienced it | One chosen moment to a screen |
-| As I rode it | Stops in order, with unknown hours, other transport and skipped parts shown. From a linked trip, a stretch with no record isn’t shown yet. |
+| As I rode it | Stops in order, with unknown hours, other transport and skipped parts shown. On a linked trip, a mile or more that nothing speaks for reads **Not recorded · 12 mi of the route**, just before what came after it. |
 | Photos | Every picture once. The original is behind each drawing. |
 | Planned vs. ridden | What the rider meant, what happened and why. A blank stays blank. |
 
@@ -46197,6 +46197,8 @@ The rider picks one of their own trips from `listJourneysV1`, told apart by its 
 | Available, with nothing on it | “Nothing has happened on that trip yet” |
 | Can’t be reached | It says so and offers to try again. Nothing is called gone. |
 
+The read also names each stretch nobody recorded. It is not a stop, so no moment can sit on it, and it is never called skipped. Only the rider can say that. Its miles are the route’s, so a recorded detour can sit beside one. This page never works one out itself.
+
 It never picks another visit to the same place. Changing the trip takes moments off their visits, so it asks first. This feature writes nothing to a journey, and stores its ids as plain text so deleting one never deletes a memory.
 
 ## Local previews
@@ -46209,8 +46211,7 @@ It never picks another visit to the same place. Changing the trip takes moments 
 2. Turn on `VITE_COMPLETED_RIDES_ENABLED` and add a way in from Journals.
 3. Record on a real iPhone and Android phone.
 4. Let `/journal/mine` open with no signal. The offline app covers the map and routes today, so this page must already be open, or be reached from the map. The list is in the protected `scripts/app-shell/service-worker.template.js` and needs the owner’s word.
-5. Show where nothing was recorded, as ADR-088 asks. The shared read doesn’t give those stretches yet, and this page can’t work them out.
-6. When an account is closed, empty its folder in the `ride-memories` bucket. The rows go by themselves. Lanterne has no close-account step yet.
+5. When an account is closed, empty its folder in the `ride-memories` bucket. The rows go by themselves. Lanterne has no close-account step yet.
 
 
 ---
