@@ -45548,6 +45548,15 @@ Then run `npx vitest run src/lib/field-notes/picked-views.test.ts`. It checks th
 
 A stored route holds the whole file as Ride with GPS gave it. What its author wrote stays on our server.
 
+**Authors see their own.** Derek, December 24, 2026: "I think people continue to see their own comments on a route they owned. That's their doing and not a bulk import of questionable ethics. We process and replace with out research as part 2 of that, when we make our interpretation of those notes public. Which we will do automatically in bulk on a routine schedule."
+
+- Lanterne has no Ride with GPS sign-in, so it asks. A pin that came with a loaded Ride with GPS route says "Did you make this route?" and offers "Yes, show my comments". The public route says who made it. This device remembers that number for this account, so the person's other routes are known by themselves. It keeps asking on routes made by anyone else, since a person can have a second account. "Not my route" takes it back.
+- The question is about the route the pin came from. When someone's copy has the same line, it gives the route's number.
+- The comments are read live from the public route. They are held in memory while that route is loaded, and shown on the note's card and in the Library, above what other riders see. They are never saved, sent, spoken, exported or logged. Reading them needs a connection.
+- They are kept apart from the notes ([`my-route.ts`](../../../src/lib/field-notes/my-route.ts)), because notes are saved, spoken and exported. Our words never take their place on that card.
+- A pin whose comment tells other riders nothing is still there for its author, and its card says that other riders don't see it. It is never spoken by itself on a ride or put on a cue sheet.
+- Someone could say yes to a route that isn't theirs. They would see only what that public route already shows on Ride with GPS.
+
 - A rider's screen asks the archive function for the **reader** view. It gets the line, the cues and the official controls with what their pins say. A pin is a control by its type, or when its name starts with Start, Finish, Control or Checkpoint. Of every other pin it gets the place, the kind, and the name when a person has reviewed that name. [`reader-row.ts`](../../../supabase/functions/_shared/rwgps-place-notes/reader-row.ts) lists every field that may leave. A field nobody listed stays behind.
 - When a rider opens a GPX or a saved route, the app checks whether its line is one of our known routes. That check uses the rider's copy too. It compares the line and the stored copy's hash. Scoring a route still reads the original, because its proof covers the whole file. A caller that wants the original and may not have it gets a rider's copy without that hash, so scoring stops instead of using it.
 - A route whose author says it is for reference only still says so, in our words.
