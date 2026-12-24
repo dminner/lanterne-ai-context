@@ -46069,6 +46069,7 @@ It never picks another visit to the same place. Changing the trip takes moments 
 | §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
 | §6 Setting off, pausing and coming back | Built. `src/lib/journey/ride.ts`, `src/hooks/useTripRide.ts` and `TripNow.tsx`. The app no longer reads or writes `route_expeditions`. |
 | §7 Working on it somewhere else | Built. `src/lib/journey/exchange.ts`, `TripExchange.tsx` and `PlaceField.tsx`. |
+| §9 Stops on the way | Stops, ferries and times are built. `rideDay` in `src/lib/journey/itinerary.ts`, `dayAhead` in `options.ts` and `TripVisits.tsx`. Services along the route come next. |
 
 ## 1. Words
 
@@ -46211,7 +46212,7 @@ The list, the calendar and the map show one plan. Choosing a night in one shows 
 
 **Where they are.** The last place the record supports on this route: the ride being recorded, or the last stop. More than a quarter mile off the route, it stays the last place that was sure. The miles ridden still count.
 
-**Which push a ride is on.** The route on screen says so, by its ends, its length and a place on the way, so a loop ridden the other way round is not the push. A detour keeps both ends and is still the push. A trimmed route is an ordinary route, and the rider can say where they stopped. One recording can cover two pushes. Each gets its own miles: the phone remembers how much of the recording the trip already has, through a pause, a night or a reload, so no mile counts twice. A recording belongs to the rider who was signed in when it began, whoever signs in later.
+**Which push a ride is on.** The route on screen says so, by its ends, its length and a place on the way, so a loop ridden the other way round is not the push. A detour keeps both ends and is still the push. A trimmed route is an ordinary route, and the rider can say where they stopped. One recording can cover two pushes. Each gets its own miles: the phone remembers how much of the recording the trip already has, through a pause, a night or a reload, so no mile counts twice. A recording belongs to the rider who was signed in when it began, whoever signs in later. A phone with no trip on it does not write that down, so after a reload the ride counts for whoever opens the push, from then on.
 
 **What the rider said, and when.** A recorder knows only that the phone moved. The phone keeps the last few things the rider said about riding (stopped, paused, skipped a part, riding again), each with its time. A place the phone sent before the newest of these says nothing about what came after. The last stretch before a tap is kept first, so it counts.
 
@@ -46314,17 +46315,25 @@ A place, a guide or a way out the rider wants to remember. It is theirs alone. I
 - **It counts from now, not from when the phone last saw them.** A phone that says nothing may be a rider who stopped. A guess a little late is safer than one that says they are still riding.
 - With nothing recorded on the day, they set off at the planned time or now, whichever is later. It is never a time already past.
 - The phone’s place counts up to the next night. After that night, the plan says when they set off.
-- A closing time belongs to the day they set off. A shop that shut at 5 PM is still shut at 1 AM. A bar open until 1 AM is still open at midnight.
+- **A written time that has just passed has gone.** The last one before they get there is not tomorrow’s in any of these:
+  - It was less than four hours before. A 6:59 AM boat is missed by a rider off at 7.
+  - It was less than twelve hours before, and came while they rode or on the day they get there. A shop that shut at 5 PM is still shut at 1 AM.
+  - It was earlier that day, after they set off. A boat at 6 AM is gone at 8 PM. Past midnight it is the next morning’s: there at 2 AM, a 9 AM time is seven hours away.
+- Otherwise it is the next one. Off at 3 AM, a 9 PM boat is tonight’s. After a whole night of riding, a place that shuts at 5 PM is open to them again in the morning.
+- A day here runs from 4 AM to 4 AM.
+- They write their times for the day they mean to ride. Off at nine and not at seven, something that closed at 8:30 has closed. Off at 1 AM and not at 8 PM, it is still that evening’s push.
+- A rider can forget to say they slept. Until half a day after it closed, last night’s place still says it is too late.
+- A time on another day than the count began says “the next day”, or how many days later.
 - With no night planned next, ways out show as far as their longest day reaches.
-- The closing time is read in the phone’s own time zone. On a trip that crosses a zone line, a place on the other side can be an hour off. Lanterne’s own services use the zone where the place is.
+- The closing time is read in the phone’s own time zone. On a trip that crosses a zone line, a place on the other side can be an hour off. Water, food and beds (§10) use the zone where the place is.
 
 | The guess | Shows |
 | --- | --- |
 | Well before the latest turn | “Turn by 4:30 PM · ~4:05 PM at the turn” |
-| Close to it: within a quarter of the ride there, and 5 minutes at least | The same, and “Tight” |
+| Close to it: within a quarter of the riding there, without stops or waits, and 5 minutes at least | The same, and “Tight” |
 | After it | “Too late”, and “This backup no longer fits. Your night is unchanged.” |
 | No pace, no date, or an open night before it, or next | Only the latest turn |
-| On a ferry, train or lift they told us about | Only the latest turn, until they ride on or say they stopped |
+| On a ferry, train or lift they told us about, or a part they skipped with no recorder on | Only the latest turn, until they ride on or say they stopped. The days after it keep their guess. |
 | No time from the turn | “Be there by 5 PM”. It can be too late. It is never said to fit. |
 
 - Lanterne never says a place is open, has room, or is safe. It shows the time the rider gave and the day they gave it. That day changes only when they change the time.
@@ -46337,7 +46346,93 @@ A place, a guide or a way out the rider wants to remember. It is theirs alone. I
 
 **Deleting** one takes its words out of every version, here and in the account. Everything works with no signal.
 
-**Later.** A guide riders can follow, and its versions, once permission, upkeep and withdrawal are settled (ADR-089). Lanterne’s own services and their hours come next.
+**Later.** A guide riders can follow, and its versions, once permission, upkeep and withdrawal are settled (ADR-089).
+
+## 9. Stops on the way
+
+Lunch, a museum, a repair, a ferry. A stop sits inside one push. It changes that day’s hours and never a night, a date or a mile. It is part of the plan, so the rider accepts it like any other change (§5).
+
+| It holds | |
+| --- | --- |
+| A name and a mile | A mile, a place found by name, or one of the rider’s options |
+| Time there | 20 minutes until the rider says otherwise |
+| Be there by | A time the rider gives |
+| Off the route | Miles each way. They are ridden twice, and the day’s miles count them. A place found by name brings its own, as a straight line and with a ~, and the rider can change it. |
+| “A ferry, bus or train” | Then the time is when boarding closes, and the minutes run from there until they ride again. Nobody guesses them. |
+
+Where the published route names a ferry or a train, the push offers to add its time.
+
+**One day, worked through once.** Setting off, riding at the rider’s speed, each stop in order, then the bed. Every place that shows a time uses this: the stops, the push they are on, the ways out (§8) and the comparison.
+
+| Example at 12 mph, boarding closes at 3:50 PM | Shows |
+| --- | --- |
+| At the ferry at 3:35 PM | “15 min to spare” |
+| With a 20-minute lunch before it | “~3:55 PM”, “You’d miss boarding by 5 min” |
+| With 10 minutes instead | “5 min to spare” |
+| Exactly 3:50 PM | “No time to spare for boarding”. It is never said to work. |
+
+- **A wait counts once.** Being early for a ferry means waiting for it. A longer lunch before it uses up the wait, and adds nothing until the wait is gone.
+- **After a missed ferry, nobody can say.** Lanterne knows of no later sailing. The same goes for a crossing with no boarding time, or no time on the water. Later stops then show no time.
+- **A speed that already counts the stops** gives rough times and says nothing about minutes to spare. Stops are never added to it as well.
+- **On the road** it counts from where the phone last saw them and the time now (§8). Stops behind them are left out. On a ferry or train they told us about, only the times the rider wrote are shown, until they ride on or say they stopped.
+- **It never moves a date.** A ride that ends at 11:45 PM and has lunch in it still arrives that day. Only the riding can run into the next one. The hours say the rest.
+- A stop at a night’s mile belongs to the morning after, also when they sleep up to a mile past it. One before that mile was for the day they rode in, and is behind them.
+- “Boarding closes” and “Be there by” are read as in §8. A boat that has just left is never tomorrow’s boat.
+- “You’d miss boarding” is said before they accept, when it is new or worse than in the plan they have.
+- Times are on the phone’s own clock. A stop across a zone line can be an hour off, and so can the night the clocks change.
+
+Nothing here says a place is open, a boat runs, or a seat is free.
+
+## 10. Water, food, toilets and beds
+
+What Lanterne’s own map holds beside a push. It is looked up only when the rider taps, from places already saved. Nothing new is fetched from anyone.
+
+**The rider’s position is not sent.** The look-up asks about the whole push, from where it began to the next night. With no night planned, and for beds, it goes in steps of a third of a long day, counted from where the push began. It begins a step or two behind them and always reaches a long day ahead. After “Done for today” the next push begins where they stopped, so then it begins there too. Riding on does not ask again. What was read stays, with its warnings and how far it goes: “Looked as far as mile 107. Look farther.” What comes after that nobody knows, so the last stretch is warned about however short it is.
+
+**A place on the map is not a promise.** Nothing here says a tap runs, a door is open, a bed is free, or a place is safe.
+
+| Asked for | What counts |
+| --- | --- |
+| Water | A tap, or a shop that sells it. A stream and a tap marked not for drinking do not. |
+| Food | Restaurants, cafés, bakeries and shops |
+| Toilets | A public one, or a café marked as having one |
+| Beds | Hotels, hostels and campsites, up to 3 miles off the route |
+
+A place marked private, closed to the public or by permit is no water, food or toilet.
+
+- Water, food and toilets are up to a quarter mile off the route. How far off is a straight line, with a ~.
+- The list shows the best one in every five miles, and “Show all” shows the rest. Best means more sure to be there when they arrive. Nobody can pay for a better spot, and popularity does not count.
+- A road ridden twice shows a place twice. A place at a ferry landing shows once for each side it is on.
+- “Show all” stops at 200, and says so.
+- “Stop here” makes it a stop (§9), at its mile and its way off the route.
+
+**Hours** are read for the moment they get there, by the clock where the place is. The plan runs on the clock where the push begins, and on the phone’s once they ride. A zone line on the way moves no opening time.
+
+| The posted hours | Shows |
+| --- | --- |
+| Open then, and for a while before and after | “Posted open then” |
+| Close to opening or closing | “Might be closed then” |
+| A public holiday | “Might be closed for Independence Day”, also at a shop that says it never closes |
+| Nobody knows the day: no start date, or one that has gone by | Nothing. It is only a maybe. |
+| Closed then | “Posted closed then”. It is only under “Show all”. |
+| None, or nobody can read them | “Hours unknown”. It never counts as open. |
+
+A tap nobody has checked says “Not checked”.
+
+**Far from water.** The push warns when the next good chance is 15 miles or more away, and names the last one before it. A good chance is a tap that is open to everyone, or a shop posted open when they get there. A tap with posted hours has to be open then too, and a tap in a shop, a café or a motel goes by its door: with no hours posted it is not a good chance. Any other never makes the stretch look shorter. The warning says how many there are that might have water.
+
+**When the map is not all there**, it says “Not all of this push is on the map yet.” The warnings stay, because fewer places is the careful guess.
+
+**Finding a bed.** Up to three, for a shorter day, one near the plan and a longer one, at least five miles apart. Each shows the miles, about when they would be there, how far it leaves for the next day, and if there is food within half a mile. “No food on the map nearby” is said only where food was looked for, half a mile around the bed.
+
+- On the road it shows the next three ahead, and the last one behind them.
+- With no night planned, a bed is added before the next stop, and that stop stays. On the road only two nights are tonight’s: the one they set off for, and the bed they chose on this push. Choosing again moves that one, also when the first is full and they have ridden past the night they set off for. A note on the night they are rolling up to stays until it is behind them. Any other is a later day’s and is not moved, so in doubt there is one night more, and nothing is lost.
+- A bed within a mile can be called, and not planned: they are as good as there. A chosen one stays on the plan as they roll up to it, also when it took the place of a night that is behind them by then.
+- With none to offer, it says which miles it looked at.
+- A bed they can call is worth one more mile. A mile off the route counts as two.
+- “Plan to sleep here” moves that night, or adds one. The new place is “Planned”, also when the old one was confirmed, and that change is asked about by itself (§5). The phone number and website go in the rider’s note. What they wrote stays whole, under the old name. A motel with the same name more than a quarter mile away is another place, and then the note says the old mile too. Lanterne books nothing.
+
+**When it cannot be looked up**, it says so and offers to try again. The plan is unchanged.
 
 
 ---
