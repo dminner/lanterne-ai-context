@@ -3438,7 +3438,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
-| [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | None yet |
+| [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Value-added services at our cost plus 40% | Recorded 2026-12-23 | [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) |
 
 ---
 
@@ -3511,6 +3511,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) | Helpful marks, comments, private notes and corrections | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Living specification |
 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) | Recurring rides, dated evidence and changes | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Living specification |
 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) | Shop profiles, listing claims and business relationships | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
+| [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) | Reading aloud, one word at a time, and author voices | [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) | Living specification |
 
 ---
 
@@ -44751,7 +44752,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. A future spoken edition must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
 
 ## How the Almanac sounds
 
@@ -44982,6 +44983,82 @@ A shop can have a practical listing, an independently researched [Almanac profil
 A group meeting in a brewery lot establishes neither a purchase requirement nor a discount. An already popular café can participate. An expired offer leaves the route, listing, historical accounts and discussion intact. A claimed shop cannot remove a critical ride story or change a road score. A reflector or printed link can introduce a public story without identifying its owner or implying endorsement.
 
 [Shop supplement](../../../scripts/city-guide/shop_stories.py) · [Publication process](../../../scripts/city-guide/README.md)
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md
+
+# DS-082 — Reading aloud, one word at a time, and author voices
+
+**Status** Living specification · 2026-12-23. Piece 1 is built. The rest is planned.
+
+**Parent** [ADR-086 · Value-added services at our cost plus 40%](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
+
+**Related** [DS-069 · Field Notes](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md), [DS-076 · Almanac cards](ds-076-cyclists_almanac_spec.md), [Voice spec](../../features/voice-walkie-talkie-spec.md), [SYS-010 · Voice and alerts](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md)
+
+## The code comes from Of Me
+
+Derek asked for Of Me’s code to be reused. Copy a part over and trim it to what Lanterne needs. Name the Of Me file it came from. Never copy recordings, voices, keys or private writing.
+
+| Part | In Of Me | In Lanterne |
+| --- | --- | --- |
+| When each word is spoken | `lib/narration/marks.ts` | `src/lib/read-aloud/marks.ts` |
+| One word at a time | `word-cursor.tsx`, `words.ts`, `cursor-setting.ts`, `cursor-delay.ts` | `src/components/read-aloud/OneWord.tsx`, `marks.ts` |
+| Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx` | Piece 4 |
+| Saved audio | `storage.ts`, `once.ts` | Piece 2 |
+| Minutes, price and packs | `minutes.ts`, `ledger.ts`, `topup.ts` | Pieces 3 and 5 |
+
+## The pieces
+
+1. **Philadelphia notes and Almanac stories.** Listen on every card, with the one-word reader.
+2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too. The voice server throws them away today.
+3. **Measure.** Record who listened, how much and what it cost. Charge no one.
+4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
+5. **Charge.** Price, balance and receipt. Derek approves the first sale.
+6. **Journals.** Long posts, read in parts, with the place kept.
+
+## Piece 1
+
+### Listening
+
+- Nothing plays until someone presses Listen. No automatic playback. (DS-076)
+- The practical note comes first, with its warning and limits. Then the story on screen.
+- Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
+- Leaving the card, turning to another story or folding the card ends the sound.
+- Field Notes speak first. A reading pauses when one starts, even in another tab. The Almanac opens in its own tab during a ride, so each tab shows the others when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends.
+- Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
+- When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
+- It is free for everyone today, signed in or not. (ADR-086, “Where things stand”)
+
+### One word at a time
+
+- It is a switch on the bar. It starts off. The device remembers the choice.
+- In Of Me it starts on. Here it starts off, because it darkens the page.
+- It shows the word being spoken in large Georgia type: cream on Lanterne’s black, with the masthead’s red on one letter. That letter stays in the same spot, so the eye can rest.
+- The bar stays above the dark screen. Pause is always in reach. Taps and the keyboard can’t reach what is hidden behind it.
+- Wireless headphones play late. “Show words later” holds the words back a tenth of a second at a time.
+- It is never offered during a ride, in this tab or another. It covers the screen. When we can’t tell, we assume a ride is on.
+- It appears only when the audio came with timings. It never guesses.
+- Screen readers skip it. They already have the text and the voice.
+
+### The server
+
+`GET /api/read-aloud?place=<id>&part=<0 for the note, 1 for the first story>&v=<fingerprint>`
+
+- It says only words published in the Philadelphia edition. The app and the server build those words with the same code, `src/lib/read-aloud/city-clips.ts`.
+- The whole address must match. Anything else is refused before Speechify is asked, so no one can run up the bill with made-up addresses.
+- A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in that file when the voice or model changes.
+- The CDN keeps each clip until the next release of the site. After a release, the first listener’s press makes it again. Piece 2 fixes that.
+- After a failure it waits a minute before asking Speechify for that clip again.
+- It refuses requests the CDN would never answer from its cache, such as ones with a sign-in header.
+- Each server instance asks Speechify for at most 250,000 letters a day, nearly twice the whole edition. After that, the phone’s own voice reads. The count is per instance and starts over with a new one. Piece 3 brings one shared count.
+
+### Known limits
+
+- Of Me checks each recording for skipped words by writing it back down. Lanterne does not do that yet.
+- Timings come from Speechify. Of Me measured them as close, within about a quarter of a second.
+- No lock-screen buttons yet.
 
 
 ---
