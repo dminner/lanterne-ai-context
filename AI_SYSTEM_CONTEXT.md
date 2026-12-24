@@ -45977,7 +45977,7 @@ It lasts 10 seconds. A tap or a key skips it. The same sound plays with every ri
 | Cover | One picture, one line and three doors: **Relive the ride**, **Photos**, **Planned vs. ridden**. After the first visit it offers the way back. After the last page it offers a second reading, if the rider made one. |
 | As I remember it | Every published word once, in the story’s order, with the rider’s own things beside it. The page darkens where the story does. Sleep is an empty dark screen. |
 | As I experienced it | One chosen moment to a screen |
-| As I rode it | Stops in order, with unknown hours, other transport and missing stretches shown |
+| As I rode it | Stops in order, with unknown hours, other transport and skipped parts shown. From a linked trip, a stretch with no record isn’t shown yet. |
 | Photos | Every picture once. The original is behind each drawing. |
 | Planned vs. ridden | What the rider meant, what happened and why. A blank stays blank. |
 
@@ -46024,15 +46024,17 @@ A rule never fills in an hour, place, outcome or reason the words leave out. It 
 
 ## The shared history
 
-A ride can link to one journey. `journey.ts` uses the contract in `src/lib/journey/contract.ts` ([DS-085](ds-085-personal_journeys_spec.md)) and asks `readJourneyV1` about each linked moment by its exact visit, every time.
+The rider picks one of their own trips from `listJourneysV1`, told apart by its days. `journey.ts` uses the contract in `src/lib/journey/contract.ts` ([DS-085](ds-085-personal_journeys_spec.md)) and asks `readJourneyV1` about each linked moment by its exact visit, every time.
 
 | Answer | What the rider sees |
 |---|---|
 | Available | The moment sits at that visit |
 | Changed | “Your ride history changed here.” The rider picks. |
 | Gone | The moment stays, unplaced |
+| Available, with nothing on it | “Nothing has happened on that trip yet” |
+| Can’t be reached | It says so and offers to try again. Nothing is called gone. |
 
-It never picks another visit to the same place. This feature writes nothing to a journey, and stores its ids as plain text so deleting one never deletes a memory.
+It never picks another visit to the same place. Changing the trip takes moments off their visits, so it asks first. This feature writes nothing to a journey, and stores its ids as plain text so deleting one never deletes a memory.
 
 ## Local previews
 
@@ -46041,10 +46043,10 @@ It never picks another visit to the same place. This feature writes nothing to a
 ## Before it goes live
 
 1. Apply `20261224020000_ride_memories.sql`.
-2. Connect the real `readJourneyV1` and a list of the rider’s own journeys.
-3. Turn on `VITE_COMPLETED_RIDES_ENABLED` and add a way in from Journals.
-4. Record on a real iPhone and Android phone.
-5. Let `/journal/mine` open with no signal. The offline app covers the map and routes today, so this page must already be open, or be reached from the map. The list is in the protected `scripts/app-shell/service-worker.template.js` and needs the owner’s word.
+2. Turn on `VITE_COMPLETED_RIDES_ENABLED` and add a way in from Journals.
+3. Record on a real iPhone and Android phone.
+4. Let `/journal/mine` open with no signal. The offline app covers the map and routes today, so this page must already be open, or be reached from the map. The list is in the protected `scripts/app-shell/service-worker.template.js` and needs the owner’s word.
+5. Show where nothing was recorded, as ADR-088 asks. The shared read doesn’t give those stretches yet, and this page can’t work them out.
 6. When an account is closed, empty its folder in the `ride-memories` bucket. The rows go by themselves. Lanterne has no close-account step yet.
 
 
