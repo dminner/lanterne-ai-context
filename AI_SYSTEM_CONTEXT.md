@@ -44032,6 +44032,16 @@ answer was lost, and it counts as saved.
 same result from a later analysis is written again, because the row may have changed in between, also by
 a write whose answer was lost.
 
+**What makes a saved estimate readable.** An estimate is saved with its map picture twice: as the exact pieces, and
+as merged pieces for each zoom level. It opens only if every merged piece has the start and end of the exact pieces
+it is made of. Until 24 December 2026 some merged pieces had other ends: grey neighbors that are cut at each road,
+and a piece beside a very short one. The row then held an estimate that could not be read. Every open and every
+reload analyzed the route again, the saved-routes list did not show the estimate, and a worse result could replace
+it. The map itself was right, because it draws only the exact pieces. Now every merged piece is saved with the right
+ends. A row from before counts as a route without a saved estimate: its next open or reload analyzes it once, and
+the new estimate can be read. This does not change the rule that a resume, a reload and a recovery never refresh a
+saved estimate.
+
 **The order of writes.** The row must end with the newest result, not with the answer that arrived last.
 
 - The writes to one rider's saved route run one after the other. A newer result starts only after the
