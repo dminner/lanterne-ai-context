@@ -45123,7 +45123,7 @@ One publication can support many claims. Two accounts can describe one route wit
 
 # DS-074 — Screening, reconciling and researching places
 
-**Status** Living specification · 2026-12-23
+**Status** Living specification · 2026-12-24
 
 **ADR parent** [ADR-077 · Official Stops and practical Field Notes](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md)
 
@@ -45186,12 +45186,36 @@ Some places deserve more than a stock line. For those, Lanterne writes its own n
 How a note should read:
 
 - The title names the place or says what is ahead: "Soft sand for about a mile", not "Route caution".
-- One to five short sentences. Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it.
-- Plain and warm, said to one rider. One light joke at most. History only where a public source has it.
+- Practical facts first: water, toilets, hours, days closed, how to book, how long a caution lasts, a way around it. Then [the voice](#the-voice).
 - Give the date of an old report. Leave out a fact nobody can confirm, or say it is unconfirmed.
 - When there is nothing to add, the title is the whole note.
 - It reads right on any route that passes, in either direction. No mile, no turn, no "from here to". Say "between here and Friendship".
-- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say who said so: "The route's author marked it as drinking water."
+- Only the agency or business that runs a place can promise drinking water, hours or public access. Otherwise say it is only marked, or who said so: "Marked as drinking water. May be turned off in winter."
+
+- `history` marks a note that tells some of the past. The map's History button and the Library then find it. See [History on the map](#history-on-the-map).
+
+### The voice
+
+Derek settled this on December 24, 2026, by marking up real notes. It holds for guide listings, route notes and Almanac cards. The readers are strong-minded adventurers. The note has to sound like it knows.
+
+1. **As long as it needs.** A simple stop gets a line or two: "Groceries. Bring a quarter for the cart." Real rules get room, because half a train rule strands somebody. Say which clock a train rule goes by: when the train reaches the city, or when it stops here. Vary the length from note to note.
+2. **Normal hours first, then the exception.** "Open every day but Wednesday. They're doing Wednesdays for the holidays, so call after New Year's."
+3. **A rule is a rule.** "On holidays, only bikes that fold." Never "aim to" or "plan to".
+4. **Say what it is before anything about it.** Who or what comes first, then the story.
+5. **Say what we don't know once, plainly, and stop.** "We couldn't find a restroom or water." No second warning about the same thing.
+6. **No hand-holding.** Leave out what any rider knows: watch for cars, carry extra water, check conditions.
+7. **Leave out what's over,** unless it changes today's ride. The past belongs in the Almanac and in riders' own accounts.
+8. **Leave out what a rider won't use.**
+9. **Brief, with a little quirk.** "They do shut the gates, so don't dawdle." The joke comes from the facts. One 😏 is fine. The voice skips it.
+10. **Don't end on scenery, a lesson or a stranger.** If a person turns up in the last line, the reader has to know who they are.
+11. **Nobody's bad day is a punch line.**
+12. **"Fat bike" is two words.**
+
+Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
+
+### History on the map
+
+On a phone, the Field notes layer has a History button beside Caution and Practical. It shows every place with an Almanac card and every note marked `history`, with or without a route loaded. A café with a story belongs to both Practical and History, keeps the color of a café, and stays on the map while either button is on. When all five categories are in use, Nature shares the Other button. A loaded route shows the places within the rider's Field Notes distance.
 
 How a note is made:
 
@@ -45398,7 +45422,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 
 # DS-076 — Selecting, writing and presenting Almanac cards
 
-**Status** Living specification · 2026-12-22
+**Status** Living specification · 2026-12-24
 
 **ADR parent** [ADR-079 · The Cyclist’s Almanac](../../03-adrs/adr-079-cyclists_almanac.md)
 
@@ -45418,7 +45442,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 
 ## How the Almanac sounds
 
-Write for someone who pulled over for a minute and might tell a friend about this place at dinner. The practical Field Note comes first and works with the story closed. The Almanac gets to linger. Keep the same curious, observant narrator from city to city. A funny story can be funny. A quiet one can stay quiet.
+Write for someone who pulled over for a minute and might tell a friend about this place at dinner. The practical Field Note comes first and works with the story closed. The Almanac gets to linger. Keep the same curious, observant narrator from city to city. A funny story can be funny. A quiet one can stay quiet. The [voice rules](ds-074-official_stops_and_practical_field_notes_spec.md#the-voice) hold here too.
 
 Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a writer notices, how long they stay with it and when they let the reader in on the joke. Use the public examples below. This standard stands on its own. Keep private records, family anecdotes, personal language and unpublished work out of research prompts and copy. Give the narrator no borrowed memories. A rider’s own account keeps its voice, byline and [original context](ds-072-linking_passages_places_and_routes_spec.md).
 
@@ -45427,6 +45451,7 @@ Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a write
 - Begin close enough to point. A steel spiral, a shop tool, a name on a bridge or the curious choice of a ride start can give a rider a question. A place can be ordinary and the encounter there extraordinary. A famous address earns no automatic card.
 - Follow the detail that made you curious. If the outcome is funny or surprising, let the reader discover it in the order that makes it work. A hundred years may need a sentence. A decision someone made in ten seconds may deserve the whole card. Keep the detail a tidy summary would lose. Never delay a warning for the sake of a reveal.
 - Follow the clue into history, art, nature, science, music, local culture or a rider’s account when it changes what someone sees here. Explain an unfamiliar reference in everyday words. A documented cycling connection is welcome. The reader already has a reason to be here.
+- Go looking for the odd one. We are a tour guide to the world for people with pedals under their feet. When the famous fact is all there is, go sideways from it: an ancestor, an offspring, a cousin, the lesser-known artist, whoever lived in the house before or after. A place can have a plain card about what happened and a second one with the strange detail or the bike in it. In the middle of nowhere, where one hilltop may be the only thing we write about for miles, dig deeper.
 - Make the cause or connection clear on one hearing. Name the thing and explain what happens. Let the reader decide how to feel. A well-placed fact can end a card. Cut the last sentence if it only supplies a lesson.
 - Let humor come from the situation. Keep people’s dignity intact. Never invent dialogue, motives, sights, sounds or a first-person experience. Distinguish the narrator’s comparison from a documented cause or a claim about what someone thought.
 
@@ -46816,7 +46841,7 @@ Riders’ words, journals, imported notes and the stock lines the importer build
 
 ## What Derek sees
 
-A signed-in admin can type in any of these lines. Everyone else gets plain words and never loads the editor. Under a changed line there are three buttons:
+A signed-in admin can type in any of these lines. Everyone else gets plain words and never loads the editor. A line can have more than one paragraph, and a change keeps them apart. Where a word on a card is a link, readers get the link and an admin gets the plain words to type in. Under a changed line there are three buttons:
 
 - **Teach the writers** saves it and hands it to the agents.
 - **Just change it** saves it. Use it for a fact, like new hours.
