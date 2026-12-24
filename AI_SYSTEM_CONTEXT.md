@@ -45250,6 +45250,16 @@ Then run `npx vitest run src/lib/field-notes/picked-views.test.ts`. It checks th
 
 **Status, December 24, 2026.** The app opens saved views. We asked the question of 74 Philadelphia places that looked easy to miss, and saved views for 38. Another 8 stay automatic because a picked view would add little. For the other 28 we found no picture good enough, so they stay automatic too. At two of those 28, Borski Park and the Pennovation repair stand, Google finds no photo at our pin, and the automatic link opens a black page. One route pin, the west ramp at 34th Street, has its own view. Android is still untested.
 
+## An author's own words
+
+A stored route holds the whole file as Ride with GPS gave it. What its author wrote stays on our server.
+
+- A rider's screen asks the archive function for the **reader** view. It gets the line, the cues and the official controls with what their pins say. A pin is a control by its type, or when its name starts with Start, Finish, Control or Checkpoint. Of every other pin it gets the place, the kind, and the name when a person has reviewed that name. [`reader-row.ts`](../../../supabase/functions/_shared/rwgps-place-notes/reader-row.ts) lists every field that may leave. A field nobody listed stays behind.
+- A route whose author says it is for reference only still says so, in our words.
+- If the archive function is down, a route that has cues does not open. A bare line would look like a route without any.
+- Whole files go only to a caller that sends `x-stored-route-archive-key`, which will be our scoring computer, and to a signed-in admin. A wrong key gets nothing. This starts when `STORED_ROUTE_ARCHIVE_KEY` is set on the function. Until then a caller that does not ask for the reader view still gets the whole file. Give the scoring computer its key first.
+- The table behind it, `imported_routes`, no longer opens its `raw_json` to anyone but the server.
+
 ## Originals, for admins
 
 An admin can compare what we show with where we got it. Admin is its own mode in the Lantern, first in line, left of Account, and only an admin sees it. Its **Originals** switch is remembered on that device.
