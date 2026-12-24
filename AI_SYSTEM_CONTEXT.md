@@ -16927,21 +16927,38 @@ say what the score does. Opening it on the map adds one short line, "Source: map
 
   So with a signal at the first carriageway and a blocked second one, the signal keeps its marker and
   the blocked notice stands at the second.
+- Zoomed out below level 13, a notice is a small white dot with a dark ring, so that the colors of the route
+  stay in view. From level 13 it is a badge. Dot and badge have the same place, name and tap area, and the
+  same switch in the hazard settings.
 - The notice is not a turn instruction. It adds no cue, no spoken alert and no ride-alert card, and
   does not change plan geometry.
-- **Saved partial routes, reader first.** The current reader rejects a whole saved route if its hazard
-  block has a version or a hazard kind it does not know, so notices reach saved routes in two releases.
+- **A rider's own saved partial route** stores its notices too, so it shows the same map when it is opened
+  again. They are fields of their own beside the warnings, `trafficNotices` under the version
+  `saved-traffic-notices.v1`, without the wording. The field is written only if no notice is missing, and
+  then also when there are none.
+  1. The checksum of the saved route covers the field. An app version from before it covers it too and does
+     not read it, so it opens the route with every other warning and without notices.
+  2. A reader that finds no field, an unknown version or a notice that fails its checks opens the route
+     without notices and says so. A saved route is never refused because of its notices.
+  3. A route saved before this has no field. It gets its notices when it is analyzed again.
+- **Library files of partly matched routes, reader first.** The current reader rejects a whole such file if its hazard
+  block has a version or a hazard kind it does not know, so notices reach these files in two releases.
   1. The release that first shows notices can read a second version of the hazard block, which stores the
-     notice's fields and not its wording. It still saves the first version, without notices. So the hazard
-     block of its saved routes can be read by the release before it. That release refuses one kind of saved
-     estimate for another reason, and analyzes the route again (DS-067 §18.5).
-  2. A later release may save the second version, once the release before it can read it.
+     notice's fields and not its wording. It still writes the first version, without notices.
+  2. A later release may write the second version, once the release before it can read it.
 
-  Until step 2, a partial route shows its notices when it is analyzed and not when a saved copy is
-  opened. This covers a rider's own saved partial routes and approved saved partials. Saved copies from
-  before either release stay readable. Where the data has none of these notices, the hazard settings say so,
-  whether or not another hazard was found: "Places where traffic may cross your path are not included."
-  An empty list then reads "No hazards found in the available data."
+  Until step 2, a route opened from such a file has no notices.
+- **Library files of complete routes** copy the whole hazard list, so a file prepared from v23 on can hold
+  notices. The settings still say that they are not included. Fix this before the next Library run.
+- Where the data has none of these notices, the hazard settings say so, whether or not another hazard was
+  found: "Places where traffic may cross your path are not included." An empty list then reads "No hazards
+  found in the available data."
+- **Every way out of the analysis.** An analysis can end early and still show its road calculation, for
+  example when part of the route has no matched road. The notices belong to that calculation. So each way
+  out that passes on a calculation passes on its notices too, from one shared function.
+- **The sentence follows the map.** The analysis passes on how many notices the calculation has. The
+  sentence is absent only if the map received the same number. A missing number is not zero: it shows the
+  sentence. A saved partial route has the number of its stored notices.
 - Notices have their own limit. If they fail their checks or pass it, the route keeps every other hazard
   and reports that notices are missing, with the same sentence. A traffic place without a valid notice
   fails. So does any other hazard that carries a notice; that hazard is kept without it.
@@ -43678,9 +43695,11 @@ the integrated build.
 | Bridge with `layer=0` over the rider's road, no shared node | 1 rejected candidate, `grade_separated` |
 | Diagnostic limit exceeded | Exact counts, omitted number shown, every confirmed and advisory encounter kept. The same for visits not placed, counted by reason |
 | Permitted ramp turn beside an existing signal marker | The signal unchanged and on top, and the advisory notice still shown, next to it, so that each can be tapped at every zoom |
+| One notice at zoom 12 and at zoom 13 | A dot and a badge, with the same place, tap area, name and text |
 | Two notices whose badges would cover each other at this zoom, at one place or near it; the same notice on two passes, however close | One badge that opens both, and two again where there is room; one badge with the mile of each pass, with as many digits as tell them apart |
 | Saved partial route from the release that first shows notices, opened by the reader of the release before it | Opens. Hazards are the same as without notices. One form is refused: an estimate that leaves out only distance (§18.5) |
-| Owned partial route saved and reopened | No notice stored, in fields or in wording. Every other hazard kept |
+| A rider's own partial route, saved and opened again | The same notices and every other hazard. Only the notices' fields are stored, not their wording |
+| The same saved route, opened by an app version from before this, or with notices that fail their checks | Opens with every other hazard and without notices |
 | More notices than the limit, on a partial or a complete route, or a very long mapped name | Every other hazard kept. Notices reported as missing beside them, or the name shortened |
 | Eller Drive at the US 1 South ramp, node 502377377 | Westbound 1 `advisory`; eastbound `excluded`; no crossing risk either way |
 
@@ -43802,7 +43821,7 @@ ADR-072's access-only map as it is: colors, no number.
 ### 18.3 What is built, and when
 
 The decision is made after scoring, from the finished ledger. Until then nothing differs, so a route
-with nothing blocked keeps its result byte for byte. So does a route with incomplete matching, with one exception:
+with nothing blocked keeps its result byte for byte. So does the calculation of a route with incomplete matching, with one exception:
 an event on its last point now counts (§18.4).
 
 The order is fixed:
@@ -43920,9 +43939,28 @@ therefore check that the list is well formed, agrees with the count and does not
 refused. If every digest were made again, the wording would change and nothing else: no number, count or
 coverage depends on the cause.
 
-Ordinary partial receipts, old and new, do not carry this list, and their bytes do not change. Null
-values cannot show which input disagreed, so their rows name no cause. They say "Left out: road data missing
-or unclear".
+**Road names.** The Receipts of a partial result call a road by its name, or by its number if it has no name, as the
+Receipts of a full score do. A road with neither is "Unnamed road". A saved result keeps the names it was saved with.
+
+**Partly matched routes.** The partial result of a route with incomplete matching names the causes too, where
+they are sure. Its calculation does not carry the list, and its bytes do not change. The causes are a field of their own
+beside the calculation, `crossingCauses` in the accounting receipt, under the version `partial-crossing-causes.v1`:
+
+- It holds the digest of the calculation it belongs to and, for each crossing with a sure cause, the id of its row and
+  its list. The facts in Receipts are the same as above.
+- A cause is sure only if the sources were read in full, the official traffic counts too (§18.2, condition 2), and the
+  crossing selection did not fail. Otherwise a value could be missing only because a read failed.
+- A crossing without a sure cause, or with one that contradicts its own row, is not in the field. Its row says "Left
+  out: road data missing or unclear", as before. If no crossing has a sure cause, there is no field.
+- The digest of the accounting receipt covers the field. An app version from before this covers it too and does not
+  read it, so it opens the receipt with the old wording.
+- A reader that finds a field with an unknown version, of another calculation, or against its row names nothing for
+  it. The partial result is never refused because of its causes.
+- The number, the coverage, the counts and the warnings do not change. Crosswalks without a confirmed place (§18.9) are
+  not listed here.
+
+Receipts saved before this are read as they were. Null values cannot show which input disagreed, so their rows
+name no cause.
 
 A selector added later must record its causes the same way. That includes the motor-movement selector of
 §17.
@@ -44070,7 +44108,8 @@ release already reads.
 | A route with a left turn, a likely stop, a reviewed stop and an approved left turn, before and after one crossing elsewhere is blocked | The same warnings at the same places both times, and the estimate. An estimate's warnings have no label of their own, so a likely stop reads "Left turn across traffic · control unknown" and a reviewed stop reads "Stop-controlled crossing" |
 | More crossings than the event budget | The total and the events of the route without the crossings of §17, and a receipt that lists each one |
 | Fully matched, nothing blocked | The complete result, byte for byte as before |
-| Incomplete matching, with and without a blocked crossing | The partial result, byte for byte as before, apart from how the number is shown and from an event on the last point (§18.4) |
+| Incomplete matching, with and without a blocked crossing | The partial result, byte for byte as before, apart from how the number is shown, from an event on the last point, and from the causes beside the calculation (§18.4) |
+| Incomplete matching with a blocked crossing: sources read in full; official traffic read not complete; one crossing with a cause and one without; the saved result opened by the app from before the causes | The cause; no causes and the same bytes as before; the cause on one row only; the same partial result with the old wording |
 | Fully matched, one road interval blocked, no crossing blocked | As before this change |
 | Fully matched, one road interval and one crossing blocked | Partial estimate, the interval grey and excluded, 1 row left out |
 | Fully matched, no road interval scored | No estimate |
