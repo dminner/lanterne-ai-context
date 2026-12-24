@@ -5424,7 +5424,7 @@ A correction can change tomorrow’s advice without rewriting yesterday’s memo
 
 **December 23 edition.** One writer, 21 public entries, 185 reversible illustrations and 15 mapped landmarks across two rides. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
 
-**Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. [ADR-086](../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) sets what listeners and writers pay for voices, pictures and AI. Payment to writers, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
+**Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. Payment terms, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
 
 For a new city or refresh, start with [SYS-011 · City research and publication](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md).
 
