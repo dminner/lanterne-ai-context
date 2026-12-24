@@ -32874,6 +32874,16 @@ Guardrails preserved:
 - no raw GPX/FIT/Strava/RWGPS history overlays
 - no RouteX runtime/table coupling
 
+### 13.1 A rider's own Strava file, on their device
+
+Status: Implemented 2026-12-24 for [DS-085](ds-085-personal_journeys_spec.md) §13.
+
+- `export-file.ts` opens one entry of the .zip at a time. `tracks.ts` reads GPX, FIT and TCX. `strava-export.ts` reads the list and keeps each ride.
+- `past-rides-store.ts` keeps the rides and their lines in the browser, one shelf for each account on that device. Nothing is sent, and there is no table for it.
+- `along.ts` says which parts of a ride followed a published route. It is not a map match: it names no way and gives no coverage.
+- Rides keep `strava`, `archive_upload` and `user_archive`. None is shown to anyone else or counted in an aggregate.
+- Forgetting removes the rides, the lines and the list of what could not be read.
+
 ## 14. Acceptance Criteria
 
 Phase 7B is complete when:
@@ -46190,6 +46200,8 @@ It never picks another visit to the same place. Changing the trip takes moments 
 | §9 Stops on the way | Stops, ferries and times are built. `rideDay` in `src/lib/journey/itinerary.ts`, `dayAhead` in `options.ts` and `TripVisits.tsx`. |
 | §10 Water, food, toilets and beds | Built. `src/lib/journey/services.ts`, `src/hooks/useNearby.ts` and `TripServices.tsx`. |
 | §11 A brevet or another event | Built. `eventAhead` in `trip.ts`, `gear.ts`, `TripEvent.tsx` and `TripGear.tsx`. |
+| §12 Plan vs ride | Built. `src/lib/journey/compare.ts`, `src/hooks/useTripCompare.ts` and `TripCompare.tsx`. |
+| §13 Find my rides | Built. `src/lib/personal-coverage/`, `src/lib/journey/past-rides.ts`, `src/hooks/usePastRides.ts` and `TripPastRides.tsx`. |
 
 ## 1. Words
 
@@ -46229,6 +46241,8 @@ A link to one visit stays `available` when only that visit’s place in the orde
 **To pick a trip,** `listJourneysV1()` gives the rider’s own: ID, title, stage, and the first and last days anything is known to have happened. Deleted trips are not in it. An empty list means they have none. When the account can’t be reached, it is what the device has, so a trip may be missing or out of date. If the device has none, it fails.
 
 The read leaves out tracks, private notes, which recording an event came from, and anything about other riders. It returns copies, so a caller cannot change the record.
+
+**`unrecorded`** gives the stretches of a mile or more between two events on one line that nothing speaks for, each just before one of the events. It is worked out for each answer and never stored. Show it as “Not recorded”, never as skipped.
 
 `null` means unknown. `intent: null` does not mean there was no plan, and `ridden: null` on a push does not mean zero miles.
 
@@ -46294,7 +46308,7 @@ A stop of more than three hours starts a new push unless the rider undoes that (
 
 **Not stored.** Scores, forecasts, tracks, booking numbers and other people’s words, unless the rider brings them in (§7).
 
-**Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route. A device that never held a trip does not open it until the planner is used: a small mark outside the database says whether there is one. Where there is, and no route or recording is back yet, the trip’s copy is first read three seconds after the app starts.
+**Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route. A device that never held a trip does not open it until the planner or My rides is used: a small mark outside the database says whether there is one. The mark is made when a trip or a draft is kept here, and not by looking and finding none. Where there is, and no route or recording is back yet, the trip’s copy is first read three seconds after the app starts.
 
 ## 5. Planning
 
@@ -46609,6 +46623,80 @@ A list of the rider’s own. It is private, is kept with their options (§8), an
 - On the road, the push they are on shows what is still to get before the place is behind them.
 - For a light they can say how long it lasts. Lanterne counts the minutes of riding with the sun down on each push, at the place and time they would be there, to five minutes. Stops are not counted. When that is longer than the light lasts it says so: “~9 h 55 in the dark · 3 h 55 short. A spare, a place to charge, or wait for daylight.” Where nobody knows the day, it says nothing about the dark.
 - Each push is by itself, since a light can be charged where they sleep. A push of a day and a half counts both its nights.
+
+## 12. Plan vs ride
+
+The rider sees their plan and what happened, on one map and place by place. It is there once something has happened, and stays for a finished trip. Looking changes nothing, and only the rider sees it. Journal gets none of the lines (§2).
+
+**Which plan.** The one they had when they first set off. They can pick any other they accepted. When nobody knows that first one, it says “Original plan unknown.” and never offers a later one as if it were the first. A ride from before that plan was accepted, brought in later, makes it unknown too. With no plan at all, only the ride is shown.
+
+A plan accepted on the road was about what was left from there. So it begins there, on the day it could begin, and is laid beside what came after. It says nothing about the days before it.
+
+**What is compared** is only what both are about: the miles from where that plan begins to where it ends.
+
+| | |
+| --- | --- |
+| Ridden | The record has a ride there. Each mile of the route counts once here, however often they rode it. |
+| Skipped | The rider said so |
+| By ferry, train or lift | The rider said so |
+| Not recorded | They are past it, and nobody said what happened |
+| Still ahead, or not reached | After the last thing that happened |
+
+- **A gap is never filled in.** No line is drawn over it, and it is never called skipped.
+- **Miles ridden** are the ones measured, so a detour or a return counts. Miles off the route are also said by themselves. A ride nobody measured is named, and is never 0.
+- **Dates** are set side by side: “as planned”, “1 day later”. Nothing is said when either is unknown, and a worked-out date has a “~”.
+- **A night** is where they planned it when they stopped within a mile of it. Otherwise it is a stop of its own, with what they had set off for: “You set off for Newton”.
+- Rides on a line that is not this one are counted in words, and are not drawn.
+- A finished trip can be deleted here, after asking.
+
+**On the map** the plan is a wide dashed line, and the ride is a narrow solid one on top, so both are seen on the same road. Dots are a ferry, train or lift. A dashed ring is a planned night where they did not sleep. Choosing a place shows its part of the plan, each ride that crossed it, and where each ride comes from.
+
+## 13. Find my rides
+
+A rider can add rides from before to a trip here, or keep them as a past trip of its own. It is a quiet button at the end of the planner and beside “Plan vs ride”. Nobody is asked for a file while they plan, and a trip works the same without one.
+
+**The file.** The .zip Strava makes of a rider’s own account. It is opened on the rider’s device and is not sent anywhere. The list and each ride’s line are kept on that device, under that account ([DS-051](ds-051-personal_coverage_ledger_and_history_heatmap_spec.md) §13). Only what the rider adds goes in a trip’s record (§3).
+
+- It is read one ride at a time. Stopping it, or closing the app, loses only the ride being read. The same file goes on from there.
+- A ride with no line, a ride on something other than a bike, and a file that cannot be read are counted and named. They never stop the rest.
+- A date counts only when its month is written as a word. Otherwise the ride keeps its own times from the recording, or has no date.
+
+**Which rides are shown.** Only ones along this route.
+
+| | |
+| --- | --- |
+| Along the route | Within 100 m of it, for a mile or more, in either direction |
+| The next road over | Still along it, when it goes the same way, is within half a mile and comes back within ten miles |
+| A crossing, or a road far beside it | Not along it |
+| Off the route | A part of its own, with the miles ridden there |
+
+Rides on the days of a trip are shown with that trip. So are the ones the day before and after, and the ones that go on from it, however much longer it took than its plan. One that does not go on from the others, like the way to work along the same river, is shown and not ticked. So is a tour in a later year, when nobody said this trip was over.
+
+Other rides are one trip when each goes on from the last, and together they cover 25 different miles of the route. One goes on from another when:
+
+- they were recorded at the same time, as when a phone takes over from a watch
+- it starts where they last stopped, after four days there at most
+- it is farther along the way the trip goes, within two days
+
+Coming home ends a trip. Day rides from the last bed are not part of it. So one part each summer is a trip each, and years of riding from one door are none, also when a tour ended there.
+
+A short ride that begins or ends where one of those does comes with them, also when it is a recording of its own, such as the way to a bed. The day before the first of them it does not.
+
+**The rider decides.** A name, a date or a likely match never adds anything.
+
+- They can leave out a ride, a part of it, or some of its miles.
+- Each ride says why it may belong: along the route, on a day of this trip, starts where the one before it stopped.
+- A ride they left out is not ticked the next time. Neither are the miles they left out of one, or any part of a ride they took out of a trip.
+- One ride recorded on two devices is shown twice and ticked once. Only one of them can be ticked.
+- A ride that is in the trip can be taken out here.
+- “Where did you sleep?” offers a place only between two rides with a night between them. It begins with none ticked.
+- A past trip is a finished one with no plan, so §12 says “Original plan unknown.”
+
+**In the record** a part of a ride is one event, with the Strava activity and the part of the recording it came from as its source. A second file never adds it twice, and a ride they took out does not come back by itself. Three recordings in one push stay three rides, and the gap between them stays a gap.
+
+**When a newer file has it another way**, the record stays as it is until the rider picks “Use the new one”. “Keep it as it is” is remembered.
+
+**Taking it out.** “Remove my Strava rides” removes the list, the lines, and every ride in a trip that came from Strava. What the rider said themself stays: where they slept, what they skipped, their plan. A trip that only those rides had set off is a plan again, and which rides were left out is forgotten too.
 
 
 ---
