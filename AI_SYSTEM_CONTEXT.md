@@ -46062,7 +46062,7 @@ It never picks another visit to the same place. This feature writes nothing to a
 
 | Part | State |
 | --- | --- |
-| §2 The shared read | Built. `readJourneyV1` is in `src/lib/journey/store.ts`. |
+| §2 The shared read | Built. `readJourneyV1` and `listJourneysV1` are in `src/lib/journey/store.ts`. |
 | §3 The record, §4 Where it is kept | Built. |
 | §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
 | §6 Setting off, pausing and coming back | Built. `src/lib/journey/ride.ts`, `src/hooks/useTripRide.ts` and `TripNow.tsx`. The app no longer reads or writes `route_expeditions`. |
@@ -46101,6 +46101,8 @@ Only the owner may call it, and the reader must check that every time. The types
 A link to one visit stays `available` when only that visit’s place in the order moves.
 
 **Never** pick a nearby visit, fill in a time, or relink for the rider.
+
+**To pick a trip,** `listJourneysV1()` gives the rider’s own: ID, title, stage, and the first and last days anything is known to have happened. Deleted trips are not in it. An empty list means they have none. When the account can’t be reached, it is what the device has, so a trip may be missing or out of date. If the device has none, it fails.
 
 The read leaves out tracks, private notes, which recording an event came from, and anything about other riders. It returns copies, so a caller cannot change the record.
 
