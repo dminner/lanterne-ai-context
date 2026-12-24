@@ -46136,7 +46136,8 @@ A journey is a list of entries. It is added to, never edited. Deleting is the on
 | Event version | One statement of one event, with its source and the versions it corrects |
 | History revision | The order of events and the version of each |
 | Stage | Paused, back under way, or finished |
-| Erased | Which event the rider deleted |
+| Erased | Which event or option the rider deleted |
+| Option | Something the rider keeps without planning on it (§8). Said again, the newest stands. |
 | Joined | The ID of a trip begun offline that turned out to be this one |
 
 **The first departure seals the original plan.** First means the earliest to leave, not the first to arrive here. If a departure has no time and left with a different plan, the original is unknown. Later changes, even that day, do not reach back.
@@ -46291,6 +46292,52 @@ The code matches the answer to the question. It stays the same while the questio
 Ticked changes become a draft (§5). The same change made by hand gives the same plan, the same comparison and the same questions.
 
 **Finding a place.** The rider can type a mile or a name. A name is looked up only when they tap, with the existing place search. It is sent with the name and a rounded point on the route, never the rider’s position. If the route passes a place twice, the rider picks the pass.
+
+## 8. My options
+
+A place, a guide or a way out the rider wants to remember. It is theirs alone. It is saved the moment they keep it, with nothing to accept.
+
+**Never** changes a night, a push, a mile, a date or an arrival. Eighty-nine of them change nothing. Making one a night is an ordinary change to the plan (§5), and the rider accepts it like any other.
+
+| It can hold | Notes |
+| --- | --- |
+| A name and where it is | Two with the same name are two. They are never merged. |
+| Where to leave the route for it | The nearest part, unless the rider says another mile. It is kept as a point, so it holds in both directions and in the next edition. |
+| A note, and groups in the rider’s words | |
+| A link, and who made it | Web pages only. Lanterne copies nothing from it and opens it only on a tap. |
+| “Only if I can’t keep going” | What would make them use it, when they have to be done there, and how long that takes from the turn |
+
+**Where they come from.** The rider types a mile or a name, adds a link, or takes places from Yours, the list they save while looking around. A saved hazard or field note is not offered, because its owner may still take it back.
+
+**The last turn to decide.** The latest turn is the closing time, less the time from the turn. When they get there is a best guess, from their pace, the last place the phone saw them, and the time now.
+
+- **It counts from now, not from when the phone last saw them.** A phone that says nothing may be a rider who stopped. A guess a little late is safer than one that says they are still riding.
+- With nothing recorded on the day, they set off at the planned time or now, whichever is later. It is never a time already past.
+- The phone’s place counts up to the next night. After that night, the plan says when they set off.
+- A closing time belongs to the day they set off. A shop that shut at 5 PM is still shut at 1 AM. A bar open until 1 AM is still open at midnight.
+- With no night planned next, ways out show as far as their longest day reaches.
+- The closing time is read in the phone’s own time zone. On a trip that crosses a zone line, a place on the other side can be an hour off. Lanterne’s own services use the zone where the place is.
+
+| The guess | Shows |
+| --- | --- |
+| Well before the latest turn | “Turn by 4:30 PM · ~4:05 PM at the turn” |
+| Close to it: within a quarter of the ride there, and 5 minutes at least | The same, and “Tight” |
+| After it | “Too late”, and “This backup no longer fits. Your night is unchanged.” |
+| No pace, no date, or an open night before it, or next | Only the latest turn |
+| On a ferry, train or lift they told us about | Only the latest turn, until they ride on or say they stopped |
+| No time from the turn | “Be there by 5 PM”. It can be too late. It is never said to fit. |
+
+- Lanterne never says a place is open, has room, or is safe. It shows the time the rider gave and the day they gave it. That day changes only when they change the time.
+- Each way out counts from its own turn. Past the turn it is “Behind you”, with the miles back. A route that comes back is a new chance.
+- Nothing here ends a push, changes a route or books anything.
+
+**On the map** while the list is open and no night is, and only the group it shows. A blue diamond is a place. A hollow one is a backup.
+
+**Half-typed words** stay until they are saved, whatever else the rider taps.
+
+**Deleting** one takes its words out of every version, here and in the account. Everything works with no signal.
+
+**Later.** A guide riders can follow, and its versions, once permission, upkeep and withdrawal are settled (ADR-089). Lanterne’s own services and their hours come next.
 
 
 ---
