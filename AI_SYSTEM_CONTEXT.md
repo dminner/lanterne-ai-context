@@ -27676,7 +27676,7 @@ An interval first needs a resolved owner. If ownership is unresolved, no officia
 - The owner must be a single OSM way, and the certificate must cover the interval without a gap in samples of 5 m or less. Either every sample touching the interval names the owner, or at least one sample has its midpoint inside the interval and all such samples name the owner.
 - The overlap with the owner must be more than 1 m.
 
-Reader 1 runs first. Within reader 2 the tiers run in this order, and a later tier runs only when no earlier one kept a total for that interval. Lane counts are judged at the tier that kept the total. When reader 1 has already matched a count on the interval, only the first two tiers may run.
+Reader 1 runs first. Within reader 2 the tiers run in this order. The search for a count ends at the first tier that keeps a total for that interval, with one exception: a newer count may still come in from tier 2 or 3, as described below the table. Lane counts are judged at the tier that kept their total. When reader 1 has already matched a count on the interval, only the first two tiers may run and the exception does not apply.
 
 | Tier | What must hold at a sample |
 | --- | --- |
@@ -27689,9 +27689,22 @@ Reader 1 runs first. Within reader 2 the tiers run in this order, and a later ti
 
 In tiers 1 to 3 every motor road competes, including service roads, tracks and roads the ownership step rejected. Two candidate roads leave the sample unassigned, and distance never breaks the tie. The Hawaii tiers differ in two declared ways: they accept a certified join between two pieces of the same signed road, and they may set aside a nearby unsigned road that their proof shows is not the counted road. For tier 4 that road must be a service road or track. Tier 5 may also set aside another unsigned road, such as a residential street, when it is clearly farther from both lines under that tier's own limits.
 
+**The source year comes first, then the tier.** A count from an earlier year that passes tier 1 or 2 does not end the search for a newer count of the same road. The newest year wins, and within that year the earliest tier that keeps a count. A newer count from tier 2 or 3 replaces the older one only when all of this holds:
+
+- It passes its tier on this road over the whole interval, by the same rules as any other count. If it passes no tier, the older count stays.
+- It comes from the same state and the same feed family, and carries exactly the same agency route number, as every count already kept on the interval.
+- Its year is known and is later than the known year of every one of them.
+- All counts of that number and newest year that pass the tier agree on one total and one lane count. Each uses the lane count of its own row or, if that row has none, those of its year and route number. A lane count must pass the same tier too. Without this, a usable count would give way to an incomplete or disputed one, so the older count stays.
+
+Of the years that meet the first three conditions at a tier, only the newest is tried. If it fails the last one, a count from a year in between does not come in at that tier either.
+
+The older count stays in the receipt as superseded (DS-055 section 6.8). Tiers 4 and 5 bring in no newer count, because that has not been checked in Hawaii. Tier 6 brings in none, because it never changes a count that an earlier tier kept (section 10B.4).
+
+The route number decides only between counts that have each already passed a tier on this road. It never ties a count to a road by itself: a newer count with the right number that passes no tier is refused like any other. It is needed because the line of a count can end just around a corner and pass tier 3 there. On Tyler Avenue in Annapolis, Maryland, the 2024 count of Hilltop Lane does that for about 2 m. Without this condition it would replace Tyler Avenue's own 2020 count, which passes tier 1.
+
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v11`. They measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v12`. Association v12 adds the source-year rule above to v11 and changes no limit. Both measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -27713,6 +27726,11 @@ Reader 1 keeps its own reasons. Reader 2 gives `unique_road_geometry_binding_una
 
 Known limits:
 
+- Samples of a count's line start with the ride, not with the road. One sample at a corner can therefore pass a tier in one ride and fail it in another. The source-year rule makes different counts for the same road in two rides rare, but does not rule them out. Near the limit of tier 2 or 3, a newer count can now come in on some rides and not on others, where before this rule every ride kept the older one. A newer count that fails every tier because of one sample still leaves the older one in place.
+- A state that changed its route numbers between two years keeps the older count wherever only that count passes the earlier tier. On the recorded Greenway sections this is 4.3 km in Rhode Island, 1.7 km in Virginia and 29 m in Massachusetts.
+- On a divided road the newer count's line can follow the other side at some samples. On River Road, North Carolina, a 2024 count with the same route number replaces the 2020 one for 5 m this way.
+- One route number can cover more than one street. Where a numbered state road turns a corner, its newer count from the next street can pass tier 3 and replace the count of the street being ridden for a few metres. A newer row for a ramp that carries the main road's number can replace the main road's count in the same way, because this rule does not compare facility types. Neither case was found on the recorded Greenway sections.
+- A newer count that shares the number but passes only a later tier looks in the receipt like any other tier 2 or 3 match. One that is refused for its route number keeps the reason of the earlier tier.
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
 - A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
@@ -34394,7 +34412,7 @@ For the rider's own route, production gives `completeTrafficCandidateSet(...)` a
 - Completion reads the snapshot. It never picks, changes or repairs the owner. Where the owner is unresolved it uses no official count.
 - Every decision leaves a disposition with the source id, the owner way, the policy version and the outcome. A rejected count stays in those receipts.
 - A rejection applies to one count on one interval. There, the count cannot be a posted candidate, an anchor for `authoritative_inferred`, or a contributor to `local_area_predicted`. The same count may still serve an interval where it was tied to the owner.
-- A newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. A known valid year supersedes an unknown one.
+- A newer source year supersedes an older one only when both counts are tied to the same sealed owner interval and belong to the same comparable feed family and measurement. A known valid year supersedes an unknown one. The year comes before the strength of the geometry test: DS-043 section 10B.2 says when a newer count that passes only a later test is tied to the interval next to an older one.
 - Boundaries drawn from a geometry proof only divide an interval. They never lend a neighboring interval's count to an uncertain one.
 
 The selector sees the result only through `CompletedTrafficCandidateSet`.
