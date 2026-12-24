@@ -45260,7 +45260,7 @@ One page that several works cite is listed once. A shared web address is not eno
 
 # DS-082 — Reading aloud, one word at a time, and author voices
 
-**Status** Living specification · 2026-12-24. Pieces 1 and 2 are built, and piece 4 for a rider’s own notes. The rest is planned.
+**Status** Living specification · 2026-12-24. Pieces 1, 2 and 3 are built, and piece 4 for a rider’s own notes. The rest is planned.
 
 **Parent** [ADR-086 · Value-added services at our cost plus 40%](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
 
@@ -45277,13 +45277,14 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 | One word at a time | `word-cursor.tsx`, `words.ts`, `cursor-setting.ts`, `cursor-delay.ts` | `src/components/read-aloud/OneWord.tsx`, `marks.ts` |
 | Recording a voice and agreeing to it | `clone.ts`, `clone-capture.ts`, `own-voice-panel.tsx`, `lib/audio/wav.ts`, `to-wav.ts` | `api/_author-voice-handler.ts`, `src/components/account/MyVoiceSection.tsx`, `src/lib/author-voice/` |
 | Saved audio | `storage.ts`, `complete.ts` | `api/_saved-speech.ts`, `src/lib/read-aloud/mp3.ts` |
-| Minutes, price and packs | `minutes.ts`, `ledger.ts`, `topup.ts` | Pieces 3 and 5 |
+| What each call cost, and how it is shown | `lib/usage/ledger.ts`, `format.ts`, `tts-rates.ts` | `api/_listening-book.ts`, `src/components/admin/usage/ListeningReport.tsx`, `provider-prices.ts` |
+| Minutes, price and packs | `minutes.ts`, `topup.ts` | Piece 5 |
 
 ## The pieces
 
 1. **Philadelphia notes and Almanac stories.** Listen on every card, with the one-word reader.
 2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too.
-3. **Measure.** Record who listened, how much and what it cost. Charge no one.
+3. **Measure.** Record who listened, how much and what it cost. Charge no one. Built, below.
 4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
    - Built: making a voice, and hearing your own notes in it, below.
    - Next: letting other people hear it. That comes with the first place where others hear an author’s words, journals (piece 6). The app does not show riders’ public notes to each other yet.
@@ -45304,6 +45305,63 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 - If the store is slow or down, the reading still plays. We pay for that clip again.
 - Two servers asked for a new clip in the same second may both pay. Of Me stops that with a database lock. Here the CDN and each server’s own memory make it rare.
 - To replace a bad recording, delete its file. The next release empties the CDN, and then the clip is made again. Don’t raise a version number for one clip: installed phone apps would lose every clip under the old number.
+
+## Who listens, and what it costs
+
+Admin, Usage, Listening. `supabase/migrations/20261224030000_listening.sql`
+
+Three things are counted, and kept apart:
+
+| | What it is | Who counts it | Where |
+| --- | --- | --- | --- |
+| A play | Sound that started: one press of Listen or Play, or one note or warning a ride said by itself | The device that played it (`src/lib/usage/listening.ts`) | `listening_plays` |
+| A clip we paid for | One request to Speechify, sent or failed | The server, before it asks (`api/_listening-book.ts`) | `meter_attempts` (DS-087) |
+| A saved clip used again | The server gave someone a clip it already had | The server | `listening_reuse`, one number a day |
+
+### Plays
+
+- The CDN and the phone answer most plays without asking our server. So the device counts them.
+- A play carries when it began, what kind it was (card, note, note on a ride, ride warning), whose voice, and how many seconds sounded. **Never which card or note, any words, or where.**
+- Seconds are sound that was played through. Skipped parts and pauses are not in them.
+- Someone signed in is counted by account. Someone signed out gets a random number that lasts for one browser tab and is tied to nothing else. A play never has both.
+- Whose play it is is settled when it begins, and never changes. A play begun by one account waits on the device until that account is back. Another account never sends it.
+- A play is kept until it is sent, for up to a week. A device keeps the newest 200.
+- It works on every page that can play sound, also a card opened from a link without the map.
+- Counting never slows or stops the sound. If it breaks, the sound goes on.
+- Only the live site and the phone apps count.
+- **A device could send made-up plays.** They are for looking at. Nothing may ever be charged from them.
+
+### What we pay
+
+- The cost is the number of letters Speechify says it billed, at its highest list price for the voice. If it doesn’t say, as when a request fails, the cost is unknown.
+- Clips anyone may hear are our own cost. A rider’s own words are listed under that rider.
+- The book gets the number of letters, never the words.
+
+### The daily limit
+
+- All servers share one limit: 250,000 letters a day. Before, each server had that many for Philadelphia cards alone, and shared Field Note clips had no limit. One person’s own words stop at 20,000 a day. The numbers are in `listening_limits`.
+- Anyone can ask for a public place’s clip, signed in or not. Someone who asks for enough new ones can use up the day. Then nothing new is made until midnight UTC. Saved clips still play.
+- The server asks the book before it pays. A failed request counts too. Saved clips don’t.
+- Past the limit, the phone’s own voice reads cards and notes someone pressed Play on. A note that was only tapped, and a ride warning that isn’t saved yet, stay silent.
+- If the book doesn’t answer in a second, the clip is made anyway. Each server then keeps to 250,000 letters a day by itself, and those clips are missing from the cost.
+
+### What the numbers leave out
+
+The screen says this too.
+
+- Anything before counting began.
+- Plays in a phone app that has not been updated, plays a blocker stopped, and plays that could not be sent in time.
+- How long the phone’s own voice spoke. It doesn’t say. When it takes over part way, the play shows only the time before that.
+- The voice in the welcome tour, which is a file in the app. Details the phone’s own voice reads out (`DetailListenButton`). Recordings played back in the note editor, in Admin or in a finished ride. None of these cost us anything to play.
+- What making a rider’s own voice costs. Only words read aloud are booked.
+- Saved clips that came from the phone or the CDN. They are plays, but not “used again”.
+- Clips made while the book was down.
+
+One person signed out in two tabs is two visits. Some clips are made before anyone presses Play, so clips and plays don’t have to match.
+
+Only staff can read any of it. No rule says yet when old plays are deleted.
+
+`supabase/tests/listening/run-local.sh` checks the rules on a throwaway database, with twenty servers asking for the last letters at once.
 
 ## Field Notes, one word at a time
 
@@ -45382,7 +45440,7 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 - The CDN keeps each clip until the next release of the site. After that it comes from the saved audio.
 - After a failure it waits a minute before asking Speechify for that clip again.
 - It refuses requests the CDN would never answer from its cache, such as ones with a sign-in header.
-- Each server instance asks Speechify for at most 250,000 letters a day, nearly twice the whole edition. Saved clips don’t count. After that, the phone’s own voice reads. The count is per instance and starts over with a new one. Piece 3 brings one shared count.
+- All servers share one daily limit on what we pay for, above. Past it, the phone’s own voice reads the card.
 
 ### Known limits
 
@@ -45873,6 +45931,7 @@ A second version of a picture is a new drawing. It needs its own yes.
 - Every call made for a person is written down before it goes out, so one that never comes back is still listed. Our own work and repairs are written down when the call ends.
 - The cost comes from the provider’s own numbers and the price on that day. If any of them is missing, the cost is unknown. The phone’s own length is never used for cost.
 - Riders’ work, our own work and our repairs are listed apart.
+- Reading aloud is in the same book, as `listening`. It has no meter, so no one has an allowance of it. [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) says how it is counted.
 
 ## Transcription
 
@@ -61588,5 +61647,5 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 
 - How many drawings a plan includes, and the price past that. Derek decides.
 - When a card is charged. Nothing here takes money.
-- Listening and voice mode. They need their own meters.
+- Listening and voice mode. What listening costs us is counted ([DS-082](../02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md)). Charging for either needs its own meter.
 
