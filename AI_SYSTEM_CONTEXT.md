@@ -46240,7 +46240,7 @@ Older rows in `route_expeditions` are not departures. They are not brought in.
 
 # DS-086 — The writer’s desk
 
-**Status** Living specification · 2026-12-24
+**Status** Living specification · 2026-12-24 · Second version: writers type in the page itself
 
 **ADR parent** [ADR-090 · Writers edit their stories where they read them](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md)
 
@@ -46248,47 +46248,68 @@ Older rows in `route_expeditions` are not departures. They are not brought in.
 
 ## What a change is
 
-A story is the import plus a flat list of changes. Nothing else about a story can change: not its address, date, source, series, pictures, their order or its credits.
+A story is the import plus a flat list of changes. Nothing else about an imported story can change: not its address, date, source, series, pictures, their order or its credits.
 
 | Key | Holds |
 | --- | --- |
+| A new paragraph’s place, like `b5.001` | Its kind and its words. It stands after `b5` and before `b5.002`. With no words it is gone. |
 | `title`, `subtitle` | One line of plain words. The title can’t be blank. |
-| A passage’s ID, like `b5` | Words with bold, italics, line breaks and links. No words at all removes the passage and keeps its address. |
+| A passage’s ID, like `b5`, `b7-1-1` or `page-3` | Words with bold, italics, line breaks and links. No words at all removes the passage and keeps its address. |
 | `<photo>/caption`, `<photo>/ink-caption` | The caption under the photo, and under the drawing. Blank means no caption. |
 | `<photo>/alt`, `<photo>/ink-alt` | What each one shows, for people who can’t see it. Never blank. |
 
-Every change carries a mark of the words it replaces. The page and the database both check the whole list (`cleanChanges`, `journal_changes_ok`). A link is `https`, or a page of ours outside admin. There is no HTML anywhere: the editor reads letters, bold, italics, links and breaks back out of the box and drops the rest.
+A post that was begun here is an empty story with nothing but new paragraphs, `b0.001` and on. Words after a closing picture hang on `b9999`, which no story has. A numbered list counts on over what is added to it.
 
-Quotes, videos and magazine credits keep what they had.
+Every change to an imported line carries a mark of the words it replaces. The page and the database both check the whole list (`cleanChanges`, `journal_changes_ok`). A link is `https`, or a page of ours outside admin. There is no HTML anywhere: the editor reads letters, bold, italics, links and breaks back out of the box and drops the rest.
+
+Videos and magazine credits keep what they had.
 
 ## Who may do what
 
 | Person | May |
 | --- | --- |
 | Anyone | Read what is published. |
-| Someone signed in, with a confirmed address | Ask for a journal nobody has. Five requests a month. |
-| The linked writer | Draft, publish, take down, put back, flag a drawing and answer a new one, in their own journal. |
-| Staff | Link and unlink an account, check a map link, draw, propose, close and undo. They can’t read a draft here. |
+| The linked writer | Edit, add, rename, publish, delete and put back posts, flag a drawing and answer a new one, in their own journal. |
+| Staff | Link an account by its email, unlink it, check a map link, draw, propose, close and undo. They can’t read a draft here. |
 
 The tables are closed. Every action is a database function that checks the account in the session, and the account the page thinks it speaks for. When the two differ, it refuses.
 
-## Drafts
+## Typing in the page
 
-- A draft saves a moment after typing stops. Saves go one at a time, each over the version it last saw.
-- Words that haven’t reached the server are kept on the device under the account. They are sent when it can. Signing out, or signing in as someone else, removes them.
-- Every save gets a new number, and no number is used twice for a story, even after a draft is published or thrown away. So a page that slept can’t save over, publish or throw away a draft it never saw.
-- When another device saved first, changes to different things are joined. For the same words, the writer sees both and picks. Nothing is saved until then.
-- Undo steps back through this visit, one thing at a time. It leaves alone whatever another device changed since. History goes back through every edition, down to the original.
-- Publishing names the draft and the edition it began from. If either moved, nothing is published.
-- Taking a story down or putting it back waits until the last words are saved. If it can’t save them, nothing changes for readers.
-- If signing out removes words that were never saved, the page says so.
-- Edit puts the keyboard in the field, or on the picture. Escape or Done keeps the words and goes back to the Edit button.
+- The page looks the same to its writer as to a reader. Where a reader sees no line at all, like a missing subtitle, the writer has one with a hint, so what is under it stands that much lower. Nothing else moves when their tools arrive.
+- Each title, paragraph and caption is its own box. Enter splits a paragraph, Backspace at its start joins it to the one above, Delete at its end takes in the next, and the arrows go from box to box. Escape leaves the box. Words can’t be dragged: they stay where they are.
+- An emptied paragraph waits with an ✕, and is gone at the next Backspace or tap.
+- Paste keeps bold, italics, links and paragraphs, and drops every other look. A heading, a quote, a table row or a list item on its own line stays on its own line. What doesn’t fit in a paragraph isn’t pasted at all, and the page says so. A web address pasted over chosen words makes them a link.
+- A tap on a link follows it. Alt and a tap puts the caret in it.
+- Words after a closing picture go in the last, empty paragraph.
+- A picture’s ⋯ holds what it shows, for people who can’t see it, and the way to flag its drawing.
+
+## Saving
+
+- It saves 1.2 seconds after typing stops, and when a box is left. Saves go one at a time, each over the edition it last saw. A small line says Saving…, then Saved. It stays only when something is wrong.
+- A saved edit to a published post is what readers see. A draft is only the writer’s.
+- Words that haven’t reached the server are kept on the device under the account, one copy for each open page. They are sent when the connection returns, or when the writer next opens any page of a journal. What still can’t be sent is listed there as Not saved yet. Only signing out, or signing in as someone else, removes them, and the page says so. A sign-in that can’t be renewed without a connection is not a sign-out.
+- Every save has a number that goes up and is never used twice for a post. So a page that slept can’t save over, publish or delete an edition it never saw.
+- When another device or tab saved first, changes to different things are joined. For the same words, the writer sees both and picks. Nothing is saved until then. They can close the question and go on. The page keeps saying so, and keeps what they type on the device.
+- An open page sends its own words, and no other page touches its copy. So another page never sends an older state of it. When a page closes or the browser puts it away, the next page takes over what it left: one copy at a time, the newest first, each joined the same way. A copy leaves the device only once its words are saved, or the writer picked others.
+- A save can arrive while its answer gets lost. That happens each time a page closes while it saves. The device remembers what was sent, so it knows its own words when it sees them again. When somebody has changed that line since, or may have put it back as it was, it asks. Words that were never sent are simply saved.
+- History holds the earlier versions, one for each sitting: saves within 15 minutes of each other are one, for an hour at most. The original is always there. Going back to one is a version of its own, so the one it leaves is still there.
+
+## Posts
+
+- New post opens an empty page at its title, at `draft-` and eight letters. It is on the server once something is typed. Until then nothing is.
+- Publish needs a title. It gives the post an address made of it, and the day. The draft’s old address leads there.
+- To rename a post, its writer types over the title. Its address stays. A published post always has a title: while the box is empty it keeps the last one.
+- A draft belongs to the account that wrote it. It goes when that account is deleted or unlinked.
+- A link to a post this device has never heard of says so only after the server has answered. Without a connection it offers to try again.
+- Delete asks once. The post leaves for readers at once, and waits under Deleted in its writer’s journal, where it can be put back. An empty new post is only left.
+- Publishing, deleting and putting back wait until the last words are saved. If they can’t be, nothing changes for readers.
 
 ## What an edit does to the map
 
 A passage keeps its place while most of its original words are still there (`stillAbout`), with every word it had of the place’s own name and of our name for that stop. If not, the place comes off the passage, the map card and search. An old link to that place still opens the passage. A quote stays only while the passage still says exactly those words.
 
-Before publishing, the writer is told which place or quote comes off. Staff see it in Journals. They keep the place, choose a new quote from the passage or none, or take the place off. Their answer comes before the first quote, and counts for those exact words only.
+The page tells the writer when a place comes off. Staff see it in Journals. They keep the place, choose a new quote from the passage or none, or take the place off. Their answer comes before the first quote, and counts for those exact words only.
 
 ## Drawings
 
@@ -46303,7 +46324,7 @@ A flag names three files by the start of their SHA-256: the drawing readers see,
 
 A flag starts no job and calls no provider. Drawing is a person’s decision, and Lanterne’s cost.
 
-## Taking a story down
+## Deleting a story
 
 The story leaves the shelf, its series, the map, search, the Places list and the Field Notes library. Its address says the writer took it down. A landmark that only that story names goes from the map, the Places list and search with it. A place the guide lists too stays, without the journal. With no connection the app can’t know, so it shows what it has. The writer can still open it and put it back.
 
@@ -46311,16 +46332,19 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 
 ## Files
 
-[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · [Database](../../../supabase/migrations/20261224000300_journal_desk.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
+[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [A box](../../../src/journal/desk/Words.tsx) · [The writer’s own journal](../../../src/journal/desk/Mine.tsx) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · Database, [first](../../../supabase/migrations/20261224000300_journal_desk.sql) and [now](../../../supabase/migrations/20261224043000_journal_in_place.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
 
 ## Acceptance
 
 - Signed out, or as another account, a story has no tools, and every direct request is refused.
-- Every imported passage goes through the editor and back unchanged.
-- Two devices that change the same words ask. Neither overwrites the other, not by a late save, a publish or an undo. A writer is never told that their words are out, or still private, when that isn’t so.
-- Letters typed in the middle of a line stay where they were typed, at any speed.
-- Back and reload land the writer on the line they left, too. The room for “This is your story” is held while it loads.
-- An edit that loses its place says so first, and the place stays off until staff answer.
+- Every imported passage goes through the editor and back unchanged, and every one can be edited.
+- A story with a subtitle stands line for line where a reader has it. Without one, it is lower by that one line.
+- No key, drag, paste, closed question, lost answer, second tab or lost connection takes words away without saying so.
+- Two devices that change the same words ask. Neither overwrites the other, not by a late save, a publish or a delete.
+- Letters stay where they were typed, at any speed, also right after Enter.
+- Back lands the writer on the line they left, too. The room for their own part of the journal is held while it loads.
+- An edit that loses its place says so, and the place stays off until staff answer.
+- Nobody else can read or list a draft, by any way of asking.
 - One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
 
 
@@ -62126,7 +62150,7 @@ ADR-068 said that owning a multi-day planning and tracking experience “waits f
 
 # ADR-090 — Writers edit their stories where they read them
 
-**Status** Recorded · 2026-12-24. Derek asked for it. The working rules are the builder’s.
+**Status** Recorded · 2026-12-24, and changed the same day. The first desk had writers claim their journal and publish every edit. Derek tried it: “it just needs to know when I’m logged in and allow me to inline edit my paragraphs / add-delete-rename posts.” Points 2, 3 and 4 are his answer, made the way Of Me does it. The other rules are the builder’s.
 
 **Companion DS** [DS-086 · The writer’s desk](../02-architecture/design/ds-086-the_writers_desk_spec.md)
 
@@ -62139,12 +62163,13 @@ A ride journal was a file. Its writer could not fix a typo, blank a caption, tak
 ## Decision
 
 1. **The import never changes.** What a writer edits is a small list of changes laid over it. Each change names the words it replaces. If the import is ever corrected underneath, that change steps aside instead of covering the correction.
-2. **Editing happens in the story.** Its writer taps Edit beside the title, a passage or a picture. Everybody else sees only the story.
-3. **A draft is private until it is published.** Every published edition is kept. Any of them, and the original, can be the start of a new draft.
-4. **Ownership is a link staff make.** A name, a handle or an address that looks right gives nothing. A person asks for a journal, staff check them, and staff link one account.
-5. **Changed words lose their place until somebody looks.** When an edit takes away the words a map link or a quote stood on, the link or the quote comes off by itself. Staff decide whether it goes back. Nothing is attached again by a machine.
-6. **A flag on a drawing is a request.** It spends nothing and replaces nothing. Staff draw. The writer compares and decides. The drawing before it can always come back.
-7. **Lanterne pays for repairs.** They are our mistakes. They never count against a writer.
+2. **Editing happens in the story.** The journal knows its writer when they are signed in. They see the same page, and every title, paragraph and caption on it can be typed in. There is no Edit button and no other view. Everybody else sees only the story.
+3. **What is typed is what readers see.** An edit to a published post saves by itself and is live. A new post is private until its writer publishes it once. Earlier versions are kept, one for each sitting, and the writer can go back to any of them, the original too. Going back never removes the one it leaves.
+4. **Ownership is a link staff make.** A name, a handle or an address that looks right gives nothing. Staff link one account to a journal, by its email, in Admin. Nobody is asked to prove anything on a page.
+5. **Writers add, rename and delete posts.** A renamed post keeps its address, so old links work. A deleted one is only hidden, and its writer can put it back.
+6. **Changed words lose their place until somebody looks.** When an edit takes away the words a map link or a quote stood on, the link or the quote comes off by itself. Staff decide whether it goes back. Nothing is attached again by a machine.
+7. **A flag on a drawing is a request.** It spends nothing and replaces nothing. Staff draw. The writer compares and decides. The drawing before it can always come back.
+8. **Lanterne pays for repairs.** They are our mistakes. They never count against a writer.
 
 ## What stays out
 
@@ -62155,6 +62180,8 @@ A writer’s edit is never a Field Note, a report about a road or a safety claim
 - Reading asks the server for what is published, at most once a minute. When it doesn’t answer, readers see the last edition their device had, or the import.
 - A story that was taken down is hidden at once. Its words and pictures stay in the app’s files until somebody runs the withdrawal script and that change is released. Copies on other sites, in browsers and in search engines are not ours to remove.
 - One journal has one account. Two people can’t edit the same story yet.
+- A mistake is live as soon as it is typed. History is the way back.
+- A new post has words only. Photos and drawings still come in with the import.
 
 
 ---
