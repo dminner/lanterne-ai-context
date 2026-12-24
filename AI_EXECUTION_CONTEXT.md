@@ -63231,7 +63231,7 @@ records the floors measured on Tims and Capitol.
 
 # System Manual — Expedition System
 
-> **Changing, December 24, 2026.** A rider’s trip is moving to personal journeys ([ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), [DS-085](../../02-architecture/design/ds-085-personal_journeys_spec.md)). DS-085 says which parts have moved. Until they do, the code still works as written here.
+> **Replaced, December 24, 2026.** A rider’s trip is now a personal journey ([ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), [DS-085](../../02-architecture/design/ds-085-personal_journeys_spec.md)). The checkpoints, the resume card and the automatic start described here are gone. What this manual says about analysis windows still stands.
 
 ## Purpose
 

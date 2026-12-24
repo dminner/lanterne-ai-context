@@ -6397,7 +6397,7 @@ They change what Lanterne **knows**, **compares**, and can eventually **explain*
 **Date:** 2026-03-24
 
 **ADR parent:** ADR-034 (Master Route Expeditions and Windowed Long-Route Analysis)  
-**Changed by:** [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) and [DS-085](ds-085-personal_journeys_spec.md), 2026-12-24. A rider’s trip, its departures and its progress are moving there. DS-085 says which parts have moved. Until they do, the code still works as written here. This spec keeps the analysis windows.  
+**Changed by:** [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) and [DS-085](ds-085-personal_journeys_spec.md), 2026-12-24. A rider’s trip, its departures and its progress are kept there now, and the app no longer reads or writes `route_expeditions`. This spec keeps the analysis windows.  
 **Related ADRs:** ADR-026 (Canonical Route Identity), ADR-033 (Canonical Segment Identity), ADR-016 (Ride Session Data Model)  
 **Related specs:** DS-005 (Canonical Route Schema), DS-010 (Slice Analysis Cache), DS-008 (Route Corridor Model)
 
@@ -45557,7 +45557,7 @@ It never picks another visit to the same place. This feature writes nothing to a
 | §2 The shared read | Built. `readJourneyV1` is in `src/lib/journey/store.ts`. |
 | §3 The record, §4 Where it is kept | Built. |
 | §5 Planning | Built. `src/lib/journey/trip.ts`, `src/hooks/useTrip.ts` and `src/components/journey/`. |
-| §6 Setting off, pausing and coming back | Design. The older trip record still runs. |
+| §6 Setting off, pausing and coming back | Built. `src/lib/journey/ride.ts`, `src/hooks/useTripRide.ts` and `TripNow.tsx`. The app no longer reads or writes `route_expeditions`. |
 
 ## 1. Words
 
@@ -45659,7 +45659,7 @@ A stop of more than three hours starts a new push unless the rider undoes that (
 
 **Not stored.** Scores, forecasts, tracks, booking numbers and other people’s words.
 
-**Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route.
+**Kept apart from ride recovery.** The device copy has its own database. It never opens, selects, clears or restores the open route. A device that never held a trip does not open it until the planner is used: a small mark outside the database says whether there is one. Where there is, and no route or recording is back yet, the trip’s copy is first read three seconds after the app starts.
 
 ## 5. Planning
 
@@ -45678,12 +45678,48 @@ The list, the calendar and the map show one plan. Choosing a night in one shows 
 | The rider | What is recorded |
 | --- | --- |
 | Opens Ride, or a push | Nothing |
-| Starts riding | A departure |
-| Stops the recording | The ride. The trip is not paused and the push is not over. |
-| Says they are done for today | The stop, once. The plan stays as it was. |
-| Pauses the trip | A pause. It does not expire. |
-| Comes back somewhere else | What they choose: carry on from the last mile, join here, or decide later. Joining leaves a gap. |
+| Starts recording on a push | A departure and the ride. The phone holds them until the rider says they are done, pauses, finishes, or sets off on another push. |
+| Stops the recording | Nothing more. The trip is not paused and the push is not over. |
+| Deletes the recording first | Nothing. They never set off. |
+| Says they are done for today | The departure, the ride and the stop, once. The plan stays as it was. Said the next morning, the stop belongs to the day they rode. They can change the day. |
+| Takes out a stop and says another | The new one, and every day after it. What only that stop had told us goes with it. |
+| Rides on with the recorder still running | The same recording, from the mile the trip already has. |
+| Leaves the recorder running after a stop or a pause | Nothing. The recorder is not heard until they say “I’m riding again”, start or resume a recording, or open a push and set off on it. What lies between is not ridden miles. |
+| Takes that stop back | The ride goes on, with the miles since then. If they had already said something else or restarted the recorder, a part may show as “Not recorded”. |
+| Pauses the trip | A pause. It does not expire. Riding again ends it for good, recorded or not. |
+| Comes back somewhere else | What they choose: carry on from the last mile, join here, or decide later. A part they skipped, or took a train or a ferry for, is never ridden miles, even with the recorder on. The ride before it ends at the last sure place. The next one begins where they said that part ends, whatever they do with the recorder on the way. Taken back, it was never said. |
+| Says yesterday’s stop after riding on today, or after starting the recorder today | Yesterday’s stop, and today’s ride goes on. |
+| Looks at tomorrow’s push in the evening | Nothing. They set off when they ride. |
+| Starts recording and stands still, or is only on a train | Nothing. They have not set off. |
 | Finishes, early or not | The end. The attempt closes and can be read. |
+
+**What is left.** Once a trip is under way, the screen shows the plan from where the rider is. The whole plan is kept, and a change to what is left is put back into it. Nights already slept keep their numbers.
+
+**Where they are.** The last place the record supports on this route: the ride being recorded, or the last stop. More than a quarter mile off the route, it stays the last place that was sure. The miles ridden still count.
+
+**Which push a ride is on.** The route on screen says so, by its ends, its length and a place on the way, so a loop ridden the other way round is not the push. A detour keeps both ends and is still the push. A trimmed route is an ordinary route, and the rider can say where they stopped. One recording can cover two pushes. Each gets its own miles: the phone remembers how much of the recording the trip already has, through a pause, a night or a reload, so no mile counts twice. A recording belongs to the rider who was signed in when it began, whoever signs in later.
+
+**What the rider said, and when.** A recorder knows only that the phone moved. The phone keeps the last few things the rider said about riding (stopped, paused, skipped a part, riding again), each with its time. A place the phone sent before the newest of these says nothing about what came after. The last stretch before a tap is kept first, so it counts.
+
+**A train they tell us about late.** If the phone is already back on the route and the recorder never stopped, the miles in between look like riding and count as ridden. The ride after it goes on, less up to a third of a mile. A known limit for now.
+
+**Something said on another device** does not quiet this phone’s recorder. If they pause on a tablet and the phone keeps moving, it counts as riding on. Also a known limit.
+
+**On a detour**, the way round is longer or shorter, so it says nothing about how far along they are. Until they are back on the trip’s own line, they stay at the last place that was sure. Where that line goes out and back on one road, the miles since the last place it passes once say which way they are going.
+
+**Another trip on screen.** Saying done, pausing or finishing there touches that trip only.
+
+**Finished or deleted elsewhere.** The push on this phone is an ordinary route from then on. What was already ridden goes to the finished trip. A deleted trip does not come back.
+
+**Nights already behind them** stay as they were accepted, whatever an older draft says.
+
+**After a short day**, show three ways on: skip the missed stop, split the riding evenly, or add a day. Each shows the next push and the finish. Nothing confirmed moves. The rider can leave it for the morning.
+
+**Paused.** Dates wait for the rider to say when they ride on. That day belongs to the place they stopped, and is forgotten once they ride past it.
+
+**A day nobody recorded** is the rider’s word. It shows as ridden, and its miles are unknown. A part that no line speaks for shows as “Not recorded”. It is worked out each time and never stored, so taking out or moving a stop cannot leave a hidden hole. Only the rider says a part was skipped.
+
+**Asking once.** A long route still asks if it is one day or several. Neither answer starts a trip.
 
 Older rows in `route_expeditions` are not departures. They are not brought in.
 
