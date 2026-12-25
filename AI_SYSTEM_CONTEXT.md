@@ -12473,22 +12473,57 @@ If deeper off-route risk is needed later, it should be one of:
 
 It should not be recomputed synchronously for every visible road on every overlay activation.
 
-### 15.5 One line, one color
+### 15.5 One line, one look
 
 The lightbulb joins touching pieces of a road that have the same name, so that a road is one line and not twenty. The joined line takes its look from its first piece.
 
-**The rule: a line has the color of the speed that a tap on it shows.** So only pieces with the same color may join. Two different speeds with one color, such as 40 and 45 mph, may still be one line.
+**The rule: a line has the color of the speed that a tap on it shows, and it is dashed when the card says "~".** A solid line is a posted limit. A dashed one is a best guess. So only pieces with the same color join, and never a limit with a guess. Two limits with one color, such as 40 and 45 mph, may still be one line.
 
-One difference is on purpose. A standalone path or track is blue even when it has a posted limit: blue marks the kind of way, not a speed. A track with a limit of 35 mph is a blue line, and its card says 35 in yellow.
+Blue has two meanings. A path or trail is blue, and there dashes mean a track, or a path that is not confirmed. A limit on a path shows nowhere on its line, so it splits no path. A road at 15 mph or less is blue too, and there dashes mean a guess, as on any road: a living street without a limit is a dashed blue line, and its card says "~".
 
-Two differences are faults that are still open:
+**Joining never changes what a piece is.** Whether a way counts as a path for bikes can depend on its length: an unnamed footpath of more than a mile may count, a short one doesn't. That length is the piece's own, never the joined line's (`pieceLengthM`). So a sidewalk, steps or a footpath closed to bikes never looks like a path for bikes, however long the line is.
 
-- **Roads shown ahead of a rider.** The same code joins them, but `drawRoad` in `RouteMap.tsx` paints them with its own formula. It counts a cycleway without a limit as 30 mph and draws it green. Its card shows a blue path.
-- **Rows from the older saved tiles (DS-035), for a road without a limit.** The map can use these rows while a route is loaded. The line and the card then use different fixed speeds. A tertiary road is a green line (30 mph), and its card says "~35" in yellow.
+Most rows arrive with a number: a road without a limit already has the fixed speed for its kind of road. Rows from the older saved tiles (DS-035) can arrive without one, and the map can use those while a route is loaded. Then the line and the card both take it from `getCardFixedSpeed` (`speed-presentation-controller.ts`): a tertiary road is "~35", and yellow. This is only for display. No score reads this function.
 
-Until 24 December 2026 pieces joined by speed class, which is coarser than color. 40 and 55 mph were one class but two colors, and so were 30 and 35. A 55 mph piece could be yellow like the 40 mph piece it was joined to, and a tap on it said 55 in red.
+Three more places follow the rule:
 
-What the rule costs, counted on that day over 48 views in and around Philadelphia and in Lancaster County (phone and desktop, zoom 12 to 15): at most 12 more lines in a view (567 became 579). The limit of 750 roads on a phone and 1,500 on a desktop (DS-061) counts roads, not lines. A line holds at least one road, so there can never be more lines than that limit.
+- **Roads shown ahead of a rider.** `drawLookAheadRoads` (`route-map-look-ahead-roads.ts`) joins, colors and draws them with the lightbulb's own functions, and a tap opens the piece it hit. Those rows count as posted for any `maxspeed`, also for one that is not a single number, such as "signals" or "40 mph;25 mph". Then the card shows the fixed speed, so for the line and the card that row is a guess. The row itself stays as it is, because scores read it too.
+- **The bike layer,** where it draws a road's speed under a bike lane.
+- **The part of a road that lights up after a tap.** It goes as far as the speed on the card does.
+
+One difference is on purpose. A path, or a track that the bike layer also shows as a place to ride, is blue even when it has a speed: blue marks the kind of way, not a speed. Such a track with a limit of 35 mph is a blue line, and its card says 35 in yellow. Any other track, such as a private one or one that is closed to bikes, has the color of its speed.
+
+**A road's line does not jump over a piece that looks different.** Pieces with up to 33 m between them may join, because map data has small gaps. If a short piece with another color, or with the other kind of line, fills such a gap, the line stops there. "Fills" means: the piece starts at one end of the gap and ends at the other, give or take 15% of the gap. A side street, a loop, or a piece that ends halfway does not fill it, and neither does something the lightbulb never draws, such as a stop sign. Then the line goes on.
+
+**A line holds each of its pieces from end to end.** Pieces join at the ends that lie nearest to each other, and both ends stay in the line. Before, the line left out the first point of a piece across a gap and cut the corner, and a short piece could go in backwards.
+
+A path closes every such gap, whatever lies in it. A short path that is left alone may not be drawn at all (the rule for unnamed paths under 150 m), so a stop could make a piece of trail disappear. The price is that a solid path can run over up to 33 m of dashed track.
+
+What can still go wrong:
+
+- A piece that fills only a part of the gap, or that shares neither end, can lie under a line. In the 64 views below that is 7 pieces of another color. Before the rule there were 40.
+- A small gap that was closed before can be open now, with nothing drawn on it: 193 of 8,532 in those views, 23 m at most. In 12 of them the road goes straight on, and there it is 15 m at most. In the others the two pieces do not lie in line with each other. At zoom 16 and 17, in 32 views, no road that goes straight on has an open gap.
+
+Until 24 December 2026 pieces joined by speed class, which is coarser than color. 40 and 55 mph were one class but two colors, and so were 30 and 35. A 55 mph piece could be yellow like the 40 mph piece it was joined to, and a tap on it said 55 in red. A limit and a guess of one color joined too, and the line took its dashes from its first piece. Route 70 east of Red Lion, New Jersey, was dashed over eleven pieces with a posted 55, because its first piece had none.
+
+What the rules cost, counted on that day over views in and around Philadelphia, in Lancaster County and around Medford, New Jersey (phone and desktop, zoom 12 to 15):
+
+| Rule | Views | More lines in all | Most in one view |
+| --- | --- | --- | --- |
+| Color | 48 | not counted | 12 (567 became 579) |
+| Dashes, and no jump over another look | 64 | 0.9% (22,006 became 22,204) | 25 (510 became 535) |
+
+The dashes were wrong on 313 roads, 62 miles, in those 64 views: 143 guesses looked like a limit, and 170 limits looked like a guess. Now none are. The limit of 750 roads on a phone and 1,500 on a desktop (DS-061) counts roads, not lines. A line holds at least one road, so there can never be more lines than that limit.
+
+**Nothing that was drawn is gone.** Measured on the drawn lines, in those views, in 32 views at zoom 16 and 17 and in 14 views of the older saved tiles: wherever a line lay on a road or path before, one lies within 3 m now. The other way round it was worse: in the 64 views, 1,233 stretches of drawn roads had no line within 3 m, up to 387 m long, because of the cut corners. Now there are none.
+
+What changes color because the line takes the card's fixed speed: tertiary roads that arrive without a number, from green to yellow, and service roads ahead of a rider that arrive without one, from blue to green ("~20"). In 14 views of the older saved tiles the tertiary roads were between 1 in 27 and 1 in 11 of the rows, for example 28 of 375 around Hammonton, New Jersey. No row that has a number changes.
+
+Ahead of a rider a confirmed path is now a solid line. Every path there used to be dashed. A short cycleway, under 150 m, is drawn there now, as on the lightbulb. It used to be left out.
+
+On the lightbulb one path in those views changes its look: Smith Trail near Hammonton, New Jersey. The map data say nothing about bikes there. Its two pieces count as a track, so the line is dashed now, as in the bike layer. It was solid, because the two together are longer than a mile.
+
+Known, and not part of this rule: a cycleway in the older saved tiles with a limit of 15 mph is a blue line, as it should be, but its card says 10 and names OpenStreetMap as the source.
 
 ### 15.6 The lightbulb by source (admins only)
 
@@ -12516,7 +12551,7 @@ Rules:
 
 1. **It filters what riders get. It works nothing out again.** The filter comes last, after the source of the roads, the zoom rules, the road limit and the joining of pieces. It starts no loading and changes no speed, color or dash.
 2. **Every line keeps the rider's look.** Color means speed, as always. There is no second color code for sources.
-3. **A piece counts under its own source.** Pieces of one road are joined into one line, and a joined line can hold pieces from two sources (§15.5). While a switch is off, such a line shows only the pieces whose source is on, in the look the rider's line has there. Those pieces join only where they touch. So a hidden piece leaves a gap, even a short one, and a small gap that a rider's line closes can be open on such a line. The number of roads with and without a limit counts those pieces too, each by its own source.
+3. **A piece counts under its own source.** Pieces of one road are joined into one line, and a joined line can hold pieces from two sources, such as an official limit and an OSM limit (§15.5). While a switch is off, such a line shows only the pieces whose source is on, in the look the rider's line has there. Those pieces join only where they touch. So a hidden piece leaves a gap, even a short one, and a small gap that a rider's line closes can be open on such a line. The number of roads with and without a limit counts those pieces too, each by its own source.
 4. **A hidden line is not on the map.** It cannot be tapped, and its open card closes. The rows kept for the next refresh are still the rider's, so switching a source back on brings back the rider's map.
 5. **The lines lie over each other as in a first picture.** After each switch the layer is drawn anew. So where two roads cross, a tap finds the same road as before.
 6. **The bike layer does not bring a hidden road back.** While the lightbulb is on, a road whose source is off gets no road line and no tap target from the bike layer. The mark of its bike lane or path stays, because the bike layer has its own button. So with "Paths" off, a path is still blue there. The two layers can have different rows for one road, for example while a route is loaded: a federal limit in the lightbulb, and only OpenStreetMap in the bike layer. The lightbulb's row decides. The bike layer's own row counts only for a road that has no line on the rider's lightbulb.
