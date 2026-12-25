@@ -46717,7 +46717,7 @@ A link to one visit stays `available` when only that visit’s place in the orde
 
 The read leaves out tracks, private notes, which recording an event came from, and anything about other riders. It returns copies, so a caller cannot change the record.
 
-**`unrecorded`** gives the stretches of a mile or more between two events on one line that nothing speaks for, each just before one of the events. It is worked out for each answer and never stored. Show it as “Not recorded”, never as skipped.
+**`unrecorded`** gives the stretches of a mile or more between two events on one line that nothing speaks for, each just before one of the events. It is worked out for each answer and never stored. Show it as “Not recorded”, never as skipped. With `anotherWay`, one recording left the route there and came back to it, so show “Rode another way” (§12). This read does not know where the plan began. So when a trip was first recorded partway along its plan, it can say another way where “Plan vs ride” says “Not recorded”.
 
 `null` means unknown. `intent: null` does not mean there was no plan, and `ridden: null` on a push does not mean zero miles.
 
@@ -46841,7 +46841,7 @@ The list, the calendar and the map show one plan. Choosing a night in one shows 
 
 **Paused.** Dates wait for the rider to say when they ride on. That day belongs to the place they stopped, and is forgotten once they ride past it.
 
-**A day nobody recorded** is the rider’s word. It shows as ridden, and its miles are unknown. A part that no line speaks for shows as “Not recorded”. It is worked out each time and never stored, so taking out or moving a stop cannot leave a hidden hole. Only the rider says a part was skipped.
+**A day nobody recorded** is the rider’s word. It shows as ridden, and its miles are unknown. A part that no line speaks for shows as “Not recorded”, or as “Rode another way” when a recording went around it (§12). It is worked out each time and never stored, so taking out or moving a stop cannot leave a hidden hole. Only the rider says a part was skipped.
 
 **Asking once.** A long route still asks if it is one day or several. Neither answer starts a trip.
 
@@ -47114,10 +47114,12 @@ A plan accepted on the road was about what was left from there. So it begins the
 | Ridden | The record has a ride there. Each mile of the route counts once here, however often they rode it. |
 | Skipped | The rider said so |
 | By ferry, train or lift | The rider said so |
+| Where you rode another way | One recording left the route and came back to it at another place, and they never went past that part another time with nothing recorded |
 | Not recorded | They are past it, and nobody said what happened |
 | Still ahead, or not reached | After the last thing that happened |
 
 - **A gap is never filled in.** No line is drawn over it, and it is never called skipped.
+- **Another way** is only said when one recording went on all through it: no break in it, no stop that ended a part (§13), and never half a mile faster than 27 mph, which is a train or a car. That is judged when the ride is brought in, since only the file has it. A long way down can be that fast too, and then it stays “Not recorded”. So does a ride brought in before this was judged. Turning round early, or leaving out a spur or a lap, is not another way: the route comes by that place twice, and the miles between are “Not recorded”. So is a loop they cut straight across, in under a quarter mile. A slow ferry or a bus in town, with the recorder on and not named by the rider, looks like riding.
 - **Miles ridden** are the ones measured, so a detour or a return counts. Miles off the route are also said by themselves. A ride nobody measured is named, and is never 0.
 - **Dates** are set side by side: “as planned”, “1 day later”. Nothing is said when either is unknown, and a worked-out date has a “~”.
 - **A night** is where they planned it when they stopped within a mile of it. Otherwise it is a stop of its own, with what they had set off for: “You set off for Newton”.
