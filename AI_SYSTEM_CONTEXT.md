@@ -45490,7 +45490,7 @@ The reader looks up posts by writer and slug. The magazine credit for *Halfway D
 ## Binding rules
 
 - Store writer, post, block and site together. Resolve a featured excerpt against the exact block and its picture against the same post. Withhold a stale feature. Recheck ordinal block IDs when text is inserted. Keep stable fragments for existing links.
-- The [public landmark list](../../../src/journal/places.ts) carries coordinates and labels. The [map hook](../../../src/journal/useJournalPins.ts) needs no article bodies, user history or photo locations. A guide ID joins the exact listing. A place can exist without one.
+- The [public landmark list](../../../src/journal/places.ts) carries coordinates and labels. The [map hook](../../../src/journal/useJournalPins.ts) needs no article bodies, user history or photo locations. A guide ID joins the exact listing. A place without one gets its facts from [`listings.ts`](../../../src/journal/listings.ts): what it is, what is there, when it is open and what is closed. They come from the place or a public record, never from the journal alone, and follow [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md). The sheet shows them first and the passage after. Places lists it by what it is, such as a bike shop.
 - Label the basis of a map line. A published course can illustrate an account without claiming that the writer rode that precise track. [ADR-059](../../03-adrs/adr-059-single_route_truth_and_score_ledger_pipeline.md) remains authoritative for route and score.
 - [DS-069a](ds-069a-field_note_applicability_addendum.md) describes a protected preview only. It derives nearby place mileage separately for each pass on the current route geometry. Proximity cannot establish that a road report applies. That requires evidence linking the report to the road used on that pass. Check direction only when it matters and only after matching the road. A journal pin supplies none of this evidence.
 
@@ -45901,7 +45901,7 @@ Check a city link with a saved ride on the device. The link opens the requested 
 |---|---|
 | Fits | A published window holds the moment, and nothing below applies |
 | Maybe | A report or directory, a conflict, a season that is only words, staff or stock permitting, no posted closing time, a holiday the record does not mention, the half hour on each side of sunset or sunrise, a check older than 180 days, a day or a service whose hours the page leaves unclear |
-| Closed | No window holds the moment on a record we trust, or somebody posted or reported a closing |
+| Closed | No window holds the moment on a record we trust, somebody posted or reported a closing, or the record says it shuts for the season (`off_season: 'closed'` beside `months`) |
 | Unknown | No hours |
 
 Windows are half open. Midnight at the end of a day is 1440 and a late night carries into the next morning. A row for one kind of day, such as a city holiday, replaces the usual hours on its own weekdays then. Places that never close still say so when entry at night may be limited. The zone's own rules settle the hours that clocks skip or repeat.
