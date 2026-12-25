@@ -52561,8 +52561,8 @@ How: Lanterne ingests official roadway records from the Federal Highway Administ
 
 ## Speed
 
-Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These four sources also have
-their own texts. The order and the check behind the numbers are in [DS-022 §4.0](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
+Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These seven sources also have
+their own texts. The order and the checks behind the numbers are in [DS-022 §4.0 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
 
 OpenStreetMap Posted
 
@@ -52588,11 +52588,31 @@ What: On a route: a limit from OpenStreetMap carried along the same road. Anywhe
 
 How: On a route, used where a stretch has no limit of its own and the nearest limits on both sides are the same. One of the two can be a federal or state limit. Anywhere else, used where OpenStreetMap has no limit that we can read.
 
+Local Area Predicted
+
+What: An estimate from the speed limits of roads nearby.
+
+How: Used where we know no limit for a main road. We take the limits of the nearest roads of the same kind, up to three, within 5 miles. On some roads smaller ones count too. In the country the highest of these limits counts, elsewhere their average, rounded up to 5 mph. We tested our estimates on East Coast roads whose limit we hid. They were within 5 mph on 77% of the miles, and one fixed speed for each kind of road was on 48%.
+
+Highway Area Baseline
+
+What: The usual speed for this kind of road in a city or in the country.
+
+How: Used where fewer than two roads nearby have a limit, and only where it was right more often than one fixed speed for the kind of road.
+
+Highway Baseline
+
+What: One fixed speed for this kind of road.
+
+How: Used where no other source has an answer. Small streets always take it when we know no limit for them.
+
 ## Authoritative Inferred
 
-What: Official government speed or traffic data carried from its measured span across the applicable roadway.
+This is the general text. Speed (above) and traffic (below) each have their own.
 
-How: Government readings are often assigned to very short roadway spans, sometimes around 100 ft. Unless a different posted record supersedes it, Lanterne carries that official reading along the same roadway until a major intersection, road transition, or other break could plausibly change the speed rule or traffic flow.
+What: Official government data carried from its measured span across the applicable roadway.
+
+How: Government readings are often assigned to very short roadway spans, sometimes around 100 ft. Unless a different posted record supersedes it, Lanterne carries that official reading along the same roadway until a major intersection, road transition, or other break could plausibly change the value.
 
 Traffic-specific variant:
 
