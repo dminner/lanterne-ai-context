@@ -12487,6 +12487,43 @@ Until 24 December 2026 pieces joined by speed class, which is coarser than color
 
 What the rule costs, counted on that day over 48 views in and around Philadelphia and in Lancaster County (phone and desktop, zoom 12 to 15): at most 12 more lines in a view (567 became 579). The limit of 750 roads on a phone and 1,500 on a desktop (DS-061) counts roads, not lines. A line holds at least one road, so there can never be more lines than that limit.
 
+### 15.6 The lightbulb by source (admins only)
+
+Derek, 24 December 2026: "give me an admin view of the live map to be able to toggle types on and off so I can see what we are serving up", and "maybe double tap for me to be the only one who sees sources".
+
+An admin double-taps the lightbulb and gets a row with one switch for each place a speed can come from. The first tap turns the layer on or off at once, as for everyone, and does not wait for a second one. The second tap opens the row and leaves the layer on. It can come up to 450 ms after the first tap has finished drawing, so a full map on a slow phone does not swallow it. On a keyboard, Arrow Down on the button opens the row. For a rider two quick taps are two taps, and there is no row.
+
+Holding the lightbulb does nothing yet, for anyone: the hold is reserved for choosing what it shows (speed, traffic or risk).
+
+| Switch | Which lines | When it is there |
+| --- | --- | --- |
+| Official limit | A posted limit from federal or state records | When the map has such a line |
+| OSM limit | The road's own `maxspeed` in OpenStreetMap | Always |
+| Other guess | A best guess that is not the fixed speed, such as one from the area | When the map has such a line |
+| Fixed speed | No limit was found, so the speed is the fixed one for that kind of road | Always |
+| Paths | Blue lines. They have no speed | Always |
+
+"Posted" (`source: 'posted'`) does not say who posted it. Rows from the older saved tiles (DS-035) can hold a federal or state limit, and the map can use them, for example while a route is loaded. They name their source in `_viewport_speed_source_type`, so the switch goes by that. Other rows get their posted limits from OpenStreetMap only.
+
+A switch that is off stays in the row, also when the map has no such line at the moment.
+
+A new source gets a new switch when the map starts to use it, never before.
+
+Rules:
+
+1. **It filters what riders get. It works nothing out again.** The filter comes last, after the source of the roads, the zoom rules, the road limit and the joining of pieces. It starts no loading and changes no speed, color or dash.
+2. **Every line keeps the rider's look.** Color means speed, as always. There is no second color code for sources.
+3. **A piece counts under its own source.** Pieces of one road are joined into one line, and a joined line can hold pieces from two sources (§15.5). While a switch is off, such a line shows only the pieces whose source is on, in the look the rider's line has there. Those pieces join only where they touch. So a hidden piece leaves a gap, even a short one, and a small gap that a rider's line closes can be open on such a line. The number of roads with and without a limit counts those pieces too, each by its own source.
+4. **A hidden line is not on the map.** It cannot be tapped, and its open card closes. The rows kept for the next refresh are still the rider's, so switching a source back on brings back the rider's map.
+5. **The lines lie over each other as in a first picture.** After each switch the layer is drawn anew. So where two roads cross, a tap finds the same road as before.
+6. **The bike layer does not bring a hidden road back.** While the lightbulb is on, a road whose source is off gets no road line and no tap target from the bike layer. The mark of its bike lane or path stays, because the bike layer has its own button. So with "Paths" off, a path is still blue there. The two layers can have different rows for one road, for example while a route is loaded: a federal limit in the lightbulb, and only OpenStreetMap in the bike layer. The lightbulb's row decides. The bike layer's own row counts only for a road that has no line on the rider's lightbulb.
+7. **The map is never filtered without a sign.** While a switch is off, the lightbulb carries a small count, such as "2/3". Where that button is not on screen, the map shows everything: under another layer's buttons, in modes without a lightbulb, and while a card or menu covers the buttons. The choice comes back with the button.
+8. **The switches end with the admin rights.** They go by the role of the account that is signed in now (`useAdminEntry`), never by an earlier answer. After signing out, the button is the plain one, the map is whole and the choice is gone.
+9. **Every source is on after a reload.** The choice is not saved, so nobody comes back to a map with roads missing.
+10. **Nothing changes for riders.** Without admin rights the filter does not exist: the same button, the same lines, the same work.
+
+Two things the switches leave alone. An open card still marks the whole road it is about, also the pieces that are hidden, because the card measures the whole road. And the roads shown ahead of a rider are not part of the lightbulb.
+
 
 ---
 
