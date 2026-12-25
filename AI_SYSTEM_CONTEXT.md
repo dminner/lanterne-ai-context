@@ -20282,7 +20282,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v27` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v28` | live |
+| Runtime policy `live-crosswalk.v27`, with the same table and selection policy | historical, 25 December 2026. A total without a lane count hid the complete count of a divided highway (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v26`, with the same table and selection policy | historical, 25 December 2026. Its rule for divided highways read route numbers only in Texas, South Carolina and Georgia (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v25`, with the same table and selection policy. `v24` is the same without crossings where a path bends at a road (DS-015 §9.8.1) | historical, 24 December 2026. Both drew a line between the separate parts of a counted road (DS-043 §10B.5) |
 | Runtime policy `live-crosswalk.v23`, with the same table and selection policy. `v22` is the same without the crossings of Appendix P | historical, 24 December 2026. One lost request for counts ended the route without a score (§6.2.7) |
@@ -28283,7 +28284,7 @@ An interval first needs a resolved owner. If ownership is unresolved, no officia
 - The owner must be a single OSM way, and the certificate must cover the interval without a gap in samples of 5 m or less. Either every sample touching the interval names the owner, or at least one sample has its midpoint inside the interval and all such samples name the owner.
 - The overlap with the owner must be more than 1 m.
 
-Reader 1 runs first. Within reader 2 the tiers run in this order. The search for a count ends at the first tier that keeps a total for that interval, with one exception: a newer count may still come in from tier 2 or 3, as described below the table. Lane counts are judged at the tier that kept their total. When reader 1 has already matched a count on the interval, only the first two tiers may run and the exception does not apply.
+Reader 1 runs first. Within reader 2 the tiers run in this order. The search for a count ends at the first tier that keeps a total for that interval, with two exceptions. A newer count may still come in from tier 2 or 3, as described below the table. And where no kept total has a lane count, tier 6 may still run (section 10B.4). Lane counts are judged at the tier that kept their total. When reader 1 has already matched a count on the interval, only the first two tiers may run and neither exception applies.
 
 | Tier | What must hold at a sample |
 | --- | --- |
@@ -28305,13 +28306,13 @@ In tiers 1 to 3 every motor road competes, including service roads, tracks and r
 
 Of the years that meet the first three conditions at a tier, only the newest is tried. If it fails the last one, a count from a year in between does not come in at that tier either.
 
-The older count stays in the receipt as superseded (DS-055 section 6.8). Tiers 4 and 5 bring in no newer count, because that has not been checked in Hawaii. Tier 6 brings in none, because it never changes a count that an earlier tier kept (section 10B.4).
+The older count stays in the receipt as superseded (DS-055 section 6.8). Tiers 4 and 5 bring in no newer count, because that has not been checked in Hawaii. Tier 6 brings in none to replace a usable count (section 10B.4).
 
 The route number decides only between counts that have each already passed a tier on this road. It never ties a count to a road by itself: a newer count with the right number that passes no tier is refused like any other. It is needed because the line of a count can end just around a corner and pass tier 3 there. On Tyler Avenue in Annapolis, Maryland, the 2024 count of Hilltop Lane does that for about 2 m. Without this condition it would replace Tyler Avenue's own 2020 count, which passes tier 1.
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v9` and `official-traffic-owner-association.v13`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v9` and `official-traffic-owner-association.v14`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. Association v14 adds the rule there for totals without a lane count. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -28341,7 +28342,8 @@ Known limits:
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
 - A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
-- A total without a lane count still ends the search at its tier, although no value can be made from it. California's 2020 file has such a total for the second side of many divided highways (`SHS_001._S`). It passes tier 1, so the newer count that passes tier 6 there is not tried, and the class estimate is used. On CA 1 in Malibu this is 4.26 of 5.2 miles in one direction.
+- A total without a lane count still ends the search for every tier except 6, and keeps its stretch from being divided for a pair. On 20 recorded rides of 123 miles in California and Wisconsin, such totals still hide about 0.2 miles of complete counts. Dividing those stretches was tried there and gained nothing: a count that covers less than 300 m of the ride never divides a stretch, with or without such a total.
+- Where an older kept total has lanes and a newer one has none, no count is used. The source-year rule drops the older one, and section 10B.4 brings in no other, because one kept total with lanes is enough to leave everything as it was. On WI 29 this is 160 m.
 
 ### 10B.4 Divided highways (live)
 
@@ -28358,7 +28360,15 @@ Agencies publish one line and one two-way total for a divided highway. The map h
    - **Where the qualifier alone cannot be trusted.** California and Mississippi give their plain signed roads code 10, "none of the above". Arkansas gives codes 10 and 1 to plain and business roads alike: US 71 Business in Fayetteville is `72x71x17BxA` with code 10. In these three states the id must agree. Codes 1 and 10 name the plain road only when the id is the plain road's own, with the same number, as in `SHS_001._P`, `48_0045P1` and `72x71x17xA`. Any other code needs an id that is not the plain road's. Elsewhere code 10 names no road.
    - **Delaware 2024 is not read.** Its file repeats the signing code as the qualifier, so US 13 itself is coded as a business route. Its 2020 records are read.
 
-Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
+Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a usable count one of them kept, and divides an interval only where none of them kept a total.
+
+**A total without a lane count does not hide the pair's count.** No value can be made from such a total, so where every total that the earlier tiers kept lacks a lane count, this rule may still bring in a complete count. California's 2020 file repeats the two-way total for the second side of its state highways without lanes (`SHS_001._S`, about 15,000 miles), and Wisconsin's 2024 file does the same on WI 29 (`44694` beside `44693`). There the total passed tier 1 and the complete count of the same highway was never tried. All of this must hold:
+
+- Every kept total has a known year and route number, and no kept lane count has the same year and number as one of them. One usable total is enough to leave everything as it was.
+- The new total and its lanes pass all six conditions above on the whole interval.
+- The new total is not older than the newest kept one, or the source-year rule would drop it again. It does not share both year and route number with a kept total, or that total would be given the other record's lanes.
+
+The total without lanes stays in the receipt as `retained_owner_match`, beside the count that is used. Where the new count is from a later year, the receipt shows the total as superseded (DS-055 section 6.8). On 18 recorded California rides of 107 miles together, real counts went from 37.2 to 81.8 miles. On WI 29 they went from 6.0 to 7.8 of 8.0 miles in one direction. 23 rides in 15 other states did not change at all. No count was lost or changed. Of the 46 miles gained, all but 24 m have a total within 25 percent of the one without lanes. A nearby estimate can move, because it averages the counts around it (DS-053): 160 m of WI 29 went from 11,500 to 13,000. (Association v14, runtime policy `live-crosswalk.v28`.)
 
 Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a turn lane or ramp mapped between the sides, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
