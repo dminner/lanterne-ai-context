@@ -48139,9 +48139,9 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 
 # DS-088 — Who uses Lanterne
 
-**Status** Living specification. People, rides and the feed are built. One person’s page is planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
+**Status** Living specification. All of it is built: People, rides, the feed and one person’s page. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
 
-**Code** `supabase/migrations/20261224040000_people.sql`, `supabase/migrations/20261225040000_rides.sql`, `supabase/migrations/20261225070000_feed.sql`, `src/lib/usage/people.ts`, `src/lib/usage/feed.ts`, `src/lib/usage/route-load.ts`, `src/components/admin/people/`, `src/components/admin/usage/FeedReport.tsx`
+**Code** `supabase/migrations/20261224040000_people.sql`, `supabase/migrations/20261225040000_rides.sql`, `supabase/migrations/20261225070000_feed.sql`, `supabase/migrations/20261225090000_one_person.sql`, `src/lib/usage/people.ts`, `src/lib/usage/feed.ts`, `src/lib/usage/route-load.ts`, `src/components/admin/people/`, `src/components/admin/sections/PersonSection.tsx`, `src/components/admin/usage/FeedReport.tsx`
 
 **Related** [DS-087 · Usage meters](ds-087-usage_meters_spec.md), [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md)
 
@@ -48151,8 +48151,8 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 | --- | --- |
 | Who is using it, and how far did each person get? | Admin, People |
 | What is happening, newest first? | Admin, Usage, Feed. Usage opens on it. |
-| What did this person do? | One person’s page |
-| What does each person cost us? | People, and their page |
+| What did this person do? | One person’s page. Press their name in People or in the feed. |
+| What does each person cost us, and for what? | People, and their page |
 
 ## The code comes from Of Me
 
@@ -48216,7 +48216,7 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 ## Last seen and cost
 
 - **Last seen** is the latest of: a sign-in, a recorded action, a new route, a play, or the old record’s last visit. With none of these it says “Never”. Signing up is not a visit.
-- **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted.
+- **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted. Neither is checking Field Notes, or working out what someone types to find a route.
 
 ## The feed
 
@@ -48240,7 +48240,25 @@ One line for each thing someone did: when, who and what, and whether the screen 
 - **Every action has a sentence,** in `src/lib/usage/feed.ts` and nowhere else. A new action without one fails the type check. A page that is older than an action shows the action’s own name.
 - **The next page goes on from the last line,** by its time and its id. Lines sent together can share a time, and none is lost or shown twice.
 - **A small screen is a window 768 points wide or less,** most often a phone. It is what the app notes, not a kind of phone.
-- Clips we make of someone’s own words are not lines, because nobody did anything. Their cost is on People.
+- Clips we make of someone’s own words are not lines, because nobody did anything. Their cost is on People and on the person’s page.
+
+## One person’s page
+
+It answers three questions, in this order.
+
+| Part | It shows | From |
+| --- | --- | --- |
+| How far they got | Each step, with the first time we know of | The same row People shows |
+| What they cost us | Each kind of work: how many tries, and what they cost, in the last 30 days and since December 24, 2026 | `meter_attempts` |
+| What they did | The feed, for them alone | `feed_admin` |
+
+- **It never disagrees with the other two screens.** `people_admin` and `feed_admin` take one account, and the page asks them. It has no numbers of its own except the kinds of work, and those add up to the cost in People.
+- **A step with no date says why:** “Not noted” because nothing told us, “Not known” because they joined before we noted it, or “Yes, date not known” because a later step proves it. It never says “Not yet”. They may have done it signed out, or a blocker or a phone may have stopped the message.
+- **Of Me puts kept dates in the history. Here they are in the steps,** because the history goes back only 90 days and a first time can be older.
+- **It says what the cost covers.** Checking the Field Notes a person writes and working out what they type to find a route also cost us, and are not in it yet. The first is already kept with its author, in `field_note_auto_review_steps`.
+- **A try is one call we made to a company,** and one that failed can still cost. So tries can be more than the pictures someone got.
+- **It works for staff too,** without asking for staff first.
+- **The address holds the account’s id, never an email.** Page views drop the id, and count it as “other”.
 
 ## What we already have
 
@@ -48260,7 +48278,7 @@ One line for each thing someone did: when, who and what, and whether the screen 
 
 1. **People. Built.** Steps, last seen and cost for each account, and how many reached each step.
 2. **Feed. Built.** Everyone, newest first, with staff left out unless asked for.
-3. **One person.** Their history and what they cost, opened from either screen.
+3. **One person. Built.** Their history and what they cost, opened from either screen.
 4. **Rides. Built,** before the feed, because what is not recorded is lost.
 
 ## What the numbers leave out
