@@ -5238,7 +5238,7 @@ Public wording and claims remain subject to the human gate in `AGENTS.md`. Imple
 
 The current interface has four presentation groups: Road surface, Conflict points, Pinch points, Surroundings. Road surface collects the existing live metal-surface and wheel-catching filters. Railroad tracks is one visible control governing both existing rail aliases. These presentation groups do not recategorize canonical hazard evidence or change severity, route qualification, scoring, marker paint, persisted IDs or preferences.
 
-The 21 entries below were marked `planned` in `src/lib/presentation/hazard-registry.ts` on 2026-10-07. Their stable IDs remain in the registry for stored preferences and future work, but neither the compact drawer nor the compatibility subtype sheet exposes them as switches. No planned toggle produces data or guarantees coverage. The old category is retained here as source context; the eventual grouping of moving hazards needs a separate product decision.
+The 21 entries below were marked `planned` in `src/lib/presentation/hazard-registry.ts` on 2026-10-07. Their stable IDs remain in the registry for stored preferences and future work, but neither the compact drawer nor the compatibility subtype sheet exposes them as switches. Since December 24, 2026 three of them are live, with data from the notes Lanterne wrote ([DS-028 §2.8](../02-architecture/design/ds-028-hazard_ingestion_normalization_and_presentation_spec.md)): `loose_sand_gravel`, `blind_turn` and `flood_prone_low_road`. No planned toggle produces data or guarantees coverage. The old category is retained here as source context; the eventual grouping of moving hazards needs a separate product decision.
 
 ## Deferred catalog
 

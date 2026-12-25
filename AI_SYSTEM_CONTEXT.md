@@ -16906,6 +16906,7 @@ Related:
 - ADR-019 — Route Corridor & Proximity Rules
 - ADR-020 — Atomic Route Analysis Unit & OSM Variable Architecture
 - ADR-027 — Lantern Screen Model
+- ADR-028, ADR-040, ADR-070 — notes as evidence, never as a finding (§2.8)
 - DS-008 — Route Corridor Model
 
 ---
@@ -16949,6 +16950,8 @@ Current detector-backed hazards:
   - ford / low-water crossing
 - node hazards
   - cattle grid
+
+Warnings in the notes Lanterne wrote from public routes also show as hazards (§2.8). They are evidence, not a detector.
 
 Future hazard families may include rider reports, agency feeds, and surface incidents, but they must normalize into the same canonical contract.
 
@@ -16998,13 +17001,13 @@ Launch category gates:
 
 | Category ID | Rider label | Purpose | Implemented child toggles | Planned / reportable child toggles |
 |-------------|-------------|---------|---------------------------|------------------------------------|
-| `road_surface` | Road Surface | General pavement and surface conditions, usually recurring or common. | none | `loose_sand_gravel`, `shoulder_debris`, `asphalt_cracks`, `cobbles`, `potholes`, `concrete_gaps` |
+| `road_surface` | Road Surface | General pavement and surface conditions, usually recurring or common. | `loose_sand_gravel`, `rough_surface` | `shoulder_debris`, `asphalt_cracks`, `cobbles`, `potholes`, `concrete_gaps` |
 | `metal_surface` | Metal Surface | Metal, track, plate, bridge, or cattle-grid surfaces where traction and wheel angle matter. | `metal_bridge`, `steel_plates`, `railroad_tracks`, `cattle_grid` | none |
 | `wheel_grabbers` | Wheel Grabbers | Specific acute features that can trap, deflect, or stop a bicycle wheel. | none | `bad_angle_railroad_tracks`, `gapped_storm_grate`, `deep_pothole`, `deep_concrete_gap` |
 | `dynamic_hazards` | Dynamic Hazards | Moving or unpredictable threats. | none | `wildlife_crossing`, `loose_dog`, `pedestrians`, `parked_door_swing` |
-| `conflict_points` | Conflict Points | Interaction-heavy locations with other traffic or infrastructure. | `left_turn`, `signed_crossing`, `signaled_crossing` | none |
-| `pinch_points` | Pinch Points | Physical narrowing, restricted escape room, or places where the rider feels squeezed. | `narrow_bridge`, `covered_bridge`, `one_lane_bridge_underpass` | `tight_guardrail`, `shoulder_ends` |
-| `surroundings` | Surroundings | Environmental, edge, and sightline exposures around the roadway. | `ford_crossing` | `cliff_edge`, `falling_rocks`, `blind_turn`, `large_wildlife_advisory`, `weather_exposure_zone`, `flood_prone_low_road` |
+| `conflict_points` | Conflict Points | Interaction-heavy locations with other traffic or infrastructure. | `left_turn`, `signed_crossing`, `signaled_crossing`, `busy_traffic` | none |
+| `pinch_points` | Pinch Points | Physical narrowing, restricted escape room, or places where the rider feels squeezed. | `narrow_bridge`, `covered_bridge`, `one_lane_bridge_underpass`, `narrow_road` | `tight_guardrail`, `shoulder_ends` |
+| `surroundings` | Surroundings | Environmental, edge, and sightline exposures around the roadway. | `ford_crossing`, `blind_turn`, `steep_descent`, `flood_prone_low_road`, `other_warning` | `cliff_edge`, `falling_rocks`, `large_wildlife_advisory`, `weather_exposure_zone` |
 
 Category toggle behavior mirrors the POI subcategory model:
 
@@ -17134,7 +17137,8 @@ hazards until a trusted user-report, feed, or detector source exists.
 
 | Category | Toggle ID | Rider label | Data today | Expected source | Qualification / evidence | Route qualification | Score treatment |
 |----------|-----------|-------------|------------|-----------------|--------------------------|---------------------|-----------------|
-| Road Surface | `loose_sand_gravel` | Loose sand / gravel | No - planned | Rider reports first; later road surface feeds and OSM surface hints | Report or feed identifies loose sand, gravel, chip, or drifted material on an otherwise rideable route surface. | Time-sensitive point or interval; should expire or require reconfirmation. | Non-scoring display/report toggle. |
+| Road Surface | `loose_sand_gravel` | Loose sand / gravel | Yes - notes (§2.8) | Notes Lanterne wrote; later rider reports, road surface feeds and OSM surface hints | Report or feed identifies loose sand, gravel, chip, or drifted material on an otherwise rideable route surface. | Time-sensitive. A note over a year old stays in the list and stops popping up (§2.9). | Non-scoring display/report toggle. |
+| Road Surface | `rough_surface` | Rough surface | Yes - notes (§2.8) | Notes Lanterne wrote | A note's kind is `rough surface`. | Same as §2.8. | Non-scoring display toggle. |
 | Road Surface | `shoulder_debris` | Shoulder debris | No - planned | Rider reports; municipal service requests where available | Report identifies debris, glass, branches, trash, or obstacles in the rideable shoulder or bike operating space. | Time-sensitive point or interval; should expire quickly unless confirmed. | Non-scoring display/report toggle. |
 | Road Surface | `asphalt_cracks` | Asphalt cracks | No - planned | Rider reports; agency pavement condition feeds | Report or feed identifies repeated cracks, heaves, or longitudinal seams that affect line choice. | Usually interval-based; requires freshness or persistent-condition confidence. | Non-scoring display/report toggle. |
 | Road Surface | `cobbles` | Cobbles | No - planned | OSM surface tags, rider reports, route-source notes | `surface=cobblestone|sett|paving_stones` or report-backed cobbled section when it materially affects bicycle handling. | Interval-based route attachment. | Non-scoring display/report toggle. |
@@ -17156,20 +17160,24 @@ hazards until a trusted user-report, feed, or detector source exists.
 
 The P7 partial crossing amendment in DS-015 §9.6 adds a second rider-facing use of this toggle: a scored source-bound left with `unknown` control. Its popup explicitly says control is unverified. The legend label is **Left turn across traffic**, covering both this case and a separately confirmed uncontrolled left. A direction-tagged stop or signal explicitly facing away from the rider is omitted from that route visit's scoring and map controls only when source-way order and route heading prove the mismatch. The old row above continues to describe the stricter uncontrolled subtype.
 | Conflict Points | `motor_traffic_crossing` | Traffic crossing your path | Yes - on newly analyzed routes (§2.2.1) | Motor-movement evidence and its selection receipt | `advisory`, `scored` or `blocked` under DS-029 Appendix P | Shared node on the rider's admitted owner ways | Display toggle only; score math is independent. |
+| Conflict Points | `busy_traffic` | Busy traffic | Yes - notes (§2.8) | Notes Lanterne wrote | A note's kind is `busy junction`, `heavy traffic` or `trucks`. | Same as §2.8. | Non-scoring display toggle. |
 | Conflict Points | `signed_crossing` | Signed crossing | Yes - detector/crossing evidence | Current `stop_crossing`; owned OSM road corridor | Explicit hazard node with `highway=stop`, represented as a displayable signed crossing/control. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Conflict Points | `signaled_crossing` | Signaled crossing | Yes - detector/crossing evidence | Current `signal_crossing`; owned OSM road corridor | Explicit hazard node with `highway=traffic_signals`, excluding pedestrian-only / crosswalk-signal patterns. | Accepted if the node projects within normal route snap. Hazard visibility toggle does not alter scoring inputs. | Non-scoring display toggle; score math is independent. |
 | Pinch Points | `tight_guardrail` | Tight guardrail | No - planned | Rider reports; future roadway edge/barrier feeds | Report identifies a guardrail pinch with little escape room or poor passing margin. | Point or interval; must attach to route and carry confirmation/freshness. | Non-scoring display/report toggle. |
 | Pinch Points | `narrow_bridge` | Narrow bridge | Yes - detector | Current `no_shoulder_bridge`; owned OSM road corridor | Bridge with no cycleway/designated bicycle infrastructure, explicit no-shoulder evidence, and explicit narrowness evidence. | Accepted if the bridge projects within normal route snap, or if `osmWayId` is an accepted matched route way. | Non-scoring display/report toggle. |
+| Pinch Points | `narrow_road` | Narrow road | Yes - notes (§2.8) | Notes Lanterne wrote | A note's kind is `narrow road`, `no shoulder` or `bollards`. | Same as §2.8. | Non-scoring display toggle. |
 | Pinch Points | `shoulder_ends` | Shoulder ends | No - planned | Rider reports; future shoulder continuity model | Report or model identifies abrupt loss of shoulder or bike operating space. | Point or short interval tied to route direction where possible. | Non-scoring display/report toggle. |
 | Pinch Points | `covered_bridge` | Covered bridge | Yes - detector | Current `covered_bridge`; owned OSM road corridor | Road way with `bridge=yes|movable` plus explicit `bridge:structure=covered`. Generic `covered=yes` does not qualify. | Accepted if the bridge projects within normal route snap, or if `osmWayId` is an accepted matched route way. | Non-scoring display/report toggle. |
 | Pinch Points | `one_lane_bridge_underpass` | One-lane bridge / underpass | Yes - partial detector | Current `single_lane_underpass`; future bridge lane detector and rider reports | Current detector catches narrow underpasses with `tunnel=yes` and explicit single-lane/width evidence. Future detector should include one-lane bridges. | Accepted if the feature projects within normal route snap, or if `osmWayId` is an accepted matched route way. | Non-scoring display/report toggle. |
 | Surroundings | `ford_crossing` | Ford / low-water crossing | Yes - detector | Current `ford_crossing`; owned OSM road corridor plus raw owned OSM supplement | `highway=ford`, or any `ford=*` value except `ford=no`, on an OSM node or way. | Uses strict route gate: accepted only within 8 m of route polyline or accepted matched route way. Nearby unmatched objects are rejected. | Non-scoring display/report toggle. |
 | Surroundings | `cliff_edge` | Cliff edge | No - planned | Rider reports; future terrain/edge exposure model | Report or model identifies exposed edge, drop-off, or route-adjacent cliff that changes rider margin. | Interval-based; should include side-of-road when known. | Non-scoring display/report toggle. |
 | Surroundings | `falling_rocks` | Falling rocks | No - planned | Rider reports; agency rockfall warning feeds | Report or feed identifies rockfall exposure, active falling rocks, or signed rockfall zone. | Point or interval; needs freshness or persistent-sign/source confidence. | Non-scoring display/report toggle. |
-| Surroundings | `blind_turn` | Blind turn | No - planned | Rider reports first; later curvature + sightline model | Turn or bend with materially poor sightline around the route edge or traffic approach. | Point or interval; should attach to route direction where possible. | Non-scoring display/report toggle. |
+| Surroundings | `blind_turn` | Blind or tight turn | Yes - notes (§2.8) | Notes Lanterne wrote; later rider reports and a curvature + sightline model | Turn or bend with materially poor sightline around the route edge or traffic approach. | Point or interval; should attach to route direction where possible. | Non-scoring display/report toggle. |
+| Surroundings | `steep_descent` | Steep descent | Yes - notes (§2.8) | Notes Lanterne wrote | A note's kind is `steep descent`. | Same as §2.8. | Non-scoring display toggle. |
 | Surroundings | `large_wildlife_advisory` | Large wildlife advisory | No - planned | Official wildlife advisories, park/agency notices, event organizer notes, repeated rider reports | Advisory for recurring large-wildlife activity that may affect rider attention or stopping behavior. Do not model broad predator habitat as a hazard. | Area or interval-based; must carry source, effective dates when known, and confidence. | Non-scoring display/report toggle. |
 | Surroundings | `weather_exposure_zone` | Weather exposure zone | No - planned | Route terrain/exposure model, rider reports, event organizer notes | Persistent route feature that amplifies weather exposure, such as exposed ridge, desert exposure, high-wind bridge, or long shade gap. This is not live weather. | Interval-based; route feature may persist while live condition comes from weather layer. | Non-scoring display/report toggle. |
-| Surroundings | `flood_prone_low_road` | Flood-prone low road | No - planned | Floodplain/road elevation data, agency flood-prone road lists, rider reports | Road section known to flood or hold water after rain, distinct from current active flooding. | Point or interval; should carry recurrence evidence and optionally link to live/weather status. | Non-scoring display/report toggle. |
+| Surroundings | `flood_prone_low_road` | Flood-prone low road | Yes - notes (§2.8) | Notes Lanterne wrote; later floodplain/road elevation data, agency flood-prone road lists, rider reports | Road section known to flood or hold water after rain, distinct from current active flooding. | Point or interval; should carry recurrence evidence and optionally link to live/weather status. | Non-scoring display/report toggle. |
+| Surroundings | `other_warning` | Other warnings | Yes - notes (§2.8) | Notes Lanterne wrote | A note's kind is `other`, or one this version doesn't know. | Same as §2.8. | Non-scoring display toggle. |
 
 ### 2.4 Route Qualification Policy
 
@@ -17234,6 +17242,52 @@ Examples:
 - `bridge:structure=covered` is a canonical covered-bridge trigger
 - `highway=traffic_signals` is only canonical after pedestrian-signal exclusions are applied
 - `railway=rail` alone is not a rider-facing hazard; it only participates in railroad-crossing geometric fallback
+
+### 2.8 Hazards from notes
+
+Derek, December 24, 2026: when a person's note says be careful, it shows as a hazard.
+
+Many of the notes Lanterne wrote from public routes carry `hazard`, a list of kinds ([DS-074](ds-074-official_stops_and_practical_field_notes_spec.md)). The app shows them in the Hazards list, on the map, in the pre-ride review and ahead on a ride, with our title and our sentence.
+
+- **They are evidence.** They are marked "Rider-reported" wherever they show: the list, the map, the pre-ride review, and the rows and cards of a ride. They look different from what Lanterne finds itself (ADR-070 §2). They never become `hazard_events`. They never change a safety score, the route check or a saved result (ADR-040). A [test](../../../src/lib/field-notes/note-hazards.boundary.test.ts) holds that line.
+- **Kinds.** Railroad tracks, bridge, busy junction, heavy traffic, trucks, loose gravel, rough surface, steep descent, tight bends, flooding, cattle guard, tunnel, narrow road, no shoulder, left turn across traffic, blind turn, bollards, sand, closed road, other. Speed bumps count as a rough surface. Ice, dogs and animals on the road are `other` for now, and so is a kind the app doesn't know. [`note-hazard-kinds.ts`](../../../src/lib/presentation/note-hazard-kinds.ts) says which switch and which quick button each one belongs to. They use the same four groups as every other hazard. A closed road has no switch. It always shows.
+- **Where.** On a route, only where one of the note's pins is within 50 m of the line, whichever way the note got there. A pin farther off can still be on the map, but it doesn't warn. With no route, notes show with Explore hazards, at every pin in view.
+- **A stop stays a stop.** A store with a warning is in both places.
+- **One hazard, not two.** When Lanterne found the same thing within 100 m, the measured one leads. It keeps its name and its grade, and our sentence goes with it after "Rider-reported". A closed road is the one exception: its title leads, and what Lanterne found comes after. If the route check comes in during a ride, a hazard the rider already heard or answered from a note doesn't come up again.
+- **Direction.** When `directionMatters` is set and the note can't say which way, it shows both ways.
+- **Whose words.** Only words Lanterne wrote. A route author's own comment, which only they see, is never a hazard and is never spoken. Neither is a pin that only its author sees.
+- **At a control, the warning stays on top.** Elsewhere the hazard's marker takes the place of a note that is only a warning. A control's mark would cover that marker, and its card doesn't say the warning, so within 20 m of a control the note keeps its own pin, above both. Tapping it opens the note.
+- **A vote never removes one.** People can disagree, and that doesn't cancel what the first person said. When riders vote a place gone, its own pin goes, and its hazard stays in the list, on the map and on the ride. That holds for a closed road too. An admin who retires a place takes both away.
+
+**What the server sends.** `read_rwgps_compendium_places` puts three things inside `written`, only for a note with a hazard: `hazard`, `directionMatters`, and `pinDates`, the date each pin was last changed at its source. A pin with no date is left out. Only the kinds above go out, from a fixed list in the function. Any closed road or bridge goes out as `closed road`, and anything else as `other`. It never sends the rest of what is saved with the note. An app that doesn't know these keys ignores them ([migration](../../../supabase/migrations/20261224120000_route_note_hazards.sql)).
+
+### 2.9 Grades and the pepper dial
+
+Every hazard has a grade. The one table is [`hazard-grades.ts`](../../../src/lib/presentation/hazard-grades.ts).
+
+| Grade | Hazards |
+|---|---|
+| 3, serious | A closed road or bridge, flooding, a left turn across traffic, a blind turn, tracks crossed at under 30 degrees, a steep descent together with tight bends or loose gravel |
+| 2, middle | Tracks at 30 to 60 degrees or with no measured angle, steep descent, tight bends, heavy traffic, trucks, no shoulder, narrow road, busy junction, loose gravel, sand, tunnel, other |
+| 1, small | Tracks at 60 degrees or more, bollards, cattle guard, rough surface, a bridge with nothing else said |
+
+A note with several kinds takes the highest. Anything unclear is 2, never 1. That goes for every other hazard Lanterne finds, too.
+
+**The dial** is in the hazard settings, saved with the show and hide choices. One pepper, the default, warns of everything. Two peppers warn of grades 2 and 3. Three warn of grade 3 only. It decides what pops up and what is spoken on a ride, and nothing else. The list and the map keep every hazard. A closed road gets past the dial.
+
+**Loose gravel fades.** When the note's date is over a year old, it stops popping up and being spoken. It stays in the list, with its date. Gravel with no date keeps warning, and so does sand.
+
+**One card at a time.** When several hazards are ahead, a closed road goes first, then the higher grade, then the nearer one. Once the rider is within 120 m of the nearest one, any hazard 120 m or more past it waits. So on a busy stretch each still gets its turn, and a small one just before a serious one never hides it. One the rider has answered, or the dial leaves out, never holds back another.
+
+The card on screen never gives way to one just like it beside it, and it gets 30 m of slack on each of these distances and on the quarter mile, so GPS drift doesn't swap two cards back and forth. A tap answers the hazard that was on the card when the finger came down. The rider's place on the route is worked out between its points, which are often 100 m apart. The numbers are in `RIDE_AHEAD_RULES`.
+
+**Speech** uses only the lines we already have a recording for: tracks and cattle guards. A warning with no recording shows its card and stays silent ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
+
+### 2.10 Later, not built
+
+- A "not a big deal" vote, kept apart from "it's gone".
+- Showing the warnings of riders like you.
+- Closures. A closure is a fact with a source, the date we checked it and a date to look again. The pepper dial never hides one.
 
 ---
 
@@ -17394,7 +17448,7 @@ This means:
 
 - hazard confidence/trust display
 - hazard provenance receipts
-- rider-report hazard integration
+- hazards from riders' own reports (notes Lanterne wrote are in, §2.8)
 - hazard-specific inspect surfaces
 - canonical hazard feed persistence
 
@@ -45064,7 +45118,7 @@ Owner prompt: a porta potty by Beach 3 in Medford Lakes was removed, and its not
 
 - **First `still_there` only.** `field_note_reactions.first_still_at` records each rider's first `still_there`, and only it moves `lastSeenAt`. Flipping to `gone` and back no longer refreshes a note. Rows from before the migration take their `created_at`.
 - **The author saw it again.** `field_note_author_seen(note_id)` sets `substrate_signals.author_seen_at`, which moves `lastSeenAt` but is never a `+1`. `field_note_react` still refuses the author (ADR-028).
-- **Imported places take votes too.** Ride with GPS points of interest (the RUSA compendium and a rider's own imports, keyed `rwgps:poi:<id>`) have their own `place_note_reactions`, written by `place_note_react` (signed in) and read by `place_note_votes` (anyone, counts only). They carry no date, so they never turn stale; votes hide them from the map, cues and audio with the same rule, while the Library still lists them, marked and open to votes. Taking a vote back keeps the row, so it never resets a rider's first `still_there`. An admin can retire a place, or restore one (retired or voted gone), which sets aside the `gone` votes cast before it (`place_note_admin_retire`, kept in `place_note_retirements`). Vote times are readable signed out only to the day.
+- **Imported places take votes too.** Ride with GPS points of interest (the RUSA compendium and a rider's own imports, keyed `rwgps:poi:<id>`) have their own `place_note_reactions`, written by `place_note_react` (signed in) and read by `place_note_votes` (anyone, counts only). They carry no date, so they never turn stale; votes hide them from the map, cues and audio with the same rule, but never the hazard their note warns of ([DS-028 §2.8](ds-028-hazard_ingestion_normalization_and_presentation_spec.md)), while the Library still lists them, marked and open to votes. Taking a vote back keeps the row, so it never resets a rider's first `still_there`. An admin can retire a place, or restore one (retired or voted gone), which sets aside the `gone` votes cast before it (`place_note_admin_retire`, kept in `place_note_retirements`). Vote times are readable signed out only to the day.
 - One daily limit of 200 covers both kinds of vote. Safety notes stay readable by every rider as kind and place (20261123000200); votes stay overlay evidence only.
 
 ## 5. Access
@@ -45105,7 +45159,7 @@ returns table (
 4. A direction-sensitive note with `bearingDeg` is returned for a playback-compatible pass only if the route's bearing at that distance is within 60° of it. A direction-sensitive note without bearing remains available to its author and for governed corroboration as `direction_unknown`, but never auto-plays. Direction-agnostic kinds do not acquire a direction merely because capture supplied bearing.
 5. Results ordered by `artifact_dist_m`.
 
-The client turns each row into a `ViewRow` (`view: 'field_note'`, `artifactDistM`) and reads it per DS-068 §2.7: Analyze as is, Plan through `projectViewRows` with the plan's frame, Ride as markers. Hazard- and stop-group notes are also emitted as rows for those views.
+The client turns each row into a `ViewRow` (`view: 'field_note'`, `artifactDistM`) and reads it per DS-068 §2.7: Analyze as is, Plan through `projectViewRows` with the plan's frame, Ride as markers. Hazard- and stop-group notes are also emitted as rows for those views. Since December 24, 2026 the notes Lanterne wrote do this for hazards ([DS-028 §2.8](ds-028-hazard_ingestion_normalization_and_presentation_spec.md)). A rider's own note does not yet.
 
 For a route not yet saved (an unsaved import being analysed), the same function takes the axis as a GeoJSON LineString parameter instead of a route id; nothing is cached.
 
@@ -45184,7 +45238,7 @@ For later playback to another rider, a trusted transcript plus current share con
 - Never an input to truth resolution, Route Safety Score, Planned Ride Risk, the score ledger, or heatmap colour (ADR-040).
 - Never a thread: no replies, no comments, no author profile.
 - **Removed on report or by review:** another person's identity (names, plates, addresses), threats, slurs aimed at people, spam and advertising. A note reported by three riders is hidden pending review. Swearing about a road is not removed.
-- A note never promotes itself to a POI or a hazard detection. Promotion, if ever, is a reviewed act under ADR-040's `admin_approved` path.
+- A note never promotes itself to a POI or a hazard detection. Promotion, if ever, is a reviewed act under ADR-040's `admin_approved` path. A note Lanterne wrote that carries a hazard kind is shown among the hazards, marked rider-reported ([DS-028 §2.8](ds-028-hazard_ingestion_normalization_and_presentation_spec.md)). That is not a detection.
 
 ## 9. Historical phases and current follow-up state (see also §10)
 
@@ -45196,7 +45250,7 @@ The original plan below is retained as provenance, not a claim that all phases a
 | Read path | Route read adapter and Field Notes list landed with contract gaps | Enforce transcript eligibility, direction compatibility, and effective visibility; verify every mode/cue host separately |
 | Ride capture | Recorder, private audio and offline queue concepts landed in a note-first form | VOICE-WALKIE-01A replaces note-first pull ownership with the shared command recorder; route markers/surfaces remain evidence-driven follow-up |
 | Reactions | `still_there` / `gone`, counts and derived status landed; same-rider freshness repaired and author refresh added (§4.4) | Rider notes from others are not yet read in the app, so their votes are reachable only once that read is wired |
-| Hazards and Stops grouping | Not certified as complete | Later public-text phase after intake, clustering, privacy and moderation gates |
+| Hazards and Stops grouping | Notes Lanterne wrote show in both. For riders' own notes, not certified as complete | Later public-text phase after intake, clustering, privacy and moderation gates |
 | Plan remeasurement | Not certified as complete; depends on DS-070 phase 1 | Later plan phase; no Phase 1A scope |
 
 ## 10. Free or paid: resolved owner policy
@@ -45662,7 +45716,7 @@ These rules are for turning a route author's notes into ours, from Ride with GPS
 
 1. **The author was there.** What they marked is a fact. "Public restrooms in park" becomes "Restrooms." A town that doesn't list a restroom proves nothing, so never write "there's supposed to be one." Change what the author said only when a source says something different, such as a café that closed. Then say what's there now. One thing beats that: a closure or a bad-water warning wins, whoever gives it, until something newer says that same thing is fixed. And a mark on a creek or a spring says water is there, not that it's safe to drink.
 2. **A control is one part of its place.** A place has one Field Note, for every rider on every route, and people vote and comment on that one note. Being a control is a part of it that belongs to a route. Our title and text are about the place. They leave out what a route asks for, such as a receipt or a photo of a sign, because each route asks for something else. The app shows that part itself, in the route's own words, on the same card. Never give away the answer to a control's question. If it asks for the year on a plaque, our note doesn't say the year. A control pin only says what the place is to a route, so say in `kind` what is there. (Derek, December 24, 2026: "the control information is just one part of the place's universal field note." Before that day the two were kept apart.)
-3. **"Be careful" means a hazard.** Any warning from a person is a possible hazard, not just a Field Note: tracks, a steep descent, tight bends, a busy junction, a hard left, trucks, loose gravel. Keep what they were really warning about. Where the map already finds the hazard, the note is only evidence. It never changes a safety score.
+3. **"Be careful" means a hazard.** Any warning from a person is a possible hazard, not just a Field Note: tracks, a steep descent, tight bends, a busy junction, a hard left, trucks, loose gravel. Keep what they were really warning about. Where the map already finds the hazard, the note is only evidence. It never changes a safety score. [DS-028 §2.8](ds-028-hazard_ingestion_normalization_and_presentation_spec.md) says how riders see it.
 4. **Hours are data first.** Save them in the [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) shape: the service, days from Monday as 1, start and end in minutes from midnight, `conditions` (`{}` if there are none), and `basis`, which is "Published schedule" only when the place itself posts the hours. Holidays go in `conditions.closed_holidays`, or in `dates` for one day. Save the time zone as a name like America/New_York, where the hours came from, and the day we checked. Unknown is a value. Then write the sentence from the data. Hours that live only in a sentence can't tell a rider what's open when they get there.
 5. **Stories come in layers.** First the business: what it is, what's there, when it's open. A spot's own story can sit right under that, like the Alpine Inn's. A chain's story goes on a second card, for whoever wants it. Look in this order: this very spot, the family or person behind it, then the chain. Anything with a family name is worth a look. So is what a place is quietly known for, such as a gas station with great breakfast burritos, if riders or locals say so.
 6. **One chain, several stories.** Write a small set for each big chain and use them at every branch. Nobody hears the same story twice on a ride, and no story repeats another chain's. Trader Joe's needs its own, not ALDI's again.
@@ -45684,7 +45738,7 @@ Each note is saved with these parts. Leave out what doesn't apply.
 | `notConfirmed` | What we couldn't find out, for us and not the rider |
 | `was`, `direct` | The hash of the author's words, as described below. Without a match our note never shows |
 
-Today riders see the title, the text and the sources, and the app uses `careful`, `history` and the hashes. The rest is saved for later, and riders can't see it yet. So until the app can show a hazard, keep the warning in the note's words too, and mark the note `careful`.
+Today riders see the title, the text and the sources, and a note with `hazard` shows as a hazard too. The app also uses `directionMatters`, `careful`, `history` and the hashes. The rest is saved for later, and riders can't see it yet. Keep the warning in the note's words, because those words are what the hazard shows, and mark the note `careful`.
 
 These notes live in the database, not in the app, so a state can go live without a release. There is one for each place, with a list of the authors' pins that stand there on any route: [`20261224110000_lanterne_route_notes.sql`](../../../supabase/migrations/20261224110000_lanterne_route_notes.sql).
 
@@ -46125,6 +46179,10 @@ Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md)
 The [guide controls](../../../src/city-guide/Community.tsx) use separate drafts, signed-in writes and a listing allowlist. Guests can read published discussion. Changing account, place or sign-in state must never transfer a draft to another person or operation. Retrying after uncertainty must not duplicate a contribution. Keep the guide readable when discussion is unavailable.
 
 The [guide migration](../../../supabase/migrations/20261222000100_philadelphia_guide.sql) governs access, limits and removal. Preserve moderation and deactivate a retired listing’s discussion. Use a new identity for a replacement business. A listing removal and a static edition update are separate operations. Preserve existing note privacy and eligibility rules outside the guide. No public journal comment system is implied.
+
+## Notes that warn
+
+A note Lanterne wrote from a public route shows as a hazard when it carries a hazard kind ([DS-028 §2.8](ds-028-hazard_ingestion_normalization_and_presentation_spec.md)). A "gone" vote can hide the place's own pin, as it does for any imported place. It never removes the hazard from the list, the map or the ride, and it never changes the grade. People can disagree, and that doesn't cancel what the first person said. A "not a big deal" vote is not built.
 
 ## Proposed correction path
 
