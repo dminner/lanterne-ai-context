@@ -47825,7 +47825,7 @@ When a road is closed, the rider gets **a warning and a way around** (Derek, Dec
 
 ## What the rider sees
 
-**On the map**, with or without a route: the closed part as a red and white line, with a red marker. A closed part over 3 km has a marker at each end. Both show from zoom 9 in. A tap opens a card with the road, what's going on, the day we checked, and a link to the source.
+**On the map**, with or without a route: the closed part as a red and white line, with a red marker. A closed part over 3 km has a marker at each end. Both show from zoom 9 in. The marker is on top of any Field Note's pin beside it. It goes under the number of a control within 20 m, and under the handles while a route is being drawn or changed. From far out it can cover a control that is farther away. A tap opens a card with the road, what's going on, the day we checked, and a link to the source.
 
 **With a route that rides it:**
 
@@ -47864,12 +47864,12 @@ A ride out and back has two warnings. A route that runs along a closed road less
 
 Each one is read against the map, road by road, before it goes in. It uses open public roads and trails a bike may ride, mostly paved. It's no more than 12 km longer than the closed part. It never uses a private road or another closed road, and never cuts across the closed part. It stays off a road that the agency, the trail's owner or one of our own notes warns about. When the agency has a signed detour that bikes may use, it's that one. Some closed roads have none, because the next way over is too far, is a busy highway, or doesn't exist.
 
-There's one for each direction. The app fits it to the route: it leaves where the two part, and comes back where they meet again, so a rider never rides up to the fence and back. It never skips a control, and never turns a ride home before the place it was going to. When it can't do that, there's no button.
+There's one for each direction. The app fits it to the route: it leaves where the two part, and comes back where they meet again, so a rider never rides up to the fence and back. It never skips a control. It looks along its whole length so it doesn't turn a ride home before the place it was going to. When it can't do that, there's no button. A turnaround just past the closed part can still come up a little short: a ride that turned around 30 m past one on John Nolen Drive ended 88 m short in 2 of 448 trials.
 
 **It still goes where the ride was going.** On a ride that crosses a closed bridge, turns around and comes home, the shortest way "around" is to turn back early. That's no help, so:
 
 - It meets the route again before the route comes back to the same closed road.
-- A bit of the route that goes out and comes back is never left out. A bit that goes straight through may be, up to 700 m.
+- A bit of the route that goes out and comes back is kept, unless it's short. A side trip of 60 to 150 m just past the closed part, with no control on it, can be left out. That happened in 10 of about 820 trial rides. A bit that goes straight through may be left out too, up to 700 m.
 - It never rides out along the way around and straight back, except right at the closed part.
 - A ride that ends up where it left was going to the other side.
 
@@ -47911,7 +47911,6 @@ Looking again means reading the agency's own page, then a second source. If the 
 
 - The list has only the closures we found in RUSA and East Coast Greenway notes, 46 on December 25, 2026. A road that isn't on it may still be closed.
 - Short closures, like a flood that goes down in two days, aren't in it. The list changes only when we release.
-- A side trip of 60 to 150 m just past a closed part can be left out by the way around when there's no control on it. In about 820 trial rides that happened 10 times.
 - A closed road is a card with no voice. There's no recording for it yet.
 
 ## Next
