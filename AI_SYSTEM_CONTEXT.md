@@ -12496,7 +12496,7 @@ One difference is on purpose. A path, or a track that the bike layer also shows 
 
 **A road's line does not jump over a piece that looks different.** Pieces with up to 33 m between them may join, because map data has small gaps. If a short piece with another color, or with the other kind of line, fills such a gap, the line stops there. "Fills" means: the piece starts at one end of the gap and ends at the other, give or take 15% of the gap. A side street, a loop, or a piece that ends halfway does not fill it, and neither does something the lightbulb never draws, such as a stop sign. Then the line goes on.
 
-**A line holds each of its pieces from end to end.** Pieces join at the ends that lie nearest to each other, and both ends stay in the line. Before, the line left out the first point of a piece across a gap and cut the corner, and a short piece could go in backwards.
+**A line holds each of its pieces from end to end.** Two pieces join only where their nearest ends meet, and both ends stay in the line. If a piece of another look fills that gap, they do not join at all. Before, the line left out the first point of a piece across a gap and cut the corner, and a short piece could go in backwards.
 
 A path closes every such gap, whatever lies in it. A short path that is left alone may not be drawn at all (the rule for unnamed paths under 150 m), so a stop could make a piece of trail disappear. The price is that a solid path can run over up to 33 m of dashed track.
 
@@ -12512,7 +12512,7 @@ What the rules cost, counted on that day over views in and around Philadelphia, 
 | Rule | Views | More lines in all | Most in one view |
 | --- | --- | --- | --- |
 | Color | 48 | not counted | 12 (567 became 579) |
-| Dashes, and no jump over another look | 64 | 0.9% (22,006 became 22,204) | 25 (510 became 535) |
+| Dashes, and no jump over another look | 64 | 1.0% (22,006 became 22,220) | 26 (510 became 536) |
 
 The dashes were wrong on 313 roads, 62 miles, in those 64 views: 143 guesses looked like a limit, and 170 limits looked like a guess. Now none are. The limit of 750 roads on a phone and 1,500 on a desktop (DS-061) counts roads, not lines. A line holds at least one road, so there can never be more lines than that limit.
 
@@ -12522,7 +12522,7 @@ What changes color because the line takes the card's fixed speed: tertiary roads
 
 Ahead of a rider a confirmed path is now a solid line. Every path there used to be dashed. A short cycleway, under 150 m, is drawn there now, as on the lightbulb. It used to be left out.
 
-On the lightbulb one path in those views changes its look: Smith Trail near Hammonton, New Jersey. The map data say nothing about bikes there. Its two pieces count as a track, so the line is dashed now, as in the bike layer. It was solid, because the two together are longer than a mile.
+On the lightbulb eight trails in those views change their look. Seven are in the 64 views, 19 lines in all: Creekside Trail and Whispering Woods Trail near Medford, New Jersey, Lakeshore Trail and Blue Trail in southern Lancaster County, and Brandywine Trail, French Creek Trail and North Ridge Trail in Chester County. The eighth is Smith Trail near Hammonton, New Jersey, in the older saved tiles. The map data say nothing about bikes on any of them. Their pieces are each shorter than a mile and count as a track, so the lines are dashed now, as in the bike layer. They were solid, because the pieces together are longer than a mile.
 
 Known, and not part of this rule: a cycleway in the older saved tiles with a limit of 15 mph is a blue line, as it should be, but its card says 10 and names OpenStreetMap as the source.
 
@@ -23607,6 +23607,21 @@ Rules:
 - The loaded rows are the only evidence. If a neighbour was never loaded, nothing is marked. One unconfirmed link is not proof for the next. While a refresh of the same source has not brought a neighbour back yet, last frame's row for it still counts. It is never drawn, and a newer row for the same way replaces it.
 - The saved US and Canada blue-line files hold only rows that already paint, so they carry no such paths and show no links. The shared map (ADR-084) sends every path, so links show wherever it serves the view.
 - Lanterne does not override the map's bike access. If the map says no or dismount, there is no line.
+
+### 9.5.3 Dated exception — streets with a sidewalk beside them (STREET-SIDEWALK-01, 2026-12-25)
+
+On a street, OpenStreetMap's `sidewalk=yes`, `both`, `left` or `right` says that a sidewalk runs beside it. `isSidewalkType` takes any way with that tag for a sidewalk. So the "sidewalk-only footway" exclusion above also hid streets, among them Chestnut Street and Walnut Street in Philadelphia.
+
+**The rule:** on a street the `sidewalk` tag never hides the road. These classes count as streets: `trunk`, `primary`, `secondary`, `tertiary`, each with its `_link`, and `residential`, `unclassified` and `living_street`.
+
+- Everything else goes by `isSidewalkType` as before: `footway`, `path`, `cycleway`, `pedestrian`, `steps`, `track`, `bridleway` and `service`. A path with `sidewalk=both` still has no line.
+- A street is still left out for its other tags: access, `bicycle=no`, crossings, `footway=sidewalk`.
+- The rule is `isViewportSidewalk`. It holds wherever the map decides which roads it has: the live road pages, the saved tiles, the saved Canadian area and the roads ahead of a rider, for both overlays. `isSidewalkType` itself is not changed, and neither is the code that scores a route.
+- The order of roads and the limit on their number (§9.1, DS-061) are not changed. In a dense view more main streets now compete for the same places, so more small streets go without a line at far zoom.
+- The backend P7 eligibility port is not changed. It still leaves these streets out, so here null and non-null do differ. Only the overview answers go by it, and the normal map mode does not ask for those. Its parity test names this exception.
+- What was saved with the old rule keeps its gaps until it is made again: the saved US and Canada blue-line files, and the tiles in the database that the map wrote (`osm_road_tile_cache`, and the profile tiles of §10). The older route analysis and detours read `osm_road_tile_cache` too.
+
+What was missing, counted on that day over 96 views in and around Philadelphia, in Lancaster County and around Medford, New Jersey (phone and desktop, zoom 12 to 17), each road once: 738.7 of 11,793 miles, 6%. The views of Philadelphia had 624 of those miles. In the saved tiles it was 27% in West Philadelphia and 28% in Center City.
 
 ---
 
