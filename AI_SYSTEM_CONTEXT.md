@@ -20071,7 +20071,7 @@ Class composition:
   (the form the current P02 vertical slice implements); or a directly
   authoritative `effective_right_lane_aadt` source if a future admitted source
   contract explicitly supplies it.
-  - Live since PR #1047, where the state route number can be read (Texas, South Carolina and Georgia today): on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
+  - Live since PR #1047, in any state where the record's own route number names the road (the federal route number, signing and qualifier, or a Texas, South Carolina or Georgia route id): on a divided highway mapped as two one-way ways, one agency two-way total with its own two-way through lanes may own either carriageway when the pair proof in DS-043 §10B.4 holds. The basis is still `total_aadt_with_lane_basis`. Nothing is halved and P05 still converts once.
 - `authoritative_inferred` — authoritative total AADT with a relationship-inferred
   lane basis; or relationship-inferred total AADT with a defensible lane basis. The
   completed class is no stronger than its weakest required component.
@@ -20227,7 +20227,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v26` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v27` | live |
+| Runtime policy `live-crosswalk.v26`, with the same table and selection policy | historical, 25 December 2026. Its rule for divided highways read route numbers only in Texas, South Carolina and Georgia (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v25`, with the same table and selection policy. `v24` is the same without crossings where a path bends at a road (DS-015 §9.8.1) | historical, 24 December 2026. Both drew a line between the separate parts of a counted road (DS-043 §10B.5) |
 | Runtime policy `live-crosswalk.v23`, with the same table and selection policy. `v22` is the same without the crossings of Appendix P | historical, 24 December 2026. One lost request for counts ended the route without a score (§6.2.7) |
 | Runtime policy `live-crosswalk.v21`, with the same table and selection policy | historical, 23 December 2026. Its results can lack counts (§6.2.7) |
@@ -28182,7 +28183,7 @@ Any selected score-driving HPMS field must retain the projection metrics and the
 
 ## 10B. Associating an Official Count With the Rider's Road
 
-*Added 2026-12-23. Section 10B.4 became live with PR #1047.*
+*Added 2026-12-23. Section 10B.4 became live with PR #1047. Its rule 6 reads the federal route fields since binding v9; it takes effect for a record only once the HPMS service sends those fields.*
 
 Projection (section 10A) finds counts whose line runs beside the route. It searches up to 50 m sideways and does not decide which road was counted. This section governs the next step: which road a projected count belongs to.
 
@@ -28240,7 +28241,7 @@ The route number decides only between counts that have each already passed a tie
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v8` and `official-traffic-owner-association.v12`. Association v12 adds the source-year rule above to v11 and changes no limit. Both measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v9` and `official-traffic-owner-association.v13`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -28270,6 +28271,7 @@ Known limits:
 - The geometry reason does not separate "two possible roads" from "no road close enough" or "a different road".
 - Work limits differ in reach. Running out of samples or direct-search checks removes that count's whole certificate. A road index over 1,000,000 entries removes every certificate for the route. Running out of checks in a later tier only stops that tier, and earlier matches stand. In each case the ladder continues. None of these is evidence that no count exists.
 - A divided highway drawn as two one-way ways usually fails tiers 1 to 5. The agency line runs in the median or on the other side, so they see no road, two roads or the opposite carriageway. Section 10B.4 covers it.
+- A total without a lane count still ends the search at its tier, although no value can be made from it. California's 2020 file has such a total for the second side of many divided highways (`SHS_001._S`). It passes tier 1, so the newer count that passes tier 6 there is not tried, and the class estimate is used. On CA 1 in Malibu this is 4.26 of 5.2 miles in one direction.
 
 ### 10B.4 Divided highways (live)
 
@@ -28280,13 +28282,28 @@ Agencies publish one line and one two-way total for a divided highway. The map h
 3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two.
 4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other. At every place along it both sides are mapped, and no other motor road runs between them, whatever its class or tags. Such a road could be the highway's real side, and then a crossing would not show. A line that leaves the highway, or shifts far toward the other side even while staying between the two, belongs to another road. So does a line that other roads, alone or one after another, follow closely for half the record or more. Any of these failures refuses the whole record on that highway.
 5. **No other road could own it.** At a sample, any other motor road between the sides defeats the proof there. So does one outside the pair whose distance from the count's line is within the policy's competitor margin of the nearest carriageway's distance, even if it is slightly farther away. A ramp or frontage road beyond that margin does not defeat the proof. A short, unsigned, one-way turn channel that joins the highway is exempt from this competition only. If it runs clearly between the two sides, item 4 still refuses the record there. None of these roads ever receives the count.
-6. **The agency's own route number names the shared sign.** The state's id layout must be decoded, and the id must read as a mainline road whose number is on that sign. The same sign, not another one the two sides also share, must carry both sides along the whole record. An id that names another road, a ramp, a frontage road or a spur defeats the proof. So does an id that cannot be decoded: geometry alone cannot tell this highway from a road that crosses it. Texas, South Carolina and Georgia are decoded today. In Georgia the way must also carry the state route sign, because Georgia numbers its own routes and not the US routes on them. Every other state keeps its earlier result until its layout is added and checked against real ids.
+6. **The record's own route number names the shared sign.** One rule serves every state. The federal route number, signing and qualifier must be filled in and must name a sign that both sides carry: signing 2 is an Interstate, 3 a US route and 4 a state route, and qualifier 1 is the plain route, 2 alternate, 3 business and 9 truck. Any other code, a zero or a blank names no road. The state sign may be written with the state's postal code, `SR` or `SH`, or as `K` in Kansas and `M` in Michigan. The same sign, not another one the two sides also share, must carry both sides along the whole record. Geometry alone is never enough, because it cannot tell this highway from a road that crosses it.
+   - **State ids as a second source.** Texas, South Carolina and Georgia ids are also read, as before. Either source may name the sign, because one can give the US route and the other the state route on the same road. An id in those three states that reads as a ramp, a frontage road, a spur or a county road refuses the record, whatever the federal number says. When the id holds the same number as the federal field, the id alone decides: the federal number drops letters, and South Carolina files its county road S-40-48 as state route 48.
+   - **Why Texas needs its ids** (kept on Derek's word, 2026-12-24). Texas leaves the federal number blank on every divided highway that is not an Interstate, in the 2024 file. Its ids still name the road, as `US0060-KG` does. A rule with the federal number alone would lose the Texas counts that are live today.
+   - **Where the qualifier alone cannot be trusted.** California and Mississippi give their plain signed roads code 10, "none of the above". Arkansas gives codes 10 and 1 to plain and business roads alike: US 71 Business in Fayetteville is `72x71x17BxA` with code 10. In these three states the id must agree. Codes 1 and 10 name the plain road only when the id is the plain road's own, with the same number, as in `SHS_001._P`, `48_0045P1` and `72x71x17xA`. Any other code needs an id that is not the plain road's. Elsewhere code 10 names no road.
+   - **Delaware 2024 is not read.** Its file repeats the signing code as the qualifier, so US 13 itself is coded as a business route. Its 2020 records are read.
 
 Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a count one of them kept, and divides an interval only where no official count settles it.
 
 Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a turn lane or ramp mapped between the sides, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
-This rule is versioned as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Its exact limits live in those policy objects.
+This rule began as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Rule 6 took its present form in v9 and v13, with runtime policy `live-crosswalk.v27`. Its exact limits live in those policy objects.
+
+Where the federal fields come from: HPMS items 17 to 20. The [HPMS Field Manual](https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page04.cfm) requires them on the National Highway System, Interstates and arterials, and not on collectors or local roads. When a road carries several signs, the agency reports one of them. The number drops letters, so `I 35W`, `US 9W` and `OR 99W` are reported as 35, 9 and 99. The letter is read from the route name, which our own service sends as `federalRouteName`; its `routeName` stays empty for older readers. In Nevada, Virginia, West Virginia and Wisconsin a compass letter after the number is the direction of travel (`US93N`, `US-11N`, `119N`, `STH 093N`) and is ignored. About a dozen states file few or no names. There a lettered road reads as the plain number, and only the geometry proof keeps its count off the plain road. A response without the fields behaves exactly as it did under v8.
+
+What the 2024 files hold, read from the public service on 2026-12-24 for the 50 states, DC and Puerto Rico (two-way records on divided highways of classes 2 to 4, by miles): 67,924 of 123,234 miles are signed as an Interstate, US or state route, and 66,953 of those also have the number. The rule can read about 66,300 of them. What it cannot read:
+
+- **Texas and Massachusetts** leave the number and the signing blank. Only the Texas ids are read.
+- **Maryland and Tennessee** mark nearly every road as not signed.
+- **Delaware** has the qualifier problem above.
+- **Hawaii** codes 98 of its 136 miles as truck routes. They match no sign. Hawaii keeps its own rule in tier 5.
+
+Records from the 2020 file can still name the road in Massachusetts, Maryland, Tennessee and Delaware. That file lists each stretch three times and only one copy carries the fields; the other two copies name no road. Some states put internal numbers on roads marked not signed, which is why the signing must be read with the number.
 
 Known limit: if the map leaves out the highway's own side and draws another road as that side, with the same class, sign and direction, and the count's line is also several metres off, a wrong count can still attach.
 
@@ -28311,7 +28328,7 @@ One agency record can hold several lines that don't touch, sometimes kilometers 
 
 The app sorts the lines once, when it reads an answer (`withSourceLineInParts`). A record in one part passes through untouched. The receipt of the road proof is bound to the points and to where each part begins, so the same points as one line are another record.
 
-The road proof keeps its name, `traffic-road-geometry-binding.v8`. A record in one part gets the same receipt as before, digest for digest. A record in parts gets a digest that names where its parts begin, which no older receipt has. So one saved receipt never stands for two readings. A test holds both, with a receipt from the app before this change.
+The road proof kept its name in this change, `traffic-road-geometry-binding.v8`. Rule 6 of section 10B.4 made it v9 later. A record in one part gets the same receipt as before, digest for digest. A record in parts gets a digest that names where its parts begin, which no older receipt has. So one saved receipt never stands for two readings. A test holds both, with a receipt from the app before this change.
 
 **What changes for a rider**
 
