@@ -8671,8 +8671,9 @@ to left turns, and it has the same known cost: a control that cannot be tied to 
 own crossing, so one junction can count twice. The encounter lists each control it could not tie, and
 the release report must say how often a scored or blocked crossing has one.
 
-One exception: a signal, stop, turn or mapped crosswalk that is blocked only because its traffic counts did not load represents what
-it would represent with a score (DS-067 §18.10). Otherwise another event would be scored in its place.
+One exception: a blocked signal, stop, turn or mapped crosswalk whose traffic counts did not load represents what it would represent with
+a score, also when it lacks another input, such as speed or lanes (DS-067 §18.10). Otherwise another event would be scored in its
+place. One whose road is not known represents nothing.
 
 The rider's control value comes from the same proof. A signal on the shared node, `stop=all` on the
 shared node, or a proven approach control supplies it. A bare stop on the shared node, two controls
@@ -20189,7 +20190,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v24` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v26` | live |
+| Runtime policy `live-crosswalk.v25`, with the same table and selection policy. `v24` is the same without crossings where a path bends at a road (DS-015 §9.8.1) | historical, 24 December 2026. Both drew a line between the separate parts of a counted road (DS-043 §10B.5) |
 | Runtime policy `live-crosswalk.v23`, with the same table and selection policy. `v22` is the same without the crossings of Appendix P | historical, 24 December 2026. One lost request for counts ended the route without a score (§6.2.7) |
 | Runtime policy `live-crosswalk.v21`, with the same table and selection policy | historical, 23 December 2026. Its results can lack counts (§6.2.7) |
 | Runtime policy `live-crosswalk.v20`, with the same table and selection policy | historical, 23 December 2026. Its results can lack an area file (§6.2.5) |
@@ -28232,6 +28234,79 @@ This rule is versioned as `traffic-road-geometry-binding.v7` and `official-traff
 
 Known limit: if the map leaves out the highway's own side and draws another road as that side, with the same class, sign and direction, and the count's line is also several metres off, a wrong count can still attach.
 
+### 10B.5 Counted roads in separate parts
+
+**Status: implemented by runtime policy `live-crosswalk.v26`**, 24 December 2026. Every other value is the same as in `v25`. The numbers below come from
+recorded answers of the Greenway sections.
+
+One agency record can hold several lines that don't touch, sometimes kilometers apart. The record gives one total and one lane count for all of them. It says nothing about the road between them.
+
+**What was wrong.** The read proxy sends each record twice: once as separate lines (`geojsonGeometry`) and once as a single list of points (`geometry`). Until `v25` the app read the list, and so it drew a straight line from the end of one part to the start of the next. That line is no road, but the steps in 10B.1 treated it as one. It could cut the rider's road into pieces, compete with the road's own count, or put its own count there.
+
+**The rule**
+
+1. Two lines of a record belong to one part when the next one starts within 1 m of where the last one ends. Every larger gap starts a new part.
+2. Nothing is drawn between two parts. The record covers no road there.
+3. Each part is laid on the route by itself, and each must pass a reader of 10B.2 by itself. A proof for one part says nothing about another.
+4. The parts stay one record, with one id, one total, one lane count and one year. A record counts once among the nearby counts of an estimate (DS-053), however many of its parts lie on the route.
+5. Where no part of a record comes near the route, the record is not used, as with any other record.
+6. The proof for a divided highway (10B.4) still needs the whole record: every part has to lie on that highway, each from its own first point to its own last one. The length that other roads follow is measured on the parts, without the gaps.
+7. If the separate lines of a record can't be read, the app uses the single list, as before.
+
+The app sorts the lines once, when it reads an answer (`withSourceLineInParts`). A record in one part passes through untouched. The receipt of the road proof is bound to the points and to where each part begins, so the same points as one line are another record.
+
+The road proof keeps its name, `traffic-road-geometry-binding.v8`. A record in one part gets the same receipt as before, digest for digest. A record in parts gets a digest that names where its parts begin, which no older receipt has. So one saved receipt never stands for two readings. A test holds both, with a receipt from the app before this change.
+
+**What changes for a rider**
+
+| | Before | From `v26` |
+| --- | --- | --- |
+| Counts | A road can get the count of a road that isn't there, or lose its own count for a few metres | Only counts of roads that are there |
+| Street-side cycleways and sidewalks | Left out where a joined line cuts the road beside them, because that road then has no single value | Scored like any other |
+| Crossings | A crossed road can lose its traffic, and the crossing its score | The crossed road keeps its count |
+| Estimates from nearby counts | A joined line can bring in a count that isn't nearby | Only counts of roads on the route |
+| A stretch whose counts didn't load | Losing it can remove a joined line, and a road elsewhere gets its own count back (DS-067 section 18.10) | Not possible this way: the answer for a stretch holds every record near it |
+
+**How much it changes.** Seven sections, each scored twice with all counts, by `v24` and by the same code with this change, before the crossings of `v25` came in. These four lie near joined lines, all in or near Philadelphia:
+
+| | `nb-4ab` (49.3 miles) | `sb-1b` (98.2) | `nb-4b` (97.8) | `sb-1a` (98.8) |
+| --- | --- | --- | --- | --- |
+| Count only by a joined line, miles | 0.0025 | 0.0024 | 0 | 0 |
+| Another count than the road's own, miles | 0.0017 | 0.0031 | 0 | 0 |
+| Own count lost by a joined line, miles | 0.0055 | 0.0030 | 0.0033 | 0.0008 |
+| Street-side cycleway left out for no reason, miles | 0.50 | 0.48 | 0 | 0.09 |
+| Crossings without a score for no reason | 2 | 0 | 0 | 0 |
+| Total risk | 124.53 → 126.55 | 444.69 → 445.55 | 210.410 → 210.412 | 237.17 → 237.42 |
+| Risk per scored mile | 2.957 → 2.970 (+0.44%) | 5.231 → 5.210 (−0.39%) | 2.3665 → 2.3665 (+0.001%) | 2.6335 → 2.6337 (+0.007%) |
+| Share that is scored | 85.4% → 86.5% | 86.6% → 87.1% | 90.9%, the same | 91.2% → 91.3% |
+
+Three sections without such a line near them, 99.3 miles in all, give the same numbers throughout: `689281-sb`, `nb-3-c2aa-r1` and `nb-5-c1aa`. In two of them only the ids of receipts change, because an answer holds such a record farther away.
+
+No estimate from nearby counts moved, and no crossing that had a score lost it or got another one.
+
+**Where such records are.** Among 761,165 records in the recorded answers of 95 sections from Florida to Maine:
+
+- Pennsylvania 2020: 5,504 of 52,348 records with a count or lanes, 1,835 of them different. Almost all are local roads with the same three totals, 769, 491 and 395.
+- Nine other states and DC, all 2020: 141 together. DC has 51, Virginia 41, Massachusetts 18, and Rhode Island, North Carolina, Connecticut, Florida, Georgia, Maryland and South Carolina 31.
+- No 2024 file has one. Neither has the 2020 file of New Jersey, New York, Delaware, New Hampshire or Maine, counting only records with a count or lanes.
+
+So the fault isn't tied to the Greenway: it can touch any route through one of these states, and Pennsylvania far more than the rest.
+
+Nine of the 95 sections have such a line within 65 m of the route. The four in the table have by far the most.
+
+**Not known yet**
+
+- How many routes outside the Greenway are touched. Any route through Pennsylvania can be, and only the states above were looked at.
+- Whether the state road services have such records. Their reader (`esriPathsToTuples`) still puts several lines into one list, and no recorded section holds an answer from it.
+- What rule 6 costs. It keeps the pair rule as strict as it was.
+
+**Not touched by this**
+
+- The speed limits and shoulders of the score. They come from the map layers, not from these records.
+- The evidence map for developers. It still draws one line for each record.
+
+**Saved results.** Older receipts stay readable. A saved route keeps its counts until it is analyzed again, and published Library routes don't change.
+
 ## 11. Field Governance Model
 
 Each HPMS field or field family must be classified with one of these governance statuses:
@@ -33892,7 +33967,7 @@ The builder applies filters in this order:
 4. **Geometry usability:** candidate has enough geometry or anchor position to compute distance.
 5. **Context compatibility:** candidate matches configured road class, urbanicity, route domain, or other field-specific context.
 6. **Distance limit:** candidate lies within the configured local search distance.
-7. **Deduplication:** duplicate source records or duplicate route projections are collapsed according to field config.
+7. **Deduplication:** duplicate source records or duplicate route projections are collapsed according to field config. An official record that comes in separate parts counts once, and only where one of its parts lies on the route (DS-043 section 10B.5).
 8. **Sorting:** candidates are sorted by distance, then source quality, then recency when available.
 9. **Contributor cap:** the sorted list is truncated to `maxCount`.
 10. **Minimum count:** prediction emits only when accepted contributors are at least `minCount`.
@@ -44161,9 +44236,10 @@ it is made of. Until 24 December 2026 some merged pieces had other ends: grey ne
 and a piece beside a very short one. The row then held an estimate that could not be read. Every open and every
 reload analyzed the route again, the saved-routes list did not show the estimate, and a worse result could replace
 it. The map itself was right, because it draws only the exact pieces. Now every merged piece is saved with the right
-ends. A row from before counts as a route without a saved estimate: its next open or reload analyzes it once, and
-the new estimate can be read. This does not change the rule that a resume, a reload and a recovery never refresh a
-saved estimate.
+ends. A row that holds an estimate with other ends counts as a route without a saved estimate: an open or a reload
+analyzes it, until an analysis gives an estimate or a complete score and that is saved. Every other row from before
+is read as it was. This does not change the rule that a resume, a reload and a recovery never refresh a saved
+estimate.
 
 **The order of writes.** The row must end with the newest result, not with the answer that arrived last.
 
@@ -44236,7 +44312,8 @@ The list shows whichever of the two was written last.
   Digests alone do not prove an order, because the same score can be saved again. So every later save of a
   complete score removes this note in the same write, also when the score is the same as the stored one.
 - **What is trusted.** The note only orders two results. Each is still checked by its own rules: owner,
-  exact track, private row and digest. If the estimate is not valid, the complete score is shown.
+  exact track, private row and digest. If the estimate is not valid, the complete score is shown. A save goes by the
+  same decision: an estimate that lacks counts does not replace that score, whatever the note says (§18.10).
 - **Older rows** have no such note. Their order is unknown, so the list keeps preferring their complete
   score until the route is analyzed and saved again.
 - **Display.** The estimate is shown as in §18.4, not as a complete score.
@@ -44443,15 +44520,17 @@ a part of the route by distance. A road that is ridden twice can be lost on the 
 - A crossing outside the stretch, if a piece of the route that is left out holds it or is the road it crosses.
 - The crossing that such a signal, stop, turn or mapped crosswalk stands for (DS-015 §9.6 and §9.8.4). It is not scored under
   another event at the same junction instead. In one case a crossing goes that is scored with all counts: the signal, stop or turn is
-  then below the limits of DS-015 §9.1, so the other event is scored. Without the counts nobody can tell, so that crossing is left
-  out too. A signal whose road is not known stands for nothing, as before.
+  then below the limits of DS-015 §9.1, or lacks another input such as speed or lanes, so the other event is scored. Without the
+  counts nobody can tell, so that crossing is left out too. A signal whose road is not known stands for nothing, as before.
 - Nothing else. A trail without cars needs no count and keeps its value.
 
 **What can differ elsewhere.** Every other piece of road and every other crossing has the count, value and risk that it has with all
 counts. There are two exceptions:
 
 - An estimate from counts on other roads of the route, up to 5 miles away (`local_area_predicted`, DS-029 §7.2). Without the counts of
-  the lost stretch it can use fewer of them, or become the estimate of the road's class. Such a piece never had a count of its own.
+  the lost stretch it uses fewer counts, or others that are farther away, or becomes the estimate of the road's class. It can go up or
+  down. Such a piece never had a count of its own. A crossing of this road, or a turn onto it, takes the same number, so its risk can go
+  up or down with it. In one recorded section a left turn went from 1.779 to 1.854.
 - A street-side cycleway, on a route that is complete with all counts. A complete result counts no risk for it. A partial estimate
   counts half the risk of the road beside it, and leaves the cycleway out where that road has no single value. A crossing on a
   cycleway that is left out is then not counted. These rules are older than this section. So on such a route a lost stretch changes
@@ -44503,6 +44582,10 @@ Parts with at most a tenth of a mile between them, and no scored road there, sha
 
 The row stands for everything on that part, so crossings there have no rows of their own. A crossing on a trail inside the lost
 stretch has its own row, with the same fact. There is no other word about it on any screen.
+
+The riskiest mile (§18.4) is never one that touches a junction where a crossing was left out for its counts, up to 35 m before and
+after it. The crossing that such a signal stands for can lie that far on, and it is missing too. Until `v25` a mile could start right
+behind the signal and count as complete.
 
 **Repairing a saved route.** Its owner opens it from My Routes or Recent, and it is analyzed again (§18.5). The new result replaces
 the saved one unless it lacks more of the counts: more distance with the cause `not_loaded`, or as much distance and more crossings
