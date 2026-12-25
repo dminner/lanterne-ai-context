@@ -3458,6 +3458,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
+| [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 
 ---
 
@@ -47567,6 +47568,84 @@ A lesson is about voice. It never outranks DS-074: facts first, limits kept, an 
 ## Who may do what
 
 Only an admin can change a line or take a change back. Anyone can read the newest words, because they are on the page. Agents read with the key they use for DonutMaker, and are never told who made a change. The table itself is closed (`20261224070000_teach_the_writers.sql`).
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-090-food_and_water_for_a_ride_spec.md
+
+# DS-090 — Food and water for a ride
+
+**Status** Living specification · 2026-12-24
+
+**Related** [ADR-025 · Fatigue Index](../../03-adrs/adr-025-fatigue_index_as_extensible.md), [ADR-087 · Lanterne is a digital multi-tool](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md), [DS-085 · Personal journeys](ds-085-personal_journeys_spec.md) §10
+
+Before a ride, a rider wants to know what to eat, what to drink, and where to fill up. Lanterne works it out from three things: how that rider rides, the route's hills, and the forecast. It is advice for planning. It never changes a route's safety score.
+
+## What the rider sees
+
+**Analyze → Food and water**, beside Weather, for a rider who has a rider profile built from their own Strava rides. It opens while the roads are still being checked.
+
+- Time out, with stops, and the temperatures along the way. When the forecast covers only some of the route it says **for part of the way**, and only those stretches show their heat. When a route's heights can't be found it says **hills not counted**.
+- Calories burned, carbs an hour, and what to drink an hour. A ride under an hour says what to drink in all.
+- **In all**: grams of carbs, and ounces or liters to drink, with the bottles they make.
+- **Fill your 2 bottles by mile ~35 and ~64**: where the bottles they carry run dry. With more than four of those it says how far apart they are.
+- Up to seven even stretches, none under five miles or kilometers, each with its food, drink, climbing, heat and calories. They add up to **In all**.
+- Carbs as gels or bars, and salt once a ride passes two hours, or after an hour for someone sweating over 1.2 L an hour.
+
+Drinks are always rounded down. No row, hour or total asks for more than the rider is expected to sweat.
+
+Every guess shows as `~number`. There are no warnings about estimates on the screen. Where the numbers come from is under **How we work it out**.
+
+One safety line always shows: *Drink when you’re thirsty. Drinking more than you sweat can make you sick.*
+
+When heat would leave a rider more than 2% of their weight down, one more line says about how much lighter they may end, and that a cooler day or an easier pace helps more than drinking extra. Heat means 25 °C or more somewhere, or more sweat than the plan can give back. Past 12 hours the line gives no number: meals, stops and food burned are in it. With no weight, it asks for one.
+
+The rider answers up to five questions there: which bike, their weight, how much they sweat, how many bottles they carry, and what kind of bike it is. The last one shows only when that bike has no power data. Only a bike with no power data needs a weight.
+
+## Where each number comes from
+
+| Number | From |
+| --- | --- |
+| Speed, stops, power | The rider's own rides near this distance, on this bike. `suggestPace` fits them to the hills |
+| Calories | Their power on those rides. With no power: weight, speed, hills and a typical bike of that kind, in still air |
+| Carbs an hour | How long the ride is: none under 75 minutes, about 45 g up to 2½ hours, about 60 g after that, moved a little by how hard the riding is, and never over 90 g |
+| Drink | Their sweat answer (0.5, 0.8 or 1.2 L an hour at 20 °C), for a ride that burns about 550 calories an hour. How hard this ride is moves it (a quarter to 1.3 times), because sweat is there to lose that heat. Then the forecast's heat and humidity move it. A sweat rate the rider measured is not moved by how hard the ride is. The plan replaces 80% of the sweat, and at most 1 L an hour |
+| Salt | 500 mg of sodium in each liter |
+| Heat | The forecast Weather loaded for this route. A forecast that is out of date is not used. With none for any stretch, 20 °C, and a button to add the weather. Past the end of a forecast, 20 °C, or the last forecast if that is cooler |
+
+The planner is `src/lib/rider-profile/fuel.ts`. The words are `src/lib/presentation/route-food-water.ts`. It is arithmetic on the rider's own device. No model sees it.
+
+The limits follow the 2016 position paper of the Academy of Nutrition and Dietetics, Dietitians of Canada and the American College of Sports Medicine (doi 10.1249/MSS.0000000000000852):
+
+- 30 to 60 g of carbs an hour from 1 to 2½ hours, and up to 90 g after that.
+- Sweat runs from 0.3 to 2.4 L an hour. Drinking 0.4 to 0.8 L an hour suits most people.
+- Keep the loss under 2% of body weight. The plan does not chase this one. On a long or hot day 80% of the sweat can still leave a rider past 2%. When heat is why, the screen says so. Our sweat number is a guess, and asking for more on the strength of a guess risks the greater danger, drinking too much. Some of the weight lost on a long day is also food burned, not water.
+- Drinking more than is lost is the main cause of low blood sodium, which is more dangerous than being a little dry. So the plan never asks for more than 80% of the sweat.
+- Take sodium on rides over two hours, or for heavy sweaters.
+
+The heat curve (3.5% a degree) and the 80% are our own rules of thumb, not the paper's.
+
+## Whose data it is
+
+- Profiles come from the rider's Strava rides and are read only by that rider. They leave the screen at their end time, at most 48 hours after Strava was last asked. The screen checks again every 15 minutes, and when the rider comes back to it, so a disconnect clears it. A check that fails takes nothing away before its end time, and is made again a minute later.
+- Weight, sweat, bottles and bikes stay on the device under the rider's own ID (`lanterne-food-answers-v1`). They are not sent to Lanterne, and are not in usage counts. A second device asks again.
+- Rider history is never sent to a model, never shown to anyone else, and never mixed with other riders'.
+
+## Known limits
+
+- A forecast is for the times Weather expects the rider, at Weather's own speed. The food plan's speed can differ.
+- Wind is not in the calories.
+- Refills are where the bottles run dry, not where water is.
+- A route much longer than any ride in the profile plans no sleep.
+- Without power, the calories have read low when checked against rides with a power meter.
+
+## Next
+
+1. Match each refill to real water and food near the route (DS-085 §10 already finds them for trips).
+2. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
+3. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
+4. The same plan in Ride mode: a nudge when it is time to eat or drink.
 
 
 ---
