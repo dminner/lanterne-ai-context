@@ -52557,12 +52557,15 @@ Do not combine the 2024 and 2020 row counts as a single "source records" denomin
 
 What: Official roadway data published by government transportation agencies.
 
-How: Lanterne ingests official roadway records from the Federal Highway Administration and roughly 35 state DOT datasets: currently 19.6 million section records and about 106.4 million risk-relevant data points across traffic, speed, lane count, shoulder, surface, and pavement-condition fields. We then match those records to the route.
+How: Lanterne ingests official roadway records from the Federal Highway Administration's HPMS, which the states fill in: currently 19.6 million section records and about 106.4 million risk-relevant data points across traffic, speed, lane count, shoulder, surface, and pavement-condition fields. We then match those records to the route.
+
+Changed Dec 25, 2026: this text used to add "and roughly 35 state DOT datasets". Nothing supported that number, and the counts
+above are HPMS alone.
 
 ## Speed
 
-Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These eight sources also have
-their own texts. The order and the checks behind the numbers are in [DS-022 §4.0, §6.1 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
+Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. The words on
+screen are in `src/lib/presentation/source-guide.ts` (ADR-093). The texts below give the reasons behind them. The order and the checks behind the numbers are in [DS-022 §4.0, §6.1 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
 
 OpenStreetMap Posted
 
@@ -52572,9 +52575,11 @@ How: Read from the road's maxspeed tag. It goes ahead of the federal limit becau
 
 Authoritative Posted
 
-What: The speed limit in the federal road records (US Fed Hwy Admin), or in a state traffic order.
+On screen since December 25, 2026: US Fed Hwy Admin (ADR-093).
 
-How: Used where OpenStreetMap has no limit for the road, or two that differ. States report one limit for a whole section of road, so a lower limit through a town can be missing.
+What: The speed limit that the US Federal Highway Administration has for this road.
+
+How: Each state sends in its own numbers. The file is called HPMS. Used where OpenStreetMap has no limit for the road, or two that differ. A state gives one limit for a whole section of road, so a lower limit through a town can be missing.
 
 Authoritative Inferred
 
@@ -52602,7 +52607,7 @@ How: Used on some main roads where fewer than two roads nearby have a limit, and
 
 Highway Area Baseline
 
-What: The usual speed for this kind of road in a city or in the country.
+What: One fixed speed for this kind of road in a city or in the country.
 
 How: Used where fewer than two roads nearby have a limit and the step before has no answer, and only where it was right more often than one fixed speed for the kind of road.
 
@@ -52621,6 +52626,8 @@ What: Official government data carried from its measured span across the applica
 How: Government readings are often assigned to very short roadway spans, sometimes around 100 ft. Unless a different posted record supersedes it, Lanterne carries that official reading along the same roadway until a major intersection, road transition, or other break could plausibly change the value.
 
 Traffic-specific variant:
+
+Status on December 25, 2026: not in use yet. The code runs, but it has never given a value (DS-029 §N.0).
 
 What: Official government traffic data carried from its measured span across the applicable roadway.
 

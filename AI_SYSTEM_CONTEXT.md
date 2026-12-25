@@ -3726,6 +3726,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
+| [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
@@ -3756,14 +3757,14 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | DS-016 | Predicted vs Observed Conditions Schema | ADR-023 | **Reserved — not yet written** |
 | DS-017 | Truth Resolution and Propagation | ADR-042, ADR-043 | Draft |
 | DS-018 | Viewport Overlay Hydration and Client Budget | ADR-027, ADR-029, ADR-030 | Draft |
-| DS-022 | Speed Prior and Area-Baseline Policy | ADR-042, DS-017 | Draft |
+| DS-022 | Speed Prior and Area-Baseline Policy | ADR-042, ADR-093, DS-017 | Draft |
 | DS-023 | Government Feed Ingestion and Triage | ADR-042, DS-013, DS-017 | Draft |
 | DS-024 | Parallel Facility Observation (retires the April 2026 capture and corridor-ownership draft) | ADR-053, ADR-044, ADR-066, ADR-067, ADR-072, DS-021 | Draft |
 | DS-025 | Transition Candidate, Claim, and Projection Spec | ADR-005, ADR-019, ADR-042 | Draft |
 | DS-026 | Keyboard Shortcuts and Map Input | ADR-027, ADR-029, ADR-030 | Draft |
 | DS-027 | POI Ingestion, Selection, and Cluster Interaction | ADR-017, ADR-019, ADR-027, DS-008, DS-018 | Draft |
 | DS-028 | Hazard Ingestion, Normalization, and Presentation | ADR-017, ADR-019, ADR-020, ADR-027, DS-008 | Draft |
-| DS-029 | Provenance, Precedence, Confidence, and Traceability | ADR-042, ADR-043, DS-015, DS-017, DS-022 | Draft |
+| DS-029 | Provenance, Precedence, Confidence, and Traceability | ADR-042, ADR-043, ADR-093, DS-015, DS-017, DS-022 | Draft |
 | DS-030 | Route Analysis Contract | DS-017, DS-024, DS-025, DS-028, DS-029 | Draft |
 | DS-031 | Route-Indexed Evidence Layer Spec | ADR-045, DS-029, DS-030 | Draft |
 | DS-032 | Worker-Streamed Route Construction and Presentation | ADR-045, DS-031, DS-030 | Draft |
@@ -7916,7 +7917,7 @@ Required provenance classes:
 
 | Class | Meaning |
 | --- | --- |
-| `observed` | Direct field measurement or validated first-hand evidence |
+| `observed` | Direct field measurement or first-hand evidence that was checked |
 | `official_imported` | Authoritative agency source such as DOT / HPMS |
 | `geometry_derived` | Deterministically derived from route or road geometry |
 | `relationship_inferred` | Derived from nearby or related stronger evidence through a documented relationship, such as road continuity, corridor identity, sidepath relationship, facility adjacency, or propagated evidence |
@@ -9552,7 +9553,7 @@ and pedestrian spurs do not gain this exception. The incoming approach must stil
 existing distance, route arm and occurrence checks. Proof receipts bind all contributing way bodies.
 
 A central mapped `highway=stop` with compatible generic or stop-specific `both` direction can
-support **inferred rider applicability**, not verified all-way control. The new rule requires complete
+support **inferred rider applicability**, not proven all-way control. The new rule requires complete
 declared motor-way incidence, coherent shared-node geometry, three or four distinct well-separated
 arms with a through pair (two opposing pairs for four arms), and a unique arrival and departure arm
 bound to the route. Missing incident material, pedestrian spur, minor-road stop, restrictive or
@@ -9567,7 +9568,7 @@ mapper may mean both directions of the minor road only). Unconfirmed control the
 `junction_node_mapped_stop_likely_unconfirmed` (`p7-left-junction-control-resolution.v8`). The only
 output is a display-only `p7-mapped-junction-likely-stop.v1` receipt (bound to source revision, route
 occurrence, node body and incident way bodies; `scoreControl: unknown`) that labels the rider's
-left marker "Likely stop · sign unverified" with the question-mark stop icon; the popup says crossing
+left marker "Likely stop · sign not seen" with the question-mark stop icon; the popup says crossing
 risk retains the unknown-control factor. It is never an uncontrolled marker and never a plain stop
 sign. No canonical fact, receipt component or calculation detail carries inferred control; persisted
 calculation detail with `evidenceBasis`/`inferenceReceiptId` is rejected, and a hazard event claiming
@@ -11439,7 +11440,7 @@ Truth must be:
 - reproducible
 - stable under identical inputs
 
-Raw user contributions do not directly modify truth. Administrator-verified observations may become canonical only through an audited approval path.
+Raw user contributions do not directly modify truth. Observations that an administrator approved may become canonical only through an audited approval path.
 
 ------
 
@@ -11452,6 +11453,13 @@ Active sources after the reserved measured section are listed in **strict order 
 Higher-priority sources always override lower-priority ones.
 
 **Speed limits are the exception (2026-12-25).** For them the mapped limit (3) goes before the federal one from HPMS (2), and `osm_inferred` before `authoritative_inferred`, because signs agree with the map more often. DS-022 §4.0 has the order, the check against signs, traffic orders and every case.
+
+------
+
+**Names on screen (2026-12-25).** People see four tiers and eleven names: Reviewed, Stated, Estimated and Fallback (ADR-093,
+DS-029 §4.0). The names below are the internal ones. Some share a name on screen:
+`authoritative_inferred`, `osm_inferred` and `observation_inferred` are all Extended, and `highway_area_baseline` and
+`highway_baseline` are both National Baseline.
 
 ------
 
@@ -11474,7 +11482,7 @@ Notes:
 
 ### Legacy. observed
 
-`observed` is a legacy/internal alias for directly validated observation. New audited route truth should use `admin_approved`.
+`observed` is a legacy/internal alias for a direct observation that an admin checked. New audited route truth should use `admin_approved`.
 
 ------
 
@@ -11484,14 +11492,14 @@ Audited admin-approved truth.
 
 Examples:
 
-- manually verified speed sign
+- speed sign that an admin read
 - field-reviewed facility or shoulder correction
 - source-backed override approved by an admin
 
 Notes:
 
 - strongest active source type
-- must retain approval trace and supporting verification
+- must retain approval trace and the supporting evidence
 - raw rider submissions do not qualify until reviewed or promoted
 
 ------
@@ -11581,7 +11589,7 @@ Notes:
 
 ### 7. observation_inferred
 
-Values propagated from nearby verified observations.
+Values propagated from nearby approved observations.
 
 Examples:
 
@@ -11949,6 +11957,9 @@ Example:
 
 Propagation carries value, not source.
 
+On screen a carried value is called Extended. It inherits the lineage of the value it came from, so its receipt names that parent,
+or says that the parent was not saved.
+
 When a value propagates from a segment with direct evidence:
 
 - the originating segment retains its source (e.g. admin-approved, DOT posted, OpenStreetMap posted)
@@ -12192,9 +12203,20 @@ They may:
 
 ------
 
+**Today (2026-12-25).** An admin's review of a rider's correction is recorded, and changes no road data and no score. Answers
+from several riders are not counted together. One rider's report changes no score, and neither does agreement alone.
+
+**Decided, not built.** Once Phase 2 of ADR-093 is built, it replaces the rule above. For bike lanes and shoulders a rider's report
+goes first in the order too, and DS-093 proposes when it counts. For speed limits one rider's
+report will count right away, unless it is more than 5 mph lower than the stated limit. Then it is flagged, and an AI, an admin
+or other riders settle it. A rider's correction with a thumbs up from 2 or more other riders counts, as Community Consensus. Until each is
+live, this section holds as written.
+
+------
+
 ## 11.5 Observation Promotion to Canonical Truth
 
-User observations may be promoted to canonical truth only through administrator verification and approval.
+User observations may be promoted to canonical truth only when an administrator reviews and approves them.
 
 ------
 
@@ -12202,7 +12224,7 @@ User observations may be promoted to canonical truth only through administrator 
 
 An observation or observation set may be promoted when:
 
-- an administrator verifies the real-world condition
+- an administrator checks the real-world condition
 - supporting evidence is recorded when available
 - conflicts are reviewed rather than automatically averaged
 - the approval writes an audited `admin_approved` / observed-family truth value
@@ -12242,7 +12264,7 @@ When promoted:
 
 ### Design Principle
 
-User input becomes truth only after governed verification.
+User input becomes truth only after a governed review.
 
 Truth is earned, not assumed.
 
@@ -12265,7 +12287,7 @@ Once the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is
 The UI must clearly distinguish:
 
 - canonical value
-- source (OSM / DOT / inferred / baseline)
+- source, by tier and rank (DS-029 §4.0 and §9.0)
 - user observation (if present)
 
 ------
@@ -13538,7 +13560,7 @@ For secondary variables such as **facility** and **shoulder**, non-operative or 
 OSM posted speed is not treated as weak by default.
 
 If:
-- a rider or mapper took the time to verify a posted speed
+- a rider or mapper took the time to check a posted speed
 - contributed it
 - and it survived community review into OSM
 
@@ -14659,13 +14681,28 @@ This spec does not:
 
 ## 4. Definitions
 
+**Names on screen (2026-12-25).** People see these steps by the names of ADR-093 and DS-029 §4.0. The internal names below stay,
+because saved routes hold them.
+
+| Internal name | Name on screen | Tier |
+| --- | --- | --- |
+| `osm_posted` | OpenStreetMap | Stated |
+| `authoritative_posted` | US Fed Hwy Admin for a federal limit. Otherwise the body the record names, such as New Jersey DOT, or Government road record | Stated |
+| `osm_inferred`, `authoritative_inferred`, `observation_inferred` | Extended | Estimated |
+| `local_area_predicted` | Predicted | Estimated |
+| `regional_prior` | Territory Baseline, with the name of the state | Fallback |
+| `highway_area_baseline`, `highway_baseline` | National Baseline | Fallback |
+
+A Zone Baseline, what a city or town has published for a kind of street, has a name but no source and no internal step yet. An
+order that names one exact street is not a baseline. It is Authoritative Posted.
+
 ### 4.0 The mapped limit (`osm_posted`) and the federal one from HPMS (`authoritative_posted`)
 
-**Order (decided by Derek, 2026-12-25).** The mapped limit goes before the federal one until someone has verified the
+**Order (decided by Derek, 2026-12-25).** The mapped limit goes before the federal one until someone has reviewed the
 road. This replaces the decision of 2026-12-24, which put the federal limit first. It was never in use. The reason is the
 check against signs below. The order is:
 
-1. `admin_approved`: someone has verified the road. So it is above both sources. The live score does not read it for
+1. `admin_approved`: someone has reviewed the road. So it is above both sources. The live score does not read it for
    speed yet.
 2. A reviewed traffic order that names this road. A person has read it for this road and this milepost. The selector puts
    it before the mapped limit. But `reviewed-road-speed.ts` passes an order on only while the ramp has no `maxspeed` tag
@@ -14675,6 +14712,21 @@ check against signs below. The order is:
 4. The HPMS limit of the proven record, only where the map has no limit here, or two that differ. A mapped limit that we
    can't read is not the same as none (table below).
 5. The steps below, and last the usual speed for the class.
+
+**Decided, not built (2026-12-25, ADR-093).** Nothing here changes a value or a score yet. The order above holds everywhere until
+Phase 2 is built, which needs new database tables and Derek's yes.
+
+- *The two sources.* They become ranks 5A and 5B. Which one is 5A is set state by state, once for gaps of up to 5 mph and once for
+  bigger ones. The signs for that table are still being read
+  ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). Until it is in, the map is 5A everywhere. Where the two are more than
+  5 mph apart, an AI audit is to decide between them.
+- *A rider's report* becomes rank 4, above both. An edit to the map is one person's word too and goes live without approval. The
+  report counts right away if the road has no stated limit, if it is higher than the stated one, or if it is lower by 5 mph or less.
+- *A big drop waits.* A report more than 5 mph lower than the stated limit is flagged and does not count for others yet. The rider
+  who sent it still sees their own number.
+- *Who settles a flag.* A weekly AI sweep tries every flag first, and what it settles becomes AI Audited. Only what is still unclear
+  goes to an admin and becomes Admin Approved.
+- *A new copy of the map* whose limit is more than 5 mph lower than the copy before gets the same flag and the same steps.
 
 **The check against signs (2026-12-24).** Where the two sources were more than 5 mph apart, signs were read in street
 photos from 2020 or later. Stretches were drawn at random by length, before any photo was looked up. A sign decided 400 of
@@ -14706,7 +14758,7 @@ What this check can't show:
 - It says nothing about places where the two agree, and little about a single state among the other 43. HPMS was ahead in
   some of them, but on five signs or fewer each.
 - A photo from 2020 can be older than today's limit.
-- A verified road goes above both sources, but no such step exists for a route's score yet. That is work of its own.
+- A reviewed road goes above both sources, but no such step exists for a route's score yet. That is work of its own.
 
 **In use from runtime policy `live-crosswalk.v29`** (speed policy `selected-speed-input.ds029-ladder.official-limit.v5`).
 Before it no HPMS limit reached the score at all: the step that prepares the source records passed on only the map's
@@ -14763,7 +14815,7 @@ every speed.
 | A path or sidewalk beside a road | No HPMS limit yet. Its road's traffic is chosen among all counts near the road, and that is no proof for one road |
 
 **What a rider sees.** The speed is a stated limit and has no `~`. The source, two or three taps deep, is
-`HPMS posted speed` with its year (§13.4), and the list of sources gives the order and the reason. A number that depends on
+`US Fed Hwy Admin` with its state and year (§13.4, ADR-093), and the list of sources gives the order and the reason. A number that depends on
 something else that is still a guess keeps its `~` (DS-067 §11.1, §18).
 
 **Confidence.** The technical view shows a number for the speed's source. An HPMS limit shows the number of a mapped one: 95,
@@ -14813,11 +14865,11 @@ Rules:
 
 Rider-facing label:
 
-- `Local Speed Prediction · Predicted`
+- `Estimated · Predicted`
 
 ### 4.2 `regional_prior`
 
-A state- and context-sensitive prior derived from official/default rules or validated regional datasets.
+A state- and context-sensitive prior derived from official/default rules or measured regional datasets.
 
 It is stronger than a generic area baseline because it reflects real jurisdictional behavior.
 
@@ -15361,7 +15413,8 @@ When `tertiary` lacks strong local or corridor evidence:
 
 **Status (2026-12-24):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.state-limit.v7`, inside runtime policy `live-crosswalk.v31`. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
-When stronger speed evidence is absent, prior resolution must follow this order:
+When stronger speed evidence is absent, prior resolution must follow this order. On screen, step 3 is Predicted, step 4 Territory
+Baseline, and steps 5 and 6 are both National Baseline (§4):
 
 1. determine whether same-road or same-corridor propagated truth exists. This always goes before step 3: a limit is carried along the route only where it is proven to be the same road without a break, and the carried limit is that road's own. In step 3 another piece of the same road is just one of up to three votes, for example a piece behind a junction or beside the route, where nothing is proven to connect them.
 2. determine whether authoritative segment-level inferred/posting exists
@@ -15384,7 +15437,7 @@ A row may be used as `regional_prior` only if all pass:
 - production-use approval exists
 - mapping confidence is not low
 - required context dimensions for that row are known
-- row is not flagged for manual validation
+- row is not flagged for a manual check
 - row does not represent a broad statewide ceiling without enough form/context
 
 ### 8.2 `highway_area_baseline` admission checks
@@ -15393,7 +15446,7 @@ A row may be used as `highway_area_baseline` only if all pass:
 
 - mapping confidence is not low
 - form/context is specific enough to outperform pure class baseline
-- row is not flagged for manual validation
+- row is not flagged for a manual check
 - row does not depend on missing municipality/district context
 
 ### 8.3 Where the limits nearby come from (2026-12-24)
@@ -15550,6 +15603,9 @@ An estimate from roads nearby, from the state or from the table by class and are
 
 A crossing is scored with such a speed only if these fields give exactly this number. The reasons why stronger steps gave none are on the selection receipt.
 
+**A limit carried along the road keeps its kind of source, not its parent.** The analysis knows which stretch it came from. The
+saved route does not keep that yet, so the receipt says that the stretch wasn't saved. Storing the parent is the next step.
+
 The runtime system must retain enough provenance to explain:
 
 - why the row qualified
@@ -15606,12 +15662,7 @@ No implementation convenience may weaken the guardrails in this spec without an 
 
 ## 13. Rider-facing provenance tooltip contract
 
-The speed source label may remain short:
-
-- `OpenStreetMap posted`
-- `Government posted`
-- `Regional prior`
-- `Area baseline`
+The speed source shows as the badge of its tier with the name of its rank, such as `Stated · OpenStreetMap` (DS-029 §4.0 and §9.0).
 
 But rider-facing surfaces may expose one additional level of detail via hover or click.
 
@@ -15638,7 +15689,7 @@ When available, the runtime provenance payload should support:
 - `descriptor`
   - short secondary phrase such as:
     - `Arizona statutory default`
-    - `HPMS posted speed`
+    - `US Fed Hwy Admin · North Carolina, 2024`
     - `OSM maxspeed tag`
 - `title`
   - canonical source/family title
@@ -15663,33 +15714,39 @@ When available, the runtime provenance payload should support:
 - Do not imply posted truth when the value is inferred, prior-based, or baseline-based.
 - Put `~` before every speed that is not a stated limit: propagated, predicted, prior or baseline.
 - Do not add a sentence that says the same thing, such as "not a posted limit" or "lowest-fidelity source".
-- Do not show ambiguous verification dates in rider-facing provenance.
+- Do not show ambiguous check dates in rider-facing provenance.
 - If the visible link is not an official government source, label it honestly as an aggregator or secondary reference.
 
 Public-facing provenance must not include fields such as:
 
-- `lastVerifiedDate`
-- `verified on`
-- `verified by`
+- a date of the last check, without saying who checked what
+- a name for the person who checked
 
-because those imply a legal or editorial verification claim that may not actually exist.
+because those imply a legal or editorial claim that may not actually exist.
 
 Internal records may preserve ingestion, snapshot, or access dates separately, but those are not rider-facing provenance fields.
 
 ### 13.4 Layer-specific guidance
 
-| Layer | Number | Label | Descriptor | More, in the last step |
-| --- | --- | --- | --- | --- |
-| `authoritative_posted` | `35 mph` | `Government posted`, or the agency (`NC DOT`) | `US Fed Hwy Admin, North Carolina 2024`, or `State DOT speed feed` | Feed or statute identifier, if there is one |
-| `osm_posted` | `35 mph` | `OpenStreetMap posted` | `Matched OpenStreetMap maxspeed tag` | The way id may come later. No made-up legal citation |
-| `authoritative_inferred` | `~35 mph` | `Government inferred` | `Government feed or class-derived estimate` | |
-| `osm_inferred` | `~35 mph` | `OpenStreetMap inferred` | `Derived from matched OpenStreetMap road attributes` | |
-| `local_area_predicted` | `~55 mph` | `Local Speed Prediction` | `Highest of 3 posted limits nearby`, with one line for each limit (see below) | The id of each source record |
-| `regional_prior` | `~45 mph` | `Regional prior` | `Typical for secondary roads in Pennsylvania rural areas`. For a row from state law: `${state} statutory/default prior` | For a row from state law: exact statute or administrative citation, if there is one |
-| `highway_area_baseline` | `~35 mph` | `Area baseline` | `Road-form and area baseline` | |
-| `highway_baseline` | `~35 mph` | `Class baseline` | `Highway-class fallback` | |
+| Layer | Number | Badge and name | What the receipt says |
+| --- | --- | --- | --- |
+| `osm_posted` | `35 mph` | Stated · OpenStreetMap | OpenStreetMap has this limit for this road. |
+| `authoritative_posted`, federal | `35 mph` | Stated · US Fed Hwy Admin | The US Federal Highway Administration has this limit for this road. |
+| `authoritative_posted`, any other | `35 mph` | Stated · New Jersey DOT, or Government road record | This limit is in a government road record from New Jersey DOT. Without a name it ends after "record" |
+| `osm_inferred`, `authoritative_inferred` | `~35 mph` | Estimated · Extended | Carried along the same road, and from which kind of source |
+| `local_area_predicted` | `~55 mph` | Estimated · Predicted | Worked out from the limits of roads nearby: how many, and how far away. Then `Highest of 3 posted limits nearby`, with one line for each limit (see below), and in the last step the id of each record |
+| `regional_prior` | `~35 mph` | Fallback · North Carolina Territory Baseline | The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law. The line with it: `Typical for secondary roads in North Carolina rural areas` |
+| `regional_prior`, without a saved state | `~35 mph` | Fallback · Territory Baseline | The usual limit for this kind of road in this state. A crossing saves only the class of its speed. Older roads have a value from a list of state rules. This sentence is true for both |
+| `highway_area_baseline` | `~35 mph` | Fallback · National Baseline | The limit we use for this kind of road in this kind of area, across the country |
+| `highway_baseline` | `~35 mph` | Fallback · National Baseline | The limit we use for this kind of road across the country |
 
-An `explanation` may say in one short sentence why this layer answered. It belongs in the last step only.
+A baseline names a place only where the data has it. No citation is made up.
+
+An `explanation` may say in one short sentence why this layer answered. It belongs in the last step only. The one about a
+federal limit, that OpenStreetMap has no single limit here, never goes with a traffic order, because an order goes by another rule.
+
+**Old caveats.** The older texts in `src/lib/evidence/resolver.ts` and
+`speed-prior-dataset.ts` still have a `caveat`. No screen shows it since 2026-12-25.
 
 **Every limit behind a predicted speed shows its source (2026-12-25).** Four facts are always there: which road, the limit, who it comes from, and how far away it is.
 
@@ -15714,22 +15771,15 @@ Rules:
 One function gives these parts to every screen: `speedEstimateParts` in `src/lib/presentation/speed-estimate-source.ts`.
 A speed carried along the same road doesn't have them yet. The saved result doesn't keep the road it was carried from.
 
-**Not yet in the code (2026-12-24).** An analyzed route has no such sentences for its speed. The older texts in
-`src/lib/evidence/resolver.ts` and `speed-prior-dataset.ts` still have a `caveat`. It goes with the next change to the
-card that shows them.
-
 ### 13.5 Example
 
-Example tooltip for a statutory prior:
+Example for a usual limit by state:
 
-- source label: `Regional prior`
-- descriptor: `Arizona statutory default`
-- title: `Arizona Revised Statutes`
-- citation: `§28-701(B)(2)`
-- explanation: `Used because no posted or propagated segment speed was available.`
-- number: `~25 mph`, with no sentence about how sure it is
+- number: `~35 mph`, with no sentence about how sure it is
+- badge and name: `Fallback · North Carolina Territory Baseline`
+- receipt: `The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law.`
 
-This level of detail is desirable when we truly have the citation. It must not be fabricated when we do not.
+A citation, such as a statute section, is welcome when we truly have it. It must not be made up when we do not.
 
 
 ---
@@ -16060,7 +16110,7 @@ Every ingested or inventoried feed must preserve:
 - triage outcome
 - justification
 
-Public-facing provenance must not imply legal verification beyond what the source actually provides.
+Public-facing provenance must not imply more legal weight than the source actually has.
 
 ---
 
@@ -18316,7 +18366,7 @@ These are the only canonical DS-015 provenance families for score-bearing truth:
 
 | Family | Meaning |
 | --- | --- |
-| `observed` | Administrator-verified field observation or validated first-hand evidence |
+| `observed` | Field observation that an administrator approved, or first-hand evidence that was checked |
 | `official_imported` | Authoritative agency source such as DOT, HPMS, or equivalent |
 | `geometry_derived` | Deterministic derivation from route or road geometry / OSM explicit tag truth |
 | `relationship_inferred` | Inferred from stronger nearby or related evidence through continuity or other documented relationship |
@@ -18328,17 +18378,143 @@ These are the only canonical DS-015 provenance families for score-bearing truth:
 
 The following table is authoritative for source-type semantics, precedence, confidence anchors, and trace requirements.
 
+### 4.0 The four tiers people see (2026-12-25)
+
+[ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) decides the names. Every screen, badge, receipt and
+guide shows a source by its tier and rank. The source types of §4.1 stay the internal names: saved routes and receipts hold
+them, and no person reads them. `src/lib/presentation/source-tiers.ts` is the only place that turns a type into a name, a color
+and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-speed_sources_audit.md).
+
+| Rank | Name | Tier | Color | What it is |
+| ---: | --- | --- | --- | --- |
+| 1 | Admin Approved | Reviewed | blue | An admin looked at the evidence and ok'd the value |
+| 2 | Community Consensus | Reviewed | blue | A rider submitted a correction that was later given a thumbs up by 2 or more other riders |
+| 3 | AI Audited | Reviewed | blue | An AI compared the evidence and chose the value. For speed based on a street view image of a speed limit sign on that stretch of road |
+| 4 | User Observation | Stated | green | A rider corrected this record here |
+| 5A | OSM Posted | Stated | green | OpenStreetMap gives the value for this road |
+| 5B | Authoritative Posted | Stated | green | An official record gives it for this road, or a city order that names this exact street |
+| 6 | Extended | Estimated | amber | Carried along the same road from a Stated or Reviewed value. It keeps that parent. For speed only where the limits on both sides are the same |
+| 7 | Predicted | Estimated | amber | Worked out from Stated values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
+| 8 | Zone Baseline | Fallback | red | What a city or town has published for a kind of street. If it names one exact street, it counts as Authoritative Posted for that street |
+| 9 | Territory Baseline | Fallback | red | The usual value in the state or region. For speed it is the usual posted limit, measured, not the state's law |
+| 10 | National Baseline | Fallback | red | For speed one fixed number for the kind of road that we chose, the same in every state, not a measured average. For traffic the average of the official numbers across the country, and a fixed number for small streets |
+
+These are the numbers for speed limits: eleven names, ten ranks. Which of the two sources is 5A is set state by state, once for
+gaps of up to 5 mph and once for bigger ones. Until that table is in, OSM Posted is 5A everywhere. Traffic, shoulders and bike
+lanes keep their own order inside Stated. Traffic: Authoritative Posted, User Observation. Shoulders and bike lanes: User
+Observation, Authoritative Posted, OSM Posted. A level that can't answer for a
+field is not in its list, and the rest are numbered in order:
+
+| Level | Speed | Traffic | Shoulder, bike lane |
+| --- | --- | --- | --- |
+| Admin Approved | 1 | 1 | 1 |
+| Community Consensus | 2 | 2 | 2 |
+| AI Audited | 3 | 3 | 3 |
+| User Observation | 4 | 5 | 4 |
+| OSM Posted | 5A | not listed | 6 |
+| Authoritative Posted | 5B | 4 | 5 |
+| Extended | 6 | 6 | not listed |
+| Predicted | 7 | 7 | not listed |
+| Zone Baseline | 8 | not listed | not listed |
+| Territory Baseline | 9 | 8 | not listed |
+| National Baseline | 10 | 9 | not listed |
+
+If an old saved value has a source that is not in the list, that one is shown as well, without a number. `sourceGuideRows` in
+`src/lib/presentation/source-guide.ts` gives every screen its rows, numbers and words. Derek approved those words on December 25,
+2026, and changed those of levels 1 to 4 the same day. A screen or a doc that describes a level says the same. The words say how a
+level works, and the line "Not in use yet" follows the code. It goes only in the release that puts the level to use.
+
+**Where the guide names the federal file.** It goes by the time zones at a point of the road and 40 km around it, which are coarse near
+a border. If all are in the US, the official row is "US Fed Hwy Admin". If none are, it is "Government road record" and says that
+our official file covers US roads only. If they differ, the country is unclear, so the row has the same general name and claims
+neither. An official value in use goes by its own publisher everywhere. If that is not the federal agency, such as a traffic order
+or a state's own count, the row describes a government's own record. Without a point, the guide takes the road as one in the US.
+
+**Riders see other words for two of these.** The table has the architecture names. On a screen OSM Posted is "OpenStreetMap", and
+Authoritative Posted is its publisher: "US Fed Hwy Admin" for the federal file, a body's own name such as "Kansas DOT" where the
+record names it, and "Government road record" where it names none. Nobody outside this field knows "HPMS" or "Authoritative
+Posted". ADR-093 has the rule, and `src/lib/presentation/official-publisher.ts` reads the publisher.
+
+**A name says how a value was found or checked. It never says that the value is true.** Blue is the color for the highest level
+of something good, such as safety or accuracy, and not only for a separated path. The value in use is marked in purple, never blue.
+
+**The same type can mean different things in different fields.** So the lookup always takes the field too, and goes by what the
+code does there:
+
+| Source type | Speed | Traffic | Shoulder and bike lane |
+| --- | --- | --- | --- |
+| `admin_approved`, `observed` | Admin Approved | Admin Approved | Admin Approved |
+| `osm_posted`, `osm_mapped`, `osm_derived` | OSM Posted | National Baseline: OpenStreetMap has no traffic numbers | OSM Posted |
+| `authoritative_posted`, `official_posted`, `official_imported` | Authoritative Posted | Authoritative Posted | Authoritative Posted |
+| `user_observation` | User Observation | User Observation | User Observation |
+| `osm_inferred` | Extended | National Baseline | OSM Posted: it is read from the road's own tags, not carried |
+| `authoritative_inferred`, `observation_inferred` | Extended | Extended | Extended |
+| `local_area_predicted`, `viewport_area_predicted` | Predicted | Predicted | Predicted |
+| `regional_prior` | Territory Baseline | Territory Baseline | no rank |
+| `highway_area_baseline`, `highway_baseline` | National Baseline | National Baseline | no rank |
+| `measured`, `unknown` | no rank | no rank | no rank |
+
+A tapped road away from a route used to call its class speed `osm_inferred`. That is a National Baseline, so the card now gets
+`highway_baseline` for it. Curvature has no source tier: it comes from the shape of the road.
+
+**What feeds a score today.** A name does not switch a rank on. The policy guide says "Not in use yet" where the answer is no.
+
+| Rank | Speed | Traffic | Bike lane |
+| --- | --- | --- | --- |
+| Admin Approved | no, an approval changes no road data yet | no | no |
+| Community Consensus | no, a thumbs up from other riders is not counted yet | no | no |
+| AI Audited | no, planned | no | no |
+| OSM Posted | yes | not listed, it has no traffic numbers | yes |
+| Authoritative Posted | yes | yes | no, the federal file has none |
+| User Observation | no, only on the rider's own card and map | no | no |
+| Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried |
+| Predicted | yes | yes | not listed, unknown stays unknown |
+| Zone Baseline | no, no city or town source is read yet | not listed | not listed |
+| Territory Baseline | yes, on some main roads (DS-022 §6.1) | yes (§6.2) | not listed |
+| National Baseline | yes | yes | not listed |
+
+This table leaves shoulders out for now. The change that brings their widths back adds them.
+
+**Bike lanes** come from OpenStreetMap alone. No official list of them is connected.
+
+**A rider's report: decided, not built (2026-12-25).** An edit to OpenStreetMap is one person's word too, so a rider's report
+stands above it. For bike lanes and shoulders it stands first too. When it counts there is in DS-093 (a proposal). A rider's limit counts right away if the road has no stated limit, if it is higher than the stated one, or if it
+is lower by 5 mph or less. If it is more than 5 mph lower, it is flagged and does not count for others yet, and the rider still
+sees their own number. A weekly AI sweep tries every flag first. What it settles becomes AI Audited. Only what is still unclear
+goes to an admin and becomes Admin Approved. A thumbs up from 2 or more other riders settles a flag too: that is Community Consensus. A new copy of OpenStreetMap whose limit is more than 5 mph lower than the copy before
+gets the same flag and the same steps. AI Audited is also to look at roads where OSM Posted and Authoritative Posted are more than
+5 mph apart. All of this needs new database tables and Derek's yes. Today no rider's report feeds a score.
+
+**The audit trail (decided, not built).** A person must be able to check every AI Audited limit, and every Admin Approved one the
+same way: the photo of the sign beside an aerial map with a pin where the sign stands. Source Details shows both, and the receipt
+links to them. Each entry keeps:
+
+| Kept | Detail |
+| --- | --- |
+| The number read | in mph, as on the sign |
+| The photo | its link and date. From Mapillary, shown with its logo, a link and "CC BY-SA". Not from Google Street View, which software may not read. A person can still open that link by hand (§4.1) |
+| The sign | its position and the direction it faces |
+| The stretch | where on the road the limit applies |
+| Before | what OSM Posted and Authoritative Posted said |
+| The reading | who or what read it, and when |
+| The outcome | settled, or sent to an admin and why |
+| Later changes | every one, so it can be undone |
+
+**Community Consensus** is decided too, and
+not live yet: a rider's correction with a thumbs up from 2 or more other riders counts for the score. Until its release DS-017 §11,
+ADR-028, ADR-040 and ADR-081 hold: agreement alone can't change a score.
+
 ### 4.1 Active source types
 
-This table defines source order, labels, confidence anchors, and trace
-requirements. Field policy may still exclude a source type from a specific
+This table defines source order, confidence anchors, and trace
+requirements. The names people see are in §4.0. Field policy may still exclude a source type from a specific
 score path. For example, raw `user_observation` can appear in the source ladder
 and review surfaces while a field resolver requires admin promotion before it
 affects canonical score truth.
 
 | Precedence | Source type | Family | Launch source-confidence anchor | Canonical confidence band | Trace requirements |
 | ---: | --- | --- | ---: | --- | --- |
-| 1 | `admin_approved` | `observed` | 100 | `very_high` | admin identity, timestamp, approval ref, supporting verification links; for speed, include the Street View link used to verify the sign |
+| 1 | `admin_approved` | `observed` | 100 | `very_high` | admin identity, timestamp, approval ref, links to the supporting evidence; for speed, include the Street View link used to read the sign |
 | 2 | `authoritative_posted` | `official_imported` | 100 | `very_high` | agency, feed id, record id or statute ref, public source URL when available |
 | 3 | `osm_posted` | `geometry_derived` | 95 | `very_high` | OpenStreetMap way id, tag key/value, matched road identity, OpenStreetMap or lat/lon link |
 | 4 | `user_observation` | `observed` | 90 | `high` | observation id, observer class, timestamp, anchor segment, source links when available |
@@ -18364,7 +18540,7 @@ These may exist operationally, but they are not currently canonical score-bearin
 | Source type | Status | Notes |
 | --- | --- | --- |
 | `measured` | reserved future category | Valuable sensor/radar/loop evidence, but not yet canonical truth; future promotion must address sampling bias, aggregation, provenance, and whether measured values remain separate from posted/official truth |
-| `observed` | legacy alias | Older internals may still emit direct validated observation as `observed`; new audited route truth should use `admin_approved` |
+| `observed` | legacy alias | Older internals may still emit a checked direct observation as `observed`; new audited route truth should use `admin_approved` |
 | `community_reported` | reserved / pending policy | If later promoted, it must receive its own family mapping, precedence, confidence anchor, and trace requirements rather than being folded into `geometry_derived` |
 
 ### 4.2.1 `admin_approved` scope
@@ -18374,7 +18550,7 @@ free-form escape hatch.
 
 It must represent one of these audited cases:
 
-1. manual validation of a directly observed real-world condition
+1. manual check of a directly observed real-world condition
 2. manual confirmation of a clearly visible mapped or source-backed condition
 3. explicit admin override of the chosen value where other sources are judged
    wrong or stale
@@ -18384,7 +18560,7 @@ Trace requirements must distinguish:
 - internal admin identifier
 - public display label if shown in rider-facing surfaces
 - approval timestamp
-- supporting verification artifact
+- supporting evidence
 - whether the admin action confirmed an existing source or replaced it
 
 `admin_approved` may override value, provenance, and confidence treatment, but
@@ -18693,7 +18869,8 @@ family rather than inventing symmetry where none exists.
 
 ### 6.1 Speed
 
-The order here is not the one of §4.1. Why, and what happens in each case, is in DS-022 §4.0.
+The order here is not the one of §4.1. Why, and what happens in each case, is in DS-022 §4.0. The names on screen are in §4.0
+of this document.
 
 - `observed`
   - `admin_approved`
@@ -18934,7 +19111,7 @@ The layer is `traffic_area`. How it meets those rules:
 
 HPMS records rural, small urban and urbanized areas. The Census and HPMS define no
 national suburban class. `suburban` is therefore not a traffic area type unless a
-later amendment adds a validated definition. The area type may not be guessed from
+later amendment adds a tested definition. The area type may not be guessed from
 road class, speed, lane count or a nearby count.
 
 #### 6.2.7 When the traffic counts do not load
@@ -19071,7 +19248,7 @@ table makes implementation and audit faster.
 
 | Field | Family rung | Concrete source types / truth forms | Predicted allowed? | Baseline allowed? | Resolved options / classification | Precision and trace expectations |
 | --- | --- | --- | --- | --- | --- | --- |
-| Speed | `observed` | `admin_approved`, `user_observation` | yes | yes | exact posted or observed mph | retain exact mph; trace source link; for admin-approved speed, retain Street View verification link |
+| Speed | `observed` | `admin_approved`, `user_observation` | yes | yes | exact posted or observed mph | retain exact mph; trace source link; for admin-approved speed, retain the Street View link to the sign |
 | Speed | `geometry_derived` | `osm_posted` (OpenStreetMap Posted) | yes | yes | exact mapped maxspeed mph | retain exact mph plus OpenStreetMap way/tag and OpenStreetMap or lat/lon link |
 | Speed | `official_imported` | `authoritative_posted`; after `osm_posted` (traffic orders: DS-022 §4.0) | yes | yes | exact posted mph | retain exact mph plus agency/feed/statute link |
 | Speed | `relationship_inferred` | `osm_inferred` (OpenStreetMap Inferred), `authoritative_inferred`, `observation_inferred` | yes | yes | exact carried or inferred mph | retain exact mph plus propagation/derivation path, continuity reason, decay/distance context |
@@ -19081,18 +19258,18 @@ table makes implementation and audit faster.
 | Traffic | `relationship_inferred` | `authoritative_inferred` | no | yes | official total AADT with inferred lane basis or carried official traffic | retain exact AADT inputs, lane inference basis, propagation path, factor math |
 | Traffic | `predicted` | `local_area_predicted` | yes | yes | nearby same-class AADT average converted to right-lane AADT and factor | retain contributor roads, source AADT values, radius, lane-count basis, aggregation math, fallback reasons |
 | Traffic | `baseline` | `regional_prior`, `highway_area_baseline`, `highway_baseline` | no | yes | per-lane class value and resulting factor | retain per-lane value, lookup key, table identity and version, factor math, governing table/document link; for the first two also state, area type, support and source years |
-| Bike lane / facility | `observed` | `observed`, `admin_approved` | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, side context if relevant, source or Street View verification link |
+| Bike lane / facility | `observed` | `observed`, `admin_approved` | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, side context if relevant, source or Street View link |
 | Bike lane / facility | `official_imported` | authoritative imported facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class and source link |
 | Bike lane / facility | `geometry_derived` | explicit mapped OSM / geometry-linked facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain exact facility class, tag basis, OSM or lat/lon link |
 | Bike lane / facility | `relationship_inferred` | continuity-carried facility truth | no | no | `path / MUP`, `protected`, `buffered`, `painted`, `shared`, `none` | retain facility class plus propagation path and continuity reason |
-| Shoulder | `observed` | `observed`, `admin_approved` | no | no | `none`, `narrow`, `regular`, `wide` | retain exact width basis, side, threshold bucket, source or Street View verification link |
+| Shoulder | `observed` | `observed`, `admin_approved` | no | no | `none`, `narrow`, `regular`, `wide` | retain exact width basis, side, threshold bucket, source or Street View link |
 | Shoulder | `official_imported` | authoritative imported shoulder truth | no | no | `none`, `narrow`, `regular`, `wide` | retain exact width / shoulder truth and source link |
 | Shoulder | `geometry_derived` | explicit mapped width/presence truth | no | no | `none`, `narrow`, `regular`, `wide` | retain exact width basis or mapped bucket plus OSM/lat-lon link |
 | Shoulder | `relationship_inferred` | continuity-carried shoulder truth | no | no | `none`, `narrow`, `regular`, `wide` | retain width/bucket plus propagation path and continuity reason |
-| Crossing control | `observed` | `observed`, `admin_approved` | no | no | `none`, `signed`, `signaled` | retain exact control type and visual/source verification link |
+| Crossing control | `observed` | `observed`, `admin_approved` | no | no | `none`, `signed`, `signaled` | retain exact control type and link to the image or source |
 | Crossing control | `official_imported` | authoritative imported control truth | no | no | `none`, `signed`, `signaled` | retain exact control type and source link |
 | Crossing control | `geometry_derived` | explicit mapped control truth | no | no | `none`, `signed`, `signaled` | retain exact control type, tag basis, OSM/lat-lon link |
-| Crossing width | `observed` | `observed`, `admin_approved` | no | no | exact crossed lane count and exact width basis when known | retain exact lane count / width and visual/source verification link |
+| Crossing width | `observed` | `observed`, `admin_approved` | no | no | exact crossed lane count and exact width basis when known | retain exact lane count / width and link to the image or source |
 | Crossing width | `official_imported` | authoritative imported lane/width truth | no | no | exact crossed lane count and exact width basis when known | retain exact lane count / width and source link |
 | Crossing width | `geometry_derived` | mapped lane count / width proxy / crossed width derivation | no | no | exact crossed lane count and exact width basis when known | retain exact lane count, width proxy, and derivation math |
 | Crossing movement | `geometry_derived` | route geometry / topology movement classification | no | no | `straight`, `left_across`, `right_merge`, `join`, `exit`, `path_crossing`, `unknown` | retain exact movement classification and derivation basis |
@@ -19400,7 +19577,7 @@ These levels must link to each other:
 
 | Source type | Minimum stored trace |
 | --- | --- |
-| `admin_approved` | conditions, admin identity, timestamp, approval ref, supporting verification links; for speed, include the Street View verification link |
+| `admin_approved` | conditions, admin identity, timestamp, approval ref, links to the supporting evidence; for speed, include the Street View link |
 | `authoritative_posted` | conditions, agency/feed/statute ref, matched segment or record id, source URL if public |
 | `osm_posted` | conditions, OpenStreetMap way id plus tag key/value, OpenStreetMap or lat/lon link |
 | `user_observation` | conditions, anchor observation ref, who/what observed it, where it applies, source links when available |
@@ -19487,7 +19664,7 @@ The input-level trace must be able to explain:
 - what concrete math or lookup produced the chosen value
 - exact resolved values and selectors
 - source links
-- visual verification links when the field is visually inspectable
+- links to street imagery when the field can be seen there
 
 ### 8.2 Source trace schema
 
@@ -19583,14 +19760,24 @@ All of the following must render from the same canonical truth and trace payload
 - scorecard
 - admin audit views
 
+### 9.0 Badges and names (2026-12-25)
+
+- A source shows as a badge with the word of its tier, in the tier's color, and the name of its rank beside it: "Stated · OpenStreetMap" (§4.0). Never color alone.
+- An official value shows its publisher, with the state and year one line below: "US Fed Hwy Admin · North Carolina, 2024". "HPMS" stands only in the deepest text of the guide, explained.
+- "Used here" in the guide is purple. Blue is only for the best level.
+- An estimate or a fallback has "~" before its number. That is all the card says about how sure it is. No "not scored", no 0.00 for something unknown, no caveat sentence.
+- The badge stands in Source Details and Receipts, two or three taps deep.
+- The receipt says in one or two plain sentences where the value came from. They must be true for every value: with no shoulder or no bike lane it says "This comes from OpenStreetMap.", never that OpenStreetMap has one. A baseline names its place where the data has it: "North Carolina Territory Baseline".
+- An Extended or Predicted value names every parent: the road, its value, its source (OpenStreetMap, or US Fed Hwy Admin with state and year) and the distance (ADR-093). "Nearby" or "same road" alone is not provenance. Where a fact is unknown, the text says which one and shows the rest. Where the parents were not saved, it says so. The record id stands in the deepest step only.
+- The policy guide shows the levels in the field's own list and order (§4.0): eleven for speed, nine for traffic, six for shoulders and bike lanes, each with what it is and how it is found.
+- "Verified", "validated" and "certified" are not used, in any form (ADR-093). `src/test/architecture/source-words-guard.test.ts` checks this.
+
 ### 9.1 Summary vs expanded trace
 
 Compact surfaces may show:
 
 - value
-- source label
-- family label
-- confidence band
+- the tier of its source, by word
 
 Expanded surfaces must be able to show:
 
@@ -19600,7 +19787,7 @@ Expanded surfaces must be able to show:
 - why stronger sources did not apply
 - how the chosen input affected both risk and confidence
 
-Visible inspectable fields that benefit from visual verification should expose a
+Visible inspectable fields that a rider can check in street imagery should expose a
 Google Street View link with the proper bearing where feasible. This applies in
 particular to:
 
@@ -19608,7 +19795,7 @@ particular to:
 - shoulder
 - crossing width
 - crossing control
-- admin-approved speed verification
+- the sign behind an admin-approved speed
 
 Rider-facing non-score hazards should also expose concise route-local context
 without forcing admin/debug detail into the default popup. Current live
@@ -19831,12 +20018,12 @@ This includes:
 
 ### B.2 Street View links
 
-Where a field is visually verifiable from roadway imagery, the field-confidence
+Where a field can be checked in roadway imagery, the field-confidence
 dropdown should expose a Street View link with the best available bearing.
 
 This especially applies to:
 
-- admin-approved speed verification
+- the sign behind an admin-approved speed
 - bike lane / facility
 - shoulder
 - crossing control
@@ -20194,7 +20381,7 @@ ratings, and not of the traffic counts on those roads.
   has. A line in separate pieces is left out because joining the pieces would invent road. It
   held at most 0.4% of listed miles in twelve states of the 2020 file. In the seven states of the
   2024 file checked so far there are only empty lines, two records in all.
-- Lanterne's own fallbacks, predictions, carries, scores, stress labels and unverified
+- Lanterne's own fallbacks, predictions, carries, scores, stress labels and unproven
   matches are never inputs.
 - The table is described as an estimate made from official counts. A value in it is never
   described as a count of the road it is used on.
@@ -20727,7 +20914,7 @@ The release that activates any new traffic rung or table is accepted when:
 | Source type | Link policy |
 | --- | --- |
 | `observed` | optional when a stable external reference exists |
-| `admin_approved` | required supporting verification link when one exists; audit-only refs may remain internal |
+| `admin_approved` | required link to the supporting evidence when one exists; audit-only refs may remain internal |
 | `authoritative_posted` / `authoritative_inferred` | required when a stable public or internal authoritative link exists |
 | `osm_posted` / `osm_inferred` | generated OpenStreetMap object link or lat/lon link |
 | `local_area_predicted` | contributor links when available |
@@ -20737,13 +20924,13 @@ The release that activates any new traffic rung or table is accepted when:
 
 | Field | Street View policy | Notes |
 | --- | --- | --- |
-| admin-approved speed | required when sign-visible verification exists | preserve verification bearing where feasible |
+| admin-approved speed | required when the sign can be seen | keep the bearing where feasible |
 | bike lane / facility | optional but preferred | degrade gracefully if no pano exists |
 | shoulder | optional but preferred | degrade gracefully if not visible |
 | crossing control | optional but preferred | bearing should face the relevant approach |
 | crossing width | optional but preferred | bearing should face the crossing approach |
 
-Street View is an audit/verification capability. Exact UI placement may vary by
+Street View is a way to audit and check. Exact UI placement may vary by
 surface.
 
 ## Appendix K. Artifact serialization and rollout phases
@@ -21205,7 +21392,10 @@ total_aadt_with_lane_basis  ->  effective_right_lane_aadt   (P05 only)
 
 ### L.7 Source class to display label
 
-| Selection class | Label today | Receipt wording today | Must also show |
+Since 2026-12-25 the names on screen are those of §4.0. The two middle columns are the wording before that. The last column
+still holds.
+
+| Selection class | Label before | Receipt wording before | Must also show |
 | --- | --- | --- | --- |
 | `authoritative_posted` | agency and year, else Authoritative Posted | official count | total, lanes, source year |
 | `authoritative_inferred` | agency and year, else Authoritative Inferred | inferred from an official count | the road section the volume was reported for |
@@ -21667,9 +21857,9 @@ The last two are named so that nothing weaker is described that way.
 | `no_left_turn`, `no_right_turn`, `no_straight_on`, `no_entry`, `no_exit` | The movement from the `from` way to the `to` way |
 | `only_left_turn`, `only_right_turn`, `only_straight_on` | Every movement from the `from` way to any other way at that node |
 | `no_u_turn` | Nothing examined here |
-| Any other value for all vehicles or for cars | Unverified |
-| A rule with a condition for all vehicles or for cars, such as `restriction:motorcar:conditional` | Unverified. Whether it applies at the time of the ride is not known |
-| More than one rule in one record, also when one of them is `no_u_turn` | Unverified, under each of the rules |
+| Any other value for all vehicles or for cars | Undecided |
+| A rule with a condition for all vehicles or for cars, such as `restriction:motorcar:conditional` | Undecided. Whether it applies at the time of the ride is not known |
+| More than one rule in one record, also when one of them is `no_u_turn` | Undecided, under each of the rules |
 | A rule for other vehicles only, such as `restriction:hgv` | Nothing. It is not about cars |
 
 The direction in a rule's name is not checked against the angle of the turn. The two ways decide.
@@ -21680,13 +21870,13 @@ The direction in a rule's name is not checked against the angle of the turn. The
   left, and the one `from` way and one `to` way meet at one node alone and both end there, that node is
   taken to be the via node. The tag scheme allows a via to be only a node or ways, so no other reading
   fits, but this remains an inference from the counts. It may bar a movement. It may never confirm one.
-- *Verified* means that the inference holds and the rule is in the first two rows, is unconditional and
-  excepts no kind of car. A verified record excludes what it bars. Every other matching record leaves
+- *Decided* means that the inference holds and the rule is in the first two rows, is unconditional and
+  excepts no kind of car. A decided record excludes what it bars. Every other matching record leaves
   the movement unresolved. A record never proves that a movement is allowed.
 - *Windows.* A route may be read in several windows, and each lists only the members it holds. Rows are
   joined by relation ID and members by their position in the full list. Members are then sorted by
   position and relations by ID, so window order cannot change the result. If two windows differ in body
-  digest, tags, tags digest, either count, or a member at the same position, no reading of it is verified.
+  digest, tags, tags digest, either count, or a member at the same position, no reading of it is decided.
   No two readings of that relation are then joined, not even two that agree. Each different reading is kept as
   a record of its own and judged with only the ways it names, so a role that one reading leaves out still
   counts as missing when another reading gives one.
@@ -21695,7 +21885,7 @@ The direction in a rule's name is not checked against the angle of the turn. The
   none has the role `to`, the record matches every movement at that end of the way it does name. The
   same applies to `no_entry`, which may have several `from` ways, and `no_exit`, which may have several
   `to` ways, even when one was read. Under an `only_*` rule, the movement that the rule names is open
-  only when the record is verified and its via node is proven here. With a condition, or with two members
+  only when the record is decided and its via node is proven here. With a condition, or with two members
   left out, that movement is unresolved like the others.
 - *What is kept.* Each record keeps its source body digests and the position, role, way and digest of
   every member read, so a changed record is a different record.
@@ -55807,6 +55997,8 @@ The current DS-015 contract does not use the 0-100 logistic shell as canonical o
 Status: Accepted
 Date: 2026-04-03
 
+> **Note, December 25, 2026.** For speed limits, [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md) replaces the rule that one rider's report can't change a score, once its Phase 2 is built. It is not built yet. Until then this decision holds as written.
+
 ## Context
 
 Lanterne now supports rider-submitted observations for safety-relevant facts such as:
@@ -64495,6 +64687,8 @@ Keep helpfulness, discussion, personal memory and independent confirmation disti
 
 [ADR-028](adr-028-field_note_confirmation_model.md) remains authoritative for independent confirmations. [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) governs observation evidence. No mark, comment, ownership claim or personal essay can change a route score, bestow authority on an author or silently publish a private note.
 
+> **Note, December 25, 2026.** For speed limits, [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md) replaces the rule that one rider's report can't change a score, once its Phase 2 is built. It is not built yet. Until then this decision holds as written.
+
 ## Tradeoff
 
 Separate actions require clear labels and separate records. They let a rider help a stranger, preserve a personal memory or report a change without being pressured to share more than intended.
@@ -64982,6 +65176,169 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 
 ---
 
+## Source File: docs/03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md
+
+# ADR-093 — Four tiers for where a value comes from
+
+**Status** Decided by Derek · 2026-12-25. Phase 1, the names and the screens, is built. Phase 2 is decided in part and not built.
+
+**Builds on** [ADR-042](adr-042-evidence_resolution_and_truth_propagation_model.md) and [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md)
+
+**Specification** [DS-029 §4.0](../02-architecture/design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) for the ranks and [DS-022](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md) for speed
+
+**Evidence** [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md), the audit of December 25, 2026
+
+## Context
+
+Lanterne had twelve internal source types and a different set of names on almost every screen. The same value could read "OpenStreetMap posted", "mapped" or "direct" depending on where a rider looked. Some words, such as "verified", promised more than anyone had done.
+
+A rider needs two answers: how did you get this number, and how much weight should I give it?
+
+## Decision
+
+1. **Four tiers with eleven names, best first.** The numbers are for speed limits:
+
+   | Tier | Color | Ranks |
+   | --- | --- | --- |
+   | Reviewed | Blue | 1 Admin Approved · 2 Community Consensus · 3 AI Audited |
+   | Stated | Green | 4 User Observation · 5A and 5B OSM Posted and Authoritative Posted |
+   | Estimated | Amber | 6 Extended · 7 Predicted |
+   | Fallback | Red | 8 Zone Baseline · 9 Territory Baseline · 10 National Baseline |
+
+   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. Until that table is in, OSM Posted is 5A everywhere.
+
+2. **A name says how a value was found or checked. It never says that the value is true.** So "verified", "validated" and "certified", in any form, are not used for a source or a value: not on a screen, not on a receipt, not in the docs. Say what happened instead: "Reviewed by an admin", "Matches the street sign".
+3. **Blue is the color for the highest level of something good**, such as safety or accuracy. It is not only for a separated path. Reviewed gets that blue. Blue never means "current", "selected" or "used here". The value in use is purple (`IN_USE_HEX`), and a rider's own report is hot pink.
+4. **A badge always shows the word of its tier.** Color alone never carries the meaning.
+5. **The tiers cover speed, traffic, shoulders and bike lanes. Each field keeps its own order inside them.** OpenStreetMap goes ahead of the official record only for speed. A rider's report goes ahead of both for speed, shoulders and bike lanes. Derek added the last two on December 25, 2026. For traffic the official record stays ahead of it. This is the order of the list. It changes no selection and no score. A level that can't answer for a field is not in its list, and the rest are numbered in order:
+
+   | Level | Speed | Traffic | Shoulder, bike lane |
+   | --- | --- | --- | --- |
+   | Admin Approved | 1 | 1 | 1 |
+   | Community Consensus | 2 | 2 | 2 |
+   | AI Audited | 3 | 3 | 3 |
+   | User Observation | 4 | 5 | 4 |
+   | OSM Posted | 5A | not listed | 6 |
+   | Authoritative Posted | 5B | 4 | 5 |
+   | Extended | 6 | 6 | not listed |
+   | Predicted | 7 | 7 | not listed |
+   | Zone Baseline | 8 | not listed | not listed |
+   | Territory Baseline | 9 | 8 | not listed |
+   | National Baseline | 10 | 9 | not listed |
+
+   OpenStreetMap and cities have no traffic numbers, and nobody guesses a shoulder or a bike lane. If an old saved value has a source that is not in the list, that one is shown as well, without a number. A listed level can still be "Not in use yet".
+6. **An estimate shows "~" before its number, and nothing more on the card.** Where it came from stands two or three taps deep. No screen says "not scored", shows 0.00 for something unknown, or adds a sentence about how unsure we are.
+7. **City rules go by what they name.** An order for one exact street is Authoritative Posted. A rule for a kind of street is Zone Baseline.
+8. **A Territory Baseline for speed is the usual posted limit, measured. It is not the state's law**, and the receipt says so.
+9. **The internal names stay.** Saved routes hold types such as `osm_inferred`, and nobody sees them. One module turns them into names: `src/lib/presentation/source-tiers.ts`. The words that describe each level are in `source-guide.ts` beside it, approved by Derek on December 25, 2026, with new words for levels 1 to 4 the same day. Every screen reads them from there. The words say how a level works. "Not in use yet" stays beside a level until the release that puts it to use, so no screen claims it earlier.
+10. **Riders see the publisher, in words they know.** See "Two names for one source".
+
+## Why
+
+- Four words can be learned in a minute. Twelve types can't.
+- "Extended" and "Predicted" are both estimates, but one follows the same road and the other looks at different roads. A rider should be able to tell them apart.
+- A name that promises the truth is wrong the first time a sign changes.
+
+## Two names for one source
+
+Decided by Derek on December 25, 2026. Nobody knows what "HPMS" or "Authoritative Posted" is. So two ranks have an architecture name, for the docs and the code, and another name on every screen:
+
+| Architecture name | Id | What a rider sees |
+| --- | --- | --- |
+| OSM Posted | `osm_posted` | OpenStreetMap |
+| Authoritative Posted | `authoritative_posted` | The publisher: "US Fed Hwy Admin" for the federal file. Another body gets its own plain name, such as "Kansas DOT", only where the record says so. Without a publisher: "Government road record" |
+
+- The state and the year stand in the detail: "US Fed Hwy Admin · North Carolina, 2024". A federal value is never named after the state that sent it.
+- A state alone names no publisher, because the federal file has a state in every record too.
+- "HPMS" stands once, in the deepest text, and is explained there: "Their file is called HPMS." Admin and debug tools may use it.
+- The guide names the rank for the field and the country. The US file has no bike lanes and no roads in Canada, so there it says "Government road record". Close to a border the country is unclear, so it says the same. The row of an official value in use has that value's own publisher.
+- The other nine names are the same in both places.
+
+## A rider's report of a speed limit
+
+Decided by Derek on December 25, 2026. **Not built.** No rider's report feeds a score today. This is part of Phase 2, which needs new database tables and Derek's yes.
+
+An edit to OpenStreetMap is one person's word too, and it goes live without anyone's approval. So our riders are not less credible than its mappers. User Observation is first in Stated.
+
+**When it counts.** A rider's limit counts right away if
+
+- the road has no stated limit,
+- it is higher than the stated one, or
+- it is lower by 5 mph or less.
+
+If it is more than 5 mph lower, it is flagged and does not count for others yet. The rider who reported it still sees their own number. A limit that is wrongly low makes a road look safer than it is, so only big drops wait.
+
+**Who settles a flag.** A weekly AI sweep tries every flag first. [ADR-094](adr-094-ai_checks_run_in_scheduled_sweeps.md) says how sweeps run. What it can settle becomes AI Audited. Only what is still unclear after that goes to an admin, and what the admin settles becomes Admin Approved. Other riders can settle a flag too: with a thumbs up from 2 or more of them the correction is Community Consensus, and it counts.
+
+**A new copy of OpenStreetMap** gets the same flag and the same steps where its limit is more than 5 mph lower than in the copy before.
+
+## Community Consensus
+
+Decided by Derek on December 25, 2026. **Not live yet.** It is being built apart from the names in this decision.
+
+Community Consensus is a rider's correction that got a thumbs up from 2 or more other riders. It counts for the score. The rider who made the correction is not one of the two.
+
+## A value names the roads it comes from
+
+Decided by Derek on December 25, 2026. A vague phrase is not provenance: "a nearby road 55 mph" says nothing that a person can check.
+
+- A value that comes from other roads names every one of them: the road, its value, its source and the distance. The source is OpenStreetMap, or US Fed Hwy Admin with the state and year.
+- Predicted lists the roads. Extended names the stretch it was carried from, for example "Extended from US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back". It inherits that parent's source, and never says only "same road" or "nearby".
+- A usual value names its state, kind of road, area, publisher and year.
+- Where one of these facts is unknown, the text says which one, such as "road without a name", and still shows the rest.
+- The id of a record stands in the deepest step only.
+- This holds on the road card, in Source Details and in Receipts, for a stretch and for a crossed road, and one shared function writes it.
+
+What saved routes hold today is less. An Extended value has no parent. A crossed road and a predicted traffic number have no list of roads. Until those are saved, the text says that the roads were not saved.
+
+## An audit trail for every reviewed limit
+
+Decided by Derek on December 25, 2026. **Not built.** It is part of Phase 2.
+
+A person must be able to check every AI Audited limit. The view for that shows the photo of the speed limit sign beside an aerial map, with a pin where the sign stands. Admin Approved uses the same view.
+
+Each entry keeps
+
+- the number that was read,
+- the link to the photo, and its date,
+- where the sign stands and which way it faces,
+- the stretch of road it covers,
+- what both sources said before,
+- who or what read it, and when,
+- the outcome: settled, or sent to an admin and why,
+- every later change, so any of them can be undone.
+
+Source Details shows the photo and the pin. The receipt links to them.
+
+The photos come from Mapillary and are shown with its logo, a link and "CC BY-SA". Google Street View can't be used for this, because software may not read it.
+
+## What replaces the older rule
+
+Once Phase 2 is built, it replaces the rule in [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md) and DS-017 §11 that one rider's report can't change a score. This is for speed limits, and also for bike lanes and shoulders, decided by Derek on December 25, 2026, and not live. DS-093 has the rule for when a report on a bike lane or shoulder counts. It is a proposal so far, only the order is decided. Community Consensus replaces the rule in the same places, and in [ADR-028](adr-028-field_note_confirmation_model.md), that agreement between riders can't change a score. Until each is live, the older rule holds.
+
+## What feeds a score today
+
+Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. Admin Approved, Community Consensus, AI Audited, User Observation and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is one fixed number for the kind of road that we chose, the same in every state. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
+
+Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone.
+
+No score changed with this decision.
+
+## Planned, not built
+
+- **AI Audited.** An AI looks at the evidence for a road where OSM Posted and Authoritative Posted are more than 5 mph apart, and at every flag above.
+- **The state table for 5A and 5B.** One row for each state, with the source that goes first for gaps of up to 5 mph and for bigger ones. The signs are still being read, so no state has a row yet.
+- **Rider reports that count**, as described above.
+- **Community Consensus**, as described above.
+
+## What this does not decide
+
+- The confidence numbers of DS-020 and DS-029. They stay as they are.
+- The order in which the code selects traffic, shoulders and bike lanes. DS-029 keeps it.
+
+
+---
+
 ## Source File: docs/03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md
 
 # ADR-094 — AI checks run in scheduled sweeps
@@ -65018,7 +65375,7 @@ Proposed. Derek did not name these two exceptions.
 | Work | How it should run | Today |
 | --- | --- | --- |
 | Are a Field Note's words fine to show, and which direction is it about? | Sweep | Real time, paid |
-| Speed limits against street signs ("AI Audited" in ADR-093, not merged yet) | Sweep | By hand. The weekly sweep is not built |
+| Speed limits against street signs ("AI Audited" in [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md)) | Sweep | By hand. The weekly sweep is not built |
 | Closed roads, and our notes that name a date, holidays too | Sweep | Every Friday, from January 1, 2027 |
 | RUSA notes whose authors changed them, or with old opening hours | Sweep | Every three months, from January 4, 2027 |
 | Hours, seasons and reopenings in the city guide | Sweep | Not built. A few with a known date are in the Friday sweep |

@@ -1894,6 +1894,11 @@ Example rule:
 red always means danger  
 yellow always means caution  
 green always means supportive conditions  
+blue always means the highest level of something good, such as safety or accuracy  
+
+Blue is not only for a separated path. It also marks a value that someone reviewed (ADR-093). A badge always shows its word too, never color alone.
+
+Blue never marks what is current, selected or in use. Purple (`IN_USE_HEX`) does that, and it says nothing about how good a value is. Hot pink is a rider's own report.
 
 These colors remain identical in both day and night modes.
 
@@ -3466,7 +3471,7 @@ This surface may include:
 - This surface is allowed to be dense.
 - This surface is allowed to expose internal logic.
 - This surface is not required to be simple for ordinary riders.
-- This surface should prioritize debugging, validation, and trust-building in the model.
+- This surface should prioritize debugging, checking, and trust-building in the model.
 
 ### Examples
 Appropriate developer/admin items include:
@@ -4107,7 +4112,7 @@ Future field notes should plug into this system cleanly.
 
 ### 11.1 Note Types
 - rider field note
-- verified field note
+- reviewed field note
 - stale / low-confidence note
 - system-curated note
 
@@ -5343,7 +5348,7 @@ A correction can change tomorrow’s advice without rewriting yesterday’s memo
 
 **December 23 edition.** One writer, 21 public entries, 185 reversible illustrations and 15 mapped landmarks across two rides. Philadelphia has a separately readable guide, Almanac, sources, ride examples and listing discussions. The map and the six sections are one app: Map, Journals, Places, Almanac, Group rides and Sources. The [journal](../../scripts/journal/README.md) and [city guide](../../scripts/city-guide/README.md) have separate publishing procedures.
 
-**Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, verified listing claims and merchant offers each need implementation and verification. [ADR-086](../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) sets what listeners and writers pay for voices, pictures and AI. Payment to writers, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
+**Still open.** Self-service publishing, ongoing research jobs, time-of-arrival filtering, narrated Almanac cards, live schedule monitoring, checked listing claims and merchant offers each need implementation and verification. [ADR-086](../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md) sets what listeners and writers pay for voices, pictures and AI. Payment to writers, syndication, moderation of new writing and who may speak for a group remain product decisions. No outreach is implied.
 
 For a new city or refresh, start with [SYS-011 · City research and publication](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md).
 
