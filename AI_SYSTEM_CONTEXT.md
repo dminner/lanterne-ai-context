@@ -47701,7 +47701,7 @@ Only an admin can change a line or take a change back. Anyone can read the newes
 
 # DS-090 — Food and water for a ride
 
-**Status** Living specification · 2026-12-24
+**Status** Living specification · 2026-12-25
 
 **Related** [ADR-025 · Fatigue Index](../../03-adrs/adr-025-fatigue_index_as_extensible.md), [ADR-087 · Lanterne is a digital multi-tool](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md), [DS-085 · Personal journeys](ds-085-personal_journeys_spec.md) §10
 
@@ -47714,7 +47714,7 @@ Before a ride, a rider wants to know what to eat, what to drink, and where to fi
 - Time out, with stops, and the temperatures along the way. When the forecast covers only some of the route it says **for part of the way**, and only those stretches show their heat. When a route's heights can't be found it says **hills not counted**.
 - Calories burned, carbs an hour, and what to drink an hour. A ride under an hour says what to drink in all.
 - **In all**: grams of carbs, and ounces or liters to drink, with the bottles they make.
-- **Fill your 2 bottles by mile ~35 and ~64**: where the bottles they carry run dry. With more than four of those it says how far apart they are.
+- **Fill your 2 bottles**: the places to do it, in route order. The rules are under **Where to fill up**. Until the places are found, and when they can't be, it says **by mile ~35 and ~64** instead: where the bottles run dry. With more than four of those it says how far apart they are.
 - Up to seven even stretches, none under five miles or kilometers, each with its food, drink, climbing, heat and calories. They add up to **In all**.
 - Carbs as gels or bars, and salt once a ride passes two hours, or after an hour for someone sweating over 1.2 L an hour.
 
@@ -47739,7 +47739,7 @@ The rider answers up to five questions there: which bike, their weight, how much
 | Salt | 500 mg of sodium in each liter |
 | Heat | The forecast Weather loaded for this route. A forecast that is out of date is not used. With none for any stretch, 20 °C, and a button to add the weather. Past the end of a forecast, 20 °C, or the last forecast if that is cooler |
 
-The planner is `src/lib/rider-profile/fuel.ts`. The words are `src/lib/presentation/route-food-water.ts`. It is arithmetic on the rider's own device. No model sees it.
+The planner is `src/lib/rider-profile/fuel.ts`, and `refill-stops.ts` beside it picks the places. The words are `src/lib/presentation/route-food-water.ts` and `route-fill-stops.ts`. It is arithmetic on the rider's own device. No model sees it.
 
 The limits follow the 2016 position paper of the Academy of Nutrition and Dietetics, Dietitians of Canada and the American College of Sports Medicine (doi 10.1249/MSS.0000000000000852):
 
@@ -47750,6 +47750,38 @@ The limits follow the 2016 position paper of the Academy of Nutrition and Dietet
 - Take sodium on rides over two hours, or for heavy sweaters.
 
 The heat curve (3.5% a degree) and the 80% are our own rules of thumb, not the paper's.
+
+## Where to fill up
+
+The rider starts with full bottles, fills them at each stop, and drinks what the plan says. The picker weighs every way along the route at once and takes the cheapest.
+
+**Which places.** Places on Lanterne's own map up to a quarter mile off the route, by the rules trips use (DS-085 §10): a tap, or a shop that sells drinks. Anywhere that serves food counts too, and the screen says **Ask for water**. A place posted closed when the rider gets there is left out.
+
+**Which one.** In this order of weight:
+
+1. The bottles last from one stop to the next. Where they can't, the dry road is about as short as it can be: a mile or two more can buy a stop that is surer or nearer.
+2. Fewer stops.
+3. A sure place before one that might be shut: a public tap, or a shop posted open then. A doubtful one costs less when a different place is within two miles after it.
+4. Near the route, a shop or a tap before a table, and not with the bottles all but empty.
+5. Food at the stop, on a ride of two hours or more.
+
+A last stop has to be worth at least a third of a bottle. With less missing at the finish, the screen says so and adds no stop: **Your bottles may run dry ~4 miles before the end.** That holds for a ride with no stop at all too, and then nothing is looked up.
+
+**What each stop says.** Its name, kind, mile, about when the rider gets there, how far off the route, and **food too**. A café or restaurant says **Serves food** as its kind. Then what is known about it being open. When it is not sure, it also says what comes after it, and what is not known about that one: **Hours unknown. Next after it: Wawa, 3 miles on, might be closed then.**
+
+- The clock time and the hours need a start time the rider chose (`chosenStartMs`). Weather starts at now until they pick one, and that does not count: it would leave out every shop that is shut at bedtime. With none, a place with posted hours says **Check its hours**.
+- An outdoor tap from November through March says **May be off for the winter**, and is not sure. South of the equator that is May through September. Within 36 degrees of the equator it is not said. This is our own rule of thumb.
+
+**Dry road.** Nothing is made up to fill a gap.
+
+- **Your bottles run dry at mile ~58, before Sheetz at mile 72. Carry 2 more bottles from Wawa.** With no more places it says **before the end**. With none at all it starts with **We know of nowhere to fill up on this route.**
+- With less than a third of a bottle missing: **Your bottles may run dry ~2 miles before Sheetz**, or **before the end**.
+- When some of the route could not be looked up, or was never put on the map, it says there may be more places, and offers another look. What it has stays.
+- A list of more than eight lines shows the first six and **Show all**. When dry road is in the rest it says so.
+
+**Food.** When a ride of two hours or more has no food at any stop, one line names the place for it that is likeliest to be open, nearest halfway. One in the first or last quarter comes last. With none it says to pack it.
+
+**What is sent.** The look-up asks for saved map places along the whole route, and only from Lanterne. It never asks near the miles where the bottles run dry, because those come from the rider's Strava rides. The picking is done on the device.
 
 ## Whose data it is
 
@@ -47762,13 +47794,14 @@ The heat curve (3.5% a degree) and the 80% are our own rules of thumb, not the p
 - A forecast is for the times Weather expects the rider, at Weather's own speed. The food plan's speed can differ.
 - Wind is not in the calories.
 - Whether a stretch has a forecast is decided at its middle. On a very long route the stretches are long, so a forecast for only the first few miles is not used.
-- Refills are where the bottles run dry, not where water is.
+- A place on the map can be gone, shut or out of order. A stop is a good chance, never a promise.
+- The start is taken to have water.
 - A route much longer than any ride in the profile plans no sleep.
 - Without power, the calories have read low when checked against rides with a power meter.
 
 ## Next
 
-1. Match each refill to real water and food near the route (DS-085 §10 already finds them for trips).
+1. Tap a stop to see it on the map, and add it to the cue sheet.
 2. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
 3. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
 4. The same plan in Ride mode: a nudge when it is time to eat or drink.
