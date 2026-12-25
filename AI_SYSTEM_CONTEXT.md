@@ -23498,6 +23498,25 @@ Rules:
   - It is always reported partial (`overview_inventory_partial`), even when every selected tile is answered.
 - The backend P7 eligibility port is not changed. It is a frozen transcription whose consumers read null versus non-null only; every all-zoom row was already non-null in the base table. Its parity test maps exactly this exception back to the base table (`classifyViewportDisplayBaseBand`).
 
+### 9.5.2 Dated exception — short links with unconfirmed bike access (UNCONFIRMED-BIKE-LINK-01, 2026-12-24)
+
+Derek approved this on 2026-12-24, after a footbridge in Penn Park, Philadelphia (way 148165333) left a hole between a blue park path and Walnut Street. The map does not say whether bikes are allowed on it. It once said to walk them.
+
+| Floor | Display class | Qualification |
+| ---: | --- | --- |
+| every supported zoom | `all_zoom_unconfirmed_bike_link` | a `highway=path` with no `bicycle` tag, at most 150 m long by its own geometry, with one end on a vertex of a confirmed blue path that is itself drawn, and the other end on one too or leading to a primary, secondary, tertiary, unclassified, residential or living street |
+
+Rules:
+
+- **Cyclist overlay only.** `markUnconfirmedBikeLinks` runs on the overlay's merged rows and marks a copy. The speed overlay, access, speed, scores and routing never see the mark.
+- It is drawn DASHED blue, like a track. It is never a confirmed path, and its bike facility reads Unknown.
+- **It is its own path when selected.** Tapping a trail beside it never highlights, measures or counts the link, even when they run in one line.
+- "Leading to a street" means the end is within 20 m of the street, nearer to it than the blue end is (map ways with one street name and layer count as one street), and on the same `layer` unless the path is itself a bridge or tunnel. Sidewalks are not display rows, so the street stands in for the sidewalk beside it. A path that stops just short of a street without joining it is therefore drawn too.
+- These are never marked: an `access`, `vehicle` or `foot` value other than `yes`, `permissive` or `public`; a `:conditional` limit on any of them; any `bicycle:*` tag; a way whose sources disagree about a tag; a sidewalk or crossing; `informal=yes`; golf paths; hiking trails (`sac_scale`, `trail_visibility`); anything indoor, closed or not built.
+- The loaded rows are the only evidence. If a neighbour was never loaded, nothing is marked. One unconfirmed link is not proof for the next. While a refresh of the same source has not brought a neighbour back yet, last frame's row for it still counts. It is never drawn, and a newer row for the same way replaces it.
+- The saved US and Canada blue-line files hold only rows that already paint, so they carry no such paths and show no links. The shared map (ADR-084) sends every path, so links show wherever it serves the view.
+- Lanterne does not override the map's bike access. If the map says no or dismount, there is no line.
+
 ---
 
 # 10. Server-Authorized Write Model
