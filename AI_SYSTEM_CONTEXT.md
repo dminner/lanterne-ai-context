@@ -47653,6 +47653,7 @@ The heat curve (3.5% a degree) and the 80% are our own rules of thumb, not the p
 
 - A forecast is for the times Weather expects the rider, at Weather's own speed. The food plan's speed can differ.
 - Wind is not in the calories.
+- Whether a stretch has a forecast is decided at its middle. On a very long route the stretches are long, so a forecast for only the first few miles is not used.
 - Refills are where the bottles run dry, not where water is.
 - A route much longer than any ride in the profile plans no sleep.
 - Without power, the calories have read low when checked against rides with a power meter.
