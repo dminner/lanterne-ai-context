@@ -45542,6 +45542,7 @@ These notes live in the database, not in the app, so a state can go live without
 - **What decides the rest.** The kind of place, the map's icon and which stop a note belongs to still come from the main pin and its facts. Our title never does. The stop card says who wrote the note, and the note's own page has the sources.
 - **Taking one back.** `select public.show_lanterne_route_notes('CA', null, false);` takes a state off, and `true` brings it back. Give a list of main pins in place of `null` for just those. Nothing is deleted, and publishing again never brings one back.
 - **Derek's changes.** He edits these in place like any other note. A change stays until the words in the database change under it.
+- **Keeping them current.** Every three months we read what RUSA authors changed, write new notes for it, and look again at closures and old hours. Derek said yes to that on December 24, 2026. Two agents read every note, and most go live without Derek. Derek sees the few that look weak, or that could do harm if we got them wrong, and those wait for an answer. While one waits, our older note shows only over the author's older words. [How a run goes](../../runbooks/rusa-notes-each-quarter.md).
 
 ### History on the map
 
