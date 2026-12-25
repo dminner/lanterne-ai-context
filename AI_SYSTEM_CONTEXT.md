@@ -8410,7 +8410,8 @@ Expected crossing share ranges are diagnostics, not formula caps. If ordinary lo
 ### 9.8 Motor Traffic Crossing A Continuing Rider (Amendment 2026-12-23)
 
 **Status: implemented by runtime policy `live-crosswalk.v23`**, and in effect wherever that release is
-deployed. Under earlier policies a rider who goes straight gets a crossing event only at a mapped signal
+deployed. `v25` adds one kind of crossing: a path that bends at the road and goes on across it (§9.8.1).
+Under policies before `v23` a rider who goes straight gets a crossing event only at a mapped signal
 or stop, or at an explicitly mapped crosswalk. Scores already saved or published are not recomputed by
 the release itself. DS-067 §17.5 says when a saved route is analyzed again.
 
@@ -8433,7 +8434,7 @@ rider's. The question is settled in two steps, by two owners.
    | --- | --- | --- |
    | Under 15° by both | Continues | Continues |
    | Under 45° by both, 15° or more by one or both | Continues | Unresolved: `rider_movement_unproven` |
-   | 45° or more by both | A turn. No encounter | A turn. No encounter |
+   | 45° or more by both | A turn, with no encounter. On a mapped path that goes on across the road, a crossing (below) | A turn. No encounter |
    | 45° or more by only one | Not placed: `views_disagree` | Not placed: `views_disagree` |
 
    "Same road" is the identity test in point 2. So a rider who changes roads at a 47° right turn is
@@ -8453,8 +8454,31 @@ The side and 35° tests here are this section's own and are stricter than ADR-07
 the chord between the two road arms with route points 3 m either side of the node. Here each arm is
 judged by itself, and each direction of traffic by itself, so the order of the source data changes nothing.
 
+**A path that bends at the road (`v25`, decided by Derek on 24 December 2026).** A trail often comes to a road,
+goes over it and turns along its other side. The bend is 45° or more by both views, so through `v24` it was a turn.
+From `v25` it is a crossing if the trail clearly goes on across the road. That takes three things:
+
+1. The rider is on a mapped path before and after the road.
+2. The road leaves the node on both sides of the rider. This is point 2 above: one motor road, two arms, each on
+   its own side of the rider's line, and no third arm.
+3. The map and the route line each show this by themselves.
+
+- The 35° test is not asked here. A path that turns along the road leaves close to it, so the test would refuse
+  the very places that this rule is for. The 3° limit stays: a path that shares the road's ground is on no side of it.
+- Every other test of this section stays, and so does step 2 below.
+- Where one of them fails, the place is a turn, as before `v25`: counted in the receipt, with no score and no
+  notice. So a rider who turns from the path onto the road makes no crossing, and neither does one whose path
+  comes up to the road and turns back along the same side.
+- Two places are not turns. Where the path makes a V of less than about 45°, the visit is not placed
+  (`arms_unproven`), as before `v25`. At a driveway, a parking aisle or another `highway=service` road the crossing is
+  seen but stays unresolved, with no score, as on a straight trail (§9.1).
+- It scores like any other `path_crossing`: as a stop-signed crossing (§9.5), with the speed, traffic and lanes of
+  the crossed road. There is no factor for the bend.
+- The rule also covers a bend a few metres before or after the road, because a bend is measured over 12 m on each side.
+
 **Two views, each judged whole.** The mapped ways and the drawn route line are two views of one ride. A
-crossing is confirmed only when each view shows it by itself: the bend, the two sides and the 35°. How the
+crossing is confirmed only when each view shows it by itself: the bend, the two sides and the 35° (not asked where a
+path bends at the road). How the
 rider came in one view is never put together with how they went in the other. A turn notice (DS-029 §P.4)
 needs the same agreement on its side. What only one view shows is unproven. It gets no score and no notice,
 and the evidence record keeps the reason.
@@ -8473,7 +8497,7 @@ and the evidence record keeps the reason.
   `course_too_short`.
 - *They disagree.* On the bend, the table above says what follows. An arm that lies on different sides in the
   two views, or within 3° of the rider in either, is on no side. An arm within 35° in either view cannot
-  confirm a crossing. The reason for all of these is `arm_alignment_ambiguous`.
+  confirm a crossing, except where a path bends at the road. The reason for all of these is `arm_alignment_ambiguous`.
 
 For its side and its angle, a road's arm goes on past the end of its way along the one way of the same class,
 name and ref that ends there, if the traffic that would cross may surely drive onto it (DS-029 §P.3).
@@ -8551,8 +8575,8 @@ became of its score. §9.8.4 is applied first: a score-bearing turn, or any othe
 there, represents the encounter. If nothing represents it and the turn is blocked or below the
 threshold, the encounter is unresolved: `rider_turns_here`. It is never scored as `straight`.
 
-Most turns never get this far, because step 1 records no encounter at 45° or more and only an unresolved
-one for a bend onto another road. The two can still disagree: step 1 measures 12 m from the node, and the
+Most turns never get this far, because step 1 records no encounter at 45° or more, except on a path that goes on
+across the road, and only an unresolved one for a bend onto another road. The two can still disagree: step 1 measures 12 m from the node, and the
 existing turn evidence measures from 3 m to 35 m. A road that runs straight through the node and bends
 left 15 m later is confirmed by step 1 and is a left to the turn evidence. There the turn stands.
 
@@ -8773,13 +8797,19 @@ excluded.
 
 #### 9.8.7 Open choices
 
-**Derek's to decide.** Both change scores that riders see. Today's rule stays until Derek decides, and a different
+**Derek's to decide.** This changes scores that riders see. Today's rule stays until Derek decides, and a different
 answer needs its own change and policy version.
 
 | Question | Live on 2026-12-23 | Under this section | What a change needs |
 | --- | --- | --- | --- |
 | What if the two sides of the crossed road differ in speed, traffic or lanes? | A mapped crosswalk is blocked. Otherwise no event | Blocked, as in ADR-072 | A rule for which side counts, applied to mapped crosswalks too. The receipt must name the side used and say that the other one differed |
-| Does a path that bends 45° or more right at a road cross it? | A mapped crosswalk or signal there can count. Otherwise no event | A turn (§9.8.1). It is counted in the receipt, with no score and no notice | A test that tells a trail that jogs across a road from a rider who turns onto it: a mapped path on both sides of the node, with one arm of the road on each side of the rider's line |
+
+**Decided.** A path that bends 45° or more at a road crosses it if it clearly goes on across it (§9.8.1). Derek, 24
+December 2026, from `v25`.
+
+**Derek's direction for later, not decided.** A crossing of a trail may deserve more weight than a stop-signed
+crossing. Today it has the same. A factor for it would apply to every `path_crossing`, and it needs evidence, a value
+and a policy version of its own.
 
 **Defaults of this version.** No ADR settles these, and Derek has not decided them. Each one can be changed
 later by an accepted rule. The first three add no risk score. The fourth follows what signals and mapped
@@ -14311,6 +14341,32 @@ Example:
 
 This layer must remain the weakest available non-null speed input.
 
+#### 4.4.1 Ramps: why 50, 40 and 35 mph stay (checked 24 December 2026)
+
+A ramp without a speed limit on the map uses 50 mph (`motorway_link`), 40 (`trunk_link`) or 35 (`primary_link`), from
+table `link_v4` (DS-029 Appendix H.1). Lower values of 40, 30 and 25 were proposed, because they fit the ramps near the
+Greenway on the East Coast. A count of every ramp in the country does not support them.
+
+| Ramp | In use | Proposed | Middle limit, USA (middle half) | East Coast (16) | The rest (35) | Where a mapped path meets the ramp | Ramps with a limit |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | --- |
+| `motorway_link` | 50 | 40 | 55 (40 to 65) | 45 | 55 | 45 | 29,038 of 278,116 |
+| `trunk_link` | 40 | 30 | 45 (35 to 55) | 45 | 45 | 40 | 4,774 of 78,199 |
+| `primary_link` | 35 | 25 | 35 (30 to 45) | 35 | 35 | 35 | 5,273 of 84,177 |
+| `secondary_link` | 30 | none | 35 (25 to 40) | 35 | 35 | 30 | 3,795 of 69,963 |
+| `tertiary_link` | 30 | none | 30 (25 to 35) | 30 | 25 | 25 | 2,115 of 32,912 |
+
+- **Source:** the OpenStreetMap extracts of the 50 states and DC from Geofabrik, 22 December 2026. 543,367 ramps. The
+  14 states on the Atlantic, Pennsylvania and DC are counted as the East Coast.
+- **The values in use are within 5 mph of the middle limit** in every class. The proposed ones are 10 to 15 too low for
+  the first three, and at least 10 too low on 62%, 67% and 64% of the ramps with a limit. Rides would look safer than
+  they are.
+- **What the count cannot say:** more than nine in ten ramps have no limit on the map, and the ones that do may not be
+  typical. California alone has 18% of the motorway ramps with a limit.
+- Advisory signs on ramps are lower (middle 35, 25 and 25 mph). They are advice and not a limit, and they are not used.
+- A mapped limit always comes before these values.
+
+A new value needs numbers from the whole country, not from one region.
+
 ---
 
 ## 5. Required decision dimensions
@@ -19097,6 +19153,9 @@ unsupported source highway class remains unresolved. Retain the exact `_link`
 lookup key, table identity and version in the selected fact and rationale. The
 older speed table versions remain immutable.
 
+These speeds were checked against every mapped ramp in the United States on 24 December 2026, and they stay (DS-022
+§4.4.1).
+
 ### H.2 Traffic class value order
 
 Live order for traffic when no official count or proven carry applies:
@@ -20526,7 +20585,10 @@ certified route, where the blocker is kept and the ladder continues (Appendix L.
 
 ## Appendix P. Motor-Movement Evidence (Amendment 2026-12-23)
 
-**Status: implemented by runtime policy `live-crosswalk.v23`** as `motor-movement-evidence.v1`.
+**Status: implemented by runtime policy `live-crosswalk.v23`** as `motor-movement-evidence.v1`. From `v25` the
+rules are `motor-movement-evidence.v2`: `v1`, and a path that bends at a road and goes on across it is confirmed
+(DS-015 §9.8.1). Such an encounter carries `rider.bendsHere`. Where the crossing is not proven, the visit stays a
+turn, exactly as in `v1`. `v1` stays available and gives the same records and IDs as before.
 Scoring rules are in DS-015 §9.8. Layer and pipeline rules are in DS-031 §3.3.1 and DS-067 §17.
 
 ### P.1 Separate records
@@ -20684,7 +20746,7 @@ The last two are named so that nothing weaker is described that way.
   `arm_alignment_ambiguous`. So is that of an arm that is back at the node
   within its first 12 m, because it shows no direction. The 3° test is the only angle test for a side road
   or ramp. The 35° and 145° tests in DS-015 §9.8.1 apply to a through movement only, where failing them
-  gives the same reason. A turn of 150° or more is excluded only if both views show it. If one does, it is
+  gives the same reason. The 35° test is not asked where the rider's path bends at the road. A turn of 150° or more is excluded only if both views show it. If one does, it is
   unresolved for the same reason. The Eller Drive ramp leaves about 12° from the rider's line, so it is placed
   on the right.
 - **Grade.** An encounter needs a shared source node. Where the tags of the rider's way and of the road say
@@ -21379,7 +21441,8 @@ Rules:
 
 #### 3.3.1 Motor-movement evidence (Amendment 2026-12-23)
 
-**Status: implemented by runtime policy `live-crosswalk.v23`** as `motor-movement-evidence.v1`.
+**Status: implemented by runtime policy `live-crosswalk.v23`** as `motor-movement-evidence.v1`, and from `v25` as
+`motor-movement-evidence.v2`, which has one more kind of proven crossing (DS-015 §9.8.1).
 
 `junction-context.v1` describes the junction and the **rider's** movement. Its fields, values and
 stored receipts do not change. `movementType: 'right_merge'` still means that the rider turns or merges right.
@@ -43541,7 +43604,8 @@ P03 is live with this rung empty, so this gate no longer applies.
 
 **Status: implemented by runtime policy `live-crosswalk.v23`**, which names
 `motor-movement-crossing-inputs.v1`. It is `v22` with this section. `v19` is the same on `v18`, and is used if the
-official-volume ladder's switch is off. Scoring rules are in DS-015 §9.8 and evidence rules in DS-029 Appendix P.
+official-volume ladder's switch is off. `live-crosswalk.v25` also names `motor-movement-evidence.v2`, which confirms a
+path that bends at a road and goes on across it (DS-015 §9.8.1). Selection and scoring are the same in both. Scoring rules are in DS-015 §9.8 and evidence rules in DS-029 Appendix P.
 
 ### 17.1 Path through the pipeline
 
@@ -43669,6 +43733,11 @@ the integrated build.
 | Road at 50° from the path on the map and 30° on the line; the other way round | `unresolved: arm_alignment_ambiguous` both times |
 | Ramp with the drawn line along it, or within 3° of it | `unresolved: arm_alignment_ambiguous`, no notice |
 | Rider changes roads at a 47° right turn, or bends 47° on one road | No encounter, and never `straight` |
+| Path that comes from the west, goes over a road and turns 90° along its other side; ridden the other way; whole or split at the road | `v25`: 1 `path_crossing`. Before: a turn |
+| That crossing against a rider who goes straight over a road with the same speed, traffic and lanes and has a stop sign | The same risk |
+| Path that comes up to a road and turns 90° along the same side; path that leads onto the road; the first path with a third road at the node; a rider who leaves the path for the road | A turn, in every version |
+| Path that bends by 45° or more only on the map, or only on the line | Not placed, `views_disagree`, in every version |
+| 2,000 made-up bends of 45° to 180° right at a road, with roads at every angle, against a separate count by geometry alone | `v25`: none too many. Every place that it does not confirm is a turn, or not placed where the path makes a very sharp V, with a record of the visit |
 | Ramp beside the rider with a turn arrow; the same with a mapped bike lane | 0 events, 1 `advisory`; the same, with the facility noted |
 | Side street or driveway beside the rider | 0 events, 1 `unresolved`, route not blocked |
 
@@ -43718,12 +43787,12 @@ the integrated build.
 | Rider who joins a loop just past the crossing and goes the long way round to it | 1 crossing |
 | Two ways that share two nodes 2 m apart, both on one road, with one change of ways there | 1 crossing, and 1 visit that could not be placed |
 | Two passes of the node where the ways meet, each 14 m from the owner boundary | No crossing, and 2 visits that could not be placed |
-| Turn at a node 5.5 m before a road, onto another path, with the way before it whole or split at that node | A turn both times |
+| Turn at a node 5.5 m before a road, onto another path, with the way before it whole or split at that node | A turn both times; from `v25` 1 crossing both times |
 | Path to the middle of a road, 2 m back on the same side, and over it 4 m farther up; the same road split between the two nodes, with a lower limit on the part that is only touched; the line on the path or straight past it; the other way round | 1 crossing, at the second place and on the inputs of the road there, and 1 `rider_movement_unproven`; the same every time |
 | Road that winds over a path at 0, 8 and 16 m, whole or split at the crossings | 3 crossings |
 | Rider who goes 6 m past a crossing and back to 7.9 m before it, 1.5 m to the side; the same back over the crossing and then 9.9 m from there; both the other way round | No crossing, and 1 visit not placed; no crossing, and 2 visits not placed; the same |
-| Over a road and round a 90° bend 5 m past it, then back the same way; turning back 17 m round the bend, or 6.8 m round it, with the path whole or split at the bend | 2 turns; 2 visits not placed; the same either way |
-| Path north to a fork, then east over a road 5.5 m on, with the path whole or split at the fork; the same where the proven stretch begins after the fork | A turn; 1 visit not placed, `course_too_short` |
+| Over a road and round a 90° bend 5 m past it, then back the same way; turning back 17 m round the bend, or 6.8 m round it, with the path whole or split at the bend | 2 turns, from `v25` 2 crossings; 2 visits not placed; the same either way |
+| Path north to a fork, then east over a road 5.5 m on, with the path whole or split at the fork; the same where the proven stretch begins after the fork | A turn, from `v25` 1 crossing; 1 visit not placed, `course_too_short` |
 | Path over a road with a joining place 3 m to 12.5 m on, whole or split there, where the proven stretch ends from 2 mm before it to 5 m past it and resumes 2 mm or 30 m on. Nothing joins there, or a road, or another path; ridden both ways | The same whole and split. 1 crossing, except where another path joins less than 12 m on and the rider is not proven 1 m past it: not placed |
 | Path that bends by 54° over 12 m on the map and by 40° on the line; whole; split at the bend, where the split is not found | Not placed both times, `views_disagree` |
 | 601 made-up paths with short bends, each with extra points on its straight pieces and each split at three places; 400 made-up roads with a ramp, split in the same way | The same with extra points and in every split form. One exception: a whole path that runs back beside itself is not placed, `place_unproven`, where its pieces show which part was ridden |
