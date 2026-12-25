@@ -52559,6 +52559,35 @@ What: Official roadway data published by government transportation agencies.
 
 How: Lanterne ingests official roadway records from the Federal Highway Administration and roughly 35 state DOT datasets: currently 19.6 million section records and about 106.4 million risk-relevant data points across traffic, speed, lane count, shoulder, surface, and pavement-condition fields. We then match those records to the route.
 
+## Speed
+
+Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These four sources also have
+their own texts. The order and the check behind the numbers are in [DS-022 §4.0](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
+
+OpenStreetMap Posted
+
+What: The speed limit mapped for this road in OpenStreetMap.
+
+How: Read from the road's maxspeed tag. It goes ahead of the federal limit because it is right more often. We checked 400 stretches where the two were more than 5 mph apart against signs in street photos. Across the country, OpenStreetMap was right on about 69% of such roads and the federal limit on about 31%. We use this order until we can check roads one by one.
+
+Authoritative Posted
+
+What: The speed limit in the federal road records (HPMS), or in a state traffic order.
+
+How: Used where OpenStreetMap has no limit for the road, or two that differ. States report one limit for a whole section of road, so a lower limit through a town can be missing.
+
+Authoritative Inferred
+
+What: A federal or state limit carried along the same road.
+
+How: Used where a stretch has no limit of its own and the nearest limits on both sides are the same.
+
+OpenStreetMap Inferred
+
+What: On a route: a limit from OpenStreetMap carried along the same road. Anywhere else on the map: an estimate for this kind of road.
+
+How: On a route, used where a stretch has no limit of its own and the nearest limits on both sides are the same. One of the two can be a federal or state limit. Anywhere else, used where OpenStreetMap has no limit that we can read.
+
 ## Authoritative Inferred
 
 What: Official government speed or traffic data carried from its measured span across the applicable roadway.

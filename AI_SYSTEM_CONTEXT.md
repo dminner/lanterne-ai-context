@@ -8473,7 +8473,8 @@ From `v25` it is a crossing if the trail clearly goes on across the road. That t
   comes up to the road and turns back along the same side.
 - Two places are not turns. Where the path makes a V of less than about 45°, the visit is not placed
   (`arms_unproven`), as before `v25`. At a driveway, a parking aisle or another `highway=service` road the crossing is
-  seen but stays unresolved, with no score, as on a straight trail (§9.1).
+  seen but stays unresolved, with no score, unless the road's speed, traffic or width makes it count, as on a
+  straight trail (§9.1).
 - It scores like any other `path_crossing`: as a stop-signed crossing (§9.5), with the speed, traffic and lanes of
   the crossed road. There is no factor for the bend.
 - The rule also covers a bend a few metres before or after the road, because a bend is measured over 12 m on each side.
@@ -11173,6 +11174,8 @@ Active sources after the reserved measured section are listed in **strict order 
 
 Higher-priority sources always override lower-priority ones.
 
+**Speed limits are the exception (2026-12-25).** For them the mapped limit (3) goes before the federal one from HPMS (2), and `osm_inferred` before `authoritative_inferred`, because signs agree with the map more often. DS-022 §4.0 has the order, the check against signs, traffic orders and every case.
+
 ------
 
 ### Reserved. measured (sensor-derived)
@@ -11228,7 +11231,7 @@ Examples:
 
 Notes:
 
-- stronger than mapped community data
+- stronger than mapped community data, except for speed limits (see above)
 - may be outdated or generalized, but carries official source trace
 
 ------
@@ -13235,6 +13238,8 @@ It is aligned to the DS-017 truth resolution and propagation hierarchy, but tran
 | highway_area_baseline | calculated per 8.3 + 10 |
 | highway_baseline | calculated per 8.3 |
 
+**Speed limits from HPMS (2026-12-25).** For speed, the mapped limit goes before the federal one (DS-022 §4.0). So a limit from HPMS has 95, like `osm_posted`, and 85 where it is carried along the road, like `osm_inferred`. The 100 and 90 are for a reviewed traffic order (DS-022 §4.0).
+
 For dominant variables such as **speed** and **traffic**, a true terminal `unknown` state may still exist when the system genuinely has no defensible chosen value. In launch logic, that state should carry **10% confidence** for that field.
 
 For secondary variables such as **facility** and **shoulder**, non-operative or zero-impact unknowns should not automatically create a major confidence penalty. Their burden should depend on raw risk contribution.
@@ -13250,7 +13255,7 @@ If:
 
 then that is generally strong evidence.
 
-It is weaker than direct authoritative posted truth, but only slightly.
+It has a slightly lower number than a reviewed traffic order. It goes before the limit in a federal record (HPMS), because signs agree with it more often. DS-022 §4.0 has the order.
 
 ### 7.3 Why inferred classes still matter
 
@@ -13762,7 +13767,7 @@ Two otherwise identical risk-driving road slices each give speed an **80%** risk
 
 #### Slice A
 - chosenSpeed = **45 mph**
-- source = **authoritative_posted**
+- source = **authoritative_posted** (a traffic order for this road)
 - confidence_pct = **100%**
 - risk_contribution = **80**
 
@@ -13971,7 +13976,7 @@ A crossing event uses these launch risk contributions:
 
 Chosen input confidence rates:
 
-- crossed-road speed = **authoritative_posted** → **100**
+- crossed-road speed = **authoritative_posted** (a traffic order for this road) → **100**
 - crossed-road traffic = **official_per_lane** → **100**
 - width = **osm_inferred** → **85**
 - control = **unknown** → **10**
@@ -14325,12 +14330,16 @@ This document is intentionally prescriptive. It is meant to reduce implementatio
 They may influence speed only when all stronger sources are absent:
 
 1. `admin_approved`
-2. `authoritative_posted`
-3. `osm_posted`
+2. `osm_posted`
+3. `authoritative_posted`
 4. `user_observation`
-5. `authoritative_inferred`
-6. `osm_inferred`
+5. `osm_inferred`
+6. `authoritative_inferred`
 7. `observation_inferred`
+
+This is the order for speed only. OpenStreetMap goes before HPMS because signs agree with it more often (§4.0). A reviewed
+traffic order is the exception: it is `authoritative_posted`, and §4.0 says where it stands and what is built. For
+all other fields the official source stays first (DS-029 §4.1).
 
 They must not override:
 
@@ -14360,6 +14369,135 @@ This spec does not:
 ---
 
 ## 4. Definitions
+
+### 4.0 The mapped limit (`osm_posted`) and the federal one from HPMS (`authoritative_posted`)
+
+**Order (decided by Derek, 2026-12-25).** The mapped limit goes before the federal one until someone has verified the
+road. This replaces the decision of 2026-12-24, which put the federal limit first. It was never in use. The reason is the
+check against signs below. The order is:
+
+1. `admin_approved`: someone has verified the road. So it is above both sources. The live score does not read it for
+   speed yet.
+2. A reviewed traffic order that names this road. A person has read it for this road and this milepost. The selector puts
+   it before the mapped limit. But `reviewed-road-speed.ts` passes an order on only while the ramp has no `maxspeed` tag
+   on the map. There is one such order: the exit of US 206 at Red Lion, New Jersey. So today no order goes ahead of a
+   mapped limit.
+3. The mapped limit, where the map has one single limit for the road here.
+4. The HPMS limit of the proven record, only where the map has no limit here, or two that differ. A mapped limit that we
+   can't read is not the same as none (table below).
+5. The steps below, and last the usual speed for the class.
+
+**The check against signs (2026-12-24).** Where the two sources were more than 5 mph apart, signs were read in street
+photos from 2020 or later. Stretches were drawn at random by length, before any photo was looked up. A sign decided 400 of
+them: 40 in each of seven states and 120 in the rest of the country. "Right" means within 5 mph of the sign. The numbers in
+brackets are the 95% range.
+
+| | Decided | OpenStreetMap right | HPMS right |
+| --- | ---: | ---: | ---: |
+| Georgia | 40 | 33 | 5 |
+| Hawaii | 40 | 24 | 13 |
+| Louisiana | 40 | 37 | 1 |
+| Wisconsin | 40 | 36 | 3 |
+| Ohio | 40 | 36 | 4 |
+| Kansas | 40 | 38 | 0 |
+| California | 40 | 37 | 2 |
+| The other 43 states and DC, one draw | 120 | 69 | 36 |
+
+On the rest, neither or both were right. Weighted by the miles that differ, for the whole country:
+
+| Order | Right within 5 mph | More than 5 mph too low |
+| --- | ---: | ---: |
+| HPMS first | 31% (24 to 38) | 30% (23 to 36) |
+| OpenStreetMap first | 69% (62 to 76) | 11% (6 to 15) |
+
+What this check can't show:
+
+- Roads without photos may differ. People who map can use the same photos, so the map may be better exactly where a check
+  was possible. On 36 stretches that nobody had touched on the map since before the first photo, it was right on 27.
+- It says nothing about places where the two agree, and little about a single state among the other 43. HPMS was ahead in
+  some of them, but on five signs or fewer each.
+- A photo from 2020 can be older than today's limit.
+- A verified road goes above both sources, but no such step exists for a route's score yet. That is work of its own.
+
+**In use from runtime policy `live-crosswalk.v29`** (speed policy `selected-speed-input.ds029-ladder.official-limit.v5`).
+Before it no HPMS limit reached the score at all: the step that prepares the source records passed on only the map's
+`maxspeed`. That was a gap in the build, not a rule. So `v29` changes nothing where the map has one single limit. It fills
+in where the map has none, or two that differ.
+
+**One rule for the score and the map.** The choice between the two limits is one small function that knows nothing
+about a route: the HPMS limit and the mapped limit go in; the chosen limit, its source and the reason a value was
+refused come out. The score asks that function for ridden and crossed roads. A map or a list that wants to show HPMS
+limits must ask it too; the map's speed layer shows mapped limits only. One road can still show two speeds, because the
+function does not say which record belongs to the road: a sidewalk has no proven record yet, a crossing needs the same
+limit on every side, and a turn looks up to 25 m ahead (table below). The source (`hpms` or `osm`) stays readable for
+every speed.
+
+**Which HPMS limit can count for a route.**
+
+- The app has already proved a federal record for this road at this spot, because it uses that record's traffic
+  (`authoritative_posted` traffic, DS-029 §6.2.1). The `speed_limit` of **that same record** counts, on the same
+  stretch and no further. If it has none, the limit of an equal record counts (table below).
+- There is no new matching. A record that only lies near the road, or whose traffic was refused, gives no limit.
+- The step that carries a limit along the same road may start from an HPMS limit (`authoritative_inferred`), as from a
+  mapped one (`osm_inferred`). The two never compete for one stretch: a limit is carried only between the nearest limits on
+  both sides, and only where these two say the same. One of each gives `osm_inferred`.
+- An HPMS limit of the road itself goes before a mapped limit that would be carried from the stretches around it.
+- **Ridden and crossed roads use the same rule.** For a crossed road the proof is the one for that road, not for the
+  rider's.
+
+| Case | What happens |
+| --- | --- |
+| Both have a limit, equal or not | The mapped one counts, and OpenStreetMap is named as the source |
+| Two mapped limits that differ on one stretch | The map has no single limit there, so the HPMS one counts |
+| A mapped limit that we can't read: a `maxspeed` without a unit (`35`), a word (`signals`, `none`) or a list (`35;45`) | The map has a limit, so the HPMS one isn't used in its place. The road is exactly as before this change, so usually at the usual speed. We don't guess the unit. (In Canada a number alone is in km/h, so there it can be read.) This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
+| A limit for each direction (`maxspeed:forward`, `maxspeed:backward`) | The same. We don't read these two tags yet, so such a road keeps the usual speed, also where the HPMS limit would be right. A `maxspeed` beside them that can be read counts like any other |
+| Tags that name no limit for the road itself: `maxspeed:conditional`, `maxspeed:advisory`, `maxspeed:type`, `source:maxspeed` | They change nothing. The HPMS limit can count, as on a road without them |
+| HPMS value 0, empty, not a number, or `999` (no legal limit, RES-008) | Not a limit. The next step answers |
+| HPMS value below 15, above 85, or not a step of 5 mph | Not a limit either. In the recordings all 49,193 federal limits run from 15 to 70 in steps of 5 |
+| A mapped limit of any kind, such as 10 mph or 50 km/h | Exactly as before this change. The two rules above are for the HPMS value only |
+| The record covers only part of a road without a mapped limit | The HPMS limit holds for that part. The rest goes on with the next step |
+| Two federal records on one stretch | The traffic rules choose one (newer year first, DS-029 §6.2.1), and its limit is the one that can count. Between two of the same year with the same traffic, the record ID decides, as it already does for the traffic |
+| The chosen record has no limit, and an equal one has | The limit of the equal record can count, and the receipt names that record. Traffic, lanes and everything else stay with the chosen one. **Equal** means: the same state file, year and road number, the same traffic and lanes, both along the whole of this stretch, and both proven for this road by the same test. The traffic rules pass such a record over only because one is enough. On the 78 sections this is so on about 23 km (14 miles, 0.7%) of the 3,172 km with a federal count, more than half of it in Maine |
+| Equal records with different limits | If the chosen record has a limit, that one can count. If it has none and the others differ, none of theirs counts and the next step answers. DS-043 §15B asks that neither counts in the first case either. That is not built. Both cases together are less than 300 m |
+| The chosen record has no limit, an older one has | The next step answers. The older record was not chosen |
+| A reviewed official limit for one road (a traffic order), with a mapped or an HPMS limit | The reviewed one goes before both. It names the road and the milepost, HPMS a whole section (DS-043 §15B). Today it meets only an HPMS limit (step 2 above) |
+| A mapped limit whose tags say it was read from a sign or a survey | Still a mapped limit. It counts like any other |
+| A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one. Otherwise all sides are as before this change, so no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
+| A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
+| A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
+| A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
+| A turn onto a road with a mapped limit at the corner | The corner keeps it, and the traffic it has |
+| A turn onto a road with only the usual speed at the corner, whose record begins within 25 m, same proven road all the way | The crossing takes the limit, the traffic and the number of lanes of the first record that has a limit from either source. The 25 m are the rule for turns in [ADR-042](../../03-adrs/adr-042-evidence_resolution_and_truth_propagation_model.md) (Traffic exception). They take the place of an estimated or carried traffic figure and of the usual speed. A record without a limit, its own or an equal one's, is passed over, and behind such a record only a federal limit is taken. A corner that has an official count of its own keeps what it has |
+| The same turn, and no record within 25 m has a limit | As before this change |
+| The same turn, and the counts for that stretch did not load | The crossing gets no score, as it already does with a usual speed at the corner (DS-067 §18.10). Its limit may be in the count that is missing |
+| A path or sidewalk beside a road | No HPMS limit yet. Its road's traffic is chosen among all counts near the road, and that is no proof for one road |
+
+**What a rider sees.** The speed is a stated limit and has no `~`. The source, two or three taps deep, is
+`HPMS posted speed` with its year (§13.4), and the list of sources gives the order and the reason. A number that depends on
+something else that is still a guess keeps its `~` (DS-067 §11.1, §18).
+
+**Confidence.** The technical view shows a number for the speed's source. An HPMS limit shows the number of a mapped one: 95,
+and 85 where it is carried along the road (DS-029 §4.1). A traffic order keeps 100. The number has no part in the score.
+
+**What is known about the HPMS limits (2026-12-24).**
+
+- **Coverage** (HPMS 2024, share of miles that have a traffic figure and also a limit, without ramps): principal
+  arterials 84%, minor arterials 36%, major collectors 23%, minor collectors 27%, local roads 15%. By state from 100%
+  (Maine, Kentucky, Iowa) to 7% in California; Pennsylvania has 4% on arterials and collectors.
+- **Where the map has no limit** (78 East Coast sections): the usual speed was within 5 mph of the HPMS limit on 345 of 671
+  ridden miles. It was 10 or more too high on 107 and 10 or more too low on 219.
+- **Where both exist** (5,297 road pieces in the recordings): within 5 mph on 92%, further apart on 414. On the 78
+  sections a rider has both on 825 road miles. They are equal on 687, up to 5 mph apart on 44 and further apart on 94.
+- **Why they differ:** partly the federal rule itself. The limit is the one on "the greater part of the section"
+  (RES-008), so a lower limit through a town can be missing from it. In Kansas one number runs straight on through towns.
+  Most states report one or two numbers for most of the miles that differ. In Hawaii no cause was found.
+- **One limit for both directions:** a two-way record has one limit. Where the two sides of a divided highway are signed
+  differently, one side gets the wrong one. The files almost never hold a limit for the other direction: 71 beside 34,960
+  two-way ones in the recordings of the test routes. How often the sides differ isn't known.
+- **What this change costs or gains** on the 78 sections: about 114 points less of 32,216, so 6.242 risk per mile becomes
+  about 6.220 (calculated). Roads ridden without a mapped limit gain about 67 points. Crossings lose about 163, and left
+  turns that take a federal record from just after the corner about 18. That is so at 67 of the 451 scored left turns: 20 go
+  up and 47 down. With HPMS first it would have been about 138 points less, or 6.216.
 
 ### 4.1 `local_area_predicted`
 
@@ -14858,9 +14996,10 @@ The tooltip exists to answer:
 1. what source layer produced this speed
 2. what real-world source or citation backed that layer
 3. why that layer applied here
-4. what caveat or limitation still matters
 
-It must increase trust without overstating certainty.
+**How sure the value is, is not said in words.** A best guess has `~` directly before its number, and that is enough
+(DS-067 §11.1). So there is no caveat for riders: not on the card, and not deeper either. The source stands two or
+three taps deep, as for traffic.
 
 ### 13.2 Required fields
 
@@ -14879,8 +15018,6 @@ When available, the runtime provenance payload should support:
   - exact statute section, rule section, or feed identifier
 - `explanation`
   - one concise sentence explaining why this layer applied
-- `caveat`
-  - one concise sentence explaining any limitation
 - `jurisdiction`
   - state / agency / county when relevant
 - `sourceUrl`
@@ -14896,7 +15033,8 @@ When available, the runtime provenance payload should support:
 - Do not show long prose inline on the card.
 - Do not show a citation if we do not actually have one.
 - Do not imply posted truth when the value is inferred, prior-based, or baseline-based.
-- Do not hide caveats for priors or baseline layers.
+- Put `~` before every speed that is not a stated limit: propagated, predicted, prior or baseline.
+- Do not add a sentence that says the same thing, such as "not a posted limit" or "lowest-fidelity source".
 - Do not show ambiguous verification dates in rider-facing provenance.
 - If the visible link is not an official government source, label it honestly as an aggregator or secondary reference.
 
@@ -14912,76 +15050,22 @@ Internal records may preserve ingestion, snapshot, or access dates separately, b
 
 ### 13.4 Layer-specific guidance
 
-#### `authoritative_posted`
+| Layer | Number | Label | Descriptor | More, in the last step |
+| --- | --- | --- | --- | --- |
+| `authoritative_posted` | `35 mph` | `Government posted`, or the agency (`NC DOT`) | `HPMS posted speed` with its year, or `State DOT speed feed` | Feed or statute identifier, if there is one |
+| `osm_posted` | `35 mph` | `OpenStreetMap posted` | `Matched OpenStreetMap maxspeed tag` | The way id may come later. No made-up legal citation |
+| `authoritative_inferred` | `~35 mph` | `Government inferred` | `Government feed or class-derived estimate` | |
+| `osm_inferred` | `~35 mph` | `OpenStreetMap inferred` | `Derived from matched OpenStreetMap road attributes` | |
+| `local_area_predicted` | `~55 mph` | `Local Speed Prediction` | `Predicted from nearby posted speeds` | The roads it comes from: `FM 726 = 50 mph; CR 12 = 55 mph` |
+| `regional_prior` | `~35 mph` | `Regional prior` | `${state} statutory/default prior` | Exact statute or administrative citation, if there is one |
+| `highway_area_baseline` | `~35 mph` | `Area baseline` | `Road-form and area baseline` | |
+| `highway_baseline` | `~35 mph` | `Class baseline` | `Highway-class fallback` | |
 
-Expected tooltip shape:
+An `explanation` may say in one short sentence why this layer answered. It belongs in the last step only.
 
-- label: `Government posted`
-- descriptor: `HPMS posted speed` or `State DOT speed feed`
-- citation: feed or statute identifier if available
-- caveat: none or minimal
-
-#### `osm_posted`
-
-Expected tooltip shape:
-
-- label: `OpenStreetMap posted`
-- descriptor: `Matched OpenStreetMap maxspeed tag`
-- citation: way id may appear later, but no fake legal citation
-- caveat: `OSM tag quality depends on mapper accuracy.`
-
-#### `authoritative_inferred`
-
-Expected tooltip shape:
-
-- label: `Government inferred`
-- descriptor: `Government feed or class-derived estimate`
-- caveat: `Grounded in government data, but not a directly posted segment limit.`
-
-#### `osm_inferred`
-
-Expected tooltip shape:
-
-- label: `OpenStreetMap inferred`
-- descriptor: `Derived from matched OpenStreetMap road attributes`
-- caveat: `Estimated from road tags because no posted speed was available.`
-
-#### `local_area_predicted`
-
-Expected tooltip shape:
-
-- label: `Local Speed Prediction`
-- descriptor: `Predicted from nearby posted speeds`
-- explanation: `Used because no posted or corridor-propagated speed was available for this segment.`
-- caveat: contributor math, for example `FM 726 = 50 mph; CR 12 = 55 mph; target = Avg(50, 55) = 52.5 mph; displayed as 55 mph`
-
-#### `regional_prior`
-
-Expected tooltip shape:
-
-- label: `Regional prior`
-- descriptor: `${state} statutory/default prior`
-- citation: exact statute or administrative citation when available
-- explanation: `Used because no posted, propagated, or segment-level government speed was available.`
-- caveat: `This is a contextual prior, not a posted segment speed.`
-
-#### `highway_area_baseline`
-
-Expected tooltip shape:
-
-- label: `Area baseline`
-- descriptor: `Road-form and area baseline`
-- explanation: `Used because stronger local/state prior evidence was unavailable.`
-- caveat: `This is a generic fallback, not a posted segment speed.`
-
-#### `highway_baseline`
-
-Expected tooltip shape:
-
-- label: `Class baseline`
-- descriptor: `Highway-class fallback`
-- explanation: `Used only because no stronger speed source was available.`
-- caveat: `Lowest-fidelity speed source.`
+**Not yet in the code (2026-12-24).** An analyzed route has no such sentences for its speed. The older texts in
+`src/lib/evidence/resolver.ts` and `speed-prior-dataset.ts` still have a `caveat`. It goes with the next change to the
+card that shows them.
 
 ### 13.5 Example
 
@@ -14992,7 +15076,7 @@ Example tooltip for a statutory prior:
 - title: `Arizona Revised Statutes`
 - citation: `§28-701(B)(2)`
 - explanation: `Used because no posted or propagated segment speed was available.`
-- caveat: `Prima facie rule; this is not the same as a posted segment limit.`
+- number: `~25 mph`, with no sentence about how sure it is
 
 This level of detail is desirable when we truly have the citation. It must not be fabricated when we do not.
 
@@ -17612,6 +17696,12 @@ affects canonical score truth.
 | 11 | `highway_baseline` | `baseline` | 40 | `low` | agency or governing table identity, highway class lookup key, table/version key, source document link |
 | 12 | `unknown` | `unknown` | 20 | `low` | explicit missingness reason where possible |
 
+**Speed has an order of its own (2026-12-25).** For speed, `osm_posted` goes before `authoritative_posted`, and
+`osm_inferred` before `authoritative_inferred`. Signs in street photos agreed with OpenStreetMap about twice as often as with
+HPMS (DS-022 §4.0). For a reviewed traffic order, see step 2 there. A
+speed limit from HPMS shows no more confidence than a mapped one: 95, and 85 where it is carried along the road. A traffic
+order keeps 100 and 90. Traffic, shoulder, lanes and all other fields keep the table above.
+
 ### 4.2 Non-score-bearing or reserved source types
 
 These may exist operationally, but they are not currently canonical score-bearing truth:
@@ -17948,17 +18038,21 @@ family rather than inventing symmetry where none exists.
 
 ### 6.1 Speed
 
+The order here is not the one of §4.1. Why, and what happens in each case, is in DS-022 §4.0.
+
 - `observed`
   - `admin_approved`
 - `official_imported`
-  - `authoritative_posted`
+  - `authoritative_posted`, only a reviewed traffic order (what is built: DS-022 §4.0, step 2)
 - `geometry_derived`
   - `osm_posted` (OpenStreetMap Posted)
+- `official_imported`
+  - `authoritative_posted`, the limit in a federal record (HPMS)
 - `observed`
   - `user_observation`
 - `relationship_inferred`
-  - `authoritative_inferred`
   - `osm_inferred` (OpenStreetMap Inferred)
+  - `authoritative_inferred`
   - `observation_inferred`
 - `predicted`
   - `local_area_predicted`
@@ -18323,9 +18417,9 @@ table makes implementation and audit faster.
 | Field | Family rung | Concrete source types / truth forms | Predicted allowed? | Baseline allowed? | Resolved options / classification | Precision and trace expectations |
 | --- | --- | --- | --- | --- | --- | --- |
 | Speed | `observed` | `admin_approved`, `user_observation` | yes | yes | exact posted or observed mph | retain exact mph; trace source link; for admin-approved speed, retain Street View verification link |
-| Speed | `official_imported` | `authoritative_posted` | yes | yes | exact posted mph | retain exact mph plus agency/feed/statute link |
 | Speed | `geometry_derived` | `osm_posted` (OpenStreetMap Posted) | yes | yes | exact mapped maxspeed mph | retain exact mph plus OpenStreetMap way/tag and OpenStreetMap or lat/lon link |
-| Speed | `relationship_inferred` | `authoritative_inferred`, `osm_inferred` (OpenStreetMap Inferred), `observation_inferred` | yes | yes | exact carried or inferred mph | retain exact mph plus propagation/derivation path, continuity reason, decay/distance context |
+| Speed | `official_imported` | `authoritative_posted`; after `osm_posted` (traffic orders: DS-022 §4.0) | yes | yes | exact posted mph | retain exact mph plus agency/feed/statute link |
+| Speed | `relationship_inferred` | `osm_inferred` (OpenStreetMap Inferred), `authoritative_inferred`, `observation_inferred` | yes | yes | exact carried or inferred mph | retain exact mph plus propagation/derivation path, continuity reason, decay/distance context |
 | Speed | `predicted` | `local_area_predicted` | yes | yes | exact predicted mph, rounded to nearest 5 only where the method requires it | retain exact mph, contributors, radius, aggregation math, rounding, fallback reasons |
 | Speed | `baseline` | `regional_prior`, `highway_area_baseline`, `highway_baseline` | yes | yes | exact default mph from the selected row/table | retain exact lookup key, table/version, default mph, source document link, concrete lookup path |
 | Traffic | `official_imported` | `authoritative_posted` | no | yes | exact AADT/lane or exact AADT total + lane count | retain exact AADT total, AADT/lane, lane count, factor math, agency/feed link |
@@ -19170,7 +19264,7 @@ for a given field in the current model.
 
 | Field | Source type / truth form | Status | Notes |
 | --- | --- | --- | --- |
-| Speed | `admin_approved`, `authoritative_posted`, `osm_posted`, `user_observation`, `authoritative_inferred`, `osm_inferred`, `observation_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | full ladder |
+| Speed | `admin_approved`, `osm_posted`, `authoritative_posted`, `user_observation`, `osm_inferred`, `authoritative_inferred`, `observation_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | full ladder |
 | Traffic | `authoritative_posted`, `authoritative_inferred`, `local_area_predicted`, `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown` | active | compact traffic ladder. `regional_prior` only by state, class and area (§6.2.2) |
 | Traffic | `observed`, `admin_approved`, `osm_posted`, `user_observation`, `osm_inferred`, `observation_inferred` | inactive | retained globally but not traffic rungs |
 | Bike lane / facility | `observed`, `admin_approved`, authoritative imported facility, geometry-derived mapped facility, continuity-carried facility, `unknown` | active | no predicted/baseline |
@@ -20285,7 +20379,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v28` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v29` | live |
+| Runtime policy `live-crosswalk.v28`, with the same table and selection policy | historical from `v29` on. It used no posted limit from a federal record (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v27`, with the same table and selection policy | historical, 25 December 2026. A total without a lane count hid the complete count of a divided highway (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v26`, with the same table and selection policy | historical, 25 December 2026. Its rule for divided highways read route numbers only in Texas, South Carolina and Georgia (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v25`, with the same table and selection policy. `v24` is the same without crossings where a path bends at a road (DS-015 §9.8.1) | historical, 24 December 2026. Both drew a line between the separate parts of a counted road (DS-043 §10B.5) |
@@ -28649,17 +28744,23 @@ These per-minute figures are for display. They never feed scoring, and a total t
 
 ## 17. Speed Limit Semantics and Precedence
 
-`speed_limit` is an official HPMS/DOT speed candidate. After route projection and policy checks, it may override weaker speed evidence such as OSM posted speed, same-road propagation, local prediction, regional prior, or highway baseline.
+`speed_limit` is an official HPMS/DOT speed candidate. After route projection and policy checks, it may override weaker speed evidence such as same-road propagation, local prediction, regional prior, or highway baseline. It does not override a posted speed from OSM (2026-12-25).
 
 Precedence must remain explicit:
 
-1. Direct authoritative / HPMS / DOT speed after projection.
+1. A reviewed traffic order (what is built: DS-022 §4.0, step 2).
 2. Direct OSM posted speed after projection.
-3. Same-road or same-corridor propagation when policy permits.
-4. Local prediction / regional prior.
-5. Highway or highway-area baseline.
+3. Direct HPMS / DOT speed after projection.
+4. Same-road or same-corridor propagation when policy permits.
+5. Local prediction / regional prior.
+6. Highway or highway-area baseline.
 
 Estimated speeds must be labeled as fallback or predicted, not posted truth.
+
+**Status (2026-12-25).** Until this day HPMS stood before OSM here. Derek changed it after a check against signs in street
+photos: where the two were more than 5 mph apart, OSM was right about twice as often. DS-022 §4.0 has the check. It also says
+which HPMS record may speak for a road (the one whose traffic the app has already proved there), which values are no limit,
+and what happens where two records or a reviewed order meet. Before runtime policy `v29` no HPMS limit reached the score.
 
 ## 18. Lane Count and Directionality Semantics
 
@@ -30715,10 +30816,14 @@ The normalization is a compatibility bridge. It is not permission to bypass DS-0
 
 Field-specific active ladders are intentionally not symmetric:
 
-- speed uses the full active ladder: `admin_approved`, `authoritative_posted`,
-  `osm_posted`, `user_observation`, `authoritative_inferred`,
-  `osm_inferred`, `observation_inferred`, `local_area_predicted`,
-  `regional_prior`, `highway_area_baseline`, `highway_baseline`, `unknown`
+- speed uses the full active ladder, with OpenStreetMap before HPMS (DS-022
+  §4.0): `admin_approved`, `osm_posted`, `authoritative_posted`,
+  `user_observation`, `osm_inferred`, `authoritative_inferred`,
+  `observation_inferred`, `local_area_predicted`, `regional_prior`,
+  `highway_area_baseline`, `highway_baseline`, `unknown`. For a reviewed
+  traffic order, see DS-022 §4.0, step 2. The registry's own list of sources
+  (`SOURCE_PRIORITY`) still has `authoritative_posted` before `osm_posted`; it
+  isn't used to choose between these two for speed
 - traffic uses the compact traffic ladder: `authoritative_posted`,
   `authoritative_inferred`, `highway_area_baseline`, `highway_baseline`,
   `unknown`
@@ -44681,12 +44786,16 @@ a part of the route by distance. A road that is ridden twice can be lost on the 
 - Nothing else. A trail without cars needs no count and keeps its value.
 
 **What can differ elsewhere.** Every other piece of road and every other crossing has the count, value and risk that it has with all
-counts. There are two exceptions:
+counts. There are three exceptions:
 
 - An estimate from counts on other roads of the route, up to 5 miles away (`local_area_predicted`, DS-029 §7.2). Without the counts of
   the lost stretch it uses fewer counts, or others that are farther away, or becomes the estimate of the road's class. It can go up or
   down. Such a piece never had a count of its own. A crossing of this road, or a turn onto it, takes the same number, so its risk can go
   up or down with it. In one recorded section a left turn went from 1.779 to 1.854.
+- A speed limit carried from a federal record to the next stretch with the same limit on one road (DS-022 §4.0, from `v29` on). It is
+  `authoritative_inferred` between two federal limits and `osm_inferred` between a federal and a mapped one. When the stretch with the
+  federal limit is lost, nothing is carried, and the road between them takes the next step of DS-022. Its risk can go up or down, and
+  so can that of a crossing of this road or a turn onto it.
 - A street-side cycleway, on a route that is complete with all counts. A complete result counts no risk for it. A partial estimate
   counts half the risk of the road beside it, and leaves the cycleway out where that road has no single value. A crossing on a
   cycleway that is left out is then not counted. These rules are older than this section. So on such a route a lost stretch changes
@@ -54964,6 +55073,8 @@ When multiple sources exist:
 
 Lower-confidence sources must not overwrite higher-confidence ones.
 
+**Speed exception (2026-12-25, decided by Derek).** For speed limits, `osm_posted` goes before `authoritative_posted`, and `osm_inferred` before `authoritative_inferred`, until someone has verified the road (`admin_approved`). Where the two were far apart, signs in street photos agreed with OpenStreetMap about twice as often as with HPMS. DS-022 §4.0 has the evidence, every case, and what is built for reviewed traffic orders. All other fields keep the order above.
+
 This is the global order across all fields. Not every source is active for every field. DS-029 §6.1 and §6.2 decide which ones are active for speed and for traffic (Amendment 2026-12-23). For traffic, `regional_prior` and `highway_area_baseline` are approved targets that are not active yet.
 
 **Measured** evidence is reserved for a future governed category. It does not supersede active canonical evidence in the launch resolver.
@@ -54993,7 +55104,7 @@ It propagates forward and backward until contradicted.
 - highway type changes alone
 - minor OSM segmentation differences
 
-**Traffic exception (2026-12-23).** The traffic selected for the road being ridden does not follow this rule by name. An official volume describes the road section its agency reported it for. On the rider's route it applies to an interval only through association with that interval's sealed owner (DS-043 §10B), and it travels beyond that section only through the topology-bounded carry in DS-029 Appendix N. Road name, route number, class and distance never extend it. Crossing inputs have one narrow rule of their own: when a turn enters a road, the first official volume within 25 m on the same certified entered way may be read back to the turn. That does not change the road's own traffic.
+**Traffic exception (2026-12-23).** The traffic selected for the road being ridden does not follow this rule by name. An official volume describes the road section its agency reported it for. On the rider's route it applies to an interval only through association with that interval's sealed owner (DS-043 §10B), and it travels beyond that section only through the topology-bounded carry in DS-029 Appendix N. Road name, route number, class and distance never extend it. Crossing inputs have one narrow rule of their own: when a turn enters a road, the first official volume within 25 m on the same certified entered way may be read back to the turn. From runtime policy `v29` on, a corner with only the usual speed for its class also looks for a federal speed limit there (DS-022 §4.0): the turn takes the traffic, the lanes and the limit of the first record within these 25 m that has a limit, and a record without one is passed over. A corner with a mapped limit keeps what it has. In one recorded section, the record that begins 0.2 m after the corner of Echo Avenue has no limit, and the one that begins 0.7 m after it has 30 mph. So the turn takes the second. That does not change the road's own traffic.
 
 ------
 
