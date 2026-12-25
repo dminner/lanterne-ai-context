@@ -46200,7 +46200,7 @@ Add a section in `paths.ts` and nowhere else.
 - Only an address that draws a map is kept under a page. `isMapPath()` lists them. Sign-in, help, admin and a missing page are let go.
 - With no map open, or one that only shows places, `MapLink` asks [`routeWaiting()`](../../../src/lib/active-route/route-waiting.ts). If a route or a ride waits on this device, it goes to `/`, the one address that brings it back, and the place travels along. The link itself keeps the public address.
 - A place asked for while that route is on its way waits for it, 8 seconds at most. If no route comes, the map shows the place as it would have at once.
-- A requested place travels in `history.state`, so no private state gets into an address, a page count or a shared link. Filters and searches on reading pages are public and belong in the query.
+- A requested place travels in `history.state`, so no private state gets into an address, a page count or a shared link. Filters and searches on reading pages are public and belong in the query. A rider’s own ride (`trip`) has no map address at all. Its link names the ride’s private page.
 - [`useKeptScroll`](../../../src/shell/useKeptScroll.ts) keeps reading positions by the browser’s entry id in session storage. It stores no page names or searches.
 - Reading pages load on their own. They may not import the map, route or ride code.
 
@@ -46523,18 +46523,36 @@ It lasts 10 seconds. A tap or a key skips it. The same sound plays with every ri
 
 | Screen | What it does |
 |---|---|
-| Cover | One picture, one line and three doors: **Relive the ride**, **Photos**, **Planned vs. ridden**. After the first visit it offers the way back. After the last page it offers a second reading, if the rider made one. |
-| As I remember it | Every published word once, in the story’s order, with the rider’s own things beside it. The page darkens where the story does. Sleep is an empty dark screen. |
-| As I experienced it | One chosen moment to a screen |
-| As I rode it | Stops in order, with unknown hours, other transport and skipped parts shown. On a linked trip, a mile or more that nothing speaks for reads **Not recorded · 12 mi of the route**, just before what came after it. |
+| Cover | One picture, one line and up to four doors: **The map**, **The story**, **Photos**, **Planned vs. ridden**. After the first visit it offers the way back. After the last page it offers a second reading, if the rider made one. |
+| Story | Every published word once, in the story’s order, with the rider’s own things beside it. The page darkens where the story does. Sleep is an empty dark screen. |
+| Moments | One chosen moment to a screen |
+| Map | Every stop on the one map, in the order it was ridden. See [On the map](#on-the-map). |
+| Ride | The list the Map tab shows when no stop has a spot. With a linked trip it is also **Ride history**, from the map. Stops in order, with unknown hours, other transport and skipped parts shown. On a linked trip, a mile or more that nothing speaks for reads **Not recorded · 12 mi of the route**, just before what came after it. |
 | Photos | Every picture once. The original is behind each drawing. |
 | Planned vs. ridden | What the rider meant, what happened and why. A blank stays blank. |
+
+**The words.** ADR-088 names the three orders remembered, experienced and rode. On screen they are **Story**, **Moments** and **Map**. The owner read the long names and could not tell what they were for.
 
 **The same moment.** Switching view keeps the moment. If the other order leaves it out, the page goes to the last one before it in the story.
 
 **Coming back.** The browser keeps the moment, the side of each picture, how far each recording played and the scroll place. These are ids and numbers, kept per rider and ride, never words.
 
 **When something is gone.** A quote shows only while its passage still says it. If a story is taken down, its words, its moments and any names taken from it go. The rider’s own things stay, with the moment that held them. A missing file says so in its own spot.
+
+## On the map
+
+`MapLink show={{ kind: 'trip', ride, at }}` opens the ride on the map the rider already has. The ride and the stop travel in the browser entry, never in an address. A new tab gets the ride’s own page, which asks who is there. `TripSheet.tsx` is the panel, `trip-layer.ts` draws the pins, and `trace.ts` decides what goes where.
+
+- **A picture can place itself.** `shot.ts` reads the day, the hour, the clock’s zone and the spot from a JPEG on the phone, before it is saved. Reading them sends nothing. When the rider’s account keeps a copy, the spot goes there with the picture, and nowhere else. A picture without them is still a picture. On an iPhone, Safari’s picker hands over the spot unless the rider turns it off under Options. Checked in Safari on iOS 26.5, with the iPhone’s own format too.
+- **Many at once.** Several pictures can be picked together. **Add all** puts every loose one in the ride, the first one taken first.
+- **A stop has a spot** if a picture was taken there, or if the rider named a public place. A named place is pinned where it stands, unless a picture was taken within 200 m of that point. Any other stop stays in the list and says **Not on the map**.
+- **The spot and the hour belong together.** Both come from one picture, or from the rider. A picture from within 1.5 km of a named place, a few minutes’ ride, can give its hour. An hour in the rider’s own words, such as “by 9” or “9ish”, is shown as they wrote it. One that leaves out the half of the day, such as “9:30”, is checked against the picture both ways. Words with no hour, such as “before sunrise”, stay on the page, and the map shows the picture’s hour.
+- **A story can put a picture anywhere.** If the camera says another day, more than 90 minutes from the hour the rider typed, more than 5 km from the place they named, more than 1.5 km from the stop’s other picture, or an hour out of order, the picture gets a stop of its own where it was really taken. An hour the rider typed counts for more than any picture alone, and for the most when a picture says the same.
+- **One clock.** `when.ts` reads every hour in the zone the camera saved, so a ride across a time zone stays in order. A camera that didn’t save one is read as in the zone of the stop before. Riders often keep one day until they sleep, so a typed hour can be on the next morning, but only if the stop before was less than 14 hours earlier. Between the times that fit, the stop’s own picture settles it. A picture from another day never does. A day with no hour runs on until 7 the next morning, and an hour from a picture is shown with the picture’s day.
+- **Off the map.** A rider can take any stop off, such as a home, and any picture that has a stop of its own. `hidden.ts` then keeps out those pictures wherever else the story shows them, every other picture taken within 200 m, and any part of a line that passes there. The spots are saved in the ride itself, in `hid`, with the tap that hid them. So they stay hidden when the picture is deleted, or the stop is taken out, moved or given another picture. Showing it again undoes that one tap and nothing else. A hidden stop keeps its switch while it is in the ride. Once it is gone, **Map** lists what it hid under **Off the map**, and one **Put it back** brings all of it back. Deleting the ride deletes them. A public place the rider names keeps its own pin.
+- **The dotted line** joins the stops in order and says it is not the road taken. Nothing joins a stop reached by car. A dashed line is a published course and says so. A solid line is a recording.
+- **Whose map it is.** On a map with a route, the ride waits beside it. Only the rider’s own tap in it moves the camera. A page, Back and Forward never do.
+- **From a public place.** `YourStops.tsx` shows the signed-in rider their own stop there, with the way back to it. Nobody else is told there is one.
 
 ## A memory
 
@@ -46548,7 +46566,7 @@ A memory is a voice, a picture or some words. Only that is required. Place, time
 
 ## Whose it is
 
-Everything on the phone is filed by rider. The page starts over when the account changes, and shows nothing until it knows who is here. With no signal, an old sign-in can’t renew. The phone still counts as that rider’s until they sign out. Signing out needs a signal. Until it goes through, their rides still show here. There is no share link and no search entry. Page counts skip these addresses. The offline copy of the app holds none of it.
+Everything on the phone is filed by rider. The page starts over when the account changes, and shows nothing until it knows who is here. On the map, the last rider’s pins go first. With no signal, an old sign-in can’t renew. The phone still counts as that rider’s until they sign out. Signing out needs a signal. Until it goes through, their rides still show here. There is no share link and no search entry. Page counts skip these addresses. The offline copy of the app holds none of it.
 
 **Sharing a tip** opens a blank box and the place’s own public form. It is given no memory, so it can send none. Today that form takes tips only for the Philadelphia guide.
 
@@ -63071,6 +63089,8 @@ A completed ride has three orders over the same moments.
 | As I rode it | The evidence | Only what was recorded or what the rider said, with gaps and other transport shown |
 | As I experienced it | The rider’s choice of pictures, voices and lines | Nothing about time or distance |
 | As I remember it | The rider’s words, in the rider’s order | Nothing beyond the words |
+
+On screen they are Map, Moments and Story ([DS-084](../02-architecture/design/ds-084-completed_rides_and_private_memories_spec.md)).
 
 Changing one order never changes another. A moment is one record, so a rider who switches view stays at the same moment.
 
