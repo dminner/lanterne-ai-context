@@ -3459,6 +3459,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
+| [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
 
 ---
 
@@ -17287,7 +17288,9 @@ The card on screen never gives way to one just like it beside it, and it gets 30
 
 - A "not a big deal" vote, kept apart from "it's gone".
 - Showing the warnings of riders like you.
-- Closures. A closure is a fact with a source, the date we checked it and a date to look again. The pepper dial never hides one.
+- A voice for closed roads and the other warnings with no recording.
+
+Closed roads are built. A closure is a fact with a source, the date we checked it and a date to look again. It has its own list, its own line on the map and a way around ([DS-091](ds-091-closed_roads_spec.md)).
 
 ---
 
@@ -45715,7 +45718,7 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 
 
 1. **As long as it needs.** A simple stop gets a line or two: "Groceries. Bring a quarter for the cart." Real rules get room, because half a train rule strands somebody. Say which clock a train rule goes by: when the train reaches the city, or when it stops here. Vary the length from note to note.
-2. **Normal hours first, then the exception.** "Open every day but Wednesday. They're doing Wednesdays for the holidays, so call after New Year's."
+2. **Normal hours first, then the exception.** "Open every day but Wednesday. Sundays they close at 3."
 3. **A rule is a rule.** "On holidays, only bikes that fold." Never "aim to" or "plan to".
 4. **Say what it is before anything about it.** Who or what comes first, then the story.
 5. **Say what we don't know once, plainly, and stop.** "We couldn't find a restroom or water." No second warning about the same thing.
@@ -45732,6 +45735,7 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 16. **Don't sell.** "The Valero has a store and a public restroom." Never "Go to the Valero."
 17. **Call it what it is.** A Chevron is a gas station, maybe with a convenience store. It isn't "a store".
 18. **No steepness numbers.** Say "steep". The map does the measuring.
+19. **No holidays and no one-time dates.** "Closed December 24 to 26" is old news in a week, and it makes the rest of the note look old too. Keep those dates in the data. A closed road is different: say until when, if somebody has said.
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
 
@@ -47805,6 +47809,116 @@ A last stop has to be worth at least a third of a bottle. With less missing at t
 2. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
 3. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
 4. The same plan in Ride mode: a nudge when it is time to eat or drink.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-091-closed_roads_spec.md
+
+# DS-091 — Closed roads
+
+**Status** Living specification · 2026-12-25
+
+**Related** [ADR-040 · Reports are evidence, not the truth of the road](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [DS-028 · Hazards](ds-028-hazard_ingestion_normalization_and_presentation_spec.md) §2.8 to 2.9, [DS-074 · Official stops and Field Notes](ds-074-official_stops_and_practical_field_notes_spec.md)
+
+When a road is closed, the rider gets **a warning and a way around** (Derek, December 25, 2026). The way around is for a rider with a route that uses the closed road. Somebody only looking at the map gets the warning.
+
+## What the rider sees
+
+**On the map**, with or without a route: the closed part as a red and white line, with a red marker. A closed part over 3 km has a marker at each end. Both show from zoom 9 in. A tap opens a card with the road, what's going on, the day we checked, and a link to the source.
+
+**With a route that rides it:**
+
+- In the look before a ride (Pre-Ride Review), first, before the weather question: the road, the mile, and whether there's a way around. **Show the way around** is one of the choices after that.
+- A message once for each route, when that look is over or when there isn't one. It has the same words.
+- A notice at the top of Analyze, before anything about scores. It has the same facts, and a button: **Show the way around · Adds 1.4 mi**. With none it says *We don’t have a way around for this route.*
+- The closure in the hazard list, and as a card during the ride. A closed road goes ahead of every other hazard.
+
+The button moves the map to the closed part and draws the way around on it, as a change to the route, like any other detour. The rider looks at it first. **Done** keeps it and **Exit** drops it. Nothing changes until then. Leaving Route without touching it drops it too, and the button is there again. Every rider can try one. Saving the new route follows the same rules as any other route change. There's no button during a ride, while the route is being checked, or while it's being edited. The warning stays.
+
+**The peppers never hide a closed road**, and neither do the hazard switches.
+
+**The day we checked is always there.** A road doesn't open by itself. Once the day it was due to open has passed, the line becomes *It was due to open again by March 1, 2027. We last checked on December 25, 2026.*
+
+## What counts
+
+| Kind | Example | What the title says |
+| --- | --- | --- |
+| Closed to everyone, or to bikes | A bridge being replaced, a landslide | *Laguna Road is closed* |
+| Closed for part of the year | A mountain road in winter | *Onion Valley Road is closed for the winter* |
+| Open, but bikes aren't allowed | An interstate shoulder, a tunnel | *No bikes on I-75* |
+
+A road closed only to cars is open for us. When nobody can say if a road is open, or where the closed part starts and stops, it isn't on this list. A note that tells of it keeps its own warning (DS-028 §2.8).
+
+## When a route is on it
+
+The route has to run along the closed part, in the same direction or the opposite one, and stay on it:
+
+- within 20 m of the closed line, and usually within 10 m, so the open road or path beside it doesn't count
+- for 60 m, or half the closed part when that's shorter
+- crossing it doesn't count
+
+A ride out and back has two warnings. A route that runs along a closed road less than 60 m away, without meeting these rules, may still be on it, drawn a little to the side. It gets no warning from this list, and a note about the closure keeps its own. The numbers are at the top of `closedRoadsOnRoute`. They were tried on the 3,149 RUSA routes we have, on December 25, 2026: 197 pass near a closed part. The closest look was at the ones that run beside a closed road without using it, like the river path beside the Lario Connector. None of those got a warning.
+
+## The way around
+
+Each one is read against the map, road by road, before it goes in. It uses open public roads and trails a bike may ride, mostly paved. It's no more than 12 km longer than the closed part. It never uses a private road or another closed road, and never cuts across the closed part. It stays off a road that the agency, the trail's owner or one of our own notes warns about. When the agency has a signed detour that bikes may use, it's that one. Some closed roads have none, because the next way over is too far, is a busy highway, or doesn't exist.
+
+There's one for each direction. The app fits it to the route: it leaves where the two part, and comes back where they meet again, so a rider never rides up to the fence and back. It never skips a control, and never turns a ride home before the place it was going to. When it can't do that, there's no button.
+
+**It still goes where the ride was going.** On a ride that crosses a closed bridge, turns around and comes home, the shortest way "around" is to turn back early. That's no help, so:
+
+- It meets the route again before the route comes back to the same closed road.
+- A bit of the route that goes out and comes back is never left out. A bit that goes straight through may be, up to 700 m.
+- It never rides out along the way around and straight back, except right at the closed part.
+- A ride that ends up where it left was going to the other side.
+
+The limits are at the top of `closed-road-detour.ts`.
+
+After a rider keeps it, the new route is checked and scored like any other. The way around has no score of its own.
+
+## Notes about the same closure
+
+Many closures were first in a note. When the route rides the closed part, the note stops saying the road is closed, so nobody gets the same warning twice. The note keeps its words and its other hazards. When we know where the closed part is and the route stays well off it, the note's warning doesn't pop up.
+
+## What it never does
+
+A closure never changes the safety score, the route check, or a saved result (ADR-040). `note-hazards.boundary.test.ts` checks that scoring code can't reach any of this.
+
+## Keeping it true
+
+A warning on an open road is how riders stop trusting the rest. So each closure has a day to look again:
+
+- two weeks, when it's due to end within three months
+- a month, for *until further notice*
+- three months for the rest, and never past the day it's due to end
+
+Looking again means reading the agency's own page, then a second source. If the road is open, take the closure out, and fix any note that still says it's closed. If it's still closed, change `checked` and `lookAgain`. If it's closed for a different stretch, trace it again.
+
+## Where it is
+
+| Part | File |
+| --- | --- |
+| The list | `src/lib/closures/closed-roads.json`, built into the app so it's there with no signal |
+| Is this route on one | `src/lib/closures/closed-roads.ts` |
+| Fitting the way around | `src/lib/closures/closed-road-detour.ts` |
+| The words riders see | `src/lib/closures/closed-road-words.ts` |
+| The ones on this route | `src/hooks/useClosedRoads.ts` |
+| The map | `src/components/closed-road-map.ts` |
+| The notice | `src/components/analyze/ClosedRoadNotice.tsx` |
+
+## Known limits
+
+- The list has only the closures we found in RUSA and East Coast Greenway notes, 46 on December 25, 2026. A road that isn't on it may still be closed.
+- Short closures, like a flood that goes down in two days, aren't in it. The list changes only when we release.
+- A side trip of 60 to 150 m just past a closed part can be left out by the way around when there's no control on it. In about 820 trial rides that happened 10 times.
+- A closed road is a card with no voice. There's no recording for it yet.
+
+## Next
+
+1. Something that tells us when a day to look again has come.
+2. Riders saying a road is open again, or closed.
+3. State road closure feeds, for the states that have one.
 
 
 ---
