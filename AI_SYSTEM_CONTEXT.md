@@ -3730,6 +3730,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
+| [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
 
 ---
 
@@ -12246,6 +12247,18 @@ User input becomes truth only after governed verification.
 Truth is earned, not assumed.
 
 
+
+## 11.6 Rider corrections that count (rule decided 2026-12-25, details proposed, not built)
+
+Once the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is on, this section replaces §11 and §11.5 **for speed limits**, and after a later release for bike lanes and shoulders. Until then they hold as written. For traffic they keep holding.
+
+- A rider's correction is `user_observation` and goes ahead of `osm_posted` and `authoritative_posted`. It counts for everybody unless it is more than 5 mph lower than the stated limit. DS-093 §3 has the details, such as small steps by several riders and a source that is missing. One that waits is used only where it is higher than the number without it.
+- With a 👍 from 2 or more other riders it is Community Consensus, below `admin_approved` and above AI Audited. No administrator is needed for that. This replaces "raw aggregation alone must not produce canonical truth". Values are still never averaged.
+- Bike lanes and shoulders: the same order, ahead of `official_imported` and `osm_derived`. What waits there is in DS-093 §1.1. A shoulder changes no score, because no width reaches it.
+- An administrator can approve one or set it aside.
+- §7 does not apply. A correction covers its own stretch, from a start to a stop, and is not propagated, so it makes no `observation_inferred` value. Propagation of the mapped limit under it goes on as without it.
+
+------
 
 ## 12. Presentation Contract
 
@@ -47004,6 +47017,7 @@ Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md)
 | Comment | Public discussion on the listing | Keep it on the listing. A claim here still needs review. |
 | Add your Field Note in the guide | Personal note at the selected pin | Save privately. A separate, explicit action would be needed to share it. |
 | Still there or Gone | An eligible imported place with its own source key | Update that observation through its existing vote model. Never count a listing mark. |
+| 👍 Yes, it's 35 (planned, not built) | A rider's correction on one piece of road: speed first, later bike lane and shoulder | One for each signed-in rider. Two or more from other riders make it Community Consensus, which can change scores ([DS-093](ds-093-rider_corrections_that_count_spec.md)). Never counted together with Helpful. |
 | Author saw their own note again | Author’s observation | Refresh recency without an independent confirmation. |
 
 ## Scope and privacy
@@ -48775,6 +48789,440 @@ Looking again means reading the agency's own page, then a second source. If the 
 1. Something that tells us when a day to look again has come.
 2. Riders saying a road is open again, or closed.
 3. State road closure feeds, for the states that have one.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-093-rider_corrections_that_count_spec.md
+
+# DS-093 — Rider corrections that count
+
+**Status** Rule decided by Derek, 2026-12-25. Details proposed. **Not built.** Until the switch in §11 is on, the old rule holds: a correction changes the rider's own card and map only.
+
+**Decisions** [ADR-040, amendment of 2026-12-25](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081, amendment of 2026-12-25](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md), ADR-093 (pull request #1252), [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md)
+
+**Builds on** [DS-017 §11](ds-017-truth_resolution_and_propagation_spec.md), [DS-022 §4.0](ds-022-speed_prior_and_area_baseline_policy_spec.md), [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-069 §7.1](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md), [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md), [the contract for sending corrections](../../04-execution/road-fact-submissions-contract-v1.md)
+
+**What is Derek's and what is ours.** Derek decided the seven points of §1, and he said what stands in quotes. **Everything else is ours: assumed or proposed.** That holds without a mark at each place. The bigger choices are questions in §14, and he sees them before anything goes live.
+
+## 1. What Derek decided
+
+1. **The order for speed.** 1 Admin Approved, 2 Community Consensus, 3 AI Audited, 4 User Observation, 5 OpenStreetMap and US Fed Hwy Admin, 6 Extended, 7 Predicted, 8 to 10 the baselines.
+2. **When a correction counts for everybody.**
+
+   | The correction is | It counts |
+   | --- | --- |
+   | The only stated limit | right away |
+   | Higher than the stated limit | right away |
+   | Lower by 5 mph or less | right away |
+   | Lower by more than 5 mph | after the weekly AI check, an admin, or Community Consensus |
+
+   The rider who made it always sees their own number.
+3. **Community Consensus** is a rider's correction that later got a 👍 from 2 or more *other* riders. The author's own never counts, and one rider counts once.
+4. **AI Audited** is a weekly check that reads a photo of a speed limit sign (§9).
+5. **Two ways to correct:** tap a road and a data point, or pull the lantern down and speak (§8).
+6. The words "verified", "validated" and "certified" are not used for any of this on a screen, on a receipt or in the docs. Saved data keeps its internal state names, such as `verified`.
+7. **Bike lanes and shoulders follow the same rule** (Derek, the same day: "yes, same rule for bike lanes and shoulders"). There the order is 1 Admin Approved, 2 Community Consensus, 3 AI Audited, 4 User Observation, 5 the government record, 6 OpenStreetMap. A 👍 from 2 or more other riders makes a correction Community Consensus there too.
+
+What follows from here on is ours.
+
+**Traffic keeps its order**, with the rider behind US Fed Hwy Admin (ADR-093). No rider's traffic number feeds a score, and this spec doesn't change that.
+
+Speed is built first. The order for each field stands in one table in the code, with one entry that says whether riders count there yet, so turning on the next field changes that table and not the rule.
+
+### 1.1 Bike lanes and shoulders (slice 4, proposed)
+
+**What matches "more than 5 mph lower"** is a correction that makes the road look much safer than the record does. Proposed, see question 6:
+
+> **One step safer counts right away. More than one step safer waits.** Less safe, or the only thing on record, counts right away.
+
+| Step | Bike lane | Shoulder |
+| --- | --- | --- |
+| 1 | none, or a lane shared with cars | none, or under 2 ft |
+| 2 | painted | 2 to 4 ft |
+| 3 | buffered | 4 to 8 ft |
+| 4 | protected | 8 ft and more |
+
+So a painted lane where the record says none counts. A buffered or protected lane there waits, and so does a shoulder of 8 ft where the record says 2 ft. The steps follow the choices in the correction editor. Choices that the score treats as no lane, or as no shoulder, share step 1. "The record" is the government's, else OpenStreetMap's. "Nothing on record" means that no source says anything. A source that says there is no lane is a record. If a source didn't answer, §3 holds.
+
+**What a score does with it**
+
+- *Bike lane:* the likelihood of a crash on that stretch is multiplied by 0.8 for a painted lane, 0.75 for a buffered one and 0.5 for a protected one (DS-015 §8.5). So these corrections will change scores.
+- *Shoulder:* **a shoulder changes no score today, a rider's included.** The scorer has a rule for its width, but no width reaches it yet. A correction names a width, so feeding it in would switch that rule on for those roads alone. We won't do that on the side. A rider's shoulder shows on the card with its rank, and no more, until Derek decides that scores use shoulder widths.
+
+**Where it starts and stops.** Speed holds for a whole road until a sign changes it. A bike lane doesn't: it comes and goes (DS-017 §7.3), and a shoulder is more fragile than speed too (§7.2). Derek, December 25, 2026, on bike lanes: "the trickier one we had solved for: start stop", and on shoulders: "Same". What we had solved is his rule for road fragments, of December 22, 2026:
+
+> we have always worked in terms of road fragments - anytime anything impacting the route risk score changes - a speed limit, a traffic reading, a bike lane starting or stopping, we snap the chalk line and start a new fragment.
+
+So a correction here is a stretch with a start and a stop, and each of the two cuts the road into a new fragment.
+
+- *By voice, on the bike:* "Bike lane starts here" and "bike lane ends here" each make one cut, at the rider's place and in the direction they ride. Two that belong together, on one ride along one joined road, make one stretch.
+- *By tap:* the card shows the start and the stop on the road, and the rider can move each one along it. It can go past the end of a piece, on the same joined road.
+- *Without a start or a stop,* that end is the next intersection. With neither, the correction covers only the block the rider was on, up to the next intersection on each side. Never the whole road.
+- *From street photos:* **AI can propose a start or a stop. It never settles one.** We tested it on December 25, 2026, on 20 places for bike lanes and 20 for shoulders, with two readings each. They agreed on whether something changes at 18 of 20 in each group. But they put the point within 25 m of each other at only 3 of 4 bike lanes and 5 of 8 shoulders. So a start or stop from photos is always a proposal, and an admin decides it with both photos, before and after, and their dates.
+  - For bike lanes only photos that are newer than the map's last edit count. An older one can show the road before the lane was painted.
+  - Does a turn lane end a shoulder? We assume yes, and Derek hasn't decided it. Question 10.
+
+The parts of at most 2 miles in §2 are for speed only.
+
+**The side.** A lane or shoulder can be on one side only, and a correction doesn't say which side today. Slice 4 has to add it. One without a side isn't used.
+
+**Who settles one that waits:** an admin or Community Consensus. The weekly check of §9 settles speed limits only. On lanes and shoulders it can bring an admin a proposal, as above.
+
+Everything in §2 to §7 holds here too, also where stretches overlap. Where §3 says "highest", it means the least safe value here. The 👍 has the value in it: *Yes, there's a painted lane.*
+
+## 2. The stretch a correction covers
+
+**One piece of road.** OpenStreetMap cuts roads into pieces ("ways"), usually where something about the road changes. A correction belongs to the piece the rider tapped, by its id. A line on the map can join several pieces, and the tap picks the one under the finger. A test shows that. Within 1 m of the spot where two pieces meet, the tap can't tell which one was meant. Then the correction gets no stretch and stays on the rider's own card.
+
+**A start and a stop.** Every correction is stored as a stretch with a start and a stop on its piece of road, in meters from the piece's first point, together with how each of the two was found. For speed the app fills them in by itself: the whole piece, or the part below. For bike lanes and shoulders the rider sets them (§1.1).
+
+**A place** is a stretch on a piece of road, for one field. One rider can have several on one piece, such as 45 on the first part and 35 on the last.
+
+- *Two stretches of one rider that overlap:* the newer one cuts the older one. What is left of the older one keeps its value and its 👍.
+- *Stretches of different riders that overlap in part:* the road is cut at every start and stop, and §3 and §4 decide for each fragment.
+- *The same place* for two riders means the same piece, with both starts and both stops within 3 m or 2% of the piece, whichever is larger.
+
+**It changes nothing outside its stretch.** It isn't carried along the road (Extended) and isn't used to guess other roads (Predicted). The mapped limit under it keeps carrying to the neighbors exactly as it would without the correction.
+
+**The two sides.** A divided road has one piece for each side, so each needs its own correction. On any other road a speed correction covers both directions. Where OpenStreetMap has two different limits for the two directions, every speed correction waits.
+
+**Where it ends inside a piece.** For speed only: a long piece can hide a change that nobody mapped. So a piece over 2 miles is cut into equal parts of at most 2 miles, and the correction covers the part with the tap. Where the stated limit changes inside the stretch, each side of the change is judged by itself (§3).
+
+**Proof that it's still the same road.** People split, join and turn round pieces in OpenStreetMap, and the id can stay. So a correction keeps the piece's length and its first and last point. Every reader checks, against the road it has loaded itself:
+
+- the length is the same within 3 m or 2%, whichever is larger,
+- the first point is within 10 m of the first, and the last of the last. A piece that was turned round fails here, because its meters count from the other end,
+- the start and the stop lie on the piece, and a stretch for speed is no longer than 2 miles.
+
+If one fails, **it isn't used at all**, not even where it is higher, because nobody knows where it belongs now. It goes on the weekly list. We never move it to another piece by guessing. The map draws roads a little simpler when it is zoomed out. If a piece no longer matches there, that map shows the number without the correction until the rider zooms in.
+
+**A known limit.** When a piece is split in OpenStreetMap, one part keeps the id and the other gets a new one. The new one has no history here, so without a stated limit a much lower number can count there at once. On the part that kept the id, numbers from before the split stay in the comparison of §3.
+
+**How it lands**
+
+- *On a route:* on each stretch that the route's own matching gives to that one piece. A stretch where the matching isn't sure which piece it is takes no correction.
+- *On the map:* on the tapped piece and no other.
+- *From a saved route:* today some corrections made there belong to that one saved analysis and name no piece of road (`route_segment`). They can't count for anyone else, and we don't guess the road afterwards. With `claude/route-road-reports-20261225` (#1259) a tap on a route finds the piece. It refuses where the tapped stretch covers several pieces.
+
+**At a crossing** the road that is crossed is often two pieces that meet there. Today both sides must have the same limit from the same source, or the crossing gets no score. **A correction never takes a crossing out of the score:**
+
+| The crossed road | Speed of the crossing |
+| --- | --- |
+| No correction in use | as today |
+| Some of its sides have one | the highest of all sides' numbers, with and without the corrections |
+| All of its sides have one | the highest of the corrections, also when that is lower than before |
+
+- The two sides may then have different sources. If a side has no number at all, the crossing stays as it is today.
+- **If the crossing is in the score without User Observations, it stays in.** Where the numbers with them would take it out (DS-015 §9.1), the crossing is scored with the speed *and the source* it has without them. The source matters: a crossing with a guessed speed under 30 mph is counted because the speed is a guess. A rider's 25, or a 25 over a guess of 20, doesn't change that.
+- It can leave the score only when **every** side is settled by an admin, the AI check or Consensus. One settled side and one single correction are not enough.
+- On the road itself the correction counts as usual. Question 7.
+
+## 3. What it is compared with, and when
+
+**With the stated limit we'd use without riders:** a traffic order for that street, else OpenStreetMap, else US Fed Hwy Admin. When the state table of ADR-093 exists, it decides between the last two. An estimate or a baseline isn't a stated limit, so there the correction is the only one.
+
+**And with the highest number that was ever given or stated there.** Without this, 45 could become 40, then 35, then 30 in small steps. It takes in
+
+- every value that riders gave on an overlapping stretch and that was public, also if it was changed or removed since, or its account was stopped or deleted,
+- the stated limit that the app saw at each tap there. The app's word can only make the rule stricter,
+- every value that an admin or the AI check settled there, also after that was ended.
+
+**When older numbers drop out.** Settling a stretch puts the settled value in the place of the older numbers there, and setting a value aside takes it out. **Both hold only for corrections sent afterwards.** One that was sent before keeps its old comparison plus every later number, the settled one too, also if its rider sends the same value again. So nothing an admin does to another number lets a waiting one count. It waits until it is settled itself.
+
+**A slip.** A number that its author changed or took back before it was ever public doesn't enter the comparison, because it never counted for anybody. New ones come out every 10 minutes (§7), so a rider has a few minutes to turn 55 into 35. The server decides whether it was public, in the same step as the change, and takes the last minute before a batch as public. The stated limit seen at that tap stays in the comparison.
+
+So:
+
+> **It counts if it is no more than 5 mph lower than the highest of all these numbers. If not, it waits.**
+>
+> **While it waits, it is used only where it is higher than the number we'd use without it.** So a correction that waits never makes a road look safer.
+
+This is for a single rider's correction, level 4. Levels 1 to 3 are settled and hold as they are.
+
+- *Taking back a higher correction never lets a lower one count.* Nothing is on record, rider A says 45, rider B says 25. A removes theirs. B's 25 still waits.
+- *A rider who repeats the stated limit waits too,* if someone gave a much higher number. OpenStreetMap says 45, A says 65, B says 45: 65 stays in use until it's settled. That can hold up a right number because of one wrong high one. It is the careful side.
+- *Setting aside.* Nothing is on record, A says 45, B says 25. An admin sets A's 45 aside as wrong. B's 25 still waits, because nobody looked at it. A new 25 from rider C counts as the only one, and it is on the weekly list.
+
+**When a source is missing, we can't tell.** "Nothing on record" is an answer about one road, not about an area. It needs a clear answer from every source that could have its stated limit. We can't tell when
+
+- OpenStreetMap has a limit that we can't read,
+- it has none, and the look-up of US Fed Hwy Admin can't tell either.
+
+**US Fed Hwy Admin has three answers**, and one function, `federalAnswer`, gives them for the map and for a score:
+
+| Answer | When |
+| --- | --- |
+| Its limit | A record that is surely this road's has one. That is an answer even if other records didn't load |
+| *US Fed Hwy Admin lists no limit here* | The look-up finished, and the road is in no record, or only in records without a limit |
+| We can't tell | The look-up failed, was cut off, or has a gap at this road. Or the road isn't covered: today the map's look-up has only the area around the Greenway and Philadelphia (#1250), without ramps and some other roads. Or a record with a limit lies along the road and isn't proven to be its own. Or its limit can't be used: "no legal limit", a number no sign has, two different ones |
+
+A record along the road that has no limit is no reason to wait. If the map and the score have different answers for a road, we can't tell.
+
+Then every correction there waits. By the rule above a higher number is still used, and a lower one isn't. Only "US Fed Hwy Admin lists no limit here" makes a rider's number the only one. **The map can't say that for any road yet:** a road without a limit is simply missing from its files. A score can say it, for the roads whose records it read to the end, but the map has to say the same. So until it can (§13), the rule "the only stated limit counts right away" works nowhere, except for numbers above our estimate. Where OpenStreetMap has a limit that we can read, it is the stated limit, and nothing is missing.
+
+*In Canada* we have no federal file, so only OpenStreetMap is asked. Without a mapped limit we can't tell, and the same holds: a number higher than our estimate is used, and a lower one waits.
+
+**The map and a score use the same rule and the same answer about what is on record.** Two things can still differ, as they do today: "the number we'd use without it", which can be an estimate, and the moment each of them last looked. Question 8 says what this means for riders.
+
+**In miles per hour**, after changing km/h. "5 or less" is exact. In Canada, where limits go in steps of 10 km/h, a drop of 10 km/h (6.2 mph) waits too.
+
+**It is judged again on every new analysis and every load of the map.** The database doesn't keep "counts" as a fact. It keeps who said what, the 👍 and the decisions. One shared function compares them with the limits that are current. If OpenStreetMap goes from 40 to 45, a rider's 35 was 5 lower and is now 10 lower, so it waits.
+
+**On the weekly list**, besides every correction that waits:
+
+- one that is exactly 5 mph lower. It counts, as Derek decided, and is looked at anyway,
+- one more than 20 mph above the stated limit,
+- one more than 5 mph below the estimate we'd use, where nothing is on record. A gap in a 55 mph road, with 55 on both sides, takes a rider's 5 at once,
+- one where OpenStreetMap changed afterwards and still differs. The sign may be new.
+
+## 4. When riders disagree
+
+| At one place | What counts |
+| --- | --- |
+| An admin's decision | It wins. |
+| Two values that both have Consensus | The one with more 👍. In a tie, the higher limit. |
+| One value with Consensus | It wins over AI Audited and over single corrections, higher or lower. |
+| AI Audited | It wins over single corrections. |
+| Several single corrections | Each is judged by §3. Of those that count, the newest. If none counts, the highest one that §3 lets us use. |
+
+In every row a later correction with another number, and any place where riders disagree, goes on the weekly list. So a city that raises a limit from 35 to 45 is noticed, although 35 has Consensus.
+
+**Newest** goes by the time the server received the value. Sending the same value again doesn't make it newer.
+
+## 5. The 👍
+
+**On the road card**, under the number:
+
+> **35** mph · Corrected by a rider
+> **👍 Yes, it's 35**
+
+- The button has the number in it, so nobody can take it for "I like this". After a tap it says *You said it's 35*, and a second tap takes it back. A 👍 that is taken back is taken off.
+- There is no 👎. A rider who knows better taps the number and corrects it.
+- When others have agreed, the line says *👍 by 3 other riders*, in the words Derek approved.
+- **A second rider who corrects the same place to the same number counts as a 👍**, once for each rider, whether they tap the button, make the correction or both. The first correction is the one the others agree with, and riders see one line with a count, not two corrections. Question 2.
+- The author sees the count and no button. A guest is asked to sign in.
+- A correction that waits shows below the number in use: *A rider says 25. We're checking it.* and **👍 Yes, it's 25**. It has to be visible, or nobody could agree with it. Question 1.
+
+**It isn't a "Helpful" mark** (ADR-081). "+1 Helpful" thanks someone for a listing and changes nothing. This one says "I know this limit is right" and can change a score. The two never share a button, a word, a table or a count. "Still there" on a Field Note is a third thing and doesn't count here either.
+
+**What a 👍 belongs to.** One correction, by its id, and so one exact value. A changed number is a new correction and starts without any 👍. Where corrections overlap, a rider agrees with one: a new 👍 takes their older one there away, and so does their own correction.
+
+## 6. Mistakes and abuse
+
+| Risk | What we do |
+| --- | --- |
+| A number no sign has | Only 5 to 85 mph in steps of 5, or 5 to 130 km/h in steps of 5, can count. A rider can type any other number today. It stays on their own card. |
+| Far too high | It counts, as decided, and goes on the weekly list (§3). |
+| Far too low | It waits (§1). |
+| One person with two or more accounts | We can't rule it out, and we don't track devices to find out. An account agrees with others only once it is 7 days old. That holds for its 👍 **and for its same-number corrections**. Consensus that is more than 5 mph below the stated limit goes on the weekly list. |
+| Too many at once | The limits for corrections stay: 120 an hour, 1,000 a day. 👍 get the same. |
+| A wrong one counts | An admin can set it aside, with a reason in the history. §10 says how long it still shows. The author keeps seeing their own number. The same rider can't make the same value count there again. |
+| Someone does it on purpose | An admin can stop one account. Its corrections and 👍 count for nothing any more. Numbers of it that were public stay in the comparison of §3, so stopping it releases nothing. To take one out for later corrections, the admin sets it aside or approves the right limit. Nothing is deleted, and it can be undone. |
+
+**Who reads the weekly list before slice 3?** An admin. Slice 1 has a list of all corrections with the limit at the tap, the biggest drop first. It shows what waits, what an admin decided and why, and who made each one. Nothing settles by itself before slice 3, except by Consensus. So the card must not name a day.
+
+**Taking it back.** The author can remove a correction at any time, also one of two on the same piece. It then stops counting. Its 👍 stop with it, also after it reached Consensus (question 3). A second rider's own correction to the same number stays, as theirs. Deleting the account does the same and removes everything about the rider. The bare number stays at its place, with no rider, so that a lower one doesn't start to count (§3). **It can be seen:** when it is the highest number there, a receipt can say *a number riders gave here (65)*, and the public answer has the 65. The same goes for a number that was changed or removed after it was public. Question 9.
+
+**A value that an admin approved is a record of its own.** It stays when the author changes or removes their correction, or leaves. Only an admin can end it. AI Audited works the same way in slice 3.
+
+**History.** Every correction, change, removal, 👍, 👍 taken back and admin decision is kept with its time. An admin can read all of it. Riders can't.
+
+## 7. Privacy
+
+**What the public answer has**, for each correction: a random id, the piece of road with its length and two ends, the stretch and its direction along the piece, the value, its level, the number of 👍, an order number, the month, and the highest number given there with its source (§3). That number can come from a correction that was changed or removed, or from an account that was deleted. One that was set aside isn't in it. Only its author is told. The id is not the id of the rider's report. The order number says which one on this piece is newer, and no more. For speed the direction is always "both".
+
+**What it doesn't have:** an account, a name, the tapped point, the rider's direction of travel, an exact time, or that two corrections are from one rider. An admin sees who made a correction and when, to deal with mistakes and abuse.
+
+**What someone could still find out.** Anyone may ask, so someone could ask for the same roads again and again and see when a correction appears. Corrections that appear together along connected roads can show one rider's way, maybe from their own street. Two things make that harder, and neither makes it impossible:
+
+- New corrections and 👍 are published in batches, every 10 minutes. The author sees their own at once.
+- One connection can ask 60 times in 10 minutes, for up to 1,000 roads each. We keep only a scrambled code and a count for that, for an hour, and never which roads were asked for. The ids of the roads go in the body of the request, not in its address.
+
+**Near home nothing is hidden or held back.** Field Notes do that: they hide everything within at least 300 m of a rider's home, and nobody can turn that off (DS-069). Here it is different on purpose, and question 5 asks Derek.
+
+**Only corrections made while the switch is on can count.** Each one is stored with the words that the rider saw. Riders who corrected a road earlier were told "Your card and map only", so theirs never start to count by themselves. Sending it again under the new words makes it count. An app that is still open from before sends no stretch, so its corrections don't count either. After the switch was off, the corrections from its earlier time count again.
+
+## 8. Spoken corrections (slice 2)
+
+**Checked in the code on December 25, 2026: no spoken words become a road correction today.** Pulling the lantern down opens the Walkie-talkie. It takes the position and the travel direction when recording starts, and makes a Field Note. The server turns the speech into text. Then `rider-note-reading.ts` can see that a note is *about* a speed limit, a shoulder, a bike lane or traffic, and gives it the tag "Road correction". That tag is only for browsing. It reads no number, picks no road and sends nothing to the corrections.
+
+What is needed:
+
+1. **Read the number.** Plain rules, no AI: a speed limit and one number that a sign can have. "Speed limit is thirty-five here" is one. "Cars do fifty" isn't.
+2. **Find the road.** From the position and direction at the start of the recording: exactly one piece of road, within the accuracy of the GPS, running the way the rider was going. At a junction, on two roads side by side or without a direction, we don't choose.
+3. **Say it back:** *35 on Shore Road.* It is kept unless the rider taps **Undo** within ten seconds, as DS-069 §7.1b plans for every spoken command.
+4. **Not sure?** It stays a private note, with one question for later: *Which road?*
+5. From there it is the same correction as a tapped one, with the same rules. The recording and the words never go to other riders. The contract for sending says that `point` is never the rider's GPS position. So a spoken correction sends no point, only the piece and the stretch.
+
+The line riders agree to before the Walkie-talkie sends by itself must say this first. The rider often speaks a little after the sign, so the piece of road can be the next one. We'll measure how often with recordings made for the test.
+
+## 9. The weekly AI check (slice 3)
+
+It follows ADR-094: a scheduled run on Derek's Claude plan, never the paid service, with its own yes from Derek before it starts.
+
+**The list**, made by a plain script, biggest drop first:
+
+- OpenStreetMap and US Fed Hwy Admin more than 5 mph apart,
+- a rider's correction more than 5 mph lower than what we had,
+- a new copy of OpenStreetMap more than 5 mph lower than the last one. Until it's settled we keep using the older, higher limit,
+- everything that §2 to §6 put there.
+
+**The photo** comes from Mapillary. Google Street View is never used. The check settles a limit only if all of this is true (proposed):
+
+- the number on the sign can be read, and it is a speed limit for all cars, not one for trucks, a school hour or a ramp,
+- the sign stands on this road and faces the traffic it is for,
+- no other sign on the stretch says something else,
+- a second AI reads the same number without seeing the first answer,
+- the photo is not older than the correction, if it says that the rider is wrong. An older photo can agree with a rider but can't overrule one.
+
+If one is missing, it goes to an admin. A result that disagrees with Community Consensus always does.
+
+**The stretch** runs from the sign to the next speed limit sign or the end of the piece of road, whichever comes first. If the photos don't show where it ends, the rule of §2 holds.
+
+**"The sign we used."** That is the name of the audit trail on the pages about Admin Approved and AI Audited. It shows real evidence for that one road:
+
+- the photo of the sign. It opens on Mapillary and has the logo, who took it and "CC BY-SA",
+- a map with the place of the sign, which opens there too,
+- what the sign says, and the date of the photo,
+- the stretch it covers,
+- what each source said before,
+- who decided, *an admin* or *the AI*, without a name, and the day.
+
+**So every settled limit has to store all of these:** the number read, the photo's id, link, author and date, where the sign stands and which way it faces, the stretch, what each source and rider said before (no names of riders), who or what decided, when, and why. What went to an admin and every later change are stored too. Entries are only ever added.
+
+**If one of the things on that page is missing, this part isn't shown at all.** Never a drawing, never an example. For a decision without a photo of a sign, the page shows the evidence that was used, such as an official record with its link.
+
+## 10. Scores, saved routes and receipts
+
+**An input like any other.** An analysis asks once for the corrections on its roads and keeps the answer with its other sources. The same saved sources give the same score again, whatever riders do later. The rule is one function next to `choosePostedLimit`, and the route, the crossed roads and the map all ask it.
+
+**No change without a correction.** With the switch off, or with no correction on this route, the result is the same, byte for byte. With only corrections that wait and aren't used, the score and every value stay the same. The saved result then has one more field, for the receipt, and another id.
+
+**No new score version in slice 1.** The rule has its own name, `rider-corrections.v1`, saved with the corrections it used, and only then. The version number of the score says how the other sources are used, and slice 1 doesn't change that. It also keeps saved routes from being refreshed on open only because riders can now correct roads. Slice 3 may need a new version: keeping an older, higher OpenStreetMap limit and using AI Audited without any rider's correction do change how the other sources are used. Slice 4 is open too.
+
+**One route has one score.** A correction that waits doesn't make the score of its own author's route lower either. They see their number on the card and on their map. Question 4.
+
+**How long an old answer lasts.** A correction that is set aside or taken back is gone from the database's answer at once. Riders see it later:
+
+| Where | Until |
+| --- | --- |
+| Open maps with a signal | up to 10 minutes |
+| A phone without a signal | up to 24 hours |
+| A saved route | its owner analyzes it again, or the score version changes. That can be never |
+| A ride in the Library | an admin rescores it. In slice 1 that server doesn't read corrections, so none is in there |
+
+A new correction takes up to 10 minutes more to come out (§7). Saved routes are not refreshed in bulk, and not on every open. Derek declined both. An admin can't analyze someone's private route.
+
+**So a saved route tells its owner.** When it is opened, the app asks by id whether the corrections in it still hold with the same or a better level. If one doesn't, a short line stands by the score: *A rider's correction used here no longer counts. Analyze again to update the score.* The score stays until they do. Without a signal nothing is shown.
+
+**If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score.
+
+**Offline.** A correction or a 👍 made without signal waits on the phone and is sent later, as today. Until then it counts for nobody else, and the card says so.
+
+**What a receipt keeps**, for each stretch: the value, the level, the number of 👍, the month, the public id, the stretch, the number it was compared with and where that came from, and the rule's name. The words name the number that was really used:
+
+- *A rider says 25. More than 5 mph lower than OpenStreetMap (45), so it's being checked.*
+- *A rider says 45. More than 5 mph lower than a number riders gave here (65), so it's being checked.*
+- *A rider says 25. We don't have every record for this road, so it's being checked.*
+
+**The words**
+
+| Where | Text |
+| --- | --- |
+| Source line | *Corrected by a rider* · *Corrected by a rider. 👍 by 3 other riders.* |
+| The author, when it is used | *Other riders see it in a few minutes. It can change new scores.* |
+| The author, when it waits | *Only you use this number for now. It's more than 5 mph lower than what we had, so we check it first.* |
+| The author, when a source is missing | *Only you use this number for now. We don't have every record for this road, so we check it first.* |
+| The author, when an admin set it aside | *Only you see this for now.* |
+
+These replace "Score unchanged until verified", which goes away on the day the switch goes on, together with the answer to "How do I fix wrong road information?" in the app's help.
+
+## 11. The switch and the way back
+
+- **One switch, in the database, off when it is installed.** Only an admin can turn it, and every turn is in the history. Off means that the public answer is empty and says so. A database without the new tables counts as off.
+- **Turning it off** takes effect with the next analysis, and within 10 minutes on open maps that have a signal. Riders keep their own corrections. Nothing is deleted.
+- **Routes scored while it was on** keep their score until their owner analyzes them again. They show the line of §10.
+- **Going back to an older app.** It doesn't know the new field, refuses a saved route that has it, and analyzes that route again, as it does with `countsNotLoaded` (DS-067 §18.5, §18.10). The new name also goes on the list in `p7-library-reader-versions.ts`, so no such result reaches the Library before its readers know it.
+- **Taking it out:** the new file only adds tables and functions. The rollback file removes them and leaves the riders' own reports alone. Export the history first, because the 👍 and decisions go with it.
+
+**Other texts that change on the day the switch goes on:** the order in DS-022 §4.0, "needs an administrator" in DS-029 §4.1, ADR-028, "no votes, counts, consensus" in the [contract for sending corrections](../../04-execution/road-fact-submissions-contract-v1.md), and the "not in use yet" marks in the guide of ADR-093.
+
+## 12. What is stored (slice 1)
+
+New tables of their own. The tables of `20261024_road_fact_reports_v1.sql` stay as they are and stay the rider's private copy, with one value for each piece of road. They can't hold two stretches on one piece, so nothing here is squeezed into them.
+
+| | Holds |
+| --- | --- |
+| Corrections | One row for each value a rider gave. For the rows that stand, rider, piece of road, field and stretch are the key, and one rider's never overlap. Rows that ended are kept. Also: the piece's length and two ends, how the start and the stop were found, the direction, the value, the stated limit at the tap, the time the server got it, the words the rider saw, and when and how it ended (changed, cut away, removed). The random id is the public one. Two bike lane stretches on one piece are two rows |
+| 👍 | One for each rider and correction, by the correction's id |
+| 👍 history | Each one given or taken back. Only added to |
+| Approved limits | A value with its own piece, stretch and reason. It doesn't depend on the correction it came from |
+| Decisions | Set aside, brought back, approved, ended, account stopped or allowed again, switch on or off. Only added to, with a reason |
+| Switch | One row, off |
+
+| Function | Who | Does |
+| --- | --- | --- |
+| Read | everybody | The public answer of §7 for up to 1,000 roads, and whether given ids still hold |
+| Send | signed in | The same report as today, and the correction with its stretch, in one step |
+| Remove | signed in | Takes back one of the rider's own corrections, by its id. Removing the report takes back all of them on that piece |
+| 👍 | signed in | Give or take back. Refuses the author |
+| Decide | admin | The decisions above, and the switch |
+| List | admin | §6 |
+
+Nobody reads or writes the tables directly. If a rider removes the report, or an old app changes it without a stretch, their corrections on that piece no longer stand. **After one of two is removed,** the card goes by the corrections and not by the private copy: at a spot inside a stretch that is left it shows that number as the rider's own, and anywhere else on the piece it shows none. When the last one is removed, the app removes the report with it. Today's review screen keeps working as it does and decides nothing here.
+
+The server never trusts the app about what counts. It can't know the stated limits, so it sends what riders said and the highest number given there (§3), and each reader applies the rule to limits it has loaded itself. The stretch comes from the app, so every reader checks it (§2).
+
+## 13. The slices
+
+1. **Speed corrections count**, with 👍 and Consensus, on the road card, the map and new scores. Admin: approve, set aside, stop an account, the list, the switch. Needs from others: the piece of road behind a tap on a route (#1259), a place on the card for the 👍 (#1258), one step in the map's speed look-up (#1250), and from the same look-up a clear "US Fed Hwy Admin lists no limit here" (§3). Slice 1 starts to use that answer by itself as soon as the map gives it. #1252 has the right words for the levels. Two sentences there are still open: "for speed limits only", and that only an AI or an admin settles a flag, not Consensus.
+2. **Spoken corrections** (§8).
+3. **The weekly check** with "The sign we used" and the admin view (§9). The approvals of slice 1 store a value, a stretch, a reason and the day, but no photo and not what the sources said before. So they don't show that part until slice 3 stores it with them. Until then a correction that waits is settled by an admin or by Consensus (§6).
+4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. Shoulders show and change no score. Traffic isn't in any slice.
+
+Each slice is its own pull request with its own yes for anything that touches the live database.
+
+## 14. Questions for Derek
+
+We build with these answers. Each is easy to change.
+
+1. **Do other riders see a correction that waits?** Yes: *A rider says 25. We're checking it.* It never makes the number in use lower. Otherwise nobody could give it a 👍.
+2. **A second rider corrects the same road to the same number. Is that a 👍?** Yes, once for each rider.
+3. **The author takes a correction back after it reached Consensus. Does it stay?** No, it goes. If it was higher than the mapped limit, the road goes back to the lower mapped one.
+4. **Your own correction that waits: does it make the score of your own route lower?** No. You see your number, and one route has one score for everybody.
+5. **A correction near the rider's home:** is it hidden or held back? No. It counts there too. Field Notes do it the other way: they hide everything within at least 300 m of home, always. Here other riders never see who made it, its exact time, or that two came from one person. But someone who keeps asking can see within about 10 minutes when a new one appears, and several along one road can show where a rider went. Hiding 300 m would mean that riders can't fix their own streets for others.
+6. **Bike lanes and shoulders: is "more than one step safer waits" the right match for "more than 5 mph lower"?** Yes, with the steps of §1.1. This one can wait until slice 4. Where nothing is on record, even a protected lane counts right away, as a speed limit does. That one word halves the risk of the stretch, and many roads have nothing on record (we haven't counted them). The careful choice would be to let a protected lane always wait.
+7. **How much may one rider's "5 lower" do?** You decided that it counts at once. This is what it does to the risk of that stretch, everything else equal:
+
+   | From | To | Risk of the stretch |
+   | --- | --- | --- |
+   | 25 | 20 | 65% lower |
+   | 30 | 25 | 52% lower |
+   | 35 | 30 | 42% lower |
+   | 40 | 35 | 37% lower |
+   | 45 | 40 | 33% lower |
+   | 55 | 50 | 26% lower |
+
+   We keep it as you decided, and put each one on the weekly list. And 30 mph is a line for crossings: at 25 a crossing can leave the score. You decided that a guessed speed never does that. May one rider's word? We say no: the crossing stays in with the old speed until an admin, the AI check or Consensus settles every side of it.
+8. **No limit on OpenStreetMap: does a rider's limit count at once as the only one?** You decided yes. **But when slice 1 starts, that works nowhere yet, except for a number higher than our estimate.** Our map can't say "US Fed Hwy Admin lists no limit here". It only has the limits it found. A rider's lower number could stand against a federal 55 that we just didn't see. So a lower one waits, on every road without an OpenStreetMap limit. It works as you decided as soon as the map can give that answer, road by road, first around the Greenway and Philadelphia. In Canada there is no such file, so there it stays this way.
+9. **An account that is deleted:** its numbers stop counting. May the bare number stay behind, so that nobody can use this to let a much lower one through? Yes. It stays without the rider, but **anyone can see it**: a receipt can say *a number riders gave here (65)*.
+10. **Does a turn lane end a shoulder?** We assume yes: beside a turn lane the rider loses that space. Where the shoulder comes back, that is a new start. The caution: turn lanes were one of the causes when two readings of the same photos put the ends at different places, and the agent who ran the test would not let a turn lane end a shoulder by itself. Nothing depends on this yet, because photos only propose and an admin decides (§1.1). It can wait until slice 4.
+
+## 15. What to test
+
+- The rule: every row of §1 and §4, 5 against 5.1 mph, km/h, an order for one street, a limit we can't read, a road outside the map's look-up, Canada. The look-up of US Fed Hwy Admin: finished without a record, only records without a limit, failed, cut off, a gap here or elsewhere, a record that isn't proven with and without a limit, two different answers.
+- Small steps: two riders in turn, with and without a stated limit. A higher one that is changed, removed or set aside, or whose account is stopped or deleted. An approval that is ended. A waiting one that is higher than the estimate. A slip before and after it is public.
+- A small random test of whole histories: send, change, remove, 👍, admin steps, deleted accounts, batches. The promise: **a single rider's correction in use is never more than 5 mph below the stated limit, or below the highest number that was public there and wasn't settled before it was sent. The one exception is a correction that is higher than the number without it.** And no step on another public one makes a waiting correction count. (Taking back a slip that was never public can.)
+- Crossings: one side corrected and both, higher and lower, the same number from another source, a side without a number, a drop from 30 to 25, a guess of 25 and of 20 with a rider's 25, one settled side and one single one, such as Consensus 25 and a single 25 where OpenStreetMap says 30: the crossing stays in at 30. Never fewer crossings in the score than without User Observations, unless every side is settled.
+- The stretch: two on one piece, the newer cutting the older at an end and in the middle, a piece that was split, joined or turned round, a long one, a start or stop that isn't on the piece, two federal limits, two directions, a divided road, a stretch the matching isn't sure of. The roads beside it stay the same.
+- Bike lanes and shoulders: a start alone, a stop alone, both, neither, a stretch over several pieces, every pair of steps, nothing on record against a recorded "none", one side. No shoulder changes a score.
+- The tap: the piece under the finger on a line that joins several, and no stretch where two pieces meet.
+- The same bytes with the switch off and with no corrections. The same score and values with only corrections that wait.
+- The 👍: the author, the same rider twice, taken back, a changed value, a cut stretch, a new account by button and by its own correction, a guest.
+- An approved value after the author changes it, removes it and leaves.
+- The database: no direct access, nothing about a rider in the public answer, no way in one answer to tell that two corrections have one author, batches, repeated reads, replays, limits, switch on, off and on, an old app, the rollback, all in a throwaway local database.
+- The app: an answer that is late, missing, old or broken never stops a score or the map. A saved route whose correction is gone shows its line.
 
 
 ---
@@ -55599,6 +56047,29 @@ above still holds except exactly the two points below.
 
 The prohibition on user input reaching the canonical resolver, scoring engine, shared heatmap,
 caches, artifacts and canonical receipts is unchanged.
+
+## Amendment — 2026-12-25: a rider's speed correction counts
+
+**It holds once the switch in [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md) §11 is on. Until then everything above holds.** Derek decided the three points below and that bike lanes and shoulders follow, on December 25, 2026. The rest of this amendment is ours, proposed with DS-093, and he sees it before the switch goes on.
+
+**Why.** A change to OpenStreetMap is one person's word too, and it reaches our scores without anyone's approval. Our own riders are not less credible than its mappers.
+
+**For speed limits**, this replaces "User observations do not participate in canonical truth resolution", points 1 and 2 of the October 24 amendment where they keep a correction out of scores and shared maps, and "raw observation → canonical resolver input: not":
+
+1. A rider's correction is a source of its own (User Observation), ahead of OpenStreetMap and US Fed Hwy Admin and behind Admin Approved, Community Consensus and AI Audited.
+2. It counts for everybody right away if it is the only stated limit, is higher than the stated one, or is lower by 5 mph or less.
+3. If it is lower by more than 5 mph, it waits until the weekly AI check, an admin or Community Consensus settles it. The rider who made it still sees their own number.
+
+**What stays (proposed)**
+
+- A score can be explained and repeated. The corrections are read once, saved with the analysis like any other source, and named on the receipt. Without any, the result is the same byte for byte.
+- A rider's word and an admin's decision stay separate records. Old receipts are never changed.
+- A correction belongs to a stretch of one exact piece of road. It is never carried along or used to guess other roads, and it changes nothing beside it.
+- Only signed-in riders can send one. Other riders never see who did, exactly when, or that two came from one person. An admin does.
+- A correction that waits never makes a road look safer, in a score or on a shared map. The author sees it as their number on their own card and map. **Other riders see on the road card that it waits**, with its value and a 👍, but not whose it is (DS-093 §5, question 1). So this part of the October 24 amendment changes too.
+- **For traffic the old rule holds.**
+
+**Bike lanes and shoulders follow the same rule**, in a later step with its own release (Derek, the same day). A rider's correction goes ahead of the government record and OpenStreetMap there, and behind the three reviewed levels. What waits is a correction that makes the road look much safer than the record. DS-093 §1.1 proposes where that starts, and the following: such a correction has a start and a stop on the road, and each one starts a new road fragment. Without them it covers one block, never the whole road. Until that step is released, the old rule holds for them. A shoulder changes no score today, whoever reports it, because no width reaches the score.
 
 ## Design Principle
 
@@ -64027,6 +64498,16 @@ Keep helpfulness, discussion, personal memory and independent confirmation disti
 ## Tradeoff
 
 Separate actions require clear labels and separate records. They let a rider help a stranger, preserve a personal memory or report a change without being pressured to share more than intended.
+
+## Amendment — 2026-12-25: agreeing with a rider's correction
+
+**It holds once the switch in [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md) §11 is on.** Derek decided on December 25, 2026, that a correction which later got a 👍 from 2 or more *other* riders is Community Consensus, ahead of single corrections, OpenStreetMap and the government record. The rest of this amendment is ours, proposed with DS-093.
+
+"No mark … can change a route score" gets one exception: speed limits first, and bike lanes in a later release. For shoulders the 👍 raises the rank but no score, because scores use no shoulder width yet. A 👍 on a rider's correction says "I know this is right". With one from 2 or more *other* riders the correction becomes Community Consensus, and it counts in scores.
+
+- The author's own 👍 never counts, and one rider counts once. A 👍 that is taken back is taken off. A second rider who corrects the same place to the same value counts as a 👍 too (DS-093 §14, question 2). An account counts once it is 7 days old, by its 👍 or by its own correction.
+- It is not a helpful mark. It has its own button with the value in it, its own words, its own record and its own count. A helpful mark, a comment, an ownership claim or an essay still changes no score.
+- It is an independent confirmation in the sense of ADR-028, of one exact value on one exact stretch of road.
 
 
 ---
