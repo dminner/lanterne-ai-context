@@ -45798,7 +45798,7 @@ How a note is made:
 - Mark a note `careful` when it limits something: a pump that may be off, a tower that is locked. Its text is then read aloud on a ride too. Speech says the title as written and adds no kind of place.
 - Put our words on before any rule that hides an empty import. A bare pin named "Mount" has a story once we write it.
 
-Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file. New notes on the East Coast Greenway go there too. The Greenway page in the Library reads them when a rider opens its list.
+Notes on public route places are served, searched and spoken from the database. Their written versions belong there, not in this file. So do our notes on the East Coast Greenway. The first 110 of those stay in this file as well, because without a signal a phone has only the file, and many of them say something is closed. Take them out once a phone keeps the server’s notes. The Greenway page in the Library reads them when a rider opens its list.
 
 Notes on the East Coast Greenway come from a published file that keeps no author wording, only the importer's codes and a hash of the author's words. Ours are matched to that hash. A route opened straight from Ride with GPS hashes the same words another way, so each of these notes also records that hash as `direct`. A note on the server keeps both. The publish command adds the file's hash. When the codes say the author wrote a limit the importer could not read (`unread`), the importer's note stays until a person has read the original, and ours is then marked `careful`. A fact only the author gives, such as a view or a trail, is still a fact: say it plainly. A rule that can strand someone also gets its date and where to check it.
 
@@ -47643,9 +47643,9 @@ Derek changes a line where it stands. It is live at once. With one tap it also g
 | `guide` | A place’s practical note and its limits. The title and words of each Almanac story. | The place’s ID, like `P068` |
 | `ride` | A group ride’s note | The place and the group, like `bok nomadic` |
 | `source` | What we say about a publication | Its address |
-| `note` | The title and words of a Field Note we wrote (`written-notes.json`) | Its `rwgps:poi:` ID. A note that stands on several routes has several IDs. A change is kept under the first, and shows on all of them |
+| `note` | The title and words of a Field Note we wrote, in `written-notes.json` or on the server | Its `rwgps:poi:` ID. A note that stands on several routes has several IDs. A change is kept under the first, and shows on all of them |
 
-Riders’ words, journals, imported notes and the stock lines the importer builds are not here. Neither is anything read from the public places table, such as RUSA stops.
+Riders’ words, journals, imported notes and the stock lines the importer builds are not here. Neither are the plain sentences the server has for places without a note of ours.
 
 ## What Derek sees
 
@@ -47684,7 +47684,7 @@ Before writing words riders will read, run `node scripts/tasks.mjs edits`. In Ch
 | `guide` | `src/city-guide/philadelphia.json` is built by `scripts/city-guide/philadelphia.py`. Put the change in a new edition script beside it, or the next build loses it |
 | `ride` | `src/city-guide/ride-times.json`, `changes`. The older notes are in the built file above |
 | `source` | `publications` in `src/city-guide/edition.ts` |
-| `note` | `src/lib/field-notes/written-notes.json`, under every ID with the same words. Leave `was` and `direct` alone: they are the author’s, not ours |
+| `note` | `src/lib/field-notes/written-notes.json`, under every ID with the same words. Leave `was` and `direct` alone: they are the author’s, not ours. A note from the server lives in its state’s file: put the change there and [publish it](../../../scripts/rwgps-place-notes/facts.md) |
 
 The words before a change are always ours, since only our own lines can be changed. The words after it are Derek’s.
 
