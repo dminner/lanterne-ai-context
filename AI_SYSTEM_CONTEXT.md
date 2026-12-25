@@ -45521,7 +45521,7 @@ Every view's content is one list of rows on the route artifact's axis, each carr
 
 ### 2.8 The cue sheet shows what the map shows, and the rider picks which
 
-The cue sheet carries a row of toggles at its top: **Hazards, Stops, Weather, Field notes**. Everything is on by default; the rider switches kinds off, and the choice is remembered per viewer (`src/lib/cue-sheet-views.ts`). Each kind's rows merge into the cue list by distance, read in the same frame as the Plan list. A kind that has no rows on the cue sheet yet is shown disabled, never as a switch that does nothing. As of 2026-10-22 only Hazards merges; the others join as their rows exist.
+The cue sheet carries a row of toggles at its top: **Hazards, Stops, Weather, Field notes**. Everything is on by default; the rider switches kinds off, and the choice is remembered per viewer (`src/lib/cue-sheet-views.ts`). Each kind's rows merge into the cue list by distance, read in the same frame as the Plan list. A kind that has no rows on the cue sheet yet is shown disabled, never as a switch that does nothing. As of 2026-10-22 only Hazards merges; the others join as their rows exist. A stop the rider added to the route is part of the cue list itself, so the **Stops** switch never hides it (DS-090, Stops on the route).
 
 Field Note schema, lifecycle and route projection are defined by DS-069. The current read adapter/list is implemented; map markers, universal voice routing and later playback remain separately phased.
 
@@ -48455,9 +48455,33 @@ A last stop has to be worth at least a third of a bottle. With less missing at t
 - When some of the route could not be looked up, or was never put on the map, it says there may be more places, and offers another look. What it has stays.
 - A list of more than eight lines shows the first six and **Show all**. When dry road is in the rest it says so.
 
-**Food.** When a ride of two hours or more has no food at any stop, one line names the place for it that is likeliest to be open, nearest halfway. One in the first or last quarter comes last. With none it says to pack it.
+**Food.** When a ride of two hours or more has no food at any stop, one more row, marked **For food**, names the place for it that is likeliest to be open, nearest halfway. One in the first or last quarter comes last. With none it says to pack it.
 
 **What is sent.** The look-up asks for saved map places along the whole route, and only from Lanterne. It never asks near the miles where the bottles run dry, because those come from the rider's Strava rides. The picking is done on the device.
+
+## Stops on the route
+
+A stop in the list is two buttons.
+
+- **The stop itself** shows it on the map. A full panel comes down to half, the map goes to the place in the part the panel leaves showing, and the place's card opens. The Pre-Ride Review stands aside while that card is open. Moving the map away from the place closes the card. Closing the card leaves the rider back on the list, at the row they tapped.
+- **Add to route** keeps it with the route, and turns into **Remove**. **Add all 3 to route** adds every place the plan picked, and shows while two or more are left.
+
+The card of any stop on the map has the same button, once a route is open. It adds the time past the place the rider asked for, or else the next one ahead.
+
+**What adding does.** The line, its miles and its safety score stay as they are. The stop goes in three places:
+
+- **The map**, with a purple ring, whatever stop types are on. It is never inside a cluster. It is drawn below every warning, closed road and control, so it never covers one.
+- **The cue sheet**, where the route passes it, on screen and in print. It says **Food and water**, **Water**, **Food** or its kind, its name, and how far off the route it is. It has a time to reach it and no closing time, because it is not a control. It shows no road's safety, and the turn before it keeps every hazard up to the next turn. The sheet's **Stops** switch does not hide it.
+- **The Garmin file**, as Garmin's own food or water sign, never as a control, whatever its name.
+
+**When the route changes.** The new line gets its own copy of the stops, and the old line keeps the one it had.
+
+- After an edit, a stop goes where the new line passes it, nearest its old distance from the start or the finish.
+- After a reverse, and on a planned ride, it goes by those miles.
+- A line that already has stops keeps them and gets these too. When the rider put a stop on one line and took it off the other, what they did last counts, so each stop is kept with the time it was put on or taken off.
+- A stop the new line no longer passes within a quarter mile is left out. One that was farther off already gets 100 m more than it had.
+
+**Where they are kept.** On this device, under the rider and the exact line (`lanterne.route-stops.v1`, `src/lib/route-stops/added-stops.ts`), up to 100 a route. Nothing is sent. Stops added while signed out stay with the signed-out screen.
 
 ## Whose data it is
 
@@ -48477,10 +48501,11 @@ A last stop has to be worth at least a third of a bottle. With less missing at t
 
 ## Next
 
-1. Tap a stop to see it on the map, and add it to the cue sheet.
-2. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
-3. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
-4. The same plan in Ride mode: a nudge when it is time to eat or drink.
+1. The same stops on the rider's other devices, saved with the route. Today they stay on the device they were added on.
+2. The next-turn line in Ride mode reads the route's own turns, so it does not count down to an added stop yet.
+3. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
+4. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
+5. The same plan in Ride mode: a nudge when it is time to eat or drink.
 
 
 ---
