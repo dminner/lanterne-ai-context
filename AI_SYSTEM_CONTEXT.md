@@ -3361,6 +3361,275 @@ Route Safety Score must remain:
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-004-speed_sources_audit.md
+
+# ANAL-004 · Speed sources: audit and sign checks
+
+**Date:** December 25, 2026. **Code read:** `main` at `1dee4cb30`, route scoring rules `v30`.
+**Status:** The audit is finished. The sign check for single states is still running. Open parts are marked "Open".
+
+This document records what we knew when we chose the four tiers for speed sources, and how we knew it. It is a
+record, not a rule. The rules for speed are in [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md), and the
+rules for sources in [DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md). The four tiers are
+decided, but not yet written into those two. DS-022 §4.0 still gives the first 400 signs of this check: those from 2020 or
+later, without the New York extra described below.
+
+## Short answer
+
+- **Five of the 11 planned ranks fed a route score on this date.** The whole Reviewed tier, rider observations and both
+  local baselines did not.
+- **Where OSM and the federal file (HPMS) differ by more than 5 mph, signs side with OSM more often.** How much depends on
+  where: OSM was right on 85% of the stretches in the seven states we checked first, and on 56% in one draw over the rest of
+  the country. HPMS was right on 10% and 31%.
+- **The answer seems to depend on the state.** In the draw over the rest of the country, HPMS did better in states where the two
+  rarely differ. That is a hint from 33 signs, and the seven states don't follow it. Rank 4 will be split into 4A and 4B, state
+  by state.
+- **Philadelphia's 25 mph holds on residential streets.** On all 96 stretches with a sign photo from 2020 or later, the sign
+  says 25.
+
+## The four tiers
+
+Derek chose these names and this order on December 25, 2026.
+
+| Tier | Color | Ranks |
+| --- | --- | --- |
+| Reviewed | Blue | 1 Admin Approved, 2 Community Consensus, 3 AI Audited |
+| Stated | Green | 4 OSM Posted, 5 Authoritative Posted, 6 User Observation |
+| Estimated | Amber | 7 Extended, 8 Predicted |
+| Fallback | Red | 9 Zone Baseline, 10 Territory Baseline, 11 National Baseline |
+
+A name says how a value was obtained or checked. It never promises that the value is true. So the words "verified",
+"validated" and "certified" are not used for a source, on a screen, on a receipt or in the docs.
+
+Blue is the color for the highest level of something good, such as safety or accuracy. It is not only for separated paths.
+
+## What fed a route score on this date
+
+| Rank | Name | In the score | What was really there |
+| ---: | --- | --- | --- |
+| 1 | Admin Approved | No | An admin could review a report, but the decision changed no road data. The speed engine had no slot for it. |
+| 2 | Community Consensus | No | No votes or agreement count existed for road limits. |
+| 3 | AI Audited | No | The app had no Mapillary code and no 5 mph trigger. Signs were read outside the app. |
+| 4 | OSM Posted | Yes | First for speed since December 25, 2026. |
+| 5 | Authoritative Posted | Yes | Federal limits (HPMS) and one state traffic order. |
+| 6 | User Observation | No | Shown on the rider's own card and map, and in the admin queue. |
+| 7 | Extended | Partly | Filled a gap only when the same road had the same limit on both sides. In a private test of six Greenway sections that was 0.45 of 491 miles. |
+| 8 | Predicted | Yes | Up to three limits within 5 miles, since December 25, 2026. Not on the map yet. |
+| 9 | Zone Baseline | No | The app read no local government source. |
+| 10 | Territory Baseline | No | Usual limits by state were built and in test, but not yet on `main`. An older table of 212 state law rows served older code only. |
+| 11 | National Baseline | Yes | Two steps: road class with area type, then road class alone. |
+
+**The parent source got lost.** The analysis knew which posted limit an Extended value came from. The saved route kept only
+the kind of source, so a reopened route could not name the parent.
+
+### Where each part lived
+
+| Part | Code | Docs |
+| --- | --- | --- |
+| Source names and order | `src/lib/evidence/types.ts`, `src/lib/presentation/evidence-source-labels.ts` | DS-029 §4.1, DS-022 §4.0 |
+| Colors | `src/lib/presentation/semantic-tokens.ts` (`provenanceToTone`) | DS-029 |
+| Policy guide on the card | `src/components/inspection/InspectionPanel.tsx` | DS-022 §4.0 and §8 |
+| Source Details and Receipts | `TruthSection.tsx`, `SectionReceiptSection.tsx`, `src/lib/evidence/receiptBuilder.ts` | DS-029 §9 |
+| Speed engine | `src/lib/traffic-spine/selected-scoring-inputs/speed/` | DS-022, DS-017 |
+| Extended | `speed-completion-ladder.ts` in that folder | DS-017 §7.1 |
+| Predicted | `estimate-missing-speed.ts` in that folder | DS-022 §8 |
+| What a saved route keeps | `src/lib/admin/p7-partial-road-details.ts` | DS-029 |
+| Rider reports | `src/lib/road-reports/`, `src/components/road-reporting/` | ADR-040, ADR-081, DS-017 §11 |
+| Admin review | `src/components/admin/verification/RoadFactReviewScreen.tsx` | |
+
+## OSM or HPMS: what the signs say
+
+### How we checked
+
+1. We took all roads where both sources have a limit: 167,554 miles in 50 states and DC. The federal data is from 2024.
+   The OSM data is from December 22, 2026.
+2. We kept stretches where the two differ by more than 5 mph. We left out short stretches where the same limit only starts
+   at a slightly different spot, and roads that did not match closely.
+3. We drew stretches at random, by length, and saved the order before looking up any photo. There were three groups:
+   - **Seven states**, each with its own draw: Georgia, Hawaii, Louisiana, Wisconsin, Ohio, Kansas and California. We stopped at
+     40 signs from 2020 or later in each.
+   - **One draw over the other 43 states and DC.** We stopped at 120 such signs. 55 stretches that already had a sign from the
+     Greenway or a blog ride were left out.
+   - **A New York extra.** We read 57 more New York stretches further down the same order. They count for New York, not for
+     the country.
+4. We read the signs in street photos from Mapillary, and wrote each number down before looking at either limit.
+5. A stretch can have several signs. Each part of it takes the nearest one. A source is right on a part if it is within 5 mph
+   of that sign. It is right on the stretch if that holds for at least two thirds of the length. Otherwise the stretch counts as
+   "neither or both".
+6. In each of the two samples we read 28 signs again without seeing the first reading. All gave the same number. One stretch in
+   Virginia was corrected after the results were known, because its photos showed another road.
+
+**The date of the photo does not matter.** At first only photos from 2020 or later could decide. Derek dropped that on
+December 25, 2026, because limits rarely change. By then these signs had been read and the first results were known. The signs
+support it: in the seven states OSM was right on 86% of the 280 stretches with a newer photo and on 83% of the 95 with only an
+older one. In the draw over the rest of the country it was 58% of 120 and 53% of 58. A stretch with signs from 2020 on was
+decided by those alone.
+
+**One exception: a known change of policy.** Where an official source shows a broad change, such as a city moving its streets to
+25 mph, signs from before that date don't count for the streets it covers. So far this applies to Philadelphia (October 19,
+2018, city-owned roads that are not arterials) and to Washington, DC
+([June 2020, local streets](https://ddot.dc.gov/page/twenty-mph-20-mph-default-speed-limit-frequently-asked-questions)). It
+changes nothing in the result below: the three Pennsylvania signs are newer than 2018, and none is from DC.
+
+### Result
+
+| Group | Signs | OSM right | HPMS right | Neither or both |
+| --- | ---: | ---: | ---: | ---: |
+| Seven states | 375 | 320 (85%) | 38 (10%) | 17 (5%) |
+| One draw, other 43 states and DC | 178 | 100 (56%) | 56 (31%) | 22 (12%) |
+| New York extra | 17 | 13 | 4 | 0 |
+
+**Don't add these up into a national share.** The seven states had far more signs than their part of the country.
+
+**In the one draw, states where the two differ more often leaned more to OSM.** This table uses only that draw:
+
+| Share of the state's miles that differ by more than 5 mph | Signs | OSM right | HPMS right | Neither or both |
+| --- | ---: | ---: | ---: | ---: |
+| Under 6%, such as Florida, Missouri and Nebraska | 33 | 10 (30%) | 19 (58%) | 4 |
+| 6 to 10%, such as Virginia and Illinois | 36 | 21 (58%) | 11 (31%) | 4 |
+| 10 to 15%, such as New York and North Carolina | 88 | 53 (60%) | 25 (28%) | 10 |
+| 15 to 25%, such as Texas and Indiana | 21 | 16 (76%) | 1 (5%) | 4 |
+
+The grouping was made after signs were read, and the first and last rows are small. So it is a hint, not a result.
+
+**The seven states don't follow this order.** Kansas differs on 8% of its miles, and OSM was right on 92% of its stretches. Hawaii
+differs on 22%, and OSM was right on 60%. So the share of miles that differ can't pick the winner for a state. Only its own signs
+can. That is why the check below goes state by state.
+
+- **Where HPMS is the lower one** (the risky direction, because a fast road would look safe), OSM was right on 131 of 163
+  stretches in the seven states and HPMS on 25. In the draw over the other states it was 49 and 36 of 92.
+- **Where HPMS is the higher one**, it was 189 and 13 of 212, and 51 and 20 of 86.
+
+**Why HPMS is off.** HPMS often gives one number for a long stretch. In Kansas that number runs on through towns: on 85% of the
+disputed miles it carries on past the spot where the OSM limit changes. That it may be the state's general legal limit is
+only a guess.
+
+### State by state
+
+Derek's idea: some states keep a much better federal file than others. So each state gets two answers, one for gaps of 5 mph
+or less and one for bigger gaps.
+
+| State | Differ by 5 mph or less | Differ by more than 5 mph |
+| --- | --- | --- |
+| California | Open | OSM (50 to 2) |
+| Georgia | Open | OSM (36 to 5) |
+| Hawaii | Open | OSM (29 to 13) |
+| Kansas | Open | OSM (45 to 1) |
+| Louisiana | Open | OSM (37 to 1) |
+| Ohio | Open | OSM (74 to 12) |
+| Wisconsin | Open | OSM (49 to 4) |
+| The other 43 states and DC | Open | Open |
+
+The numbers count the stretches where only that source was right. The seven winners were found by using the test below
+afterwards, on signs read the day before it was written. For small gaps the
+test came first. For big gaps in the other states, the 195 signs already read stay in and count, so there it came first only for
+the new signs. New York and North Carolina rest mostly on the earlier ones.
+
+**The test for a winner:**
+
+- The goal is 30 stretches with a sign per state, in the order of the draw. A state stops early at 15 only if one source is
+  right on at least 13.
+- For gaps over 5 mph, right means within 5 mph of the sign. For smaller gaps, it means the exact number on the sign.
+- A source wins with at least 12 stretches where exactly one source is right, and a chance of 90% or more that it is right more
+  often (a Beta(1,1) start).
+- HPMS does not go first if it is more than 5 mph too low so often that this undoes its win. Both figures are reported.
+- Otherwise the state is too close to call, and OSM stays first.
+- The table has about 100 answers, so a few winners will be luck.
+
+The 2020 limit on photos was still part of the test when it was written. It was dropped while the reading was under way.
+
+**Small gaps cover fewer miles.** The two sources agree on 136,674 miles, differ by 1 to 5 mph on 13,415 and by more on
+17,465. The miles per state are in [state-miles.csv](./anal-004/state-miles.csv).
+
+## Zone Baseline: Philadelphia
+
+A Zone Baseline uses anything a local government has officially published about its speed limits. Philadelphia is the
+first city we tested.
+
+**The rule.** The city is making 25 mph the posted standard on city-owned roads that are not arterials.
+
+The city announced it on October 19, 2018. So only signs from that day on count here.
+
+| Kind of street | Stretches with a sign | Say 25 | The app's national value |
+| --- | ---: | ---: | ---: |
+| Residential | 232 | 229 (99%) | 25 |
+| Tertiary, mostly collector streets | 152 | 112 (74%) | 35 |
+
+Stretches with a different limit each way are left out of this table.
+
+- **Residential streets pass.** The number stays the same as the national one, but the receipt can name the city.
+- **The strongest evidence is the 96 stretches with a photo from 2020 or later.** We opened every one, and all say 25.
+- **The older residential signs are weaker evidence.** Of the 136 from October 2018 through 2019, we opened three, and they say 30 or 35.
+  Mapillary's software read the other 133 as 25, and nobody opened them. We did open its readings of other
+  numbers on small streets, and most were wrong: 4 of 22 held. So the 133 were partly picked for saying 25.
+- **On collector streets the change took time.** From October 2018 through 2019, 62 of 91 stretches say 25 (68%). From 2020 on
+  it is 50 of 61 (82%). Only 13 of the 152 say 35, the national value.
+- **The rule does not cover arterials.** State-owned roads must be taken out before it is used on collector streets.
+
+**What a receipt must not say.** Under state law a 25 mph residential limit counts only where it is posted. So on a street
+without a known sign the receipt says "Philadelphia's standard for this kind of street", not "the limit here".
+
+**Sources**
+
+- City of Philadelphia, [Vision Zero Year One Update](https://visionzerophl.com/wp-content/uploads/2023/03/Vision-Zero-Update-2018.pdf),
+  October 2018, page 27: 25 mph on city-owned, non-arterial roads.
+- City of Philadelphia, [press release](https://www.phila.gov/2018-10-19-city-touts-one-year-of-vision-zero-efforts/),
+  October 19, 2018: neighborhood streets go to 25 mph, effective immediately.
+- Pennsylvania General Assembly, [75 Pa.C.S. § 3362](https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=75&div=0&chapter=33&section=62&subsctn=0):
+  25 mph in a residence district on local roads that are not numbered routes, and only where posted.
+
+**Not found:** an ordinance number. The online city code refused our request. In
+[October 2022](https://www.phila.gov/2022-10-06-city-releases-vision-zero-annual-report-cuts-the-ribbon-at-chestnut-street-repaving-safety-project/)
+the mayor promised 25 mph on all city streets in 2023. We found no city source that says this was finished, so we don't use it.
+
+## Decisions made from this audit
+
+All by Derek, on December 25, 2026.
+
+| Decision | Reason |
+| --- | --- |
+| OSM goes before HPMS for speed. | The sign check. |
+| Rank 4 becomes 4A and 4B, set state by state, with separate answers for small and big gaps. | States may differ in how well they keep the federal file. |
+| Four tiers with the names above. | Names must say how a value was obtained. |
+| The tier names and colors cover speed, traffic, shoulders and bike lanes. Each keeps its own source order. | The source list is shared. |
+| A state or city value is stored only where it beats the national one. | In tests, state values were closer overall and worse on main city roads. |
+| A state value is the usual posted limit, not the state's law. | It is measured. |
+| A city ordinance that names one exact street counts as Authoritative Posted. | It is that street's own limit. |
+| Internal code names stay as they are. | Old saved routes depend on some of them. |
+| Photo age does not matter, unless an official source shows a broad change of limits. | Limits rarely change, but a city can change many at once. |
+
+## What this can't show
+
+- Roads without photos may differ. OSM mappers can use the same photos, so OSM may be better exactly where we could check.
+- Signs stand more often on big roads and at town edges.
+- The check says nothing about roads where the two sources agree.
+- Long stretches were more likely to be drawn. So a share is the share of drawn stretches, not of all roads.
+- Most of the other states have only a few signs so far.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [sign-check.csv](./anal-004/sign-check.csv) | All 1,494 stretches we looked at, with both limits, the sign, the photo date and a link to the photo. |
+| [state-miles.csv](./anal-004/state-miles.csv) | Miles per state where the two agree, differ by 1 to 5 mph, and differ by more. |
+| [philadelphia-signs.csv](./anal-004/philadelphia-signs.csv) | The 914 Philadelphia stretches with a sign, with the photo date and link. |
+
+In `sign-check.csv`:
+
+- `draw` names the group.
+- `all_signs_mph` holds every sign used. `sign_in_photo_mph` is only the one in the linked photo.
+- `matches_signs` says which source was right by the rule for the whole stretch. So with several signs it can differ from what the
+  linked photo alone suggests.
+
+In `philadelphia-signs.csv` a cell can hold two dates or two links, where the limit differs by direction or between years. The figures for Kansas, the
+repeat readings and the six Greenway sections come from working notes and can't be recounted from these files.
+
+Photos: Mapillary, CC BY-SA. Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring
+System, Federal Highway Administration.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -3543,6 +3812,8 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 ---
 
 ## Lineage Notes
+
+[ANAL-004](../analysis/anal-004-speed_sources_audit.md) is the audit behind the four tiers for speed sources: what fed a route score on December 25, 2026, and which source street signs agree with. It is a record. The tiers are not yet written into DS-022 and DS-029, which hold the rules.
 
 ### ADR-011 and ADR-020
 ADR-011 is the original route slice model decision record. ADR-020 supersedes and expands it with the full atomic analysis unit architecture and OSM variable architecture. Both are retained for lineage. **ADR-020 is authoritative.**
