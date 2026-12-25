@@ -14734,11 +14734,11 @@ every speed.
 | The record covers only part of a road without a mapped limit | The HPMS limit holds for that part. The rest goes on with the next step |
 | Two federal records on one stretch | The traffic rules choose one (newer year first, DS-029 §6.2.1), and its limit is the one that can count. Between two of the same year with the same traffic, the record ID decides, as it already does for the traffic |
 | The chosen record has no limit, and an equal one has | The limit of the equal record can count, and the receipt names that record. Traffic, lanes and everything else stay with the chosen one. **Equal** means: the same state file, year and road number, the same traffic and lanes, both along the whole of this stretch, and both proven for this road by the same test. The traffic rules pass such a record over only because one is enough. On the 78 sections this is so on about 23 km (14 miles, 0.7%) of the 3,172 km with a federal count, more than half of it in Maine |
-| Equal records with different limits | If the chosen record has a limit, that one can count. If it has none and the others differ, none of theirs counts and the next step answers. DS-043 §15B asks that neither counts in the first case either. That is not built. Both cases together are less than 300 m |
+| Equal records with different limits | If the chosen record has a limit, that one can count. If it has none and the others differ, none of theirs counts. A carried limit of the same road can still answer, otherwise the usual speed of its class. No guess from other roads (§8): it could be below all of them. (`v30` did guess here.) At a crossing, all sides are then as in the row about several sides. Where the map has a limit for the road, none of this matters, also not for a second way of the same road at that crossing. DS-043 §15B asks that neither counts in the first case either. That is not built. Both cases together are less than 300 m |
 | The chosen record has no limit, an older one has | The next step answers. The older record was not chosen |
 | A reviewed official limit for one road (a traffic order), with a mapped or an HPMS limit | The reviewed one goes before both. It names the road and the milepost, HPMS a whole section (DS-043 §15B). Today it meets only an HPMS limit (step 2 above) |
 | A mapped limit whose tags say it was read from a sign or a survey | Still a mapped limit. It counts like any other |
-| Two posted limits of the road itself that disagree on one stretch, so that none counts | The usual speed of its class, as before. No guess from other roads (§8): it could be below both |
+| Two mapped limits, or two reviewed ones, that disagree on one stretch, so that none counts | The usual speed of its class, as before. No guess from other roads (§8): it could be below both |
 | A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one. Otherwise all sides are as before this change: with the usual speed of their class, and without a guess from other roads (§8), which could be far below the limit that was set aside. So no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
 | A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
@@ -14811,6 +14811,8 @@ It is stronger than a generic area baseline because it reflects real jurisdictio
 Example:
 
 - “New Jersey suburban business/residence district local street defaults are typically around 25–35 mph”
+
+The app uses a validated dataset of real limits, the usual limit by state, road class and area (§6.1).
 
 ### 4.3 `highway_area_baseline`
 
@@ -15070,6 +15072,8 @@ It should **not** be the default path for:
 
 in urban/suburban areas unless explicit jurisdictional evidence is narrow and strong.
 
+This is about rows from state law. A usual limit that was measured on real roads of the same state, class and area may be used where it proved better on roads it hadn't seen (see "The usual limit by state" below).
+
 ### The 212 statute rows are off (2026-12-24)
 
 `speed-prior-v2.json` holds 77 `regional_prior` rows and 135 `highway_area_baseline` rows from state law. None is used, for three reasons:
@@ -15078,7 +15082,111 @@ in urban/suburban areas unless explicit jurisdictional evidence is narrow and st
 2. **City streets would get worse.** With state, area and class alone, `residential` is within 5 mph of the limit on the map on 86% of streets, against 90% for the class value. Florida, Maryland and Massachusetts say 30 by law, and most of their signs say 25.
 3. **Many of the rural 55 mph rows are a statewide maximum,** which §6.2 bans. Outside cities they are worse than the class value for `trunk` (41% against 89%) and too low for `tertiary` (71% by 10 mph or more). For `primary` the table of §6.2 is better.
 
-`regional_prior` therefore has no source until there is a validated dataset of real limits by state, class and area (§4.2).
+### The usual limit by state (2026-12-24)
+
+The source of `regional_prior` is `speed-by-state.v1`: the usual limit of a road by state, class and area. A value is the middle limit by miles. Half of the roads have it or less.
+
+**Two sources with the same weight**
+
+- *Federal:* all HPMS records of 2024, grouped by the service itself into county, area, owner and limit. The limits of each kind of owner (state, county, town, city, others) speak for all miles of that owner. An owner with fewer than 10 miles of limits has no say.
+- *Map:* every `trunk` to `tertiary` road with a limit in mph in the OpenStreetMap extracts of the 50 states and DC, 22 December 2026. State and area come from the app's own outlines (§5.2).
+
+**Why never from federal limits alone.** In the federal records the limits sit mostly on state-owned roads. In rural California 16% of the state's major collectors have one, with a middle of 65 mph. Of the county roads, 93% of these miles, only 1% have one, with a middle of 35. A value from federal limits alone gave rural roads in California 8% within 5 mph and 92% far too high. A test that splits each state by county doesn't show this, because both halves have the same gap. Only a second, independent source does.
+
+**From how many miles.** Each source needs 25 miles with a limit, and both together 50. Below that the state has no value and the table answers (§6.2). 335 of the 357 cells have one. Most of the empty ones are DC, Rhode Island and small towns. In 9 only the federal records have enough miles, in 2 only the map.
+
+**What it brings.** Each value is learned from half of a state and tried on the other half, once against hidden federal limits and once against hidden limits on the map. Within 5 mph / 10 or more too high / 10 or more too low in percent, and the average miss in mph. Every half of a state counts the same. "Without" is what answers today when no roads are nearby: the table of §6.2 or, where it has no row in use, the class value.
+
+| | Hidden federal limits: state | without | Hidden map limits: state | without |
+|---|---:|---:|---:|---:|
+| Rural `trunk` | 79 / 16 / 5, 3.9 | 52 / 11 / 37, 6.7 | 77 / 13 / 10, 4.0 | 46 / 8 / 46, 7.2 |
+| Rural `primary` | 77 / 12 / 11, 4.0 | 49 / 5 / 45, 9.8 | 79 / 18 / 3, 3.9 | 61 / 8 / 31, 8.5 |
+| Rural `secondary` | 72 / 15 / 13, 4.5 | 21 / 7 / 72, 11.7 | 69 / 26 / 5, 5.3 | 28 / 12 / 60, 10.0 |
+| Rural `tertiary` | 58 / 15 / 28, 7.0 | 29 / 7 / 64, 12.6 | 63 / 25 / 12, 6.3 | 42 / 13 / 45, 10.3 |
+| Small town `trunk` | 43 / 31 / 25, 8.8 | 37 / 52 / 10, 10.5 | 44 / 27 / 29, 8.8 | 39 / 48 / 13, 9.4 |
+| Small town `primary` | 38 / 24 / 37, 8.9 | 32 / 25 / 43, 9.5 | 42 / 38 / 21, 8.6 | 39 / 36 / 25, 8.3 |
+| City `primary` | 54 / 18 / 28, 7.1 | 45 / 29 / 25, 7.9 | 61 / 22 / 17, 6.1 | 54 / 32 / 14, 6.7 |
+| *Not used:* | | | | |
+| City `tertiary` | 63 / 12 / 26, 6.5 | 52 / 25 / 23, 7.0 | 67 / 14 / 18, 5.7 | 58 / 27 / 15, 6.2 |
+| Small town `tertiary` | 53 / 13 / 35, 8.3 | 43 / 26 / 31, 8.3 | 63 / 14 / 24, 6.5 | 54 / 27 / 19, 6.7 |
+| City `trunk` | 51 / 32 / 18, 7.8 | 52 / 41 / 7, 9.4 | 54 / 14 / 31, 7.1 | 69 / 19 / 13, 7.1 |
+| City `secondary` | 58 / 16 / 25, 6.9 | 62 / 21 / 17, 7.4 | 65 / 17 / 18, 5.9 | 71 / 20 / 9, 6.3 |
+| Small town `secondary` | 43 / 26 / 31, 8.5 | 50 / 26 / 24, 9.0 | 53 / 23 / 24, 7.5 | 56 / 27 / 16, 8.1 |
+
+**A value that is usually right can still hide risk.** The score weighs 45 mph 8.5 times as much as 25 (DS-015 §8.3). So the same test also asks how much risk the value gives, as a share of what the hidden limits give. 100% is right.
+
+| | Hidden federal limits: state | without | Hidden map limits: state | without |
+|---|---:|---:|---:|---:|
+| Rural `trunk` | 107% | 110% | 104% | 107% |
+| Rural `primary` | 105% | 81% | 109% | 84% |
+| Rural `secondary` | 106% | 61% | 116% | 67% |
+| Rural `tertiary` | 93% | 48% | 112% | 58% |
+| Small town `trunk` | 112% | 157% | 105% | 148% |
+| Small town `primary` | 91% | 82% | 115% | 102% |
+| City `primary` | 86% | 97% | 99% | 112% |
+| *Not used:* | | | | |
+| City `tertiary` | 66% | 79% | 81% | 96% |
+| Small town `tertiary` | 53% | 68% | 69% | 88% |
+| City `trunk` | 115% | 135% | 89% | 104% |
+| City `secondary` | 79% | 88% | 89% | 99% |
+| Small town `secondary` | 79% | 81% | 87% | 90% |
+
+**A class takes part only where it passes both checks:** more miles within 5 mph, and a share of the risk that isn't farther from the truth. That is every class on rural roads, `trunk` and `primary` in small towns, and `primary` in cities.
+
+- **`tertiary` in cities and small towns passed the first check and failed the second.** Its values are within 5 mph on 9 to 11 points more miles, but too low by 10 mph or more on 3 to 5 points more. So they give 13 to 19 points less of the true risk, where the class value already gives too little. These roads keep the class value.
+- City `trunk`, city `secondary` and small-town `secondary` failed the first check.
+- `primary` in cities and in small towns is about even on risk: closer to the truth against one source, farther from it against the other. It takes part because more miles are within 5 mph.
+- Without the six states whose federal limits lean one way (Georgia, Hawaii, Kansas, Louisiana, Ohio, Wisconsin) the picture is the same.
+
+Every new guess of a speed gets both checks from now on.
+
+**Only this nationwide test counts as proof.** The made-up rides through Wyoming, Pennsylvania and California in §8.3 use the map as source and as check at once.
+
+**Checked against real signs on the Greenway (2026-12-25).** A one-time test: the plan was written first, the values were fixed, and nothing was changed afterwards. The question is only whether the state's value is closer to the sign than what answers without it. The roads nearby are left out here. 300.5 miles of route have a sign and a class with a state value. Shares: within 5 mph / too low / too high, then the risk as a share of the risk with the sign.
+
+| | Miles | Without the state value | With it |
+|---|---:|---:|---:|
+| All | 300.5 | 62 / 6 / 32, 119% | 64 / 8 / 28, 113% |
+| Rural `trunk` | 97.5 | 82 / 0 / 18, 118% | 83 / 0 / 17, 111% |
+| Rural `primary` | 27.8 | 63 / 7 / 30, 102% | 63 / 0 / 37, **126%** |
+| Rural `secondary` | 21.4 | 51 / 13 / 36, 114% | 56 / 0 / 44, **151%** |
+| Rural `tertiary` | 5.4 | 68 / 1 / 31, 98% | 68 / 1 / 32, **146%** |
+| Small town `trunk` | 17.5 | 24 / 0 / 76, 168% | 75 / 20 / 5, 87% |
+| Small town `primary` | 4.7 | 54 / 1 / 45, 146% | 54 / 1 / 45, 145% |
+| City `primary` | 126.3 | 53 / 11 / 36, 118% | **51** / 15 / 34, 107% |
+
+**What speaks against it, plainly.**
+
+- **City `primary` gets worse where the state's value answers.** On the 22.3 miles where no roads nearby answer, within 5 mph falls from 47% to 36%, and the risk from 76% to 69% of the true one. So it comes out too low there.
+- **Rural `primary`, `secondary` and `tertiary` get too much risk on these signs:** 126%, 151% and 146% of the true one, without the state's value 102%, 114% and 98%. The Greenway picks calm country roads, and the usual limit of a state is mostly set by other ones. No state value knows that.
+- **Most of these miles never ask the state,** because the roads nearby answer first. Looked at afterwards, not planned: on the 133.0 miles where they don't answer, 71 / 8 / 22 and 113% become 76 / 10 / 15 and 104%. No sign stands on a rural `secondary` or `tertiary` road there, so nothing is known about those two.
+
+**What would take a class out (written on 25 December 2026, before the next signs).**
+
+- **Which signs count:** new ones only, not the ones above. Only miles where no roads nearby answer, because nothing else uses the state's value.
+- **How many:** at least 25 miles for one class and kind of area, on at least 30 stretches in at least three states, and no state with more than half of the miles. With fewer miles nothing is decided, and reading goes on.
+- **It goes out if one of these is true:** within 5 mph is at least 10 points lower with the state's value than without it, or its share of the true risk is at least 15 points farther from 100%.
+- **Then** the table or the usual speed of the class answers again for that class and kind of area, in all states. No new value is made from the signs. Otherwise it stays.
+- **What the signs above would have said:** city `primary` meets the first condition (11 points), with 22.3 of 25 miles. Rural `primary` has 3.9 such miles and got better on them. On all its 27.8 miles, also those where roads nearby answer, it would have gone out (102% to 126%).
+- **Where such roads are:** beside the recorded routes 782 miles would ask the state, each road counted once: rural `tertiary` 389, `secondary` 184, `trunk` 152 and `primary` 48, but only 5 of city `primary`. So the signs for that one have to come from somewhere else.
+
+**Places to be careful with.** An average over all states can hide one where the value is worse. This was studied while `tertiary` in cities and small towns still took part, and the numbers include it. A rule was written down before the results were seen: a value stays silent where the state's own limits speak clearly against it, on at least 100 hidden miles of one source, with 10 points fewer within 5 mph and a larger average miss. The rule was then tried on quarters: it chose on two quarters of a state and was checked on the other two, in all six splits. Of 185 checks on values it had silenced, 40 were really worse and 58 really better. All of them together were 53% within 5 mph with the state value and 50% without it, with an average miss of 7.3 against 8.3. The rule removes good values by chance, so it isn't used. With all the data it would silence 15 values. When the same data are cut into other quarters it would be 14, and only ten are in both lists. Seven of them are still in use:
+
+| Class | State: its value, and what answers without it |
+|---|---|
+| Rural `trunk` | Alabama: 65, 55 |
+| Rural `secondary` | Massachusetts: 40, 45. New Hampshire: 40, 45 |
+| Rural `tertiary` | California: 45, 40. New Mexico: 50, 40 |
+| Small-town `trunk` | Georgia: 45, 55 |
+| City `primary` | Louisiana: 55, 45 |
+
+**Two more, found after that study.** Its rule doesn't name them, because their average miss is smaller than without them. The numbers are miles within 5 mph, then the share of the true risk. Both values stay.
+
+- **Rural `tertiary` in South Carolina: 50, and 40 without it.** The evidence is thin: 132 miles of federal limits, of 11,292 miles, and 730 on the map.
+  - The limits stand in groups at 45 and 55, and 50 lies between them. One half of the state teaches 45, the other 55. Tried on the other half, that is 30% against 36% without it (federal limits) and 45% against 49% (map). So it fails this test.
+  - The shares of the risk, 99% and 112%, are averages of one half far too low and one far too high: 66% and 184% (federal), 73% and 149% (map). Without it they are 50% and 51%.
+  - Only after that it was learned from nine tenths and tried on the last tenth. Then it is 50 in seven of ten runs, and better: 64% against 36% and 66% against 49%, with 111% and 108% of the risk.
+- **Rural `primary` in Pennsylvania: 55, and 50 without it.** The value loses on both checks: 62% against 87% (federal limits, 150 miles) and 59% against 85% (map, 2,045 miles), with 129% and 132% of the risk against 95% and 98%. More than half of the miles have 55, but 45 is common too, and 50 is within 5 mph of both. The value errs on the cautious side: it is 10 mph or more too low on 1% of the miles at most.
 
 ## 6.2 `highway_area_baseline`
 
@@ -15176,9 +15284,9 @@ Do not allow rural/high-speed `trunk` priors to influence:
 - undivided signalized trunk-like roads
 - trunk rows whose source is really just a statewide “other highways” ceiling
 
-### `trunk` outside cities and towns keeps its class value (2026-12-24)
+### `trunk` outside cities and towns: the value of the state, then the class value (2026-12-24)
 
-There, `local_area_predicted` and the table by class and area do not apply. Both are worse than the class value of 55, measured on roads with a federal limit that was hidden from each step:
+`local_area_predicted` and the table by class and area do not apply there. Both are worse than the class value of 55, measured on roads with a federal limit that was hidden from each step:
 
 | 125 rural `trunk` roads without a limit on the map | Within 5 mph | 10 or more too high | 10 or more too low |
 |---|---:|---:|---:|
@@ -15187,6 +15295,17 @@ There, `local_area_predicted` and the table by class and area do not apply. Both
 | Table by class and area, 60 | 43% | 57% | 0% |
 
 Smaller roads nearby pull the number down. Where the area is unknown it is worse still: 6 of 8 answers are far too low.
+
+**The value of the state does apply** (§6.1). The app serves the whole country, and there it is much better:
+
+| Within 5 mph / 10 or more too high / 10 or more too low, average miss | Value of the state | Class value, 55 |
+|---|---:|---:|
+| Whole country, hidden federal limits | 79 / 16 / 5, 3.9 | 52 / 11 / 37, 6.7 |
+| Whole country, hidden map limits | 77 / 13 / 10, 4.0 | 46 / 8 / 46, 7.2 |
+| Near the recordings, 125 roads with a hidden federal limit | 81 / 19 / 0, 6.3 | 67 / 33 / 0, 8.2 |
+| Near the recordings, 290 roads with a hidden map limit | 74 / 26 / 0, 6.9 | 72 / 28 / 0, 6.4 |
+
+On those 290 roads, in eight states on the coast, it brings almost nothing, and the average miss is a little larger. All of the far misses near the recordings are too high. A speed that is too high makes a road look more dangerous than it is, not safer.
 
 ### Rider-facing caution
 
@@ -15227,14 +15346,14 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-24):** steps 3, 5 and 6 are live with speed policy `selected-speed-input.ds029-ladder.missing-limit.v6`, inside runtime policy `live-crosswalk.v30`. Step 4 has no values yet (§6.1). The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-24):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.state-limit.v7`, inside runtime policy `live-crosswalk.v31`. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 When stronger speed evidence is absent, prior resolution must follow this order:
 
 1. determine whether same-road or same-corridor propagated truth exists. This always goes before step 3: a limit is carried along the route only where it is proven to be the same road without a break, and the carried limit is that road's own. In step 3 another piece of the same road is just one of up to three votes, for example a piece behind a junction or beside the route, where nothing is proven to connect them.
 2. determine whether authoritative segment-level inferred/posting exists
 3. if at least 2 eligible direct nearby contributors exist within 5 mi, evaluate `local_area_predicted`
-4. if state and constrained context are known, evaluate `regional_prior`
+4. if the state and the area are known, evaluate `regional_prior`: the usual limit of the state for that class and area (§6.1)
 5. if `regional_prior` is absent or blocked, evaluate `highway_area_baseline`
 6. if all fail, fall through to `highway_baseline`
 
@@ -15243,6 +15362,8 @@ Every step that is skipped says why: for example that the class has no such step
 The steps work without a route. They take a road's class, its state and area, and the limits nearby, and return the speed with its step.
 
 ### 8.1 `regional_prior` admission checks
+
+These checks are for rows from state law, and none is in use. The usual limit by state (§6.1) is admitted by its test: only the classes that it improves, and only with enough miles in both sources.
 
 A row may be used as `regional_prior` only if all pass:
 
@@ -15266,10 +15387,10 @@ A row may be used as `highway_area_baseline` only if all pass:
 
 - **Pool:** every limit the analysis already reads. Nothing more is downloaded.
   - *Map:* `trunk`, `primary`, `secondary` and `tertiary` roads with a limit of their own. That is the route itself and the roads up to about 100 m beside it.
-  - *Federal:* HPMS records with a limit that §4.0 accepts. They come in boxes around the route, so they reach further, up to some kilometers. All of them count here. For its traffic a route keeps only the records within about 90 m. Of every other one it keeps the limit, the road type, the number, the year and the middle, and drops the rest as before. The test in §8.4 used the same records, with one small difference: where a place has too many records for one answer, the app asks again in smaller boxes and uses only those. On five replayed sections that left out 12 of the 9,114 limits, all in Philadelphia. A stretch whose counts didn't load (DS-067 §18.10) gives no federal limit, also when one of its two years came.
+  - *Federal:* HPMS records with a limit that §4.0 accepts. They come in boxes around the route, so they reach further, up to some kilometers. All of them count here. For its traffic a route keeps only the records within about 90 m. Of every other one it keeps the limit, the road type, the number, the name, the year and the middle, and drops the rest as before. The test in §8.4 used the same records, with one small difference: where a place has too many records for one answer, the app asks again in smaller boxes and uses only those. On five replayed sections that left out 12 of the 9,114 limits, all in Philadelphia. A stretch whose counts didn't load (DS-067 §18.10) gives no federal limit, also when one of its two years came.
 - **A federal record speaks for its own type of road.** It isn't matched to a road on the map. Federal type 3 stands for `trunk` and `primary`, 4 for `secondary`, 5 and 6 for `tertiary`. Interstates, expressways, local roads and ramps are left out. Of each federal route only the newest year with a limit counts.
 - **Distance:** in a straight line between the middles of the two roads, at most 5 miles (8,047 m). For a federal record in separate parts it is the middle of the longest one.
-- **One vote for each road.** Pieces with the same name, the same road number or the same federal route count once. A road can have one vote from the map and one from a federal record. The test in §8.4 had such double votes too. With one vote for each road the result is the same (see there). So the card counts limits, not roads: "Mean of 3 limits nearby".
+- **One vote for each road.** Pieces with the same name, the same road number or the same federal route count once. A road can have one vote from the map and one from a federal record. The test in §8.4 had such double votes too. With one vote for each road the result is the same (see there). So the card counts limits, not roads: "Mean of 3 posted limits nearby".
 - **Another piece of the same road counts like any other road,** if step 1 of §8 couldn't carry its limit. Within half a mile it is right for 87%. With these pieces 82% of all answers are within 5 mph, without them 81%.
 - **Order:** the same class first, then the nearest. Three are used, and at least two are needed.
 - **Crossed roads** are asked about at the crossing, so that both sides of the road get one answer.
@@ -15378,7 +15499,15 @@ Of all miles with a guess under 30, the real limit is 30 or more on 25%.
 
 **Limits of this test.** Roads with a limit on file are larger than average. The routes lie along the East Coast. Towns have only 292 of the city and town miles.
 
-**In states with few limits the roads nearby are often silent.** 200 made-up rides each on the roads of Wyoming, Pennsylvania and California, with the limits of the map only: of the rural miles without a limit, no two roads nearby had one on 98%, 68% and 82%. There the table answers.
+**In states with few limits the roads nearby are often silent.** 200 made-up rides each on the roads of Wyoming, Pennsylvania and California, with the limits of the map only: of the rural miles without a limit, no two roads nearby had one on 98%, 68% and 82%. There the value of the state answers (§6.1). On rural roads whose own limit was hidden, with the state value and without it:
+
+| Rural roads | Without a limit | Nearby silent | With the state value | Without it |
+|---|---:|---:|---:|---:|
+| Wyoming | 6,686 mi | 98% | 58 / 37 / 5, 10.6 | 36 / 5 / 59, 11.9 |
+| Pennsylvania | 3,351 mi | 68% | 63 / 9 / 29, 5.3 | 64 / 7 / 29, 5.4 |
+| California | 2,898 mi | 82% | 64 / 27 / 9, 4.7 | 56 / 5 / 39, 7.0 |
+
+The map is source and check here, so this shows where the step matters, not how good it is. **Wyoming's rural `secondary` roads get worse on the map:** 32 / 68 / 0 with an average miss of 18.3, against 48 / 11 / 42 and 9.5. The two sources disagree: the state's value of 70 is within 5 mph on 84% of the 231 federal miles, but on 40% of the 615 miles on the map, where 45 is the most common limit.
 
 **Time and memory.** Nothing is downloaded, but the limits have to be taken from the records, collected and asked. On the four largest recordings, with 59,000 to 81,000 records, this takes 23 to 116 ms in Chromium on a fast Mac, and 107 to 361 ms with the processor slowed down four times. What is kept of the records for this takes 2 MB.
 
@@ -15398,11 +15527,12 @@ Every prior row used operationally must preserve:
 - operational recommendation
 - production-use classification
 
-An estimate from roads nearby or from the table by class and area keeps its source in the fields every selected speed has, so no saved record needs a new one:
+An estimate from roads nearby, from the state or from the table by class and area keeps its source in the fields every selected speed has, so no saved record needs a new one:
 
 | | `sourceDataset` | `sourceRecordId` |
 |---|---|---|
 | Nearby roads | `lanterne_nearby_speed_limits` | `mean` or `highest`, then each road's id, name or number, limit, distance in meters, and whether its class is the same or smaller |
+| State, class and area | `lanterne_speed_by_state_class_and_area`, version `v1` | state, area and class, such as `PA:rural:secondary` |
 | Class and area | `lanterne_speed_by_class_and_area` | area and class, such as `urbanized:trunk` |
 
 A crossing is scored with such a speed only if these fields give exactly this number. The reasons why stronger steps gave none are on the selection receipt.
@@ -15537,16 +15667,39 @@ Internal records may preserve ingestion, snapshot, or access dates separately, b
 
 | Layer | Number | Label | Descriptor | More, in the last step |
 | --- | --- | --- | --- | --- |
-| `authoritative_posted` | `35 mph` | `Government posted`, or the agency (`NC DOT`) | `HPMS posted speed` with its year, or `State DOT speed feed` | Feed or statute identifier, if there is one |
+| `authoritative_posted` | `35 mph` | `Government posted`, or the agency (`NC DOT`) | `US Fed Hwy Admin, North Carolina 2024`, or `State DOT speed feed` | Feed or statute identifier, if there is one |
 | `osm_posted` | `35 mph` | `OpenStreetMap posted` | `Matched OpenStreetMap maxspeed tag` | The way id may come later. No made-up legal citation |
 | `authoritative_inferred` | `~35 mph` | `Government inferred` | `Government feed or class-derived estimate` | |
 | `osm_inferred` | `~35 mph` | `OpenStreetMap inferred` | `Derived from matched OpenStreetMap road attributes` | |
-| `local_area_predicted` | `~55 mph` | `Local Speed Prediction` | `Predicted from nearby posted speeds` | The roads it comes from: `FM 726 = 50 mph; CR 12 = 55 mph` |
-| `regional_prior` | `~35 mph` | `Regional prior` | `${state} statutory/default prior` | Exact statute or administrative citation, if there is one |
+| `local_area_predicted` | `~55 mph` | `Local Speed Prediction` | `Highest of 3 posted limits nearby`, with one line for each limit (see below) | The id of each source record |
+| `regional_prior` | `~45 mph` | `Regional prior` | `Typical for secondary roads in Pennsylvania rural areas`. For a row from state law: `${state} statutory/default prior` | For a row from state law: exact statute or administrative citation, if there is one |
 | `highway_area_baseline` | `~35 mph` | `Area baseline` | `Road-form and area baseline` | |
 | `highway_baseline` | `~35 mph` | `Class baseline` | `Highway-class fallback` | |
 
 An `explanation` may say in one short sentence why this layer answered. It belongs in the last step only.
+
+**Every limit behind a predicted speed shows its source (2026-12-25).** Four facts are always there: which road, the limit, who it comes from, and how far away it is.
+
+- `US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.6 mi away`
+- `Elm Street: 25 mph, OpenStreetMap, 0.8 mi away`
+
+Rules:
+
+- **All of them are shown,** up to three. None is dropped or merged with another.
+- **Road, from the map:** its name, else its number.
+- **Road, from a federal record:** the first of these that answers.
+  1. The sign that the record names: the route number with its signing and qualifier, or a sign the state wrote out (`US-421`). A sign that no road there has is left out, such as the US routes that Missouri filed as state routes: every sign in the 2024 file was compared with the road numbers on OpenStreetMap in the same state (`NOT_ON_A_SIGN` in `federal-road-name.ts`).
+  2. A county road with its number or letters in the filed name: `CO RD 55` reads as `County route 55` and `CTH OO` as `County Highway OO`. The number field alone counts only for a record without a filed name in Virginia and Minnesota (`County route 605`). Elsewhere it is often the state's own inventory number.
+  3. The street name in the record, with the street word written out (`N Nova Road`). `UNSIGNED ROUTE`, a direction of travel (`WB`) and Pennsylvania's road code are left off. A number or a letter counts as a name only with a street word: `9TH ST SW` reads as `9th Street SW`. `18TH`, `455 AVE`, route codes, mile markers and `No Name` aren't names.
+  4. The mapped road the record clearly lies on. It is of the record's own type and at most 15 m from the middle of the record. No road with another name, or with none, is within 40 m of that point. This gives only the name. The record's limit still isn't matched to a road (§8.3).
+- **`Road without a name`** where none of these answers. The limit, the source and the distance stay. A name is never guessed from a state's own route code, such as `R-VA   US00001NB`. The number of an unsigned road isn't shown either, because no sign has it.
+- **Source:** `OpenStreetMap`, or `US Fed Hwy Admin` with the state and the year. Riders don't know the name HPMS, so no card, receipt or source detail says it. Where the record's id has no year: `US Fed Hwy Admin, year unknown`.
+- **Distance:** in a straight line, from the middle of the road or stretch in question to the middle of the other one (§8.3).
+- **Record id:** `US Fed Hwy Admin record 2024:VA:7` or `OpenStreetMap way 123`, only in the last step, under "Source records".
+- **Rows saved before this** have the route code where the name is now. They show `Road without a name` with everything else.
+
+One function gives these parts to every screen: `speedEstimateParts` in `src/lib/presentation/speed-estimate-source.ts`.
+A speed carried along the same road doesn't have them yet. The saved result doesn't keep the road it was carried from.
 
 **Not yet in the code (2026-12-24).** An analyzed route has no such sentences for its speed. The older texts in
 `src/lib/evidence/resolver.ts` and `speed-prior-dataset.ts` still have a `caveat`. It goes with the next change to the
@@ -19850,7 +20003,9 @@ For `highway_area_baseline` speed:
 3. if no area-context value exists, fall to `highway_baseline`
 
 Since 2026-12-24 step 2 is live where it beats the class value: for `primary`, `secondary` and
-`tertiary` in the country, and for `trunk` in cities. Step 1 has no rows in use. DS-022 §6 has both, with the measurements.
+`tertiary` in the country, and for `trunk` in cities. Step 1 has the usual
+limit by state, class and area from real limits, half federal and half from the map, live since runtime policy
+`live-crosswalk.v31`. Its rows from state law are not in use. DS-022 §6 has both, with the measurements.
 
 The generic motor-road link speed table `link_v4` extends the previous track-v3
 speed ladder. For an exact authenticated motor-road link class without a stronger
@@ -20872,7 +21027,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v30` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v31` | live |
+| Runtime policy `live-crosswalk.v30`, with the same table and selection policy | historical from `v31` on. It had no speed values by state (DS-022 §6.1) |
 | Runtime policy `live-crosswalk.v29`, with the same table and selection policy | historical from `v30` on. A road without a limit took the usual speed of its class (DS-022 §8) |
 | Runtime policy `live-crosswalk.v28`, with the same table and selection policy | historical from `v29` on. It used no posted limit from a federal record (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v27`, with the same table and selection policy | historical, 25 December 2026. A total without a lane count hid the complete count of a divided highway (DS-043 §10B.4) |

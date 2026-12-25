@@ -52561,8 +52561,8 @@ How: Lanterne ingests official roadway records from the Federal Highway Administ
 
 ## Speed
 
-Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These seven sources also have
-their own texts. The order and the checks behind the numbers are in [DS-022 §4.0 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
+Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. These eight sources also have
+their own texts. The order and the checks behind the numbers are in [DS-022 §4.0, §6.1 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
 
 OpenStreetMap Posted
 
@@ -52572,7 +52572,7 @@ How: Read from the road's maxspeed tag. It goes ahead of the federal limit becau
 
 Authoritative Posted
 
-What: The speed limit in the federal road records (HPMS), or in a state traffic order.
+What: The speed limit in the federal road records (US Fed Hwy Admin), or in a state traffic order.
 
 How: Used where OpenStreetMap has no limit for the road, or two that differ. States report one limit for a whole section of road, so a lower limit through a town can be missing.
 
@@ -52594,11 +52594,17 @@ What: An estimate from the speed limits of roads nearby.
 
 How: Used where we know no limit for a main road. We take the limits of the nearest roads of the same kind, up to three, within 5 miles. On some roads smaller ones count too. In the country the highest of these limits counts, elsewhere their average, rounded up to 5 mph. We tested our estimates on East Coast roads whose limit we hid. They were within 5 mph on 77% of the miles, and one fixed speed for each kind of road was on 48%.
 
+Regional Prior
+
+What: The usual speed limit for this kind of road in this state.
+
+How: Used on some main roads where fewer than two roads nearby have a limit, and on big highways in the country also where more of them do. It is the middle of the known limits on such roads in this state, in the country, in towns or in cities. Half of it comes from the federal records and half from OpenStreetMap. We use it only for the kinds of road where it was right more often in our tests than the next steps.
+
 Highway Area Baseline
 
 What: The usual speed for this kind of road in a city or in the country.
 
-How: Used where fewer than two roads nearby have a limit, and only where it was right more often than one fixed speed for the kind of road.
+How: Used where fewer than two roads nearby have a limit and the step before has no answer, and only where it was right more often than one fixed speed for the kind of road.
 
 Highway Baseline
 
