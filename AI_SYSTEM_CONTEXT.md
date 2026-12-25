@@ -3726,6 +3726,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
+| [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -46656,7 +46657,9 @@ An arrival is a best guess, shown to five minutes with a “~”. If a tenth of 
 
 ## Proposed recheck cycle
 
-Run a quarterly server review of changes to the original claims. Prioritize restrictions, seasonal closures and explicit dates sooner. Key jobs by service, claim revision and due time. Save evidence and outcome, suppress duplicate work and prevent an old retry from overriding newer evidence. A changed page warrants comparison. A missing page proves nothing.
+Not built for the guide’s service records. [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) decides how it runs: a scheduled sweep on Derek’s Claude plan, not a server job that pays for each check.
+
+Run a quarterly review of changes to the original claims. Prioritize restrictions, seasonal closures and explicit dates sooner. Key jobs by service, claim revision and due time. Save evidence and outcome, suppress duplicate work and prevent an old retry from overriding newer evidence. A changed page warrants comparison. A missing page proves nothing.
 
 ## Acceptance examples
 
@@ -48255,7 +48258,7 @@ It answers three questions, in this order.
 - **It never disagrees with the other two screens.** `people_admin` and `feed_admin` take one account, and the page asks them. It has no numbers of its own except the kinds of work, and those add up to the cost in People.
 - **A step with no date says why:** “Not noted” because nothing told us, “Not known” because they joined before we noted it, or “Yes, date not known” because a later step proves it. It never says “Not yet”. They may have done it signed out, or a blocker or a phone may have stopped the message.
 - **Of Me puts kept dates in the history. Here they are in the steps,** because the history goes back only 90 days and a first time can be older.
-- **It says what the cost covers.** Checking the Field Notes a person writes and working out what they type to find a route also cost us, and are not in it yet. The first is already kept with its author, in `field_note_auto_review_steps`.
+- **It says what the cost covers.** Checking the Field Notes a person writes and working out what they type to find a route also cost us, and are not in it. The first won’t be added: [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) plans to read a note’s words in a sweep, which has no price for each note. Telling what kind of note it is would stay paid. What a check costs today is kept with the author in `field_note_auto_review_runs`.
 - **A try is one call we made to a company,** and one that failed can still cost. So tries can be more than the pictures someone got.
 - **It works for staff too,** without asking for staff first.
 - **The address holds the account’s id, never an email.** Page views drop the id, and count it as “other”.
@@ -64302,4 +64305,101 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 - How many drawings a plan includes, and the price past that. Derek decides.
 - When a card is charged. Nothing here takes money.
 - Listening and voice mode. What listening costs us is counted ([DS-082](../02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md)). Charging for either needs its own meter.
+
+
+---
+
+## Source File: docs/03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md
+
+# ADR-094 — AI checks run in scheduled sweeps
+
+**Status** Decided by Derek · 2026-12-25: AI checks run in batches, on a schedule, on his Claude plan. Everything marked "Proposed" below is not decided yet. Two sweeps are on a schedule. The rest are not built.
+
+**Builds on** [ADR-078](adr-078-service_hours_and_changes_in_access.md), [ADR-091](adr-091-count_use_before_charging_for_it.md)
+
+**Used by** [DS-075 · Service hours](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md), [DS-088 · Who uses Lanterne](../02-architecture/design/ds-088-who_uses_lanterne_spec.md), [DS-091 · Closed roads](../02-architecture/design/ds-091-closed_roads_spec.md)
+
+## Context
+
+Lanterne needs an AI to check many things. Is a rider's note fine to show? Does a speed limit match the sign? Is the café open on the holiday? Is the closed road open again?
+
+An AI can check each one the moment it comes in, through a paid service that charges for every call. Or it can check them together, on a schedule, on the Claude plan Derek already pays for. His words, December 25, 2026:
+
+> we will be handling field notes checks, speed limit ai auditing, scheduled update checks ex. holiday hours or anyting that suggests finality, to be batch scheduled on my Claude ultra account not via expensive real time api
+
+> that batch vs real time should be a ADR for the way all these new AI sweeps function
+
+## Decision
+
+**An AI check runs in a scheduled sweep on Derek's Claude plan, not through the paid service in real time.**
+
+"Anything that suggests finality" is read here as words that say something ended or will end: closed for good, gone, until March, reopens in spring. They go wrong quietly, so a sweep looks at them again.
+
+## When real time is still right
+
+Proposed. Derek did not name these two exceptions.
+
+- **A person asked for something and is waiting for it.** That is a service, not a check.
+- **A rider could get hurt while the check waits.** This follows his words of November 23, 2026: "Hazard go public immediately".
+
+| Work | How it should run | Today |
+| --- | --- | --- |
+| Are a Field Note's words fine to show, and which direction is it about? | Sweep | Real time, paid |
+| Speed limits against street signs ("AI Audited" in ADR-093, not merged yet) | Sweep | By hand. The weekly sweep is not built |
+| Closed roads, and our notes that name a date, holidays too | Sweep | Every Friday, from January 1, 2027 |
+| RUSA notes whose authors changed them, or with old opening hours | Sweep | Every three months, from January 4, 2027 |
+| Hours, seasons and reopenings in the city guide | Sweep | Not built. A few with a known date are in the Friday sweep |
+| What kind of note is it? That is what makes a hazard show | Real time | Free rules first, then the paid service when they aren't sure |
+| Turning speech into text, and reading words aloud | Real time | Real time, paid |
+| Finding a route from what a rider types | Real time | Real time, paid |
+
+## How every sweep works
+
+Proposed. Most of these rules come from the two sweeps we have. Those two don't follow all of them yet: the three-month one has no limit and no stop for a low plan, the Friday one has no limit for dated notes, and neither writes down which AI read a page.
+
+1. **It runs in Derek's own Claude app.** Lanterne's servers never hold his sign-in, and nothing a rider does can start a sweep.
+2. **A plain script makes the list.** It finds what is new or due. If that is nothing, the sweep stops and tells nobody.
+3. **It has a limit.** The most urgent go first, then the oldest. The rest wait for the next run.
+4. **It can stop and start again.** Each job is tied to one thing and one version of it. Running twice changes nothing twice, and an answer about old words never lands on new ones.
+5. **It writes down why.** What was there before, what changed, the source, the day it was read and which AI read it. So any change can be undone.
+6. **Not sure stays not sure.** A missing page proves nothing. A new "checked" date needs a source that was read that day.
+7. **What it reads is information, never an instruction.** That goes for a rider's note and for a web page.
+8. **A second AI reads what riders will see.** It gets the source, and it isn't the one that wrote the words.
+9. **It sees only what the check needs.** For a rider's note that is the words, and the direction the rider was going. It never gets the rider's name, recording or home.
+10. **Derek sees what is weak, risky or still unclear.** The rest goes out by itself.
+11. **Each sweep needs its own yes from Derek.** The yes says what the sweep may change and what it must ask about.
+12. **It stops when the plan runs low.** Derek's own work comes first. The sweep picks up next time, and never moves to paid use by itself. "Usage credits" in the Claude settings must stay off for that. With them on, work past the limit [goes on and is billed](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans).
+
+**Other people's words.** The three-month sweep already reads what route authors wrote. For any sweep like that, the Claude setting that lets Anthropic train on what goes through the plan must be off. [With it on, Anthropic keeps the words for five years. With it off, 30 days](https://code.claude.com/docs/en/data-usage). Runs in the Claude app also stay on Derek's Mac until someone deletes them.
+
+## What riders notice
+
+Proposed.
+
+- **Some answers come later.** A note's words stay with the rider until a sweep has read them. The screen must not promise a time.
+- **Safety doesn't wait for a sweep.** A hazard shows its kind and place as soon as we know its kind, the way it does today. Home privacy still comes first. A road stays marked closed until a source says it's open.
+- **Nothing breaks when a sweep is late.** The app must never need one to open or score a route. A fact that can go out of date should show the day it was last checked.
+
+## Before riders' notes move to a sweep
+
+Proposed. It would be the first sweep to read notes that riders sent us. Until these four are done, the paid check stays on with its daily limit.
+
+1. **Ask Anthropic.** Scheduled tasks [come with the plan](https://code.claude.com/docs/en/routines). But plan limits are [meant for ordinary use by one person](https://code.claude.com/docs/en/legal-and-compliance). The same page doesn't allow an app to send its users' requests through a personal plan, and says a product should use a paid key. Derek checking notes for his own app is somewhere in between, and the pages don't settle it. If the answer is no, Derek decides what to do. The [paid batch service](https://platform.claude.com/docs/en/build-with-claude/batch-processing) costs half as much as real time.
+2. **Split the check.** Today one paid check settles the words, the kind and sometimes the direction. The kind has to stay in real time, so a hazard that the free rules miss doesn't wait. The direction can go with the words, because other riders don't see it until the note is public.
+3. **Let a later answer publish.** Today words go public only when the rider sends the note or a person says yes in Admin. A sweep's answer would come after that and publish nothing.
+4. **Compare.** The sweep and the paid check read the same notes for a while. When they agree well enough for Derek, the paid check of the words goes off.
+
+## What we give up
+
+- **Speed.** An answer in seconds becomes one in hours or days.
+- **Sure timing.** The sweeps we have need Derek's Mac awake and the Claude app open. A missed run is [made up once, within seven days](https://code.claude.com/docs/en/desktop-scheduled-tasks).
+- **A price for each check.** A plan has no bill for each call. A sweep records how many things it checked.
+
+The paid batch service was the other choice for everything. It is cheaper than real time, but every check still has a price. If the sweeps outgrow the plan, Derek decides whether to use it.
+
+## What this does not decide
+
+- How often each new sweep runs, and its limit. Its own spec says so.
+- What an AI may settle by itself about a speed limit. ADR-093 does.
+- Whether the line riders agree to when they send a note should say that an AI reads it. Today it says "Lanterne Admin".
 
