@@ -47491,9 +47491,9 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 
 # DS-088 — Who uses Lanterne
 
-**Status** Living specification. People and rides are built. The feed and one person’s page are planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
+**Status** Living specification. People, rides and the feed are built. One person’s page is planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
 
-**Code** `supabase/migrations/20261224040000_people.sql`, `supabase/migrations/20261225040000_rides.sql`, `src/lib/usage/people.ts`, `src/lib/usage/route-load.ts`, `src/components/admin/people/`
+**Code** `supabase/migrations/20261224040000_people.sql`, `supabase/migrations/20261225040000_rides.sql`, `supabase/migrations/20261225070000_feed.sql`, `src/lib/usage/people.ts`, `src/lib/usage/feed.ts`, `src/lib/usage/route-load.ts`, `src/components/admin/people/`, `src/components/admin/usage/FeedReport.tsx`
 
 **Related** [DS-087 · Usage meters](ds-087-usage_meters_spec.md), [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md)
 
@@ -47502,7 +47502,7 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 | Question | Screen |
 | --- | --- |
 | Who is using it, and how far did each person get? | Admin, People |
-| What is happening, newest first? | Admin, Usage, Feed |
+| What is happening, newest first? | Admin, Usage, Feed. Usage opens on it. |
 | What did this person do? | One person’s page |
 | What does each person cost us? | People, and their page |
 
@@ -47570,6 +47570,30 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 - **Last seen** is the latest of: a sign-in, a recorded action, a new route, a play, or the old record’s last visit. With none of these it says “Never”. Signing up is not a visit.
 - **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted.
 
+## The feed
+
+One line for each thing someone did: when, who and what, and whether the screen was small or large. Newest first, back 90 days, 100 lines at a time.
+
+| Lines | From |
+| --- | --- |
+| What someone did in the app | `feature_usage_events` |
+| Paused or stopped a ride, sent or downloaded a route, chose a bike computer, turned on or looked again for stops, added a stop | `user_events`, only for what the new record does not note |
+| What someone heard | `listening_plays` |
+| A picture drawn, or a recording written out, with its cost | `meter_jobs`, `meter_attempts` |
+| Signed up | The account’s date |
+| Saved a route | The route’s date |
+| Loaded a route, before December 25, 2026 | The route’s date, because nothing noted loads then. A saved detour is not a load. |
+
+- **A line stands at the time it happened,** not when we heard of it. A phone that was offline can tell us a day later.
+- **A line from a kept date says so.** Nothing noted it when it happened.
+- **It never says which road, route, place, note or search.** The database lists the few facts a line may carry. A new one stays out until someone adds it.
+- **What the app did by itself is left out:** putting a screen back, a demo, a preview or a test. What came of someone’s own act, such as a score, stays.
+- **The same thing again and again is one line with a count.** A half-hour pause, a new day, another size of screen or anything in between starts a new line. A line with a cost or a length always stands alone, so no cost is hidden.
+- **Every action has a sentence,** in `src/lib/usage/feed.ts` and nowhere else. A new action without one fails the type check. A page that is older than an action shows the action’s own name.
+- **The next page goes on from the last line,** by its time and its id. Lines sent together can share a time, and none is lost or shown twice.
+- **A small screen is a window 768 points wide or less,** most often a phone. It is what the app notes, not a kind of phone.
+- Clips we make of someone’s own words are not lines, because nobody did anything. Their cost is on People.
+
 ## What we already have
 
 - `feature_usage_events`: what a signed-in person did, since October 24, 2026. It allows only listed actions and values.
@@ -47587,7 +47611,7 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 ## The pieces, one pull request each
 
 1. **People. Built.** Steps, last seen and cost for each account, and how many reached each step.
-2. **Feed.** Everyone, newest first, with staff left out unless asked for.
+2. **Feed. Built.** Everyone, newest first, with staff left out unless asked for.
 3. **One person.** Their history and what they cost, opened from either screen.
 4. **Rides. Built,** before the feed, because what is not recorded is lost.
 
