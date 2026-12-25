@@ -47407,9 +47407,9 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 
 # DS-088 — Who uses Lanterne
 
-**Status** Living specification. People is built. The feed, one person’s page and rides are planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
+**Status** Living specification. People and rides are built. The feed and one person’s page are planned. Listening came first ([DS-082](ds-082-reading_aloud_and_author_voices_spec.md)).
 
-**Code** `supabase/migrations/20261224040000_people.sql`, `src/lib/usage/people.ts`, `src/components/admin/people/`
+**Code** `supabase/migrations/20261224040000_people.sql`, `supabase/migrations/20261225040000_rides.sql`, `src/lib/usage/people.ts`, `src/lib/usage/route-load.ts`, `src/components/admin/people/`
 
 **Related** [DS-087 · Usage meters](ds-087-usage_meters_spec.md), [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md)
 
@@ -47440,9 +47440,10 @@ Of Me’s accounts, GitHub steps and screens stay behind. Lanterne reads its own
 
 - **How far someone got is worked out, never stored.** A stored copy would drift from the facts. Only the date of each first time is kept (see below).
 - **How far and how recently are two facts.** Someone can be fully set up and gone for three weeks.
-- **Each step counts everyone who got that far or farther.** Counting only who stands on a step now makes a busy step look empty.
+- **Each step counts everyone who did it, or did something that proves it.** Counting only who stands on a step now makes a busy step look empty. A ride proves neither a route nor a score, because it can start without them.
 - **Never seen is not “a long time ago”.**
 - **An unknown cost is said, never shown as zero.**
+- **An unknown step is said too.** Someone who joined before we noted every one of a step (December 26, 2026), and has not done it since, is “not known”. They never count as a person who stopped.
 - **The feed says where a line came from:** something recorded when it happened, or a date kept on the account.
 
 ## The steps
@@ -47451,12 +47452,27 @@ Of Me’s accounts, GitHub steps and screens stay behind. Lanterne reads its own
 | --- | --- |
 | Signed up | The account |
 | Opened the app | Any recorded action, new record or old |
-| Loaded a route | A saved route, or a route that was scored or tried |
-| Got a score | `route.analysis.terminal` with `ready`, an older saved score, or `route_analyzed` in the old record |
+| Loaded a route | `route.loaded`, a saved route, a route that was scored or tried, or a ride that started with a route open |
+| Got a score | `route.analysis.terminal` with `ready`, `route.score.shown`, an older saved score, or `route_analyzed` in the old record |
+| Started a ride | `ride.started`, or a stop or pause in the old record |
 
-A step for riding is missing on purpose. Opening Ride mode is not riding, and nothing yet records that a ride began. It needs one new action, with no place in it.
+Opening Ride mode is not riding. Pressing Start is the sign we use. It does not prove they rode.
 
-`route.geometry.loaded` is in the list of actions, but nothing has sent it since the route code changed in June 2026. Finished scores and saved routes stand in for it. The Rides piece should send it again.
+## The three new actions
+
+| Action | It says | It never says |
+| --- | --- | --- |
+| `route.loaded` | How the route came in: a file, RWGPS, the Vault, saved, shared or made here | Which route, or where |
+| `route.score.shown` | A stored score or an estimate was shown, and which of the two | Which route, or the score |
+| `ride.started` | Whether a route was open | Where |
+
+- They are version 3 of the list, `src/lib/usage/catalog.v3.json`. An older version keeps its meaning and may only let more in. The database refuses anything else sent with them.
+- `route.loaded` is noted where every new route is accepted. A refresh, a return, a detour, turning a route around and planning it are not new loads.
+- They take the place of `route.geometry.loaded`, which nothing has sent since June 2026. They have their own feature names, so they do not bring back its “Route loaded” tip.
+- `route.score.shown` is for routes that open with a stored score, such as many permanents, and for estimates, the scores with `~`. `route.analysis.terminal` still means a run that ended, and it says `blocked` for an estimate.
+- An estimate counts as a score, because the person saw a number. Colors with no number do not.
+- A day of a Greenway trip counts as the Vault, each time it is opened.
+- Only signed-in people are noted. A route opened signed out counts when the person signs in with it still open. A route opened by a link while the app is still signing someone in can be missed.
 
 ## The dates we keep
 
@@ -47489,12 +47505,13 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 1. **People. Built.** Steps, last seen and cost for each account, and how many reached each step.
 2. **Feed.** Everyone, newest first, with staff left out unless asked for.
 3. **One person.** Their history and what they cost, opened from either screen.
-4. **Rides.** Record that a ride began, and that a route was loaded. Then add the step.
+4. **Rides. Built,** before the feed, because what is not recorded is lost.
 
 ## What the numbers leave out
 
 - Anything done signed out.
-- Some routes loaded from June 6 to September 13, 2026, and some scores from June 6 to October 24, when nothing recorded them.
+- Some routes loaded and some scores before December 26, 2026. Nothing recorded them from June 6 to October 24. After that, a route from the Vault or a link could still be missed, and a stored score or an estimate always was.
+- Rides before October 11, 2026. From then to December 26, some show only if the person pressed Stop or Pause.
 - Actions a blocker stopped or a phone never sent.
 - What we paid before December 24, 2026.
 
