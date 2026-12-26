@@ -53289,6 +53289,8 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 | The official numbers didn't load, or nobody can say if one is this road's | nothing. Our estimate can be far off on a busy road |
 | No number at all | nothing |
 
+*How the app does it* (`traffic-we-have.ts`): it takes the number that the card shows for a road on a scored route. A total is halved, but not where the road has a single lane. An estimate counts only in a result made with the volume table (DS-029), because an older one can have an estimate where the official numbers didn't load. Two gaps are left. A road that was only tapped on the bare map has no traffic number yet, so nothing is compared there until the feed of #1329. And where two official numbers for one road disagree, the score uses our estimate and doesn't say why, so the count is then compared with that estimate.
+
 The lowest value on the form, 0.1 cars a minute, is about 95 a day. So on a road where we guess more than 1,900 it is an error.
 
 The app checks this before it sends anything. The database doesn't know our numbers, so it can't check again. That is enough, because the check is there for slips. Somebody who wants to do harm can also send a number that is 19 times off, and for that there is §6.
