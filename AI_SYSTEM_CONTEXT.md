@@ -51970,7 +51970,7 @@ Looking again means reading the agency's own page, then a second source. If the 
 
 # DS-092 — Speed on every road of the map
 
-**Status** Draft · 2026-12-25. Built and tested, not yet live: the lookup (§2), the files and the part of the map that reads them (§4), and two more switches for admins (§7). Live: the color of a line (DS-018 §15.5) and the admin’s switches (DS-018 §15.6). All else is a plan.
+**Status** 2026-12-26. Live: the lookup (§2), the files and the part of the map that reads them (§4), “lists no limit” (§4.4), the color of a line (DS-018 §15.5) and the admin’s switches (§7, DS-018 §15.6). All else is a plan.
 
 **Decision** [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) (proposed)
 
@@ -52165,6 +52165,35 @@ The test of DS-022 §8.4, once more with the limits that the files use. The post
 
 The map shows exactly what it shows today. So a road just outside can have another color than its next piece inside. At 1,978 places a main road crosses the edge with the same tags on both sides. At 480 of them its color changes. That is one reason to reach 2 miles past the Greenway, and to do the whole country later.
 
+### 4.4 “Lists no limit” or “we can’t tell”
+
+A road that isn’t in a file proves nothing. So the roads where US Fed Hwy Admin lists no limit have files of their own, in `public/road-speeds-none/`, made in the same run. There are three answers:
+
+| Answer | When | On the road card |
+| --- | --- | --- |
+| A limit | The federal limit is on file and the road has the same length | the speed itself, or “US Fed Hwy Admin lists 45 mph here. OpenStreetMap has a limit, so we don’t need this one.” |
+| Lists no limit | The road is in these files with the same length and class. The file says why: a record without a limit lies on the road, or no record runs near it | “US Fed Hwy Admin lists no limit here.” |
+| Can’t tell | All else | “We can’t tell if US Fed Hwy Admin lists a limit here.” |
+
+- **“Lists no limit” is never “there is no limit”.** The two reasons stay apart in the data. Riders see one sentence.
+- **“No record” means that none runs near the road.** Near is within 50 m of the road and within 30 degrees of its direction. For a record with the road’s own number it is 150 m. We ask at a point every 40 m, and at three points at least. So a record that runs beside the road for less than that can be missed. Asked every 5 m on 81,933 of the roads, 892 of them (1.1%) would be “can’t tell” instead, most because of a cross street in a bend. None of them has a limit on the road itself for 25 m or more. The federal lines are drawn less exactly than the map, and one line can stand for both sides of a wide road. So 50 m is about four times the 12 m that prove a limit (§3). Streets that only cross are left out by the angle, or nearly every road would have a record near it.
+- **“A record without a limit” has to lie on the road:** within 12 m and 14 degrees on at least 80% of it, as in §3, and no record near the road has a limit.
+- **A record that runs near the road and isn’t surely its own makes it “can’t tell”,** with or without a limit. All federal records are asked, also those without a traffic count, interstates and ramps.
+- **Can’t tell** is also the answer where two federal limits differ. The same goes for interstates, ramps, a limit on the map that we can’t read and an unknown state. A state whose file we didn’t read is “can’t tell” too, also for a road that a neighbor’s copy of the map holds. So is a road outside the files or changed since. Before the files are made, the whole federal file of each state is searched to its end. Every one of its records in the 16 states has a line (counted December 26, 2026), so none is left out for lack of one.
+- **It loads only when asked.** The lightbulb doesn’t ask for these files. The card asks for one road’s square, while its speed page is open. While the file is on its way, the page says “We’re still looking this up.” and changes by itself when the answer is there. A look-up that failed is “can’t tell”. Outside the US and for a bike path nobody asks.
+- **A loaded route doesn’t ask.** Its page shows the sources that were saved with its score, and these files know nothing about them. So it still says “It gave no limit here.”
+- **A rider’s lower number** ([DS-093](ds-093-rider_corrections_that_count_spec.md)) will ask the same function, `federalLimitOf`. On “can’t tell” a much lower number waits.
+- **How much there is.** 549 files, together 1.93 MB. The speed files of the same run came out exactly as the live ones. All 995,775 roads in the US squares have one answer:
+
+| | Roads |
+| --- | ---: |
+| A federal limit | 116,646 |
+| No limit listed: a record without a limit lies on the road | 355,709 |
+| No limit listed: no record runs near the road | 164,507 |
+| Can’t tell | 358,913 |
+
+- **Checked against the raw federal file** (December 26, 2026): 20 random roads from “no record runs near”, looked up by separate code at every 5 m. On all 20 no record ran along the road within 50 m.
+
 ## 5. When the rule or the data changes
 
 A file never changes. Its name holds its checksum, and the list of files belongs to one version of the app.
@@ -52175,15 +52204,18 @@ A file never changes. Its name holds its checksum, and the list of files belongs
 | The map’s OpenStreetMap copy, or the federal year | The files are made again. Until then a road that was cut since takes a guess from the file, but no federal limit (§4.2) |
 | Only the map | Nothing. A route doesn’t read the files |
 
+**On the list for the next time the files are made:** ask for records near a road at closer points than every 40 m (§4.4).
+
 **To make the files again**, with `$D` as the folder of the downloaded data:
 
 ```
 scripts/road-speeds/make.sh $D/hpms-2024-states-20261223 $D/hpms-2024-speed-limits-20261224 \
   $D/hpms-2024-full-20261225/HPMS2024.zip $D/osm-us-states-20261222 2026-12-22 <work folder> <new folder>
-rm public/road-speeds/*.bin && cp <new folder>/*.bin public/road-speeds/
+rm public/road-speeds/*.bin public/road-speeds-none/*.bin
+cp <new folder>/*.bin public/road-speeds/ && cp <new folder>/none/*.bin public/road-speeds-none/
 ```
 
-Then the last line that `make.sh` prints replaces the list in `src/lib/road-speed/road-speed-release.ts`. It took 6 minutes and needs up to 7 GB of memory. `PYTHON` can name a Python with numpy, pandas, geopandas, shapely and pyogrio. The build says if something doesn’t fit.
+Then the last two lines that `make.sh` prints replace the two lists in `src/lib/road-speed/road-speed-release.ts`. It took about 80 minutes on a busy Mac, nearly all of it for `match_federal_limits.py`, and needs up to 7 GB of memory. `PYTHON` can name a Python with numpy, pandas, geopandas, shapely and pyogrio. The build says if something doesn’t fit.
 
 A saved route keeps the version of the rule it was made with. If it differs from the map because it is older, that version explains it.
 
@@ -52439,17 +52471,17 @@ This is for a single rider's correction, level 4. Levels 1 to 3 are settled and 
 - OpenStreetMap has a limit that we can't read,
 - it has none, and the look-up of US Fed Hwy Admin can't tell either.
 
-**US Fed Hwy Admin has three answers**, and one function, `federalAnswer`, gives them for the map and for a score:
+**US Fed Hwy Admin has three answers.** `federalAnswer` gives them for a score, and `federalLimitOf` for the map (DS-092 §4.4):
 
 | Answer | When |
 | --- | --- |
 | Its limit | A record that is surely this road's has one. That is an answer even if other records didn't load |
-| *US Fed Hwy Admin lists no limit here* | The look-up finished, and the road is in no record, or only in records without a limit |
+| *US Fed Hwy Admin lists no limit here* | The look-up finished. Either no record runs near the road, or the road's own record has no limit and none near it has one |
 | We can't tell | The look-up failed, was cut off, or has a gap at this road. Or the road isn't covered: today the map's look-up has only the area around the Greenway and Philadelphia (#1250), without ramps and some other roads. Or a record with a limit lies along the road and isn't proven to be its own. Or its limit can't be used: "no legal limit", a number no sign has, two different ones |
 
-A record along the road that has no limit is no reason to wait. If the map and the score have different answers for a road, we can't tell.
+A record on the road itself that has no limit is no reason to wait. **On the map, a record near the road that isn't surely its own is one,** with or without a limit. Near is within 50 m and 30 degrees, or 150 m for a record with the road's own number, asked at a point every 40 m: the federal lines are drawn less exactly than the map, and one line can stand for both sides of a wide road (DS-092 §4.4). If the map and the score have different answers for a road, we can't tell.
 
-Then every correction there waits. By the rule above a higher number is still used, and a lower one isn't. Only "US Fed Hwy Admin lists no limit here" makes a rider's number the only one. **The map can't say that for any road yet, for two reasons.** A road without a limit is simply missing from its files. And so is a road with a federal limit but no traffic count, although our live road data service sends that one. So "not in the files" doesn't mean "no limit". (That the service sends them is measured on roads around the Greenway. For Kentucky, Indiana, South Dakota and Alabama, which have most of these roads, it isn't proven directly.) A score can say it, for the roads whose records it read to the end, but the map has to say the same. So until it can (§13), the rule "the only limit on record counts right away" works nowhere, except for numbers above our estimate. Where OpenStreetMap has a limit that we can read, it is the limit on record, and nothing is missing.
+Then every correction there waits. By the rule above a higher number is still used, and a lower one isn't. Only "US Fed Hwy Admin lists no limit here" makes a rider's number the only one. **The map can say that around the Greenway and in Philadelphia,** for the roads that its files of roads without a limit name (DS-092 §4.4). Everywhere else it can't tell, because "not in the files" doesn't mean "no limit". Riders' corrections don't read that answer yet. A federal limit without a traffic count is missing from the speed files, although our live road data service sends it, so such a road is "can't tell" too. (That the service sends them is measured on roads around the Greenway. For Kentucky, Indiana, South Dakota and Alabama, which have most of these roads, it isn't proven directly.) A score can say it, for the roads whose records it read to the end, but the map has to say the same. So until the corrections read the map's answer (§13), the rule "the only limit on record counts right away" works nowhere, except for numbers above our estimate. Where OpenStreetMap has a limit that we can read, it is the limit on record, and nothing is missing.
 
 *In Canada* we have no federal file, so only OpenStreetMap is asked. Without a mapped limit we can't tell, and the same holds: a number higher than our estimate is used, and a lower one waits.
 
