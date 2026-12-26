@@ -7883,7 +7883,7 @@ While a ride is **recording or paused**, ride mode behaves like a bike computer:
 | Ride computer swipe zone | the numerals only | at least 176px wide, padded |
 
 **Rules:**
-- The route always wins. The widened road lines sit in `rideRoadHitPane` (z 378), below bike inspection (380), the interactive route core (390) and the route hitboxes (400). A road's own painted core keeps its planning tap target, so a tap directly on a road behaves exactly as before; the ride line only catches the near miss.
+- The route always wins. The widened road lines sit in `rideRoadHitPane` (z 378), below bike inspection (380), the interactive route core (390) and the route hitboxes (400). A road's own painted core keeps its planning tap target, in a pane of its own (z 385) that is also below the route; the ride line only catches the near miss.
 - Map controls never grow at the cost of buttons that touch or of the lantern's own target. A narrow phone keeps 40px.
 - Bigger is not denser. No tile, control or metric is added.
 
@@ -14627,8 +14627,9 @@ The light bulb works on a route as it does on the bare map. (Decided 25 December
 
 - **Same roads.** In the US the bulb reads our own road files, with a route open, while one loads, and heading-up. The speeds come with them (DS-092). The bike button follows the same rule (`selectOwnRoadsView`).
 - **When our files can't answer.** Outside the US, below zoom 10 and in a view of more than 64 squares of 0.05°, the public servers are asked, as before.
-- **Only the rider's tap turns the bulb on or off.** Loading a route changes nothing about it. If it was on, its roads are there after the load.
+- **Loading a route never turns the bulb on or off.** If it was on, its roads are there after the load. Apart from the rider's own tap or choice, only three things set it: a shared map link, which shows the map as it was sent; the way back from Street View, which brings back what the rider had; and the tutorial, which turns it on for its lesson about roads and off at its end.
 - **The roads ahead follow the bulb.** With GPS on, their speed colors show only while the bulb is on. In the US the map doesn't ask for them separately, because our own files already cover them.
+- **The route wins where they meet.** The bulb's roads, a rider's own speed corrections on them, and the roads ahead lie below every layer of the route (`viewportRoadsPane`), so the route's line and its tap come first, as DS-092 §6 says, whether the bulb or the route came first.
 - **No lit bulb without a word.** If not one road could load, the footer says "Road data could not be loaded".
 
 The route's own line, its roads, its score and its recovery don't depend on any of this.
@@ -51584,6 +51585,8 @@ A saved route keeps the version of the rule it was made with. If it differs from
 | Another answer to “which federal record is it” | 0.5 |
 
 The guess was also compared on every main road without a mapped limit near all the recorded rides (17,741 pieces, 4,379 miles). The two guesses are the same on 75% of the miles and within 5 mph on 92%. In the country, where the highest of the nearby limits counts, the file’s guess is more than 5 mph higher on 12%.
+
+One example to look at: Poor House Road (SR 642) in Virginia, at 36.874, −77.835. A route gives it ~45 (Virginia Territory Baseline), the map ~55 (Predicted).
 
 The version explains none of these differences. To end them:
 
