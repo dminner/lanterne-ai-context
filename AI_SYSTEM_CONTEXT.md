@@ -52201,7 +52201,7 @@ Lanterne goes along with a bike computer. It doesn't replace one (Derek, Decembe
 
 This is what that asks of every part of a ride:
 
-- **Nothing finds the rider until they press.** One press finds them once. Then the phone's location is off again.
+- **Nothing finds the rider until they press.** One press finds them once. Then the phone's location is off again. Only **Keep telling me** (§3) looks again, now and then, until they stop it or close the app.
 - **Nothing is recorded** unless the rider presses Start.
 - **The app is open** when it speaks or listens. Nothing here needs a locked phone or a phone in a pocket.
 - **What is already on the phone works with no signal.**
@@ -52221,6 +52221,7 @@ On a trip, the same button is on the trip's own screen, next to **Open this push
 | **Watch out** | The next hazard. If it isn't a serious one, the first serious one too. And the first closed road, however far it is. Other hazards count within 40 miles. | The route's hazards, the notes that warn, and the closed roads (DS-028, DS-091) |
 | **What you need** | Water, and how long until more. Food. A toilet. Then how far to tonight's stop, or to the end. A long push opens in parts, and the way past the end of this part is counted too. No water was looked up there, so a dry stretch to the end of the part is *10 miles or more*. | The places Lanterne holds, within a quarter mile of the route (DS-085 §10), and the trip's plan |
 | **The day** | The next climb. How warm it feels, storms or rain, and a strong wind, where the road ahead goes one way. When it gets dark. | The route's own heights, the forecast where the rider is, and the Sun |
+| **Something good** | The next story beside the route (§3). | Lanterne's own notes, and the Almanac |
 
 *Narrow bridge in 6 miles. Water in 4 miles at Park tap, then no water for 22 miles. Food in 9 miles at Corner Store. 38 miles to Hotel Example. Feels like 52 degrees. Dark at 5:40 PM.*
 
@@ -52282,7 +52283,43 @@ Turning speech into words is free for riders. The server takes 30 notes a day fr
 
 ## 3. Stories on the way, and updates while the app is open
 
-After that.
+### One story in the answer
+
+What's coming up ends with something good: the next story beside the route. *And in 9 miles, the old railroad bridge. Want the story?* On the list it has a button, **Hear it**, that reads all of it. A story they have heard isn't offered again on that route.
+
+- **What counts as a story:** a note Lanterne wrote that tells of the past or a view, a ghost bike, and the places in the Almanac that have a story. It is within a quarter mile of the route, and it is more than a label. A note about food, water, toilets, gas or a warning isn't one, also when it has a line of history in it. A route author's own words aren't read here.
+- **A ghost bike** is for somebody who died. It is named with the person, and nobody is asked whether they want that story. **Hear it** is there.
+- Where no story is written yet, nothing is said. More of them come in as they are written.
+
+### Keep telling me
+
+Under the answer is **Keep telling me**. From then on the app speaks up by itself, until **Stop telling me**.
+
+It speaks up for three things, when they are within a mile:
+
+| | |
+| --- | --- |
+| **A serious hazard**, or a closed road | *Narrow bridge in half a mile.* |
+| **The last water** before a long gap | *Water in half a mile at Park tap, then no water I know of for 22 miles.* |
+| **A story**, all of it | One at a time, and at least ten minutes after the last one began, so music gets its turn |
+
+Each is said once. What the answer just said isn't said again. Everything else is for the button.
+
+**It doesn't follow the rider.** The phone is found once about every ten minutes. In between, the app works out from their speed when the next of those things will be close, and looks then, at least two minutes after the last look. Only a fresh look decides what is said and how far it is, never the guess. When they have stopped, it looks every five minutes. For a serious hazard it plans for a fast rider, also after a stop, because a slow climb ends in a fast way down. It gives the water, food and toilets three seconds to come in, and then says what it has. What comes in later doesn't find the phone again.
+
+**It never guesses the way.** Where the route goes by a place more than once and nothing tells which time this is, it says nothing and asks on the screen. The next look, two minutes later, can tell by which way they went. After a stop off the route they can be back anywhere on it, so there the last look tells nothing.
+
+These are updates, not an alarm: it can miss a hazard, and the screen says so before it starts. With no fix, a look says nothing, and the next one comes two minutes later. A rider who records with Lanterne has its hazard warnings, so there **Keep telling me** isn't offered.
+
+**When it ends:** on **Stop telling me**, when the app is closed or the phone is locked, when the route changes, when a recording starts, and after an hour without getting further on the route. It never starts by itself, also not when the app is opened again. While it is on, the screen stays on, because a phone that locks itself would end it.
+
+It waits while the rider talks to the Walkie Talkie or listens to something, and goes on after. A hazard that was cut off is said again, once, unless they pressed Stop.
+
+| Part | File |
+| --- | --- |
+| Which stories are beside the route | `src/lib/ride/stories.ts` |
+| What is said on the way, and when to look | `src/lib/ride/going-along.ts` |
+| The looks | `src/hooks/useComingUp.ts` |
 
 
 ---
