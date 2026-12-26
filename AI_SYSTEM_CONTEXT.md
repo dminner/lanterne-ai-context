@@ -53035,28 +53035,15 @@ Checked against real stops on December 25, 2026:
 | Sheetz in Pennsylvania, by store number | 340 | 340 | 0 | 0 |
 | Eleven chains in and around Ohio, by street number | 294 | 285 | 9 | 0 |
 
-The lists have gaps. Nearly every Sheetz in Pennsylvania gets a button, about 7 in 10 Wawas near Philadelphia, and about 3 in 10 Casey’s in Iowa. The rest are missing from the list and have no number on the map. A listed store without a code we can use stays in the file with an empty one, so a stop beside it isn’t taken for the next store over.
+The lists have gaps. Nearly every Sheetz in Pennsylvania gets a button, about 7 in 10 Wawas near Philadelphia, and about half the Casey’s in and around Iowa. The rest are missing from the list and have no number on the map. A listed store without a code we can use stays in the file with an empty one, so a stop beside it isn’t taken for the next store over.
 
-About 25 of the 20,000 listed stores are more than 25 km from the ZIP code in their own address. Some have the wrong point, and some have a typo in the ZIP. None gives a wrong button today: either no other store of that chain is near, or both are listed there and neither gets a button.
+On December 25, 2026, about 25 of the 20,000 listed stores were more than 25 km from the ZIP code in their own address. Some had the wrong point, and some had a typo in the ZIP. None gave a wrong button: either no other store of that chain was near, or both were listed there and neither got a button.
 
 ## The chains
 
 Each link was opened at two or more stores, most at four or five picked at random, and showed that store.
 
-| Chain | Stores with a code | Chain | Stores with a code |
-| --- | --- | --- | --- |
-| Popeyes | 3,122 | Penn Station | 311 |
-| Papa Johns | 3,066 | Sweetgreen | 292 |
-| Wingstop | 2,732 | Planet Smoothie | 157 |
-| Little Caesars | 2,327 | Pollo Tropical | 122 |
-| Waffle House | 2,104 | Torchy’s Tacos | 120 |
-| Cold Stone Creamery | 1,100 | The Coffee Bean & Tea Leaf | 111 |
-| Crumbl | 997 | Taco Cabana | 107 |
-| Wawa | 969 | Quiznos | 94 |
-| Sheetz | 872 | 85°C Bakery Cafe | 92 |
-| Casey’s | 618 | | |
-| Caribou Coffee | 484 | | |
-| Round Table Pizza | 363 | | |
+Wawa, Sheetz, Casey’s, Popeyes, Papa Johns, Wingstop, Little Caesars, Waffle House, Cold Stone Creamery, Crumbl, Caribou Coffee, Round Table Pizza, Penn Station, Sweetgreen, Planet Smoothie, Pollo Tropical, Torchy’s Tacos, The Coffee Bean & Tea Leaf, Taco Cabana, Quiznos and 85°C Bakery Cafe.
 
 **Left out, and why**
 
@@ -53070,12 +53057,22 @@ Each link was opened at two or more stores, most at four or five picked at rando
 
 ## Keeping it right
 
-```sh
-node scripts/order-ahead/build.mjs
-npx vitest run src/lib/pois/order-ahead.test.ts scripts/order-ahead
-```
+Stores open, close and change numbers, so this is done once a month (Derek, December 26, 2026).
 
-Run it about once a month, and look at the difference before saving it. A list that lost more than a fifth of its stores is a bad run, so the script keeps the file we have. [By hand](../../../scripts/order-ahead/by-hand.json) holds what we saw on a chain’s own site: stores its list is missing, and stores that take no orders. The Wawa at 38th and Spruce in Philadelphia says online ordering is coming soon, so it has no button.
+1. **Start clean.** Make a new worktree from `origin/main`. For the tests, link `node_modules` to the one in `~/lanterne`.
+2. **Look at the stores we added by hand.** [The file](../../../scripts/order-ahead/by-hand.json) has what we saw on a chain’s own site: stores its list is missing, and stores that take no orders. Open each one’s page, and take out what’s no longer true. The Wawa at 38th and Spruce in Philadelphia said online ordering is coming soon, so it has no button.
+3. **Run `node scripts/order-ahead/build.mjs`.** All the Places makes a new list about once a week, and one can be empty or have a third of a chain. So for each chain the script reads the last five and takes the newest that has nearly as many stores as the fullest. It prints the date of the list, how many stores are new, gone and moved, and which newer lists it passed over and why. A chain whose lists can’t be read, or are all much shorter than our file, keeps its old file. The script then ends with an error. That’s expected: go on with the other chains, and name that one at the end.
+4. **Open stores and read their pages,** all in this list:
+   - One store of every chain, picked at random, also when nothing changed. That’s how we notice that a chain’s links stopped working.
+   - Three new ones, when more than 1 in 20 of a chain’s stores are new.
+   - Three that are gone, when more than 1 in 20 are gone. If they still take orders, the list is bad.
+   - The three that moved farthest, when any moved more than 150 meters.
+   - Three more, when a newer list was passed over because its stores have no code. The chain may have changed its links.
+
+   The page must open one store, and the address on it must be at that store’s point in our file.
+5. **Fix what’s wrong.** When a new list is bad, put that chain’s old file back. When a page fails, open three more stores of that chain that were in the old file too. If only the first one fails, leave the chain, and name the store at the end: it may have closed. If all of them fail, the links themselves are broken, and the old file would keep the broken buttons. Take the chain out of the script, [the match](../../../src/lib/pois/order-ahead.ts) and any test that names it, and delete its file. Anything in between is for Derek to settle.
+6. **If no file changed, stop,** and remove the worktree. Otherwise run `npx vitest run src/lib/pois/order-ahead.test.ts scripts/order-ahead`.
+7. **Publish.** Open a pull request with only the files these steps name. It gets the usual review and check, and then it’s merged. Read a changed file on the live site, and remove the worktree.
 
 **To add a chain:** find the link that opens one store, and a code for it in the free list. Open at least four stores picked at random, and read the address on each page. Then add the chain to the script and to the match. Open a site that refuses automated reads in a normal browser. Never get around a check for robots.
 
