@@ -3630,6 +3630,276 @@ System, Federal Highway Administration.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-009-curves.md
+
+# ANAL-009 · Curves: why the model never worked, and why ordinary curves stay out
+
+**Dates:** December 25 and 26, 2026.
+**Status:** The study is finished. Curves are off and add nothing to any score. Nothing in the live score changed.
+**Decision by Derek, December 26, 2026:** ordinary curves don't count in the score. Only switchbacks may count, and nothing finds them yet (section 8).
+
+This document records what was tested and what came out, also where it failed. It is not a rule. The rule for curves is
+[DS-015 §8.4](../design/ds-015-safety_scoring_model.md). The sources for the four factors are rows S121 to S126, S162, S178, S192 and S193, and the decision is S194, in the
+[evidence register](../../research/res-013-score_evidence_register.md).
+
+## Short answer
+
+- **The old curve finder missed most curve miles.** Against Kentucky's list of curves it found 43% of the very sharp miles, 32% of the sharp
+  ones and 27% of the moderate ones. We found no earlier check of it.
+- **A new finder is much better at finding bends.** It gets 75%, 67% and 59%. It is not in the app.
+- **Finding bends was not enough. Rating them went wrong too.** Derek looked at 36 marked curves. The label was wrong on all 36.
+- **We rate by radius, and those limits are too strict for slow roads.** They come from a table that puts the
+  signed speed first. We have almost no signed speeds.
+- **One new rule was checked against real signs, and it isn't good enough.** It misses most of the bends that have a speed sign on slow roads.
+- **Curves like these are not what Derek wants to penalize.** Switchbacks are: "curves are valid as switchbacks".
+
+## 1. Why curves were off
+
+| When | What happened |
+| --- | --- |
+| July 2026 | A gap in the map under a ride stopped the whole ride when curves were on. Fixed the same month: a gap is now "unknown". |
+| August 22, 2026 | One saved ride took too long to open. A log line put 34.8 seconds on "the curvature/runtime phase", and a change that day switched curves off. That line covered the whole engine step. Curves alone were later measured at about 0.6 seconds. |
+| After that | They stayed off. Derek says they dropped the curve model months ago, because it flagged ordinary bends and not switchbacks, the only curves worth a penalty. We found no test of the finder against real curves in the history. |
+
+So there are two reasons: the slow ride in August, and what the model flagged. As far as we know, both are true.
+
+## 2. Kentucky: how good are the finders?
+
+Kentucky publishes the curve of each piece of its state roads. We matched those roads to OpenStreetMap by road number and place. The plan, the bars to
+pass and the split were written down first: 73 counties to choose the settings, 47 others for the test. The "new finder" here is the version of PR 1269 that passed its code
+review (`40188569b`), unless a line says "first version".
+
+Counted within 25 m:
+
+| | Old finder: found | New finder: found | New finder: right | Bar |
+| --- | ---: | ---: | ---: | ---: |
+| Very sharp | 43% | **75%** | 83% | 80% |
+| Sharp | 32% | **67%** | 66% | 60% |
+| Moderate | 27% | **59%** | 62% | 50% |
+| Miles in the test | 1,776 | 8,614 | 8,614 | |
+
+- **Very sharp is below the bar.** The first version passed with 82%. Two later rules made it safer at turns and stricter on length, and cost 7
+  points.
+- Straight road called sharp or very sharp: 1.6% of the miles.
+- The 47 counties were run again after each change, and one rule came from them. So for that rule they were not a fresh test.
+
+**Why the old finder missed so much.** Of the sharp and very sharp miles it missed in the 73 counties:
+
+| Cause | Share |
+| --- | ---: |
+| It hid every bend near a change of road name or class, and then called it straight | 43% |
+| It wanted exactly the same size for 50 m, so a bend that changes size was dropped | 27% |
+| Bends shorter than 50 m | 10% |
+| The way it measured | 7% |
+| Not found by either finder | 13% |
+
+The shares depend on the order in which the causes are taken away.
+
+**What Kentucky can't show.** On 81% of the test miles the map line is the state's own line, so this tests the calculation, not the map. It
+also says nothing about how much risk a curve adds, or what people see as a curve.
+
+**Other tests of the finder:**
+
+| Test | Version | Result |
+| --- | --- | --- |
+| Turns from one state road onto another, 40 degrees or more | `40188569b` | 1,410 turns. None still read as a sharp curve within 30 m. In another set, the old finder without its masks called 55% of 678 turns a sharp bend. |
+| A small patch of the old finder, no new method | first round | Missed three bars: 69% of the very sharp miles found, and too many wrong ones among sharp and moderate. |
+| A shaky line, like a GPS track | first version | With 3 m of wobble, 58% of gentle road read as sharp or worse, with 1.5 m 32%. So it may only run on the map's road, never on a recorded track. |
+| A map line with fewer points (thinned by 5 m) | first version | Found only 26% of the sharp bends. |
+| Other states, section by section, 1 is a perfect match | first version | Delaware 0.88 (flat, almost no sharp curves), North Carolina 0.79, Vermont 0.63. West Virginia's federal figures could not be used. |
+
+The federal file has only miles of curve per section, not where they are.
+
+## 3. What the design would have done to the score
+
+With the design's rule and the new finder (`40188569b`), on saved results:
+
+| | Road risk |
+| --- | ---: |
+| East Coast Greenway, both directions | +14% |
+| Eliot, Maine, 8 miles of road | +38% |
+| Down East Maine | +25% |
+| Framingham to Boston, 23 miles of road | +66% |
+| Florida Keys | +1% |
+
+We looked at the 20 places that add the most between Framingham and Boston. To us they looked like real bends, not ramps, traffic circles or map errors, and six looked slight.
+This was before Derek's check. Derek later called labels wrong on three of the same roads.
+That rise was a reason to ask Derek before anything went on.
+
+## 4. Derek's check
+
+December 25, 2026. 42 places, drawn at random within groups: 24 curve labels from the Greenway, 12 from near Boston, the same number of each size, and 6 that the finder had looked at
+and left alone. So it is not a cross-section of all curves. Each had a map, our label, the radius and the turn.
+
+- **All 36 curve labels: wrong. All 6 without a label: right.**
+- Asked about the four that turn the most (7, 10, 26 and 27), Derek said: real, rated too high.
+- **Why the other 32 are wrong was not asked.** "Wrong" is about the label. Some may be curves of a smaller size.
+- The next day Derek settled what the check was for: curves like the ones we marked should not count, only switchbacks (section 7).
+
+What the 36 have in common:
+
+- Half of them turn 21 degrees or less. Only four turn 45 or more.
+- By the US design guide's comfort numbers, none of them needs a car to slow to 25 mph. The slowest is about 30 mph on a flat road and 32 with a 4% bank. This is our own sum.
+- If the road is banked 4% into the bend, a car can take 31 of the 36 at our speed for the road or faster. Also our own sum.
+
+## 5. The table behind the factors
+
+The four factors (1.00, 1.81, 3.51 and 6.02) are in NCHRP Research Report 1064, Table 162. It sets the size by the signed advisory speed first, and by radius
+where there is no sign. **On roads of 25 to 45 mph the two columns don't match. This is our own sum, not a finding of the report.**
+
+| Size | Signed speed (report) | Radius (report) | Radius that fits the top of that speed range (our sum) |
+| --- | --- | --- | --- |
+| Very sharp | under 25 mph | under 650 ft | about 145 to 180 ft |
+| Sharp | 25 to 45 | 650 to 1,300 ft | about 645 to 900 ft |
+| Moderate | 45 to 60 | 1,300 to 2,600 ft | about 1,335 to 2,000 ft |
+
+The sum uses the comfort numbers of the AASHTO design guide (2018, Table 3-7). The range is for a road banked 6% down to a flat one.
+
+**Real signs show the same.** OpenStreetMap has 839 pieces of road in 11 eastern states with an advisory speed below the limit (60 to
+600 m long, no ramps). On the 414 that turn 15 degrees or more, with a limit of 25 to 45 mph:
+
+- radius and sign give the same size on 48%;
+- radius gives a sharper size on 46%, and a milder one on 6%.
+
+**Most of these signs are in Pennsylvania:** 550 of the 839, and 262 of the 414. There radius is sharper than the sign on 51%, in the other ten states on 38%.
+
+| Sign (10 states without Kentucky) | Pieces | Middle radius | Middle turn |
+| --- | ---: | ---: | ---: |
+| 20 mph or less | 110 | 240 ft | 60 degrees |
+| 25 | 109 | 380 ft | 40 |
+| 30 | 82 | 450 ft | 37 |
+| 35 | 107 | 670 ft | 35 |
+| 40 | 71 | 770 ft | 28 |
+| 45 or more | 68 | 990 ft | 28 |
+
+This table counts pieces that turn 15 degrees or more, at any limit. The Kentucky files we used have no advisory speeds and no signs.
+
+## 6. New rules
+
+**Three rules by side force, worked out first.** They count a bend only when it pushes a car sideways more than a set line, at our speed for the road. They used an earlier version of the finder, with which
+the design's rule added 16% on the Greenway:
+
+| Line | Greenway, road risk |
+| --- | ---: |
+| Comfort line of the design guide | +6% |
+| Crash line, 0.20 g | +4% |
+| What drivers accept | +3% |
+
+They were never checked against signs or against Derek's answers.
+
+**One rule was checked against real signs.** It was written down before it was tried.
+
+**The rule as written first.** A bend counts only if both are true:
+
+1. **It is a curve:** the road turns 15 degrees or more to one side.
+2. **A driver has to slow down for it:** the advisory speed comes out 10 mph or more below the speed limit.
+
+The size then comes from that advisory speed, by the first column of Table 162: under 25 mph 6.02, 25 to under 45 3.51, 45 to under 60 1.81, 60 and up 1.00.
+Radius is not used for the size.
+
+**Where it comes from.** The 15 degrees, the 10 mph and the formula for the advisory speed are in a
+[Texas report on curve signs](https://library.ctr.utexas.edu/hostedPDFs/tti/0-5439-1.pdf) (0-5439-1, 2007; pages 4-4, 2-11 and 4-9 to 4-11). The bank is 4%, the middle value in Kentucky's
+file. The formula was fitted on roads with limits of 55 to 70 mph, so slower roads are outside its range. Derek's answers were known when the rule was written, but no line was moved to
+fit them.
+
+**A test beside it.** The formula first guesses how fast cars come to the bend, and on slow roads that guess is well above the limit. We also ran it with the limit
+itself as that speed. That was planned as a test, not as a second rule to choose.
+
+| | The rule | The test |
+| --- | ---: | ---: |
+| **Real signs** (316 pieces that turn 15 degrees or more, limit 25 to 45, sign 10 or more below it): within 5 mph of the sign | 48% | 85% |
+| Bends it marks, of those | 36% | 61% |
+| **Derek's 36:** marked | 1 (place 2) | 5 (2, 8, 17, 23, 34) |
+| Read as "no curve": wrong, of 30 | 1 | 3 |
+| Read as "a smaller size than we gave": wrong, of 36 | 0 | 1 (23 keeps its size) |
+| **The 6 without a curve:** marked | 0 | 1 (41) |
+| 7, 10, 26 and 27 | nothing added | nothing added |
+
+The 30 are the 36 without the four real ones and without 8 and 34. Those two turn 43 and 38 degrees, and Derek was not asked about them.
+
+**What each would add:**
+
+| | Design | The rule | The test |
+| --- | ---: | ---: | ---: |
+| Greenway, road risk | +14.4% | +0.8% | +4.4% |
+| Framingham to Boston | +68% | +1% | +20% |
+| Down East Maine | +25% | +0.4% | +8% |
+| Curves counted, Greenway outside Boston (rough) | 4,400 | 170 | 570 |
+| Curves counted, within 30 miles of Boston (rough) | 250 | 8 | 24 |
+
+The counts are rough. Both directions are in the data, and curves within 40 m of each other count as one, so some curves are in there twice. With 80 m the first one is about 3,750. The risk does not
+depend on this.
+
+Touching pieces that turn the same way count as one curve here. That is why the first column differs a little from section 3.
+
+**Why this rule is not good enough.** On slow roads it misses about two thirds of the bends whose sign asks for 10 mph less. It agrees with Derek mostly because it marks almost
+nothing, and a rule that marks nothing would agree just as well. The test version finds more signs, but marks more places that Derek called wrong. Moving the lines until
+they fit would be tuning on four places.
+
+## 7. Decision
+
+**Derek, December 26, 2026:**
+
+- **Ordinary curves don't count in the score.** This replaces the decision of December 25 to switch curves on.
+- **Switchbacks may count.** In Derek's words, "curves are valid as switchbacks", on mountain roads such as in West Virginia, Colorado and Utah. None of the places we marked is what Derek means.
+- **Nothing finds switchbacks yet.** They count only once a finder exists and Derek has checked its picks by eye.
+
+[PR 1269](https://github.com/dminner/lanterne/pull/1269) is closed without merging. Its branch, `claude/curve-finder-20261225`, stays, because a switchback finder may reuse parts of it: the matched road line, the way
+it measures a bend, and the rules for turns and for roads that split. The last commit there, a bend beside a turn, came after the review and has not been reviewed.
+
+## 8. Next try: a plan for switchbacks
+
+This is only a plan. Nothing is built, and no number below was tried on a road.
+
+**What a switchback is, in things we can measure:**
+
+1. **The road turns back on itself.** The US sign manual has a hairpin sign for a turn of 135 degrees or more. We saw that line only as quoted from the [2003 manual](https://mutcd.fhwa.dot.gov/HTM/2003r1/part2/part2c.htm), so check it in the current one.
+2. **It does so in a short distance, at a small radius.** The limits must come from a source, such as a road design guide, and be written down before the first test.
+3. **It is usually one of several in a row**, turning left and right by turns.
+4. **It is on a grade.** The road before and after it climbs or drops.
+
+Points 1 and 2 are needed. Points 3 and 4 help to tell a switchback from a loop in a housing area, a ramp or a car park.
+
+**What we have on this Mac:**
+
+| Data | West Virginia, Colorado, Utah | Limits |
+| --- | --- | --- |
+| Road lines, OpenStreetMap, December 22, 2026 | Yes, all three | The shape is there. The tag for steepness is almost never filled in (34 roads in West Virginia, 160 in Utah). |
+| Steepness classes, federal file of 2024 | Yes, for a sample of sections | Miles per class, not where. In West Virginia the curve and steepness columns are filled for exactly the same number of sections in every class, so check them first. |
+| Heights | None found | A height model would be a new download, so ask Derek first. |
+
+**The checks, in this order:**
+
+1. **It must find known switchbacks.** Our map has these by name: Lookout Mountain Road and Rim Rock Drive in Colorado, Moki Dugway, the Burr Trail Switchbacks and the Zion-Mount Carmel Highway in Utah,
+   but no clear one in West Virginia, where the roads with "Switchback" in the name mostly refer to a place. Derek can name some there. Mark each bend by hand first, and drop any that isn't one.
+2. **It must mark none of the 42 places** of section 4.
+3. **Then a new random set for Derek**, drawn from what it marks and from near misses. Two questions for each: is it a switchback, and should it count?
+4. **Only then the size.** The factor of 6.02 for very sharp curves was not made for switchbacks alone. Cars are slow there, and our speed is the limit for the whole road.
+
+## What this can't show
+
+- **The weak spot:** the map doesn't say where a sign is missing. So we know how many signed bends a rule misses, but not how many it marks for nothing.
+- The signs on the map are few, and volunteers chose them. A tag doesn't say why the sign is there: about 30% of the 839 pieces turn less than 15 degrees.
+- Two thirds of the signs are in Pennsylvania.
+- 36 places, one person, one look.
+- Most speed limits on the 36 were our guess by type of road, not a posted limit.
+- Nothing here tests the size of the factors on bicycle crashes. The report's own US crash models have no curve factor.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [derek-check.csv](./anal-009/derek-check.csv) | The 42 places by number and road name, our label, the answer, and what the rule and the test say. |
+| [signed-pieces.csv](./anal-009/signed-pieces.csv) | The 839 pieces of road with an advisory speed, with limit, radius and turn. |
+
+Turns in `signed-pieces.csv` have two decimals, so "15 or more" gives the same counts as above. Empty cells mean that no bend was found on that piece. Only totals and shares from Kentucky's curve file are given here, because it came without terms of use. The Greenway
+figures come from saved results and can't be recounted from these files.
+
+Map data: OpenStreetMap contributors, ODbL, extracts of December 22, 2026. Curves: Kentucky Transportation Cabinet, extract of April 11, 2026.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -3822,6 +4092,8 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 ## Lineage Notes
 
 [ANAL-004](../analysis/anal-004-speed_sources_audit.md) is the audit behind the four tiers for speed sources: what fed a route score on December 25, 2026, and which source street signs agree with. It is a record. The tiers are not yet written into DS-022 and DS-029, which hold the rules.
+
+[ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
 ### ADR-011 and ADR-020
 ADR-011 is the original route slice model decision record. ADR-020 supersedes and expands it with the full atomic analysis unit architecture and OSM variable architecture. Both are retained for lineage. **ADR-020 is authoritative.**
@@ -8205,8 +8477,12 @@ tested there on bicycle crashes: the report's own US models have no curve factor
 [RES-013](../../research/res-013-score_evidence_register.md). The factors have a source, but on 25 December 2026 our curve finder
 failed Derek's check. Derek marked the label wrong on all 36 marked curves.
 Asked about four of them, the answer was that they are real but rated too high. Why the other 32 are wrong was not asked.
-So curves stay off. This note changes
-no factor and no rule.
+The tests of the curve model are in [ANAL-009](../analysis/anal-009-curves.md). This note changes no factor.
+
+**Decision by Derek, 2026-12-26: ordinary curves don't count.** They stay out of the score, and `CurvatureFactor` stays switched off. The only
+curves that may count are switchbacks, on mountain roads such as in West Virginia, Colorado and Utah. That needs a finder for switchbacks,
+which doesn't exist yet, and Derek has to check its picks by eye first. Until then the table above and §8.4.1 to §8.4.2 describe a factor
+that is not used.
 
 Measurement rule:
 
@@ -12680,7 +12956,19 @@ Route creation must be allowed to suspend background overlay hydration when nece
 Reason:
 - route creation analysis should not compete with non-critical overlay prewarm right before analysis begins
 
-Scope (DRAW-OVERLAYS-01, 2026-11-17): only background prewarm is suspended (no overlay button on). An overlay the rider has switched on keeps its source and keeps acquiring while they draw and pan. An unaccepted draft does not leave free Explore for overlay source selection. While drawing, a tap on overlay paint places a waypoint and opens no road card.
+Scope (DRAW-OVERLAYS-01, 2026-11-17): only background prewarm is suspended (no overlay button on). An overlay the rider has switched on keeps its source and keeps acquiring while they draw and pan. An unaccepted draft does not change the overlay's source. While drawing, a tap on overlay paint places a waypoint and opens no road card.
+
+### 9.4 With a route open
+
+The light bulb works on a route as it does on the bare map. (Decided 25 December 2026. Until then a route sent the bulb to the public OpenStreetMap servers. When they refused, the bulb lit up and the map stayed empty.)
+
+- **Same roads.** In the US the bulb reads our own road files, with a route open, while one loads, and heading-up. The speeds come with them (DS-092). The bike button follows the same rule (`selectOwnRoadsView`).
+- **When our files can't answer.** Outside the US, below zoom 10 and in a view of more than 64 squares of 0.05°, the public servers are asked, as before.
+- **Only the rider's tap turns the bulb on or off.** Loading a route changes nothing about it. If it was on, its roads are there after the load.
+- **The roads ahead follow the bulb.** With GPS on, their speed colors show only while the bulb is on. In the US the map doesn't ask for them separately, because our own files already cover them.
+- **No lit bulb without a word.** If not one road could load, the footer says "Road data could not be loaded".
+
+The route's own line, its roads, its score and its recovery don't depend on any of this.
 
 ## 10. Separation of Duties
 

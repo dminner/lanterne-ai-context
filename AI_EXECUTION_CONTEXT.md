@@ -63881,7 +63881,7 @@ The navigation engine is the ride-time system that helps the rider stay oriented
 
 - cue generation exists
 - GPS tracking exists
-- GPS look-ahead exists
+- GPS look-ahead exists. It shows the roads ahead only while the light bulb is on (DS-018 §9.4)
 - a navigation engine exists conceptually and in code
 - ride mode architecture has started taking shape
 
