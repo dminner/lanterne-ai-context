@@ -3391,12 +3391,12 @@ later, without the New York extra described below.
 
 ## The four tiers
 
-Derek chose these names and this order on December 25, 2026.
+Derek chose these names and this order on December 25, 2026. The second tier was called Stated until the evening of that day.
 
 | Tier | Color | Ranks |
 | --- | --- | --- |
 | Reviewed | Blue | 1 Admin Approved, 2 Community Consensus, 3 AI Audited |
-| Stated | Green | 4 OSM Posted, 5 Authoritative Posted, 6 User Observation |
+| Reported | Green | 4 OSM Posted, 5 Authoritative Posted, 6 User Observation |
 | Estimated | Amber | 7 Extended, 8 Predicted |
 | Fallback | Red | 9 Zone Baseline, 10 Territory Baseline, 11 National Baseline |
 
@@ -13421,7 +13421,7 @@ Higher-priority sources always override lower-priority ones.
 
 ------
 
-**Names on screen (2026-12-25).** People see four tiers and eleven names: Reviewed, Stated, Estimated and Fallback (ADR-093,
+**Names on screen (2026-12-25).** People see four tiers and eleven names: Reviewed, Reported, Estimated and Fallback (ADR-093,
 DS-029 §4.0). The names below are the internal ones. Some share a name on screen:
 `authoritative_inferred`, `osm_inferred` and `observation_inferred` are all Extended, and `highway_area_baseline` and
 `highway_baseline` are both National Baseline.
@@ -14178,7 +14178,7 @@ from several riders are not counted together. One rider's report changes no scor
 
 **Decided, not built.** Once Phase 2 of ADR-093 is built, it replaces the rule above. For bike lanes and shoulders a rider's report
 goes first in the order too, and DS-093 proposes when it counts. For speed limits one rider's
-report will count right away, unless it is more than 5 mph lower than the stated limit. Then it is flagged, and an AI, an admin
+report will count right away, unless it is more than 5 mph lower than the reported limit. Then it is flagged, and an AI, an admin
 or other riders settle it. A rider's correction with a thumbs up from 2 or more other riders counts, as Community Consensus. Until each is
 live, this section holds as written.
 
@@ -14244,7 +14244,7 @@ Truth is earned, not assumed.
 
 Once the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is on, this section replaces §11 and §11.5 **for speed limits**, and after a later release for bike lanes and shoulders. Until then they hold as written. For traffic they keep holding.
 
-- A rider's correction is `user_observation` and goes ahead of `osm_posted` and `authoritative_posted`. It counts for everybody unless it is more than 5 mph lower than the stated limit. DS-093 §3 has the details, such as small steps by several riders and a source that is missing. One that waits is used only where it is higher than the number without it.
+- A rider's correction is `user_observation` and goes ahead of `osm_posted` and `authoritative_posted`. It counts for everybody unless it is more than 5 mph lower than the reported limit. DS-093 §3 has the details, such as small steps by several riders and a source that is missing. One that waits is used only where it is higher than the number without it.
 - With a 👍 from 2 or more other riders it is Community Consensus, below `admin_approved` and above AI Audited. No administrator is needed for that. This replaces "raw aggregation alone must not produce canonical truth". Values are still never averaged.
 - Bike lanes and shoulders: the same order, ahead of `official_imported` and `osm_derived`. What waits there is in DS-093 §1.1. A known shoulder width counts in the score from runtime policy `live-crosswalk.v32` on (DS-029 §6.4). A rider's report of one doesn't yet.
 - An administrator can approve one or set it aside.
@@ -14827,7 +14827,7 @@ Known, and not part of this rule: a cycleway in the older saved tiles with a lim
 
 A tap turns the layer on or off. Hold the light bulb to choose **Speed**, **Traffic** or **Risk**. Hold **Speed** or **Traffic** to see and switch its sources. Arrow Down opens either set of choices from the keyboard. Two taps are two ordinary taps.
 
-The small switches use the same numbers as the road card (ADR-093). Speed has ten levels, with separate 5A and 5B switches so OpenStreetMap and a government record can be checked independently. Paths keep their own switch. Traffic has nine levels. A numbered switch can be present while that level is unused in the viewport. The road colors still mean speed, traffic or risk. They are not source colors.
+The small switches use the same numbers as the road card (ADR-093). Speed has ten levels, with separate 5A and 5B switches so OpenStreetMap and a government record can be checked independently. Paths keep their own switch. Traffic has eight levels, and none for AI, because a photo can't count a day's cars. A numbered switch can be present while that level is unused in the viewport. The road colors still mean speed, traffic or risk. They are not source colors.
 
 Speed uses the selected speed of each actual viewport road piece. Traffic and Risk use the existing road-fragment feed with road-aligned geometry. Traffic gets one value per line and is filtered by the source carried with that value. Earlier snapshots identify official counts and may not identify the rank of an estimate. Those estimates stay unclassified. Missing data does not become another source or a value. The fragment layer steps aside in Draw, leaves route lines on top and does not call the router.
 
@@ -16656,8 +16656,8 @@ because saved routes hold them.
 
 | Internal name | Name on screen | Tier |
 | --- | --- | --- |
-| `osm_posted` | OpenStreetMap | Stated |
-| `authoritative_posted` | US Fed Hwy Admin for a federal limit. Otherwise the body the record names, such as New Jersey DOT, or Government road record | Stated |
+| `osm_posted` | OpenStreetMap | Reported |
+| `authoritative_posted` | US Fed Hwy Admin for a federal limit. Otherwise the body the record names, such as New Jersey DOT, or Government road record | Reported |
 | `osm_inferred`, `authoritative_inferred`, `observation_inferred` | Extended | Estimated |
 | `local_area_predicted` | Predicted | Estimated |
 | `regional_prior` | Territory Baseline, with the name of the state | Fallback |
@@ -16691,8 +16691,8 @@ Phase 2 is built, which needs new database tables and Derek's yes.
   ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). It is not live: until it is built, the map is 5A everywhere. Where the two are more than
   5 mph apart, an AI audit is to decide between them.
 - *A rider's report* becomes rank 4, above both. An edit to the map is one person's word too and goes live without approval. The
-  report counts right away if the road has no stated limit, if it is higher than the stated one, or if it is lower by 5 mph or less.
-- *A big drop waits.* A report more than 5 mph lower than the stated limit is flagged and does not count for others yet. The rider
+  report counts right away if the road has no reported limit, if it is higher than the reported one, or if it is lower by 5 mph or less.
+- *A big drop waits.* A report more than 5 mph lower than the reported limit is flagged and does not count for others yet. The rider
   who sent it still sees their own number.
 - *Who settles a flag.* A weekly AI sweep tries every flag first, and what it settles becomes AI Audited. Only what is still unclear
   goes to an admin and becomes Admin Approved.
@@ -16784,7 +16784,7 @@ every speed.
 | The same turn, and the counts for that stretch did not load | The crossing gets no score, as it already does with an estimated speed at the corner (DS-067 §18.10). Its limit may be in the count that is missing |
 | A path or sidewalk beside a road | No HPMS limit yet. Its road's traffic is chosen among all counts near the road, and that is no proof for one road |
 
-**What a rider sees.** The speed is a stated limit and has no `~`. The source, two or three taps deep, is
+**What a rider sees.** The speed is a reported limit and has no `~`. The source, two or three taps deep, is
 `US Fed Hwy Admin` with its state and year (§13.4, ADR-093), and the list of sources gives the order and the reason. A number that depends on
 something else that is still a guess keeps its `~` (DS-067 §11.1, §18).
 
@@ -17552,6 +17552,33 @@ The map is source and check here, so this shows where the step matters, not how 
 
 ---
 
+### 8.5 How good a carried limit is (2026-12-25)
+
+A test of the live rule for Extended: the same limit on both sides of a gap, with the road joined all the way (DS-017). Known limits were hidden
+on made-up rides over real roads, in gaps as long as the real ones, and filled by the rule. "Without it" is what the app's own code gives there. Ten states were used to
+look for a better rule (AL, CO, KS, MO, NC, NY, OR, TX, WA, WY). Eight were kept apart to check it (GA, IA, MI, MN, NM, OH, PA, VA). The known
+limits are the reported ones: OpenStreetMap first, then HPMS. Main roads (`trunk` to `tertiary`), shares of miles, within 5 mph / more than 5 too low /
+more than 5 too high:
+
+| States | Roads | Extended | Without it: Predicted, then the state and national numbers |
+| --- | --- | --- | --- |
+| The ten | 879 | 95 / 4 / 1 | 87 / 5 / 8 |
+| The eight | 581 | 97 / 2 / 1 | 85 / 6 / 9 |
+
+**One limit carried from one side, 5 to 10 miles from it,** with the same class and the same name or number:
+
+| States | Roads | Carried | Without it |
+| --- | --- | --- | --- |
+| The ten | 95 | 81 / 16 / 3 | 74 / 11 / 15 |
+| The eight | 59 | 80 / 16 / 4 | 91 / 3 / 7 |
+
+It gained in one group and lost in the other, and its misses were more often too low. On street signs up to 5 miles away it was the
+other way round: there most misses were too high. So the rule stays: a gap is filled only when both sides say the
+same. That is the conclusion from the test ([ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md)).
+
+- The other states were not run.
+- The true limit here is the one on file, which is sometimes wrong itself.
+
 ## 9. Provenance requirements
 
 Every prior row used operationally must preserve:
@@ -17640,7 +17667,7 @@ No implementation convenience may weaken the guardrails in this spec without an 
 
 ## 13. Rider-facing provenance tooltip contract
 
-The speed source shows as the badge of its tier with the name of its rank, such as `Stated · OpenStreetMap` (DS-029 §4.0 and §9.0).
+The speed source shows as the badge of its tier with the name of its rank, such as `Reported · OpenStreetMap` (DS-029 §4.0 and §9.0).
 
 But rider-facing surfaces may expose one additional level of detail via hover or click.
 
@@ -17690,7 +17717,7 @@ When available, the runtime provenance payload should support:
 - Do not show long prose inline on the card.
 - Do not show a citation if we do not actually have one.
 - Do not imply posted truth when the value is inferred, prior-based, or baseline-based.
-- Put `~` before every speed that is not a stated limit: propagated, predicted, prior or baseline.
+- Put `~` before every speed that is not a reported limit: propagated, predicted, prior or baseline.
 - Do not add a sentence that says the same thing, such as "not a posted limit" or "lowest-fidelity source".
 - Do not show ambiguous check dates in rider-facing provenance.
 - If the visible link is not an official government source, label it honestly as an aggregator or secondary reference.
@@ -17708,9 +17735,9 @@ Internal records may preserve ingestion, snapshot, or access dates separately, b
 
 | Layer | Number | Badge and name | What the receipt says |
 | --- | --- | --- | --- |
-| `osm_posted` | `35 mph` | Stated · OpenStreetMap | OpenStreetMap has this limit for this road. |
-| `authoritative_posted`, federal | `35 mph` | Stated · US Fed Hwy Admin | The US Federal Highway Administration has this limit for this road. |
-| `authoritative_posted`, any other | `35 mph` | Stated · New Jersey DOT, or Government road record | This limit is in a government road record from New Jersey DOT. Without a name it ends after "record" |
+| `osm_posted` | `35 mph` | Reported · OpenStreetMap | OpenStreetMap has this limit for this road. |
+| `authoritative_posted`, federal | `35 mph` | Reported · US Fed Hwy Admin | The US Federal Highway Administration has this limit for this road. |
+| `authoritative_posted`, any other | `35 mph` | Reported · New Jersey DOT, or Government road record | This limit is in a government road record from New Jersey DOT. Without a name it ends after "record" |
 | `osm_inferred`, `authoritative_inferred` | `~35 mph` | Estimated · Extended | Carried along the same road, and from which source. Then `Carried from the posted limits on both sides`, with one line for each limit, such as `US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back along the road`, and in the last step the id of each record |
 | `local_area_predicted` | `~55 mph` | Estimated · Predicted | Worked out from the limits of roads nearby: how many, and how far away. Then `Highest of 3 posted limits nearby`, with one line for each limit (see below), and in the last step the id of each record |
 | `regional_prior` | `~35 mph` | Fallback · North Carolina Territory Baseline | The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law. The line with it: `Typical for secondary roads in North Carolina rural areas` |
@@ -20371,18 +20398,18 @@ and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-spe
 | 1 | Admin Approved | Reviewed | blue | An admin looked at the evidence and ok'd the value |
 | 2 | Community Consensus | Reviewed | blue | A rider submitted a correction that was later given a thumbs up by 2 or more other riders |
 | 3 | AI Audited | Reviewed | blue | An AI compared the evidence and chose the value. For speed based on a street view image of a speed limit sign on that stretch of road |
-| 4 | User Observation | Stated | green | A rider corrected this record here |
-| 5A | OSM Posted | Stated | green | OpenStreetMap gives the value for this road |
-| 5B | Authoritative Posted | Stated | green | An official record gives it for this road, or a city order that names this exact street |
-| 6 | Extended | Estimated | amber | Carried along the same road from a Stated or Reviewed value. It keeps that parent. For speed only where the limits on both sides are the same |
-| 7 | Predicted | Estimated | amber | Worked out from Stated values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
+| 4 | User Observation | Reported | green | A rider corrected this record here |
+| 5A | OSM Posted | Reported | green | OpenStreetMap gives the value for this road |
+| 5B | Authoritative Posted | Reported | green | An official record gives it for this road, or a city order that names this exact street |
+| 6 | Extended | Estimated | amber | Carried along the same road from a Reported or Reviewed value. It keeps that parent. For speed only where the limits on both sides are the same |
+| 7 | Predicted | Estimated | amber | Worked out from Reported values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
 | 8 | Zone Baseline | Fallback | red | What a city or town has published for a kind of street. If it names one exact street, it counts as Authoritative Posted for that street |
 | 9 | Territory Baseline | Fallback | red | The usual value in the state or region. For speed it is the usual posted limit, measured, not the state's law |
 | 10 | National Baseline | Fallback | red | For speed one fixed number for the kind of road that we chose, the same in every state, not a measured average. For traffic the average of the official numbers across the country, and a fixed number for small streets |
 
 These are the numbers for speed limits: eleven names, ten ranks. Which of the two sources is 5A is set state by state, once for
-gaps of up to 5 mph and once for bigger ones. Until that table is in, OSM Posted is 5A everywhere. Traffic, shoulders and bike
-lanes keep their own order inside Stated. Traffic: Authoritative Posted, User Observation. Shoulders and bike lanes: User
+gaps of up to 5 mph and once for bigger ones. The table is in ANAL-004. The engine doesn't use it yet, so OSM Posted is 5A everywhere. Traffic, shoulders and bike
+lanes keep their own order inside Reported. Traffic: Authoritative Posted, User Observation. Shoulders and bike lanes: User
 Observation, Authoritative Posted, OSM Posted. A level that can't answer for a
 field is not in its list, and the rest are numbered in order:
 
@@ -20460,7 +20487,7 @@ bike lane, a shoulder lowers the risk if we know it's paved and at least 4 feet 
 **Bike lanes** come from OpenStreetMap alone. No official list of them is connected.
 
 **A rider's report: decided, not built (2026-12-25).** An edit to OpenStreetMap is one person's word too, so a rider's report
-stands above it. For bike lanes and shoulders it stands first too. When it counts there is in DS-093 §1.1 (slice 4, not built). A rider's limit counts right away if the road has no stated limit, if it is higher than the stated one, or if it
+stands above it. For bike lanes and shoulders it stands first too. When it counts there is in DS-093 §1.1 (slice 4, not built). A rider's limit counts right away if the road has no reported limit, if it is higher than the reported one, or if it
 is lower by 5 mph or less. If it is more than 5 mph lower, it is flagged and does not count for others yet, and the rider still
 sees their own number. A weekly AI sweep tries every flag first. What it settles becomes AI Audited. Only what is still unclear
 goes to an admin and becomes Admin Approved. A thumbs up from 2 or more other riders settles a flag too: that is Community Consensus. A new copy of OpenStreetMap whose limit is more than 5 mph lower than the copy before
@@ -21140,6 +21167,16 @@ as "no count here".
 
 No `predicted` or `baseline` ladder exists for bike facility at this time.
 
+**What a state's own list has: Kentucky (counted December 25, 2026, corrected December 26).** The Kentucky Transportation Cabinet publishes
+its bicycle and pedestrian facilities (`BKPD`, extract of April 11, 2026). It has a bike lane on 193 miles of road, and OpenStreetMap
+has one on 217 miles. These are miles of road with a lane on at least one side. The state's file has a row for each side, so its rows
+add up to 351 miles, and that sum can't be put next to the miles of road on the map. The lanes lie in 25 of 120 counties, 64% of the
+miles of road in Fayette (Lexington) and Jefferson (Louisville). 54% of the miles in the rows were collected in 2014 or earlier. The
+list has shared lanes too, and no word for a buffered one. Nothing in the app reads it.
+
+**What photos show: the trial on the Greenway (December 25, 2026, DS-095).** At 7 of 15 places where our map has a painted
+lane the photos showed one, and at 0 of 80 where it has none.
+
 ### 6.4 Shoulder
 
 - `observed`
@@ -21154,6 +21191,12 @@ No `predicted` or `baseline` ladder exists for bike facility at this time.
 - `unknown`
 
 No `predicted` or `baseline` ladder exists for shoulder at this time.
+
+**How much the map has (December 25, 2026).** Of 434,633 roads near the East Coast Greenway in our copy of OpenStreetMap, 346 have a tag
+about a shoulder, and one has a width.
+
+**What photos show: the trial on the Greenway (December 25, 2026, DS-095).** At 59 of 90 places no source has a shoulder that
+counts. At 19 of those, two separate looks at the photos both found 4 feet or more, most of them in the Florida Keys.
 
 What photos and a state's own records can tell us is in [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md).
 
@@ -21801,14 +21844,14 @@ All of the following must render from the same canonical truth and trace payload
 
 ### 9.0 Badges and names (2026-12-25)
 
-- A source shows as a badge with the word of its tier, in the tier's color, and the name of its rank beside it: "Stated · OpenStreetMap" (§4.0). Never color alone.
+- A source shows as a badge with the word of its tier, in the tier's color, and the name of its rank beside it: "Reported · OpenStreetMap" (§4.0). Never color alone.
 - An official value shows its publisher, with the state and year one line below: "US Fed Hwy Admin · North Carolina, 2024". "HPMS" stands only in the deepest text of the guide, explained.
 - "Used here" in the guide is purple. Blue is only for the best level.
 - An estimate or a fallback has "~" before its number. That is all the card says about how sure it is. No "not scored", no 0.00 for something unknown, no caveat sentence.
 - The badge stands in Source Details and Receipts, two or three taps deep, and on the source row of the correction page (§9.0.1).
 - The receipt says in one or two plain sentences where the value came from. They must be true for every value: with no shoulder or no bike lane it says "This comes from OpenStreetMap.", never that OpenStreetMap has one. A baseline names its place where the data has it: "North Carolina Territory Baseline".
 - An Extended or Predicted value names every parent: the road, its value, its source (OpenStreetMap, or US Fed Hwy Admin with state and year) and the distance (ADR-093). "Nearby" or "same road" alone is not provenance. Where a fact is unknown, the text says which one and shows the rest. Where the parents were not saved, it says so. The record id stands in the deepest step only.
-- The policy guide shows the levels in the field's own list and order (§4.0): eleven for speed, nine for traffic, six for shoulders and bike lanes, each with what it is and how it is found.
+- The policy guide shows the levels in the field's own list and order (§4.0): eleven for speed, eight for traffic, six for shoulders and bike lanes, each with what it is and how it is found.
 - "Verified", "validated" and "certified" are not used, in any form (ADR-093). `src/test/architecture/source-words-guard.test.ts` checks this.
 
 ### 9.0.1 The road card, three layers deep (ROAD-FACT-03, 2026-12-25)
@@ -21823,6 +21866,11 @@ ADR-040 has the decision and the reason. The parts:
 
 - `src/lib/presentation/road-fact-sources.ts` puts the page together. It is the only place that decides what a level says on this road.
 - `src/lib/presentation/road-fact-tables.ts` makes the tables and the risk scale from the live constants. Never type a number of a rule there.
+- Every slide-out has the same order: what the level is, this road, "How it works", then "Worked example" where a test or a count stands behind the level, then how often it was right, then the tables. "Worked example" is always called that. A level whose numbers were chosen, such as National Baseline for speed, has none.
+- A longer part folds in behind its title (`folded`). The title is a tap target of at least 44 px. It starts open only where it has the number of this road.
+- Traffic has no AI Audited level, because no street photo shows how many cars pass. Its badges keep the numbers the fields share, so level 4 means the same everywhere, and level 4 has one line that says where 3 went.
+- The risk scale colors each bar and its label with the app's own safety tone for that value (`semantic-tokens.ts`). It ends with "Where this comes from": the studies with their links, as RES-013 has them.
+- The slide-out says only what is true in the app today. A rule or a source that isn't live is left out, without a word about it.
 - `src/lib/presentation/road-fact-cards.ts` has what stands under "How it works": tables, bars and lists, with their words. A test holds the numbers in the words of `source-guide.ts` to the live rules.
 - A row of a table is marked as this road's only where its number is the number on the card. The map has a list of its own, and an older saved route has the numbers of its day. The page then says so, and marks no row.
 - The page takes a point of the road. Where that point is not clearly in the US, nothing on it speaks of the US file or lists the US states. Words about the US states and "across the country" are left out there too.
@@ -21832,11 +21880,30 @@ ADR-040 has the decision and the reason. The parts:
 - An Extended value, and a Predicted one without its roads, says what it comes from and what was not saved. The sentence is the receipt's.
 - An official number of an older year stands without a number of lanes. Only today's lanes are known.
 - Nothing on a slide-out may look like it is about this road when it is not. A picture, place, date or number is this road's own, or it is called an example, or it is left out. The sign behind a limit is shown only from a real check of that road.
-- The results of tests on a slide-out come from the docs: the 400 places checked against signs, and how close a predicted limit gets, from DS-022. The sign counts for Philadelphia come from ANAL-004, "Zone Baseline: Philadelphia", and can be recounted from its file `philadelphia-signs.csv`.
+- The results of tests on a slide-out come from the docs. For the others the numbers are typed in `road-fact-cards.ts`, so a new test means a change there:
+
+  | Slide-out | Result | Written down in |
+  | --- | --- | --- |
+  | Speed, OpenStreetMap and US Fed Hwy Admin | which one matched the sign, by state. Where it is too close to call, neither bar is green and the page says so. With ten places or fewer it counts the signs, without a percent | [ANAL-004](../analysis/anal-004-speed_sources_audit.md), "State by state: the final table" |
+  | Speed, Predicted | 5,364 miles near the Greenway, and the highest against the average on 7,241 miles in 12 states | DS-022 §8.4, [ANAL-007](../analysis/anal-007-speed_guesses.md) |
+  | Speed, Extended | both sides the same, one limit carried for 5 to 10 miles, and 51 street signs 1 to 5 miles away | DS-022 §8.5, [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md) |
+  | Speed, Zone Baseline | Philadelphia: 96 of 96 and 50 of 61 with photos from 2020 on, all read by eye. In the fold-out 229 of 232 and 112 of 152, 133 of them read by software only | ANAL-004, "Zone Baseline: Philadelphia", and `philadelphia-signs.csv` |
+  | Speed, Territory Baseline | the two halves of the known limits, checked against the hidden federal ones | DS-022 §6.1 |
+  | Speed, ramps | the middle posted limits, 44,995 of 543,367 | DS-022 §4.4.1 |
+  | Traffic, Predicted | 50,000 hidden counts in ten states: a count on the same road, only on other roads, the whole road hidden | part 2 of [ANAL-006](../analysis/anal-006-traffic_sources.md) |
+  | Traffic, Territory Baseline | 2,462, 1,425 and 1,350 | H.3.11 |
+  | Traffic, National Baseline | every record against the population | H.3.14, [ANAL-006](../analysis/anal-006-traffic_sources.md) |
+  | Traffic, the four curves | the rows that Plan reads, `hourlyTemporalRiskV1.ts` | DS-062 |
+  | Bike lane, Government Record | Kentucky | §6.3, [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md) |
+  | Bike lane and shoulder, AI Audited | the trial with photos on the Greenway, December 25, 2026 | §6.3, §6.4, DS-095 |
+  | Shoulder, OpenStreetMap | 434,633 roads near the Greenway | §6.4 |
+
+- In Predicted for speed the fixed number (48%) is one speed for each kind of road, the "Class value" of DS-022 §8.4. It is not all of today's National Baseline, which also has numbers by area. So the slide-out calls it a fixed number.
 - Territory Baseline has the table of each state, for speed from `speed-by-state.v1.ts` and for traffic from the class table. It opens on the state of this road.
 - `RoadFactShortScreens.css` holds the correction page on short phones. A very long road name ends there after three lines, or four on its side. On its side the choices stand beside the rest, at full height, so every one can be tapped without scrolling. The code of the slide-outs loads with the card, not on opening: a rider can be out of reach of a network.
 - Two places wait for the corrections of riders that count: `thumbsUp` in `road-fact-sources.ts`, and `correctionAction` on the page, for a thumbs up on another rider's correction.
-- The table of which source goes first in each state joins US Fed Hwy Admin when the rule uses that order (§4.0).
+- OpenStreetMap and US Fed Hwy Admin have the same parts in the same order for speed: `signCheck` in `road-fact-cards.ts`. Its numbers are in `speed-sign-check.ts`, and so is every word about which source goes first (`SOURCE_ORDER`). The table says which source was more accurate. It can't say "goes first" before the rule uses the order by state (§4.0). The reason why OpenStreetMap goes first names a state only where it won there.
+- The state of a road comes from what was saved with its speed, traffic or shoulder, or from the prepared speed file of the map (DS-092). It is never looked up on a tap. Without one, only the figures for all states are shown.
 - The road card says "Normal" for a shoulder of unknown width. Its slide-out says "Yes" and "Width unknown". That word is open.
 - An old saved value from a level that the field no longer lists comes last, without a number.
 - A saved result holds only the source that was used. So the page can't show what the other levels had, or why a higher one gave nothing.
@@ -22951,6 +23018,27 @@ replayed as a check.
 - Items 2 and 3 of H.3.12 are the known limits on this route.
 
 Pull request #1117 has the rest: risk and traffic by rung and class, official coverage, distance without a score, and the comparison with counted volumes.
+
+#### H.3.14 Two side results
+
+Neither chose a value or a rule.
+
+- **The nearby rule against the table.** `scripts/research/traffic-table-procedure.v1/final.json`, "nearby rule, for information only", "as built": a stand-in for the
+  nearby rule, with the lanes of every target known, was off by 2,530 vehicles per day per lane on average. The table was
+  off by 1,699 on the same held-out sections. The stand-in answered 53% of the held-out miles. Most of that gap came from motorways and
+  ramps, where people don't ride. The road card tells the test in ten states instead ([ANAL-006](../analysis/anal-006-traffic_sources.md), part 2).
+- **Should bigger states count more?** Made on December 25, 2026, from `scripts/research/traffic-table-procedure.v1/values.json`: the state values for `trunk` to `tertiary`
+  with at least 20 observations. Each state was left out in turn and guessed from the others, once with every
+  observation counting the same, as the table does, and once by the population of the 2020 census. The average miss in
+  vehicles per day per lane:
+
+  | Area | States and classes | Every record the same | By population |
+  | --- | --- | --- | --- |
+  | Rural | 100 | 640 | 801 |
+  | Small urban | 99 | 590 | 641 |
+  | Urbanized | 99 | 739 | 757 |
+
+  The rows by class and area stand on 315,633 observations in all.
 
 ### H.4 Acceptance for the runtime release
 
@@ -59170,7 +59258,7 @@ Rules for all three:
 - Every table and number comes from the constants and functions that the live rule uses. No screen works out a value that
   another level would have given. What isn't saved with a result isn't shown.
 - A level says "Not in use yet" until the code uses it. An order or a rule that is planned is not told as if it were in use.
-- An estimate never marks a sign as CURRENT, because no one has stated that limit.
+- An estimate never marks a sign as CURRENT, because no one has reported that limit.
 - A value between two rows of the risk scale gets its own row with the scorer's own number. The shoulder scale marks this
   road only where the shoulder is known to be paved and how wide it is.
 - A value that the card shows as "?" reads "Unknown" on every layer, never "None".
@@ -59184,7 +59272,7 @@ Rules for all three:
 **For speed limits**, this replaces "User observations do not participate in canonical truth resolution", points 1 and 2 of the October 24 amendment where they keep a correction out of scores and shared maps, and "raw observation → canonical resolver input: not":
 
 1. A rider's correction is a source of its own (User Observation), ahead of OpenStreetMap and US Fed Hwy Admin and behind Admin Approved, Community Consensus and AI Audited.
-2. It counts for everybody right away if it is the only stated limit, is higher than the stated one, or is lower by 5 mph or less.
+2. It counts for everybody right away if it is the only reported limit, is higher than the reported one, or is lower by 5 mph or less.
 3. If it is lower by more than 5 mph, it waits until the weekly AI check, an admin or Community Consensus settles it. The rider who made it still sees their own number.
 
 **What stays (proposed)**
@@ -68192,6 +68280,8 @@ Two of the steps can’t be answered by the map alone:
 
 **Evidence** [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md), the audit of December 25, 2026
 
+**Renamed** The second tier was called Stated. Derek renamed it Reported on December 25, 2026, because riders, OpenStreetMap volunteers and states all report a value, and a report can be wrong. Its color, its place and the id `stated` in the code stay.
+
 ## Context
 
 Lanterne had twelve internal source types and a different set of names on almost every screen. The same value could read "OpenStreetMap posted", "mapped" or "direct" depending on where a rider looked. Some words, such as "verified", promised more than anyone had done.
@@ -68205,11 +68295,11 @@ A rider needs two answers: how did you get this number, and how much weight shou
    | Tier | Color | Ranks |
    | --- | --- | --- |
    | Reviewed | Blue | 1 Admin Approved · 2 Community Consensus · 3 AI Audited |
-   | Stated | Green | 4 User Observation · 5A and 5B OSM Posted and Authoritative Posted |
+   | Reported | Green | 4 User Observation · 5A and 5B OSM Posted and Authoritative Posted |
    | Estimated | Amber | 6 Extended · 7 Predicted |
    | Fallback | Red | 8 Zone Baseline · 9 Territory Baseline · 10 National Baseline |
 
-   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. Until that table is live, OSM Posted is 5A everywhere.
+   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. The order is decided in [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md). Until it is built, OSM Posted is 5A everywhere.
 
 2. **A name says how a value was found or checked. It never says that the value is true.** So "verified", "validated" and "certified", in any form, are not used for a source or a value: not on a screen, not on a receipt, not in the docs. Say what happened instead: "Reviewed by an admin", "Matches the street sign".
 3. **Blue is the color for the highest level of something good**, such as safety or accuracy. It is not only for a separated path. Reviewed gets that blue. Blue never means "current", "selected" or "used here". The value in use is purple (`IN_USE_HEX`), and a rider's own report is hot pink.
@@ -68234,7 +68324,7 @@ A rider needs two answers: how did you get this number, and how much weight shou
 6. **An estimate shows "~" before its number, and nothing more on the card.** Where it came from stands two or three taps deep. No screen says "not scored", shows 0.00 for something unknown, or adds a sentence about how unsure we are.
 7. **City rules go by what they name.** An order for one exact street is Authoritative Posted. A rule for a kind of street is Zone Baseline.
 8. **A Territory Baseline for speed is the usual posted limit, measured. It is not the state's law**, and the receipt says so.
-9. **The internal names stay.** Saved routes hold types such as `osm_inferred`, and nobody sees them. One module turns them into names: `src/lib/presentation/source-tiers.ts`. The words that describe each level are in `source-guide.ts` beside it, approved by Derek on December 25, 2026, with new words for levels 1 to 4 the same day. Every screen reads them from there. The words say how a level works. "Not in use yet" stays beside a level until the release that puts it to use, so no screen claims it earlier.
+9. **The internal names stay.** Saved routes hold types such as `osm_inferred`, and nobody sees them. One module turns them into names: `src/lib/presentation/source-tiers.ts`. The words that describe each level are in `source-guide.ts` beside it, approved by Derek on December 25, 2026, with new words for levels 1 to 10 the same day. Every screen reads them from there. The words say how a level works. "Not in use yet" stays beside a level until the release that puts it to use, so no screen claims it earlier.
 10. **Riders see the publisher, in words they know.** See "Two names for one source".
 
 ## Why
@@ -68254,20 +68344,20 @@ Decided by Derek on December 25, 2026. Nobody knows what "HPMS" or "Authoritativ
 
 - The state and the year stand in the detail: "US Fed Hwy Admin · North Carolina, 2024". A federal value is never named after the state that sent it.
 - A state alone names no publisher, because the federal file has a state in every record too.
-- "HPMS" stands once, in the deepest text, and is explained there: "Their file is called HPMS." Admin and debug tools may use it.
-- The guide names the rank for the field and the country. The US file has no bike lanes and no roads in Canada, so there it says "Government road record". Close to a border the country is unclear, so it says the same. The row of an official value in use has that value's own publisher.
+- "HPMS" stands once, in the deepest text, and is explained there: "The system is called HPMS." Admin and debug tools may use it.
+- The guide names the rank for the field and the country. For shoulders and bike lanes it says "Government Record", because the record can be of any government. For speed and traffic it says "US Fed Hwy Admin", and "Government road record" in Canada, where the US file has no roads. Close to a border the country is unclear, so it says "Government road record" too. The row of an official value in use has the name of its own publisher.
 - The other nine names are the same in both places.
 
 ## A rider's report of a speed limit
 
 Decided by Derek on December 25, 2026. **Not built.** No rider's report feeds a score today. This is part of Phase 2, which needs new database tables and Derek's yes.
 
-An edit to OpenStreetMap is one person's word too, and it goes live without anyone's approval. So our riders are not less credible than its mappers. User Observation is first in Stated.
+An edit to OpenStreetMap is one person's word too, and it goes live without anyone's approval. So our riders are not less credible than its mappers. User Observation is first in Reported.
 
 **When it counts.** A rider's limit counts right away if
 
-- the road has no stated limit,
-- it is higher than the stated one, or
+- the road has no reported limit,
+- it is higher than the reported one, or
 - it is lower by 5 mph or less.
 
 If it is more than 5 mph lower, it is flagged and does not count for others yet. The rider who reported it still sees their own number. A limit that is wrongly low makes a road look safer than it is, so only big drops wait.
