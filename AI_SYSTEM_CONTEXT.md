@@ -3734,7 +3734,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
 | [DS-092](ds-092-speed_on_every_road_of_the_map_spec.md) | Speed on every road of the map | [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) (proposed) | Draft |
 | [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
-| [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Built, switched off |
+| [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | On, for the writer only |
 
 ---
 
@@ -48518,7 +48518,7 @@ A passage keeps its place while most of its original words are still there (`sti
 
 The page tells the writer when a place comes off. Staff see it in Journals. They keep the place, choose a new quote from the passage or none, or take the place off. Their answer comes before the first quote, and counts for those exact words only.
 
-The writer is also asked where a warning in their story was ([DS-094](ds-094-hazards_in_stories_spec.md)). That is switched off until Derek turns it on.
+The writer is also asked where a warning in their story was ([DS-094](ds-094-hazards_in_stories_spec.md)). Only the writer sees it.
 
 ## Drawings
 
@@ -48535,7 +48535,7 @@ A flag starts no job and calls no provider. Drawing is a person’s decision, an
 
 ## A drawing from words
 
-**Switched off for everyone.** Decided in [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) and [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md). How it looks is in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). Private rides come later.
+**On for Derek’s own journal since December 25, 2026.** Nobody else can use it. Decided in [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) and [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md). How it looks is in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). Private rides come later.
 
 1. A passage the writer is in, or points at, has a small **Draw this**. It stands over the gap below the words, so nothing moves.
 2. They may say what they want drawn. Left empty, the drawing comes from the passage.
@@ -48566,16 +48566,16 @@ The same drawing asked for twice, even by a page with an old list, is drawn and 
 
 When the company says no, the server’s log gets the number and the code, never any words. Only a no about the words themselves tells the writer that it couldn’t be drawn. A wrong setting of ours says that it didn’t work.
 
-Two switches are both off. Either one stops everything, and nothing is held or sent:
+Two switches are both on for staff. Turning either one off stops everything, and nothing is held or sent:
 
-- The drawing meters are closed. Then no page offers it.
-- The server setting `LANTERNE_JOURNAL_DRAWING` is not `on`. A test holds it to exactly that word.
+- The `member` drawing meter is open with 200 a month, a safety cap for a writer who is also staff. The `free` one is closed. With a closed meter no page offers it.
+- The server setting `LANTERNE_JOURNAL_DRAWING` is `on`. A test holds it to exactly that word.
 
-To open it, in this order:
+The steps, in order. The last one waits for Derek:
 
 1. Count old drawing rules with units at a price: `select count(*) from meter_rules where meter = 'drawing' and over_limit <> 0`. It has to be 0, or the first migration stops. If it isn’t, ask Derek before touching them.
 2. Apply both migrations, one file at a time. Release the app. Deploy `journal-draw`.
-3. Pick the model. [OpenAI stops `gpt-image-2` on February 10, 2027](https://developers.openai.com/api/docs/deprecations) and names `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` instead. Check its price, put it in `provider-prices.ts`, and check that it draws on a transparent background. Name it in `LANTERNE_JOURNAL_DRAW_MODEL`.
+3. Pick the model. It is `gpt-image-2.6-flare`. The first real call, to `gpt-image-2`, was refused at once, and [OpenAI stops that one on February 10, 2027](https://developers.openai.com/api/docs/deprecations). The new one draws on a transparent background, and its first drawing took 9 seconds and cost 4.8 cents. Name another in `LANTERNE_JOURNAL_DRAW_MODEL`, once its price is in `provider-prices.ts`.
 4. Set `LANTERNE_JOURNAL_DRAWING`, open the `member` meter with a small number, make one drawing with somebody watching, and look at it. Staff can’t have it alone: `member` is staff and everyone with a grant.
 5. Then open it for others.
 
@@ -48682,7 +48682,7 @@ Derek, December 25, 2026: “we need to meter these things separately so I can s
 | Checking a note’s words | `field_note_auto_review_steps`: every other paid call | Each time |
 | Turning speech into text | `meter_attempts` | Each time |
 | Reading aloud: cards, Field Notes, a rider’s own words | `meter_attempts`, three lines | Each time |
-| Drawing pictures, and working out what a rider types | `meter_attempts`. Neither is switched on, and each line shows from its first call | Each time |
+| Drawing pictures, and working out what a rider types | `meter_attempts`. Drawing from words is on for staff. The other isn’t on. Each line shows from its first call | Each time |
 | Each scheduled sweep | `sweep_runs`, by the name of the scheduled task | Derek’s Claude plan |
 
 - **Spotting hazards means telling the kind of note.** That is what makes a hazard show at once. The same call reads the words too, and its cost can’t be cut in two. So it goes to the line that would still need it if the words moved to a sweep.
@@ -48707,10 +48707,10 @@ Derek, December 25, 2026: “we need to meter these things separately so I can s
 | | State |
 | --- | --- |
 | Counting transcription, and listing every provider call | On |
-| Drawings | Off, on the server |
-| Holding units, stopping at a limit, limiting tries, asking for a yes | Built and tested with pretend providers. They start with the first limit |
+| Drawings from photographs, by the writer | Off |
+| Holding units, stopping at a limit, limiting tries, asking for a yes | On for drawings. Transcription is only counted |
 | Extra units | Built and tested. Nothing sells them |
-| Drawing from words | Built and tested with a pretend artist. Off on the meters and on the server ([DS-086](ds-086-the_writers_desk_spec.md)) |
+| Drawing from words | On for staff, 200 a month. Closed for everyone else ([DS-086](ds-086-the_writers_desk_spec.md)) |
 
 ## What people see
 
@@ -49961,7 +49961,7 @@ We build with these answers. Each is easy to change.
 
 # DS-094 — Hazards in stories
 
-**Status** Built, switched off · 2026-12-25
+**Status** On for Derek’s own journal, seen by nobody else · 2026-12-25
 
 **Related** [ADR-040 · Reports are evidence, not the truth of the road](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-094 · AI checks run in scheduled sweeps](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md), [DS-028 · Hazards](ds-028-hazard_ingestion_normalization_and_presentation_spec.md) §2.8, [DS-072 · Linking passages, places and routes](ds-072-linking_passages_places_and_routes_spec.md), [DS-086 · The writer’s desk](ds-086-the_writers_desk_spec.md)
 
@@ -65810,7 +65810,7 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 | Meter | Starts as | Why |
 | --- | --- | --- |
 | Transcription | Counted, no limit | It is free to riders (ADR-086) |
-| Drawings | Off | No terms yet. A drawing is always included or already bought. It can’t be set to “counted, no limit”, because then nobody would have paid for it |
+| Drawings | On for staff only, from December 25, 2026 | 200 a month, a safety cap. No terms for anybody else yet. A drawing is always included or already bought. It can’t be set to “counted, no limit”, because then nobody would have paid for it |
 
 ## What this does not decide
 
