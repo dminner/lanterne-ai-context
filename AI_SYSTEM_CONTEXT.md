@@ -54099,7 +54099,7 @@ If one is missing, it goes to an admin. A result that disagrees with Community C
 | Open maps with a signal | up to 10 minutes after that |
 | A phone without a signal | up to 24 hours |
 | A saved route | its owner analyzes it again, or the score version changes. That can be never |
-| A ride in the Library | an admin rescores it. In slice 1 that server doesn't read corrections, so none is in there |
+| A ride in the Library | an admin rescores it |
 
 **On the bike map** the same corrections show in the same way: on the road's line, on its own part of a long road, and on the card. The roads ahead of a rider on a route show them too. The map asks for those roads only outside the US (DS-018 §9.4). A correction is held against the limit that the state puts first, also on the map. Before a tap on the zoomed-out map, and outside the prepared files, that can be another number than on a route: DS-092 §4.6 says where, and on how many roads.
 
@@ -54108,6 +54108,8 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 **So a saved route tells its owner.** When it is opened, the app asks by id whether the corrections in it still hold with the same or a better level. If one doesn't, a short line stands by the score: *A rider's correction used here no longer counts. Analyze again to update the score.* The score stays until they do. Without a signal nothing is shown.
 
 **If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score.
+
+**A ride in the Library** is scored by our own server. It asks the same question as an upload, with the same public key, and takes the same levels by the same rule. The same road gives the same speed, source and risk in both. The corrections are those of that day, never a saved answer. If they can't be read there, nobody would see that they are missing. So the server asks again twice after a failure, and then holds the ride with the reason `scoring_required_rider_corrections_unavailable`. The ride keeps its old score, and an admin can select it again. A switch that is off is an answer, and holds nothing. The database counts these asks like everybody's: at most 60 from one connection in 10 minutes, with up to 1,000 roads each. A ride has 30 to 270 roads a mile, most in towns. When the server asked too often, it waits for the next 10 minutes and then asks only for the roads that are left, at most 11 minutes in all.
 
 **Offline.** A correction or a 👍 made without signal waits on the phone and is sent later, as today. Until then it counts for nobody else, and the card says so. Only a no from our own functions is final. A 👍 that got such a no is given back, with the line *It wasn't kept. Try again.* One that couldn't be sent reads *Not sent yet. We'll try again.* After any other answer, such as a 403 from a proxy, it stays on the phone with its stretch and is sent again. Only when the database says twice in a row that it doesn't have the function does a correction go as a plain report.
 
