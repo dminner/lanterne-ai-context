@@ -15593,18 +15593,23 @@ Every prior row used operationally must preserve:
 - operational recommendation
 - production-use classification
 
-An estimate from roads nearby, from the state or from the table by class and area keeps its source in the fields every selected speed has, so no saved record needs a new one:
+A carried limit, and an estimate from roads nearby, from the state or from the table by class and area, keep their source in the fields every selected speed has, so no saved record needs a new one:
 
 | | `sourceDataset` | `sourceRecordId` |
 |---|---|---|
 | Nearby roads | `lanterne_nearby_speed_limits` | `mean` or `highest`, then each road's id, name or number, limit, distance in meters, and whether its class is the same or smaller |
+| The posted limits on both sides | `lanterne_carried_speed_limit`, version `v1` | a list of two: the limit back along the route, then the one ahead. Each has the meters along the road, the limit, the road's name or number, `osm` or `official`, and the record's id. An official one also has its file, year and state |
 | State, class and area | `lanterne_speed_by_state_class_and_area`, version `v1` | state, area and class, such as `PA:rural:secondary` |
 | Class and area | `lanterne_speed_by_class_and_area` | area and class, such as `urbanized:trunk` |
 
 A crossing is scored with such a speed only if these fields give exactly this number. The reasons why stronger steps gave none are on the selection receipt.
 
-**A limit carried along the road keeps its kind of source, not its parent.** The analysis knows which stretch it came from. The
-saved route does not keep that yet, so the receipt says that the stretch wasn't saved. Storing the parent is the next step.
+**A limit carried along the road names both posted limits it came from.** The distance is from the middle of the stretch in question,
+along the road, to the nearest point with that limit. We don't know where the sign stands. The road's name is the one the map has for
+that exact way, null where it has none. It is only written there: no limit is carried or refused because of a name. The fields are read
+only if the limits equal the carried one. Where one side or one fact can't be read, the receipt says which and shows the rest. A route that
+was saved before has `ladder:osm_inferred` there instead, and its receipt says that the stretch wasn't saved. These fields change no speed
+and no score. Nothing joins or splits stretches by them.
 
 The runtime system must retain enough provenance to explain:
 
@@ -15733,7 +15738,7 @@ Internal records may preserve ingestion, snapshot, or access dates separately, b
 | `osm_posted` | `35 mph` | Stated · OpenStreetMap | OpenStreetMap has this limit for this road. |
 | `authoritative_posted`, federal | `35 mph` | Stated · US Fed Hwy Admin | The US Federal Highway Administration has this limit for this road. |
 | `authoritative_posted`, any other | `35 mph` | Stated · New Jersey DOT, or Government road record | This limit is in a government road record from New Jersey DOT. Without a name it ends after "record" |
-| `osm_inferred`, `authoritative_inferred` | `~35 mph` | Estimated · Extended | Carried along the same road, and from which kind of source |
+| `osm_inferred`, `authoritative_inferred` | `~35 mph` | Estimated · Extended | Carried along the same road, and from which source. Then `Carried from the posted limits on both sides`, with one line for each limit, such as `US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back along the road`, and in the last step the id of each record |
 | `local_area_predicted` | `~55 mph` | Estimated · Predicted | Worked out from the limits of roads nearby: how many, and how far away. Then `Highest of 3 posted limits nearby`, with one line for each limit (see below), and in the last step the id of each record |
 | `regional_prior` | `~35 mph` | Fallback · North Carolina Territory Baseline | The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law. The line with it: `Typical for secondary roads in North Carolina rural areas` |
 | `regional_prior`, without a saved state | `~35 mph` | Fallback · Territory Baseline | The usual limit for this kind of road in this state. A crossing saves only the class of its speed. Older roads have a value from a list of state rules. This sentence is true for both |
@@ -65284,13 +65289,13 @@ Community Consensus is a rider's correction that got a thumbs up from 2 or more 
 Decided by Derek on December 25, 2026. A vague phrase is not provenance: "a nearby road 55 mph" says nothing that a person can check.
 
 - A value that comes from other roads names every one of them: the road, its value, its source and the distance. The source is OpenStreetMap, or US Fed Hwy Admin with the state and year.
-- Predicted lists the roads. Extended names the stretch it was carried from, for example "Extended from US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back". It inherits that parent's source, and never says only "same road" or "nearby".
+- Predicted lists the roads. Extended names the posted limits on both sides that it was carried from, for example "US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back along the road". It inherits their source, and never says only "same road" or "nearby".
 - A usual value names its state, kind of road, area, publisher and year.
 - Where one of these facts is unknown, the text says which one, such as "road without a name", and still shows the rest.
 - The id of a record stands in the deepest step only.
 - This holds on the road card, in Source Details and in Receipts, for a stretch and for a crossed road, and one shared function writes it.
 
-What saved routes hold today is less. An Extended value has no parent. A crossed road and a predicted traffic number have no list of roads. Until those are saved, the text says that the roads were not saved.
+What saved routes hold today is less. An Extended limit has its parents only on a route that was analyzed after they began to be saved. A crossed road and a predicted traffic number have no list of roads. Until those are saved, the text says that the roads were not saved.
 
 ## An audit trail for every reviewed limit
 
