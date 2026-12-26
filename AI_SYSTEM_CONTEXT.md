@@ -47939,10 +47939,13 @@ result lacks is put back, one time:
 
 | Crossing | What happens |
 |---|---|
-| The rider's line goes across the same road there, and neither of the two named roads is on a bridge, in a tunnel or on another level within 50 m | It counts, with the values it has when every road is named |
+| The rider's line goes across the same road there, and neither that road nor the two named roads are on a bridge, in a tunnel or on another level within 50 m | It counts, with the values it has when every road is named |
 | A left turn between the sure road just before the disputed part and the sure road just after it | It counts, in the same way |
 | Any other crossing that would have a score | It has no score. It is listed as left out in Receipts, counted with the others that are left out, and its warning stays on the map |
 | An event that has no score on any route, such as a turn onto a quiet street | It is listed as on any other route |
+
+One thing is not put back: a crosswalk whose place on the route isn't known. It has no score and no warning on any route. Every partial result with a
+missing road leaves it out of Receipts, and so does this one.
 
 Traffic, speed and lanes come from the crossed road, so they are the same whichever road the rider was on. Only the factor for the junction can
 differ: a trail crossing without a known signal counts as signed, a road crossing as unknown, which is 2.5% more. The app uses the road that the owner solve named.
@@ -47952,6 +47955,29 @@ A crossing that counts here has no scored road under it. It is the only kind tha
 a Library route with a disputed part keeps the version it has.
 
 A route that the check accepts, or never sees, keeps its result byte for byte. So this rule needs no new policy version.
+
+### 18.12 When the shape of the roads proves every missing part
+
+**The problem.** A part of a route can miss its road at first. Then the app looks at the shape of the roads, and often that proves which road it is.
+Sometimes it proves every missing part. A partial result needs at least one part without a road, and a complete result needs a road from the
+owner solve everywhere. So such a ride was neither, and it ended without a number: "The check didn't finish", also after "Try again". Of about
+1,000 one-mile rides cut from the Greenway, 9 ended like that. Most of them missed only the first or last few meters.
+
+**The rule.** Then one proof is not used. Its part stays without a road, and the ride gets the usual partial result. The app searches in steps, from the
+strongest kind of proof to the weakest. The one left out is the shortest of the last step that found any. Later steps rest on earlier ones, so no
+other proof rests on it. All others stay. If a part stays open anyway, every proof is used, as before. No other route changes, so this needs no new
+policy version.
+
+**Its crossings stay.** The part that is left out may start right at a busy road. So its crossings and warnings are put back by the rule in §18.11, and
+the saved accounting names them in `disputedRoad` too.
+
+**One place for every such part.** `buildRuntimeP7PartialOwnerDisplayProjection` is the only place that leaves a part out although the app has a
+name for its road. It records each one (`namedPiecesWithoutRoadOf`), and the step after it puts back the crossings of everything recorded, whichever
+rule left it out. A new rule of this kind must record its parts there. A part for which the app never had a name is not covered: nobody knows
+which roads the rider crosses there.
+
+**What it costs.** That part is grey and not in the number, from less than a meter to about 50 meters in the 9 rides. To count it too, a result needs
+a third form next to complete and partial, with its own rules for saving and reading. That is not worth a few meters.
 
 
 ---
