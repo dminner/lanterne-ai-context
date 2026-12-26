@@ -6188,6 +6188,156 @@ Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance 
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-021-missing_lights_and_stop_signs.md
+
+# ANAL-021 · Why some traffic lights are missing from the list
+
+**Date:** December 26, 2026.
+**Status:** finished. The cause is found, and the fix is in the same change as this document.
+
+This is a record of a test, not a rule. The rule is in [DS-015](../design/ds-015-safety_scoring_model.md) §9.8.3.
+
+## Short answer
+
+- **The map often cuts one street into two pieces exactly at a corner.** A traffic light on that corner is on both pieces. The app couldn't say which piece it belongs to, so it dropped the light.
+- **On eight parts of the East Coast Greenway, 181 lights and 7 stop signs come back.** The list grows from 372 to 560.
+- **The risk goes up by 3.7% over all eight parts,** and the part of it that comes from crossings by 36%. No part changes its safety level.
+- **One stretch on the Florida coast brings 41% of that.** Without it the risk goes up by 2.5%, and the crossing part by 25%.
+- **Some lights are still missing.** 20 lights and one stop sign at such corners stay out, because the app can't show that the rider was on both pieces there. There are other groups too. They are listed below.
+
+## The question
+
+A light on the ride was not on the ride's list, although the map has it and the line runs right over it. How often does that happen, and what does it do to the score?
+
+## The rule
+
+The light counts, once, when all of this is so:
+
+- The line passes within 25 m of it.
+- One piece of the street ends at the light, and the next piece of the ride starts there.
+- The ride was on the first piece at most 25 m before the light, and on the second at most 25 m after it. The app places the ride on the map every 10 m, and these places are what is measured.
+
+**Our first try measured the wrong thing.** Each piece consists of smaller steps on the map. The app kept only the first place of the ride on each step. If the last step before a light was 200 m long, the ride seemed to stop
+200 m before the light, and the light stayed out. Ridden the other way, the same light could come back. Now the app also keeps the last place on each step. That brought back 41 more lights, and 6 went out again (see below).
+
+## How we checked
+
+- **The rides:** eight parts of the Greenway, 747 miles, 687 of them with a score. North and south, city and country, both directions. We chose them; they are not a random sample.
+- **Run again, before and after:** Maryland, the Florida coast, and New Jersey and Pennsylvania southbound. These use the app's own code with scoring version `v33` and saved answers of the sources.
+- **Worked out:** the other five parts. We ran them before the fix with scoring version `v32`, and let the app place the ride again to see which lights come back. The points are those that DS-015 §9.2 gives.
+- **Do the two ways agree?** In the three parts that have both, yes, except for one light in Florida. It is on the list and adds nothing, because the app knows only 10 m of the road there.
+- **How the six runs ended:** none of them gave a finished score, before or after the fix, because each part has stretches where the app doesn't know the road. The Maryland and New Jersey and Pennsylvania runs
+  ended as `blocked_scoring_gate`, the Florida runs as `failed_live_read`. All numbers here are for the miles that have a score.
+- **Live from:** scoring version `v35`.
+- **Not in these numbers:** version `v34`, which went live on the same day. It changes the speed of some roads that have no limit on the map.
+- **What we didn't use:** photos. "A light" here means that the map says so.
+
+## What changes
+
+| Part | How | Miles | Lights and stops listed | Crossings counted | Crossing risk per mile | Whole risk per mile | Level |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Maryland, north | run, `v33` | 60.9 | 33 → 56 | 72 → 91 | 0.621 → 0.900 (+45%) | 2.854 → 3.133 (+9.8%) | low |
+| New Jersey and Pennsylvania, south | run, `v33` | 98.8 | 90 → 127 | 100 → 127 | 0.428 → 0.563 (+31%) | 1.754 → 1.889 (+7.6%) | low |
+| Florida coast, south | run, `v33` | 62.6 | 48 → 115 | 46 → 93 | 0.670 → 1.320 (+97%) | 5.709 → 6.358 (+11.4%) | medium |
+| New Jersey and Pennsylvania, north | worked out, `v32` | 97.8 | 97 → 133 | 91 → 113 | 0.374 → 0.491 (+31%) | 1.705 → 1.823 (+6.9%) | low |
+| New England, north | worked out, `v32` | 63.0 | 22 → 24 | 41 → 42 | 0.140 → 0.143 (+2%) | 0.796 → 0.799 (+0.4%) | low |
+| New England, south | worked out, `v32` | 123.4 | 32 → 36 | 62 → 64 | 0.139 → 0.142 (+2%) | 0.918 → 0.921 (+0.4%) | low |
+| Maine, north | worked out, `v32` | 117.2 | 25 → 27 | 45 → 46 | 0.285 → 0.289 (+1%) | 3.466 → 3.470 (+0.1%) | medium |
+| North Florida, south | worked out, `v32` | 123.7 | 25 → 42 | 81 → 88 | 0.325 → 0.416 (+28%) | 8.529 → 8.620 (+1.1%) | medium |
+| **All, by miles with a score** | | **747** | **372 → 560** | **538 → 664** | **0.341 → 0.463 (+36%)** | **3.255 → 3.377 (+3.7%)** | none changes |
+
+The level is the same before and after in every row.
+
+**Why 188 come back, but only 126 more crossings count:**
+
+- **126** count and add risk.
+- **8** take the place of a crossing that already counted at the same spot.
+- **33** are on a stretch without a score. They are on the list and add nothing. 17 of them are on the Florida coast. No speed or traffic number is missing there. The app isn't sure which road the ride is on, so it looks for none.
+  On 27 of them our strict check refuses to choose a road, on 3 it took the sidewalk beside the road, on 2 it found no road, and on 1 the map's direction and the ride don't agree. By their class, speed and lanes on the map, about 30 of the 33 would count if the road were known.
+- **21** are on a quiet or slow road. A light only adds risk on a road that is busy, fast or wide enough (DS-015 §9).
+
+**Worked example.** Falls Road in Maryland, at West Lake Avenue. Falls Road is two pieces on the map, and they meet at the light. The bike rides over it once. Before, the light was dropped. Now it is
+listed once and adds 0.46 points.
+
+## New York: the extreme, not the typical case
+
+Two short rides in New York show the most the fix can do. They are not in the table or the totals above. In the middle of a city there is a light at nearly every corner, and almost every one sits where two pieces of a street meet. Both are worked out from `v32` runs.
+
+| Ride | Miles | Lights and stops listed | Crossings counted | Whole risk per mile | Level |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Manhattan, south | 4.6 | 17 → 35 | 12 → 21 | 1.708 → 2.404 (+41%) | low |
+| Manhattan and the Bronx, north | 8.1 | 10 → 23 | 2 → 6 | 0.295 → 0.485 (+64%) | low |
+
+## Where the two biggest rises come from
+
+**Florida coast.** All 67 that come back are lights, no stop signs. 49 of them count. In two places the light replaces a crossing that already counted, so 47 more count in the end.
+
+- The five biggest add 14% of the points of these 49. They are on East Las Olas Boulevard, Northeast 10th Street, South Ocean Boulevard and North Ocean Boulevard (two), about 1 point each. So it is many lights, not a few big ones.
+- The road with the most is Collins Avenue: 12 lights, 29% of the points.
+- **Most of this rests on our own traffic estimate:** 34 of the 49 lights, with 74% of the new points. Only 15 have an official traffic number. On much of the shore road that is one regional number, about 6,600 cars a day in the lane next to the rider.
+
+**Maryland.** All 23 are lights, and 20 of them count. Five on Charles Street bring 41% of the points. For 7 of the 20 the traffic number is official.
+
+**No light is counted twice.** In all three parts that were run again, each light is there once, and never more often than the line passes it.
+
+## Are the lights really there?
+
+We compared 40 of them with the map data and the ride's line: 20 picked at random from the first try, and 20 of the 41 that the final rule adds, from Maryland and the Florida coast.
+
+- All 40 are marked as traffic lights on the map, on a corner with a cross street or a ramp.
+- The ride goes nearly straight on through all 40 and passes each one once.
+- The line comes within 17 m of all of them, and within 5 m of most.
+- For the second 20 we also checked the line on both sides: 15 m before the light it runs along the first piece, and 15 m after it along the second.
+
+## Big junctions
+
+A junction can have more than one light. We counted lights and stop signs that count on the same pass, within 50 m of each other.
+
+- **29 junctions had two or more before, 49 have now.**
+- **14 of the 20 new ones are divided roads.** Each side is a one-way road with its own light, 7 to 22 m apart. DS-015 §9.8.3 counts each side as its own crossing, and lights already worked that way.
+- **2 are at ramps,** 8 and 12 m apart. These are not a divided road. Each ramp has its own light.
+- **The other 4 are two places in New Jersey, seen in both directions.** The side street is offset there, and the map has two lights 22 and 28 m apart.
+- The second lights at these 20 junctions are 14% of all the added risk.
+
+At one more place, on South Andrews Avenue, a light and a left turn both count, 5 m apart on the line. They are the two sides of a divided road: the ride crosses the first side straight on and turns left at the second.
+
+## What is still missing
+
+Nothing was built for these. The numbers are from the eight parts together.
+
+| Why it stays out | Lights | Stop signs |
+| --- | ---: | ---: |
+| Two pieces meet at it, but on one of them the app only bridged a gap and has no place of the ride | 14 | 0 |
+| Two pieces meet at it, but the nearest place of the ride on one of them is more than 25 m away (25 to 50 m) | 5 | 0 |
+| It is on two pieces, but the second one doesn't start where the first ends | 1 | 1 |
+| Within 5 m of the line and on two of the ride's streets, where the ride changes from one road to another. The app can't prove the change | 16 | 1 |
+| Within 5 m of the line, but on only one of the ride's streets or none | 67 | 34 |
+
+- **The first group is a known limit.** The app doesn't guess where it has no place of the ride. The line does pass the six that the first try had found, 2 to 19 m away. None of these six would add risk.
+- **Two lights in New Jersey still show in one direction only,** on Walker Street and on East Bridge Street. In the other direction there is such a bridged gap.
+- **For the last group we have not checked whether the ride passes them.** Some of them may be on a road beside or above the ride.
+- Lights farther than 5 m from the line were not looked at one by one.
+
+## What this can't show
+
+- **A detour close to the light.** If a ride goes through a parking lot at the corner, 10 to 24 m from the light, the app keeps it on the street and the light counts, because DS-015 calls it a pass up to 25 m. From 26 m on it doesn't count.
+- **How many lights there are on the street.** The map can miss lights, and it can have old ones.
+- **How it looks elsewhere.** All rides are on the Greenway, along the East Coast.
+- **That the higher number is closer to the true danger.** It only follows the rule for crossings more fully than before.
+- The Florida coast part is incomplete: 9.6 of its 62.6 miles have no score. For 8.1 of them the app isn't sure which road the ride is on. Before and after have the same gaps.
+- The two New Jersey and Pennsylvania parts share streets, so some lights are counted in both.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [rides.csv](./anal-021/rides.csv) | The table above and the two New York rides, how each "after" was found, and with which scoring version. |
+
+The saved runs are not in the repo.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md
 
 # ANAL-023 · How many road requests does the map make?
@@ -6666,6 +6816,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
 - [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md): whether the app does what its source pages say, tried out sentence by sentence.
 - [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
+- [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
 
@@ -11803,6 +11954,14 @@ and gets no crossing risk.
   existing event is at the same visit only when its position is inside that stretch. The stretch starts
   at its first millimetre and ends before its last one. A control on the approach has its own visits,
   found the same way.
+- **From `live-crosswalk.v35` on.** The map often cuts one street into two pieces exactly at a corner. A signal or stop on that point is on both pieces,
+  and the ride passes it once, so it is listed once and counts once. The line must come within 25 m of it, and the
+  ride's order must prove the rest: one piece ends at the point, the next piece of the ride starts there, and the ride has
+  the point only there. The ride must also have a matched sample on each of the two pieces within 25 m of the point: the last
+  one on the first piece and the first one on the second. That a piece ends at the point does not show it, because a ride can
+  leave a piece before its end. The names of the pieces prove nothing either way. A second
+  pass, a loop, a turn back or a third piece at the point stays unclear, and the control is then neither listed nor counted.
+  Before `v35` every control on such a join was left out. [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md) has the measurements.
 - Its ID is built from the policy, route axis, node, position in whole millimetres and the crossed
   way IDs. Owner coverage is not part of it, so partial and complete processing give the same ID.
 - Each carriageway of a divided road has its own node, traffic direction and inputs, so it is its own
@@ -18394,7 +18553,7 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside runtime policy `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
@@ -22282,7 +22441,7 @@ counted. By the rule of the trial, one of 4 feet or more or without a width coun
 
 What photos and a state's own records can tell us is in [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md).
 
-**What is live (runtime policy `live-crosswalk.v33`, shoulder policy `selected-shoulder-input.normal-unless-stated.v3`).** Only
+**What is live (runtime policy `live-crosswalk.v35`, shoulder policy `selected-shoulder-input.normal-unless-stated.v3`).** Only
 the federal record and the map exist as sources, asked in that order. Derek's order, 25 December 2026, puts four before
 them once they exist: Admin Approved, Community Consensus, AI Audited, User Observation. Each is one more class at the
 front of `sourceClassPrecedence`. The first source that says how wide the shoulder is counts, or that it isn't paved.
@@ -24482,7 +24641,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v34` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v35` | live |
+| Runtime policy `live-crosswalk.v34`, with the same table and selection policy | historical from `v35` on. It missed lights and stop signs where the map cuts a street in two (DS-015 §9.8.3) |
 | Runtime policy `live-crosswalk.v33`, with the same table and selection policy | historical from `v34` on. The national speeds were numbers we chose (DS-022 §6.2) |
 | Runtime policy `live-crosswalk.v32`, with the same table and selection policy | historical from `v33` on. A shoulder counted only when known to be paved, and from 30 mph (§6.4) |
 | Runtime policy `live-crosswalk.v31`, with the same table and selection policy | historical from `v32` on. No shoulder width reached the score (§6.4) |

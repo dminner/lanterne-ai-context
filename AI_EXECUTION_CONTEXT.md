@@ -93,6 +93,7 @@ Important files:
 - [ANAL-015 · Shoulders, normal until a source says something else](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
 - [ANAL-017 · Does the app do what it says?](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
 - [ANAL-018 · State or national speed](../02-architecture/analysis/anal-018-state_or_national_speed.md)
+- [ANAL-021 · Missing lights and stop signs](../02-architecture/analysis/anal-021-missing_lights_and_stop_signs.md)
 - [ANAL-023 · How many road requests the map makes](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md)
 
 Start with [ASS-034 · Why we changed our road facts, December 23 to 26, 2026](../assessments/ass-034-why_road_facts_changed_december_2026.md). It sums up these tests from ANAL-004 on.
@@ -77213,9 +77214,8 @@ When a ride is on a sidewalk, we score the road beside it. On the Greenway 126 o
 ### 18. Lights at a corner where the map cuts the street in two · Open PR
 
 - **Now:** the light belongs to two pieces of road, the app can't choose, and it drops the light.
-- **Tested:** eight Greenway parts, 747 miles. Only the part in Maryland was run again with the fix, and two short rides in New York. The other seven parts are worked out from the run before.
-  Where we have both, they agree to three decimals.
-- **Result, mostly calculated:** 525 lights and stop signs instead of 372. Our calculated risk rises by 2.6%, almost half of it on one stretch in Florida.
+- **Tested:** eight Greenway parts, 747 miles. Maryland, the Florida coast, and New Jersey and Pennsylvania southbound were run before and after. The other five are worked out from the run before.
+- **Result, partly calculated:** 560 lights and stop signs instead of 372. Our calculated risk rises by 3.7%, 41% of it on one stretch in Florida.
 - **Decided by:** the team. It is a bug against our own rule. [PR 1316](https://github.com/dminner/lanterne/pull/1316), ANAL-021
 
 ### 19. Other crossing tests
