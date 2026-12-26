@@ -4041,7 +4041,7 @@ Traffic here is cars a day. "In one lane" means all cars divided by the number o
 | Question | Answer | State |
 | --- | --- | --- |
 | Do states have better traffic files than the one they send to US Fed Hwy Admin? | Seven of the 21 states we could compare do | Finding, not live |
-| Is Predicted (counts nearby) better than the baselines below it? | Not settled. In a first test it was worse: off by 2,530 cars, they were off by 1,699. A newer test doesn't repeat that clear loss, and Predicted wins when the same road has a count | Predicted is live. No conclusion yet, a confirming test is running |
+| Is Predicted (counts nearby) better than the baselines below it? | Yes, when the same road has a count: off by 1,097 cars, they are off by 1,309. With only other roads to go on it is about even: 1,192 against 1,213. If the whole road has no count, the baselines are a little better, 1,356 against 1,419, most of all on trunk and primary roads | Predicted is live. Tested, no change |
 | Should a national average follow population? | No. For traffic it was further off | Tested, no change |
 | Is 1,000 cars a day in one lane right for small streets? | In the country it is far too high. In towns and cities nothing lower passed, but it is too low in some cities | Finding, not live |
 | Can we assume two lanes on a two-way road without a lane count? | On quiet roads yes: right on 99% of the miles with up to 5,000 cars a day. On busy town and city roads no | Finding, not live |
@@ -4139,19 +4139,30 @@ Is Predicted really the better guess?
 **How we checked (measured).** We hid official counts and guessed them. The test then compared Predicted with the baselines on the
 same roads. The full method was written down before the results. It is in DS-029, Appendix H.3.
 
-| On the same roads | Average miss, cars a day in one lane |
+| On the same roads, motorways and ramps included | Average miss, cars a day in one lane |
 | --- | ---: |
 | Predicted, as built | 2,530 |
 | The baselines below it | **1,699** |
 
+**Don't use these two numbers for roads that people ride.** Motorways and ramps were in the test, and they made most of the difference. See "Why the first test looked so bad" below. For roads people ride, use these from the
+last test:
+
+| Main roads in ten states | Predicted | Baselines |
+| --- | ---: | ---: |
+| The same road has a count | **1,097** | 1,309 |
+| It uses only counts of other roads | 1,192 | 1,213 |
+| The whole road has no count, the case most like the first test | 1,419 | **1,356** |
+
+More about the first test:
+
 - Predicted gave an answer on 53% of the miles.
 - A second version, which also compares only roads in the same kind of area, was off by 2,023. The baselines were off by 1,709
-  there. So it loses too.
+  there. Motorways and ramps were in that one too.
 - **What it is not:** a perfect copy of the app. The test measures in a straight line and knows the lanes of every road. The app
   measures along the route.
-- **No worked example:** the result file keeps only the averages, not the single roads.
+- **No worked example here:** the result file keeps only the averages, not the single roads.
 
-### A newer test: does it matter whether the same road has a count?
+### The second test: does it matter whether the same road has a count?
 
 **Measured, December 26, 2026.** The test above hid the whole road, so Predicted only ever had other roads to go on. In the app a road often has a count farther along. So we hid only a gap of a likely length, and guessed it
 from the 2 to 10 nearest counts within 5 miles on the same kind of road.
@@ -4169,12 +4180,12 @@ from the 2 to 10 nearest counts within 5 miles on the same kind of road.
 | Predicted, as today | 22 / 20 / 58 | 762 | 21 / 26 / 53 | 541 |
 | Territory, else National | 18 / 22 / 60 | 750 | 17 / 14 / 69 | 705 |
 
-- **With a count on the same road, Predicted beats the tables** in both groups of states. It misses by about 300 and 260 cars less.
+- **With a count on the same road, Predicted beats the baselines** in both groups of states. It misses by about 300 and 260 cars less.
 - **Without one it doesn't clearly win.** In the first group it is about even. In the second its average miss is smaller, but it is too low on 26% of the miles, against 14%.
-- **Letting the same road count twice** lowers the miss by 4 to 5%. It narrowly failed its bar: in the second group it is too low on 17.8% of the miles, the tables on 17.1%. That gap is too small to mean anything.
-- **These misses can't be compared with the 2,530 and 1,699 above.** The two tests weigh the roads in different ways.
+- **Letting the same road count twice** lowers the miss by 4 to 5%. It narrowly failed its bar: in the second group it is too low on 17.8% of the miles, the baselines on 17.1%. That gap is too small to mean anything.
+- **Don't compare these misses with the first test.** It had other kinds of roads in it.
 - **The way of hiding was changed after a first run.** One count can be listed under two route numbers and give the answer away. Closing that hole moved the numbers only a little. The rule was not changed.
-- **What it can't show:** the gaps are as long as real speed gaps, because there is no list of real traffic gaps. It looks in a straight line around the road, and the app looks along the ride. So the app often has fewer counts.
+- **What it can't show:** the gaps are as long as real speed gaps, because there is no list of real traffic gaps. It looks in a straight line around the road, and the app looks along the ride.
 - **No worked example:** the saved results keep only the sums.
 
 **The clear loss of the first test does not come back.** We also hid the whole road, as that test did:
@@ -4184,14 +4195,91 @@ from the 2 to 10 nearest counts within 5 miles on the same kind of road.
 | Predicted, from other roads | 26 / 26 / 48 | 1,056 | 23 / 28 / 49 | 748 |
 | Territory, else National | 24 / 27 / 50 | 1,020 | 20 / 17 / 64 | 849 |
 
-In the first group Predicted loses by a little. In the second its average miss is smaller, but it is too low more often: 28% against 17%. We haven't found out why the first test showed a much bigger loss. The
-different way of weighing the roads may be part of it.
+In the first group Predicted loses by a little. In the second its average miss is smaller, but it is too low more often: 28% against 17%.
 
-**No conclusion yet.** The idea that comes out of it is to use Predicted when the same road has a count, and the tables when it doesn't. It came from these results, so it needs a test on states that were not
-used. **Open:** that test is running.
+**What came of it:** an idea. Use Predicted when the same road has a count, and go straight to the baselines when it doesn't. It came from these results, so it needed a test on states that were not used.
 
-**Decision: none yet.** Predicted stays where it is. Any change would alter scores. On the Greenway little depends on it: 24 of 2,698 miles
-with an official or predicted number are predicted (from the note, not recounted).
+### The last test: should Predicted wait for a count on the same road?
+
+**Measured, December 26, 2026, and counted again for this document.** The rule and the bar were written down before the results.
+
+**The question.** Today the order is Predicted, then Territory, then National. Should Predicted answer only if one of its counts is on the same road?
+
+**How we checked.** We hid official counts on main roads and guessed each one from the others within 5 miles.
+
+- **Ten fresh states:** Florida, California, Massachusetts, Maine, Maryland, Tennessee, Illinois, Arizona, Montana and Louisiana. None was in the second test.
+- **Size:** 50,000 hidden sections on 9,613 roads, 9,211 miles. No motorways and no ramps.
+- **What was hidden with each one:** every section nearby with the very same count, and the same road inside a gap.
+- "Same road" means the same name or number, joined, and the same kind of road.
+
+**The bar.** All three had to hold. A smaller miss counted only if chance could not explain it, so its range must not reach zero. Each comparison covers only the miles where the two answers come from different sources: 1,880 miles
+against today's order and 5,400 against the baselines, not all 9,211.
+
+| Against | It had to | Result, with the range that chance allows | Passed? |
+| --- | --- | --- | --- |
+| Today's order | Clearly miss by less, and be within a quarter at least as often | Misses by 22 more (-37 to +82). Within a quarter on 5.9 points fewer miles (-9.8 to -1.7) | **No** |
+| Today's order | Not be too low more often | Too low on 3.2 points more miles (+0.3 to +5.8) | **No** |
+| The baselines alone | Clearly miss by less, be within a quarter at least as often, and not be clearly too low more often | Misses by 213 less (-263 to -165). Within a quarter on 11.4 points more miles, too low on 5.9 points fewer | Yes |
+
+**The answer is no. Today's order stays.** That is the conclusion from the test. Nothing was changed. Over all 9,211 miles the rule would change the average miss by only 4 cars (-8 to +16).
+
+**All cases side by side.** 41 / 17 / 42 means the same as above: within a quarter, too low, too high.
+
+| What Predicted has to go on | Roads | Miles | Predicted | Average miss | Baselines | Average miss |
+| --- | ---: | ---: | --- | ---: | --- | ---: |
+| A count on the same road | 6,206 | 5,400 | 41 / 17 / 42 | **1,097** | 30 / 23 / 47 | 1,309 |
+| Only other roads | 3,820 | 1,880 | 29 / 21 / 50 | 1,192 | 23 / 24 / 53 | 1,213 |
+| The whole road hidden | 8,583 | 5,116 | 30 / 25 / 45 | 1,419 | 28 / 26 / 47 | **1,356** |
+
+- **Compare across a row, not down a column.** The rows hold different roads.
+- **"Only other roads":** we hid just a gap, and none of the counts that Predicted used, at most the ten nearest, was on the same road. **"The whole road hidden":** we took away every count on that road on purpose, as the first test did.
+- The first two rows add up to 79% of the 9,211 miles. On the rest Predicted finds fewer than two counts, so the baselines answer in any case.
+
+- **With a count on the same road Predicted is clearly better** over the ten states together. Its miss is smaller in 9 of the 10. Florida is a tie.
+- **With only other roads it is about as good as the baselines.** The average miss is the same within the range, and it is within a quarter more often. So skipping it gains nothing.
+- **With the whole road hidden it is a little worse:** off by 63 cars more than the baselines, and chance doesn't explain that (+24 to +100).
+
+**The weak spot: trunk and primary roads without any count.** With the whole road hidden:
+
+| | Miles | Predicted is off by | Baselines are off by | Difference, with its range |
+| --- | ---: | ---: | ---: | --- |
+| `trunk` | 97 | 2,780 | **2,035** | +745 (+347 to +1,114) |
+| `primary` | 784 | 2,206 | **1,924** | +281 (+154 to +389) |
+| `secondary` | 1,908 | 1,552 | 1,493 | +59 (-18 to +136), not clear |
+| `tertiary` | 2,326 | 988 | 1,023 | -35 (-79 to +9), not clear |
+
+Country roads of all kinds together are also worse: +92 (+25 to +154).
+
+**Worked examples** from Maryland. Predicted is the average of the counts nearby, to the nearest 100, divided by the lanes. All three roads have two lanes:
+
+| Road | Counts nearby | Predicted, one lane | Baseline, one lane | The hidden count, one lane |
+| --- | --- | ---: | ---: | ---: |
+| MD 45, the same road has counts | 3,003 and 6,674 | 4,800 / 2 = **2,400** | 3,723 | 4,470 / 2 = 2,235 |
+| County Road 22 in Harford County, only other roads | 4,244 and 955 | 2,600 / 2 = **1,300** | 522 | 2,531 / 2 = 1,266 |
+| MD 313, the same road has counts, but Predicted is further off | 1,765, 7,790 and 3,449 | 4,300 / 2 = 2,150 | **3,723** | 6,320 / 2 = 3,160 |
+
+**Why the first test looked so bad.** We built it again, with up to 1,500 sections in each of 24 states, and changed one thing at a time. The rebuilt test gives 2,644 against 1,759. That is close to the first test's 2,530 against 1,699, but not the same.
+
+| Step | Predicted is off by | Baselines are off by | Predicted loses by |
+| --- | ---: | ---: | ---: |
+| As the first test | 2,644 | 1,759 | 885 |
+| Without motorways and ramps | 1,526 | 1,328 | 198 |
+| Each count where it really is | 1,517 | 1,328 | 189 |
+| All other roads known, not four in five | 1,436 | 1,328 | 108 |
+| Equal counts hidden too | 1,442 | 1,328 | 114 |
+| With the numbers the app uses | 1,442 | 1,320 | 122 |
+
+- **Motorways and ramps were 19% of the miles and most of the loss.** The first test put them in one group. So the ramps pulled the guess for a motorway down: it was too low on 99% of the motorway miles.
+- What is left comes from hiding the whole road. The ten fresh states show the same thing, with a loss of 63.
+
+**On the Greenway** the rule would change 14.6 of 2,098 recorded miles, and the risk by almost nothing (worked out, from the note, not recounted).
+
+**What this test can't show:**
+
+- **The baselines have a small edge.** The app's own tables were built with these very counts in them.
+- The gaps are as long as real speed gaps. There is no list of real traffic gaps.
+- Many official counts are the state's own estimates.
+- It looks in a straight line, and the app looks along the ride. A check on 874 miles of the Greenway found no sign that the app has fewer counts: it had two or more others on 95% of them, the state test on 79%.
 
 ## 3. Should bigger states have more say?
 
@@ -4303,12 +4391,14 @@ The percentages were worked out again from the totals. The totals are from the n
 | --- | --- |
 | [state-traffic-files.csv](./anal-006/state-traffic-files.csv) | Part 1: the 22 states, with the result, the miles and the shares. |
 | [new-miles-by-state.csv](./anal-006/new-miles-by-state.csv) | Part 1: what a load would bring in seven states, by kind of road. |
-| [same-road-traffic.csv](./anal-006/same-road-traffic.csv) | Part 2, the newer test: every guess, with and without a count on the same road. |
+| [same-road-traffic.csv](./anal-006/same-road-traffic.csv) | Part 2, the second test: every guess, with and without a count on the same road. |
+| [predicted-order.csv](./anal-006/predicted-order.csv) | Part 2, the last test: Predicted and the baselines in all three cases, also by area, kind of road and state. |
+| [first-test-rebuilt.csv](./anal-006/first-test-rebuilt.csv) | Part 2: the first test built again, one change at a time. |
 | [population-test.csv](./anal-006/population-test.csv) | Part 3: all 298 tests, each with one state left out. |
 | [small-streets.csv](./anal-006/small-streets.csv) | Part 4: every number we tried, by state, area and kind of street. |
 | [two-lanes.csv](./anal-006/two-lanes.csv) | Part 5: how often two lanes is right, by area and cars a day. |
 
-Part 2 is in `scripts/research/traffic-table-procedure.v1/final.json`, under "nearby rule, for information only". Part 3 starts from
+The first test of part 2 is in `scripts/research/traffic-table-procedure.v1/final.json`, under "nearby rule, for information only". Part 3 starts from
 `values.json` in the same folder and the people in each state in the 2020 census.
 
 Traffic counts: Highway Performance Monitoring System, US Fed Hwy Admin, 2024, and the departments of transportation of the
@@ -4972,7 +5062,7 @@ Map data: OpenStreetMap contributors, ODbL, extracts of December 22, 2026. Curve
 # ANAL-010 · Crossings we lose and roads we mix up
 
 **Date:** December 26, 2026. The measurements ran on December 25, 2026.
-**Status:** Part of the work is finished, part is still being measured. Open parts are marked "Open". Nothing here is in the app.
+**Status:** Part of the work is finished, part is on hold. Those parts are marked "On hold" or "Open". Nothing here is in the app.
 
 This is a record of measurements, not a rule. The rules for crossings are in
 [DS-015](../design/ds-015-safety_scoring_model.md) §9, and the rules for finding the ridden road are in
