@@ -6009,7 +6009,7 @@ This is a record of a test, not a rule. The rules are in
 [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §6. The two sets of numbers are from
 [ANAL-007](anal-007-speed_guesses.md), parts 2 and 3.
 
-**The national numbers here are not live.** They are the measured ones of ANAL-007, part 3. On this date the app still has 40 mph for country `tertiary` and 55 for town `trunk`, not 50.
+**The national numbers here are not live.** They are the measured ones of ANAL-007, part 3. On this date the app still has 40 mph for country `tertiary` and 55 for town `trunk`, not 50. **Added later on December 26, 2026:** they are live since [PR 1311](https://github.com/dminner/lanterne/pull/1311).
 
 ## Short answer
 
@@ -6160,6 +6160,136 @@ This only shows how small the question is. An estimate, partly worked out from o
 - `scripts/research/speed_by_state_again.py` repeats the test of DS-022 §6.1 with 200 real cuts and without canceling. It also makes the numbers for ANAL-007 part 3 in the last table.
 
 Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring System, US Fed Hwy Admin, 2024.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md
+
+# ANAL-023 · How many road requests does the map make?
+
+**Date:** December 26, 2026. The measurements ran on December 25 and 26, 2026.
+**Status:** The request counts are measured. The change behind them, [PR 1314](https://github.com/dminner/lanterne/pull/1314), is an open draft and not live.
+**The limit of the road server is not decided.** It stays at 60.
+
+This is a record of measurements, not a rule. The rule for the map is in
+[DS-018](../design/ds-018-viewport_overlay_hydration_and_client_budget_spec.md) §9.4.
+
+## Short answer
+
+- **Opening a ride loads roads that nobody asked for.** On a phone it took 26 to 53 requests to our road server, before the rider pressed anything.
+- **With PR 1314 it is none.** The roads load when the rider presses the light bulb or the bike button. The price is a short wait at the first press.
+- **All riders share one limit:** 60 requests a minute. In the busiest minute we saw, 101 came in and 57 were refused.
+- **Would 120 be enough?** For the limit per minute, probably, going by what we saw so far. It doesn't help when more than 2 reads run at the same time. That is an estimate. Nobody has seen the server do that for a whole minute.
+
+## The two questions
+
+1. How much does the map load that nobody uses?
+2. Should the shared limit go from 60 to 120 requests a minute?
+
+They belong together. Fewer useless requests leave more room for the ones a rider needs.
+
+## 1. What a ride loads before a button is pressed
+
+**How we checked (measured, from PR 1314).** We opened five rides, one page at a time, signed out, with the light bulb and the bike button off. We counted requests while the ride loaded and for 30
+seconds after. "Before" is the live site. "After" is a build of PR 1314 at `a12d60c89`.
+
+Each cell: requests to our road server / stored bike map files / lists of those files.
+
+| Ride near | Desktop, before | Desktop, after | Phone, before | Phone, after |
+| --- | ---: | ---: | ---: | ---: |
+| Philadelphia | 26 / 9 / 1 | 0 / 0 / 0 | 53 / 5 / 1 | 0 / 0 / 0 |
+| New York | 27 / 12 / 2 | 0 / 0 / 0 | 33 / 8 / 1 | 0 / 0 / 0 |
+| Chicago | 26 / 13 / 1 | 0 / 0 / 0 | 35 / 7 / 1 | 0 / 0 / 0 |
+| Virginia, a country road | 2 / 17 / 1 | 0 / 0 / 0 | 36 / 78 / 1 | 0 / 0 / 0 |
+| Miami | 36 / 21 / 1 | 0 / 0 / 0 | 26 / 43 / 1 | 0 / 0 / 0 |
+
+- Only the first number counts against the limit in question 2. The stored files come from elsewhere.
+- **Where it started:** opening one ride in Kentucky sent 32 requests to our own server and 32 to a public map server. The public server then turned us away, and the app kept asking.
+- **Derek approved the change** on December 25, 2026: load the map's roads only when a rider asks.
+
+### What it costs
+
+| After the first press | Measured |
+| --- | --- |
+| Light bulb, desktop (first round) | "Loading road data…" after 0.1 to 0.2 seconds, first lines after about 1.5, all 26 after 2 to 3 |
+| Bike button, Miami | "Loading road data…" after 0.1 seconds, all lines after 0.8 |
+| Bike button, desktop, all five rides | The same number of files as the live site loads ahead |
+
+- The first press needs a connection. Before, roads that had loaded in the background could still show in a dead zone.
+- With no ride open, nothing changes.
+
+### After a refusal
+
+With PR 1314 the map stops asking for a while when a public server refuses. **Measured in a test that answered every request itself,** on an earlier version of the change (`d25320faf`):
+
+| How far you are zoomed in | Requests before | With the wait |
+| --- | ---: | ---: |
+| Close (zoom 14) | 12 | 1 |
+| Farther out (zoom 11) | 42 | 1 |
+| Far out (zoom 9) | 132 | 1 |
+
+## 2. The shared limit
+
+**Today:** 60 requests a minute for everybody together, with up to 12 at once. The server also reads for only 2 requests at the same time.
+
+**Measured on December 25 and 26, 2026,** partly while a backup ran on the same server (from the note, not recounted):
+
+| | |
+| --- | ---: |
+| Most answers in 1 second | 7 |
+| Most answers in 10 seconds | 22 |
+| Most answers in 60 seconds | 71 |
+| Busiest minute, requests | 101 |
+| Of those, refused | 57 |
+| Refused on December 26 because 2 reads were already running | 44 |
+| A typical answer | 138 KB |
+
+- **There are no real riders yet,** so this is not what a normal day will look like. The note doesn't say how much of it came from our own tests.
+- Another note says that 12 to 15% of the road requests were refused on December 26. We did not recount that either.
+
+**Worked example.** One phone opens the ride near Philadelphia: 53 requests. A second phone does the same: 106. Say that all of them come within one minute. The limit lets through at most 72 in the first minute (12 at once and
+then 60). So about 34 would be refused. With PR 1314 both phones send none until somebody presses a button. This is worked out from the table above, not seen.
+
+### What is only an estimate
+
+- **120 a minute, and 24 at once.** The best 10 seconds had 22 answers. Six times that is about 130 a minute. Nobody has seen that held for a whole minute.
+- **At least 40 a minute in the worst case.** A read is stopped after 3 seconds, and 2 can run at the same time.
+- **Most of the refusals for too many requests in a minute should go away with 120,** because no minute had more than 101.
+- **The 44 refusals because 2 reads were already running would not go away.** With 120 more requests come through, so that limit may even refuse more.
+
+### What we don't know
+
+- **How long one read takes.** No log we read has it. It is the most important missing number.
+- How often "2 at the same time" then becomes the next bottleneck.
+- How many requests the server gets after PR 1314. That depends on how often riders press the buttons, and we counted no total for that.
+- How it goes with many riders at once.
+- How the bike button does on a phone in Virginia. The check didn't reach it.
+
+## Where this stands
+
+| Question | State |
+| --- | --- |
+| Load the map's roads only when a rider asks | Approved by Derek. [PR 1314](https://github.com/dminner/lanterne/pull/1314), open |
+| Raise the shared limit from 60 to 120 | **Not decided.** Nothing is changed |
+
+**What speaks for 120:** it is a small change, and most of the refusals by the minute should go.
+**What speaks for waiting:** PR 1314 takes away many requests first, and we haven't measured how long a read takes.
+**What it doesn't fix:** the limit stays shared. One busy page can still use it up for everybody. A limit for each rider would be fairer. That is only an idea.
+
+**The team's advice, December 26:** wait. First PR 1314 goes live, then we count the refusals of one day, and only then decide if 120 is still needed. That is advice, not a decision.
+A change on the server needs Derek's own yes.
+
+## What this can't show
+
+- Only five rides, and the notes don't say how often each one was opened. Another ride can load more or less.
+- "Before" is the live site and "after" is a test build, so more than this one change can differ.
+- No real phone. The phone rows are a phone-size screen.
+
+## Data
+
+The table of part 1 and the waiting times are in the text of [PR 1314](https://github.com/dminner/lanterne/pull/1314). The counts after a refusal are from its first review. The numbers of part 2 are from
+the team's working notes and were not recounted. There is no data file.
 
 
 ---
@@ -6370,6 +6500,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
 - [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md): whether the app does what its source pages say, tried out sentence by sentence.
 - [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
+- [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 

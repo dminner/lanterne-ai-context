@@ -92,6 +92,10 @@ Important files:
 - [ANAL-013 · The same road in two rides](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
 - [ANAL-015 · Shoulders, normal until a source says something else](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
 - [ANAL-017 · Does the app do what it says?](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
+- [ANAL-018 · State or national speed](../02-architecture/analysis/anal-018-state_or_national_speed.md)
+- [ANAL-023 · How many road requests the map makes](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md)
+
+Start with [ASS-034 · Why we changed our road facts, December 23 to 26, 2026](../assessments/ass-034-why_road_facts_changed_december_2026.md). It sums up these tests from ANAL-004 on.
 
 ### 02-architecture/design
 This is where the **design specs** live.
@@ -65697,6 +65701,7 @@ Assessments retain evidence, tradeoffs and unresolved questions. A proposed asse
 
 | Assessment | Scope |
 | --- | --- |
+| [ASS-034 — Why we changed our road facts, December 23 to 26, 2026](ass-034-why_road_facts_changed_december_2026.md) | What we tested about speed, traffic, bike lanes, shoulders, sidewalks, crossings, curves and the map, what we changed and why, who decided, and what is still open. Links to the ANAL files on `main`. The others are named with their open pull request. |
 | [ASS-032 — Reusable contracts and rider UI](ass-032-reusable-contracts-and-rider-ui-assessment.md) | Shipped UI repairs and receipts, ranked keep/consolidate/retire recommendations, Field Notes direction and wider audit questions still unverified. |
 | [ASS-033 — Saved-route services index](ass-033-route-services-index-opportunity.md) | Stops/search evidence, three reproduced discrepancies, compact route profile proposal, privacy/coverage boundaries and bounded offline parity slice. |
 | [ASS-029 — Route summary storage boundary](ass-029-route_analysis_summary_storage_boundary_2026_06_07.md) | Accepted separation of geometry/history, summary storage, receipt/export and discovery projections; schema reconciliation prerequisite. |
@@ -76965,6 +76970,363 @@ One additional foundation seam is `boxAround` in `src/lib/map-search/stop-search
 ### Route-aware preview implementation, December 13
 
 Derek authorized the next bounded slice: reuse Add to route's geometry-only routing and existing draft history for an explicit stop preview. The [maintained implementation and verification receipt](../../qa/route-stop-preview/README.md) records the shared adapter, route-pass ownership, separate lateral/connection/replaced/net distances, explicit choice and unknowns. This does not activate the services artifact, voice, bulk candidate routing or GraphHopper. GraphHopper is the intended next provider at the existing shared routing boundary; the preview does not introduce a competing router or change scoring authority.
+
+
+---
+
+## Source File: docs/assessments/ass-034-why_road_facts_changed_december_2026.md
+
+# ASS-034 · Why we changed our road facts, December 23 to 26, 2026
+
+**Date:** December 26, 2026. **Code read:** `main` at `535d50afe`, scoring rule `live-crosswalk.v34`. All dates are US Eastern.
+**Status:** Overview. The state of each pull request was read on December 26, 2026, and it will change.
+
+This is a record of what we changed and why. It is not a rule, and it decides nothing new. The rules are in
+[DS-015](../02-architecture/design/ds-015-safety_scoring_model.md) (score),
+[DS-022](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md) (speed) and
+[DS-029](../02-architecture/design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) (sources). The full tests are in the ANAL files.
+
+## Short version
+
+A safety score is only as good as what we know about the road: how fast cars go, how many there are, and if there is a bike lane, a shoulder or a
+sidewalk. For four days we checked those facts against street signs, official records and hidden answers.
+
+- **Speed.** A road without a limit on the map used to get one fixed number for its kind of road. Now the federal record comes first. If it has none either, a main road gets a guess from roads
+  nearby, or from what is usual in the state. Small streets get no guess and keep one fixed number. To test the guess we hid limits that we know: it was within 5 mph on 77% of the miles, the fixed number on 48%.
+- **Traffic.** Our old fixed numbers were mostly far too high. On main roads, averages of official numbers took their place. The risk we calculate for the East Coast Greenway fell by 23%.
+- **Shoulders.** Known shoulders were lost in July. They count again, and a shoulder is normal until a source says something else.
+- **Crossings.** A busy road that crosses your path now counts in more places. Our calculated risk went up by 2.8% on the rides we tested.
+- **Curves.** We tried, and Derek saw that the labels were wrong. So curves still don't count.
+- **One fault we know is still live.** Zoomed out, the bike map can show our own fixed speed as if it were the posted limit (24).
+- **Many tests ended with "no change".** They are listed too, so nobody has to run them again.
+
+**What we can't say:** that every number is now right. A sign, a map and an official record can each be wrong, and two that agree are not proof.
+
+## How to read this
+
+| Status | What it means |
+| --- | --- |
+| **Live** | Merged and on the live site |
+| **Merged, not live** | The code is on the site, but it is switched off |
+| **Open PR** | Built or written, not merged |
+| **Decided, not built** | We know what we want, nobody has built it |
+| **Found, not used** | A test found something useful. The app doesn't use it |
+| **Tested, no change** | The test said: leave it as it is |
+
+- **Sources.** "OpenStreetMap" is the map that volunteers make. "US Fed Hwy Admin" means its records of roads. The states fill them in, and the system is called HPMS.
+- **Tiers.** Reviewed, Reported, Estimated and Fallback say how we got a value. They don't promise that it is true ([ADR-093](../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md)).
+- **"~"** marks an estimate. We know one place where it is missing today, the zoomed-out bike map (24). An official traffic number can be the state's own estimate, too.
+- **"The team"** means the agents who built or tested it, not Derek.
+- **Saved rides.** A change is live for a new analysis. A merge alone gives no published ride a new score. That takes a separate rescore. 132 rides were scored again on December 24
+  ([PR 1191](https://github.com/dminner/lanterne/pull/1191)), and Derek said yes to doing it for ten rides through Morro Bay in California ([PR 1245](https://github.com/dminner/lanterne/pull/1245)).
+- **Kinds of road.** OpenStreetMap calls main roads `trunk`, `primary`, `secondary` and `tertiary`, from the biggest to the smallest. Freeways are above them, small streets below.
+- **Risk.** Our formula gives a ride risk points. "Risk per mile" is those points for each mile with a score. It is a number we calculate, not a count of crashes.
+- **Many tests ran only on the East Coast Greenway.** Other places can differ.
+
+## Speed
+
+### 1. OpenStreetMap first, then US Fed Hwy Admin · Live
+
+- **Before:** no federal limit reached the score. A road without a limit on the map got the usual number for its kind of road.
+- **Tested:** signs in street photos, where the two sources are more than 5 mph apart. The signs were read before anyone looked at either limit.
+- **Result:** in seven states OpenStreetMap was right on 85% of 375 stretches, US Fed Hwy Admin on 10%. In one draw over the other 43 states and DC it was 56% and 31% of 178.
+  [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md)
+- **Decided by:** Derek, December 25.
+- **Now:** the limit on the map goes first. Where the map has none, the federal limit counts. [PR 1210](https://github.com/dminner/lanterne/pull/1210)
+
+### 2. Some states keep a better federal record · Decided, not built
+
+- **Before and now:** OpenStreetMap goes first in every state.
+- **Tested:** the same check for all 50 states and DC, once for gaps of 1 to 5 mph (1,180 signs) and once for bigger ones (1,492 signs).
+- **Result:** US Fed Hwy Admin should go first in 12 states: four for both kinds of gap, seven only for the bigger ones and Maine only for the small ones.
+  [Final table](../02-architecture/analysis/anal-004-speed_sources_audit.md#state-by-state-the-final-table-added-december-26-2026)
+- **Decided by:** Derek chose to go state by state. The table follows from the test.
+
+### 3. Roads nearby (Predicted) · Live
+
+- **Before:** one fixed number for the kind of road, the same in a village and on open land.
+- **Tested:** we hid known limits on 5,364 miles near 95 recorded East Coast routes, and let the app guess.
+- **Result:** within 5 mph on 77% of the miles, against 48%. On 79.7 miles of the Greenway with a sign but no limit on file it was 83% against 50%.
+  [ANAL-007, part 1](../02-architecture/analysis/anal-007-speed_guesses.md#1-predicted)
+- **Decided by:** Derek, December 24.
+- **Now:** on main roads, a "~" speed made from two or three limits within 5 miles, and the card names those roads. Small streets keep one fixed number, and a country `trunk` road goes straight to change 4. [PR 1244](https://github.com/dminner/lanterne/pull/1244)
+
+### 4. What is usual in the state (Territory Baseline) · Live
+
+- **Before:** the general number for the country, where no roads nearby could answer.
+- **Tested:** half of a state's known limits made the number, the other half checked it.
+- **Result:** on country `secondary` roads 72% was within 5 mph, against 21%. That is an average in which every state counts the same, not a share of all miles. It didn't pass on most city roads.
+  [ANAL-007, part 2](../02-architecture/analysis/anal-007-speed_guesses.md#2-territory-baseline-against-national-baseline)
+- **Decided by:** Derek: use a state's number only where it beats the national one.
+- **Now:** used on country main roads, on `trunk` and `primary` in small towns, and on `primary` in cities. [PR 1248](https://github.com/dminner/lanterne/pull/1248)
+
+### 5. National speeds measured, not chosen (National Baseline) · Live
+
+- **Before:** numbers we had picked, such as 45 mph for a country `secondary` road.
+- **Tested:** 981,558 miles with a known limit. A road with a limit in both sources is in there twice. We left out one state at a time and guessed it from the others.
+- **Result:** off by 7.8 mph on average, before 8.6. Within 5 mph on 55%, before 47%. **The price:** in the country the guess is now too high more often, 23% against 10%.
+  All of these are averages over the states and the two sources, each with the same weight. They are not shares of the 981,558 miles.
+  [ANAL-007, part 3](../02-architecture/analysis/anal-007-speed_guesses.md#3-national-baseline-measured-not-chosen)
+- **Decided by:** Derek chose measured averages, weighted by population. The team kept the state's own number first on two kinds of road where the check said otherwise.
+- **Now:** five numbers changed, four of them in the country. They answer seldom, because nearly every state has its own number. A dirt track is ~10 mph, not ~8, with the same score.
+  [PR 1311](https://github.com/dminner/lanterne/pull/1311)
+
+### 6. Speed tests that changed nothing
+
+| Question | What we tested | Answer | Who | Status |
+| --- | --- | --- | --- | --- |
+| Can we carry a known limit for miles along a road? | 12,361 miles with hidden limits, and 585 signs | At 5 to 10 miles it is a tie, better in one half of the states and worse in the other. On signs at 1 to 5 miles in towns it loses, 57% against 76% within 5 mph. We still fill a gap only when both sides agree. [ANAL-005](../02-architecture/analysis/anal-005-carrying_a_speed_limit.md) | The team. Derek hasn't decided on it separately | Tested, no change |
+| Should the nearest limit count twice if it is on the same road? | 346 signs, 741 roads, 18 Greenway roads | It failed one of three tests. [ANAL-005](../02-architecture/analysis/anal-005-carrying_a_speed_limit.md#the-follow-up-should-the-same-road-count-twice-in-predicted) | The team | Tested, no change |
+| Is the national number better than the state's, state by state? | 357 cases, 400 random cuts each | It won our checks in 4. We keep the state's number there too, because it is the exact limit far more often. [ANAL-018](../02-architecture/analysis/anal-018-state_or_national_speed.md) | The team's judgment. Derek was told both sides | Tested, no change |
+| Are our ramp speeds too high? | 543,367 ramps, 44,995 with a limit | All are within 5 mph of the middle limit. [ANAL-007, part 4](../02-architecture/analysis/anal-007-speed_guesses.md#4-ramps) | The team | Tested, no change |
+| Is the federal 55 in Kentucky a real limit? | 94 stretches looked up, 1 decided by a sign | Signs can't settle it. [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md#kentucky-is-the-federal-55-real-added-december-26-2026) | The team's judgment | Tested, no change |
+| Should Philadelphia's 25 mph go before roads nearby? | 52 stretches of collector streets with newer signs | 25 is exactly right more often (84% against 46%), but it takes off too much risk. [ANAL-017, part 4](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md#4-philadelphias-25-mph-against-our-guess-from-nearby-limits) | The team | Tested, no change |
+| Do gaps with the same limit on both sides get filled? | 1,676 miles of the Greenway | 440 gaps, 6.3 miles, stay a guess, because the app can't prove that it is one road. Filling all would change our calculated risk by 0.05%. [ANAL-017, part 2](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md#2-gaps-that-extended-speed-should-fill) | The team | Tested, no change |
+| Are a state's own speed files better? | 75 signs in Kansas, Ohio and Iowa | The state was right on 68 of 75. Missouri has limits where nobody else does. Oregon's file is the same data. [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md#a-states-own-speed-limits-against-us-fed-hwy-admin-added-december-26-2026) | Nobody yet | Found, not used |
+| What do the signs say on real rides? | Photos from 2020 or later: signs on 525 of 2,001 Greenway road miles, and on 515 of 1,776 miles of 14 long rides. With older photos too, 728 on the Greenway | Neither source wins everywhere. We use the signs to test our guesses. [ANAL-012](../02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md) | The team | Found, not used |
+
+## Traffic
+
+### 7. Official numbers on divided highways · Live
+
+- **Before:** the federal record has one line for a highway that the map draws as two roads. So we often dropped the official number, and guessed 30,000 cars a day in one lane.
+- **Tested:** recorded rides, scored with the old and the new code.
+- **Result:** on the first four sections 26.8 km gained an official number and none was lost. On 18 rides in California 81.8 of 106.9 miles have one now, before 37.2.
+  These are not all counts of cars: of the 26.8 km only 32% are marked as an actual count.
+- **Decided by:** Derek said yes to the first step and to the change on the road data server. The matching rules are the team's.
+- **Now:** both sides of a highway can use the official number. First in Texas, South Carolina and Georgia ([PR 1047](https://github.com/dminner/lanterne/pull/1047)), then by one rule for every
+  state ([PR 1209](https://github.com/dminner/lanterne/pull/1209)), then California ([PR 1232](https://github.com/dminner/lanterne/pull/1232)). Some states still gain little, because their records leave out the road number.
+- There is no ANAL file. The rule is in [DS-043](../02-architecture/design/ds-043-hpms_multifield_route_indexed_evidence_spec.md) §10B.
+
+### 8. Averages where a road has no official number · Live
+
+- **Before:** a fixed number for each kind of road. A `primary` road got 12,000 cars a day in one lane, but the average is 3,894.
+- **Tested:** we hid the numbers of some roads and of nine whole states, and guessed them.
+- **Result:** the average miss fell from 8,949 to about 1,350 cars. The risk we calculate for the Greenway went down by 23.0%, in a replay of 77 of its 78 parts.
+  On the ridden roads all of that comes from places without an official number.
+  [ANAL-006, part 6](../02-architecture/analysis/anal-006-traffic_sources.md#6-what-the-new-averages-did-to-the-east-coast-greenway)
+- **Known weak spot:** `trunk` roads on the Greenway are still guessed too low.
+- **Decided by:** Derek, December 23.
+- **Now:** on main roads, a "~" number by state, kind of road and area. Five kinds of small road keep their fixed number, from small streets to dirt tracks. [PR 1117](https://github.com/dminner/lanterne/pull/1117), switched on with [PR 1126](https://github.com/dminner/lanterne/pull/1126)
+
+### 9. The newer official number wins · Live
+
+- **Before:** two rides on one road could show 2020 in one and 2024 in the other, only because they started in different places.
+- **Tested:** 56 places where two parts of the Greenway overlap, 63.0 km.
+- **Result:** 85.3% was the same in both, and 3.0% had another traffic number. With the fix 180.3 km move to the 2024 number, and our calculated risk rises by 0.14%.
+  [ANAL-013](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
+- **Decided by:** the team.
+- **Now:** the newer number of the same road counts. [PR 1161](https://github.com/dminner/lanterne/pull/1161)
+
+### 10. No quiet guess when traffic numbers don't load · Live
+
+- **Before:** if a request failed, the score changed and nobody was told. One test route gave ~51.98, or ~28.59 when both requests failed.
+  The averages of change 8 had the same fault. They need a small file about the area. When it came late, a test route in Miami got ~4.28 a mile instead of ~5.12.
+- **Decided by:** the team.
+- **Now:** the app tries again. If it still fails, that stretch stays grey and only it is left out. If nothing loads, there is no score and a "Try again".
+  The app also waits for the area file, up to 25 seconds. Without it there is no score. [PR 1132](https://github.com/dminner/lanterne/pull/1132),
+  [PR 1138](https://github.com/dminner/lanterne/pull/1138), [PR 1174](https://github.com/dminner/lanterne/pull/1174)
+
+### 11. A turn lane hid the official number · Open PR
+
+- **Now:** a turn lane between the two sides of a highway makes us drop the number.
+- **Tested so far:** three Greenway sections, 637 miles. 1.04 miles change, and no number was lost. But 164 m of US 17 probably look too safe with the new rule, because the state's own low number starts too early. Three more sections are still to come.
+- **Proposed by:** the team. It undoes a loss that we had accepted on purpose. [PR 1315](https://github.com/dminner/lanterne/pull/1315) has the test, ANAL-020
+
+### 12. Other traffic tests
+
+| Question | What we tested | Answer | Who | Status |
+| --- | --- | --- | --- | --- |
+| Should Predicted wait for a count on the same road? | 50,000 hidden sections in ten states | No. It didn't miss by less, and it was too low a little more often. Today's order stays. [ANAL-006, part 2](../02-architecture/analysis/anal-006-traffic_sources.md#2-predicted-against-the-baselines-below-it) | The team | Tested, no change |
+| Should bigger states have more say in the average? | 298 tests, one state left out each time | No. By population the miss grows in all three kinds of area, in the country from 640 to 801 cars. [ANAL-006, part 3](../02-architecture/analysis/anal-006-traffic_sources.md#3-should-bigger-states-have-more-say) | Derek's idea, the team's test | Tested, no change |
+| Do states have better traffic files of their own? | 21 states, 17,693 miles | Seven do. Five of them would bring 108,465 new miles. Derek asked to load them if they are valuable. Nothing is loaded. [ANAL-006, part 1](../02-architecture/analysis/anal-006-traffic_sources.md#1-a-states-own-traffic-file-against-us-fed-hwy-admin) | No final yes yet | Found, not used |
+| Is 1,000 cars a day in one lane right for small streets? | 59,417 country miles in five states | Far too high in the country, where 200 fits. In towns and cities nothing lower passed. [ANAL-006, part 4](../02-architecture/analysis/anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right) | Not decided | Found, not used |
+| Can we assume two lanes if nobody says how many? | 114,779 miles in seven states | Right on 97.0%, but not on busy town and city roads. [ANAL-006, part 5](../02-architecture/analysis/anal-006-traffic_sources.md#5-two-lanes-when-nobody-says-how-many) | Not decided | Found, not used |
+
+## Bike lanes
+
+No bike lane in the score changed in these four days. They still come from OpenStreetMap alone.
+
+| Question | What we tested | Answer | Who | Status |
+| --- | --- | --- | --- | --- |
+| Can photos show where a lane or shoulder starts and stops? | 40 places, two AI readings each | They agreed on "it changes" at 36 of 40, but on the exact spot at only 8 of 12. Photos may suggest it, not settle it. [ANAL-008, part 1](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md#1-can-photos-show-where-a-bike-lane-or-shoulder-starts-and-stops) | The team, by a bar set before the test | Tested, no change |
+| Is Kentucky's own list better than the map? | The whole state | About the same length: 193 miles of road against 217 on the map. On 85 miles, each side counted, they disagree, and we don't know who is right. [ANAL-008, part 2](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md#2-kentuckys-bike-lanes-against-openstreetmap) | The team | Tested, no change |
+| Do photos find lanes that our map lacks? | 95 places with photos on the Greenway | None. But Florida's own file lists a lane at 12 of our 42 places there without one. Nobody knows yet if all 12 are real. [PR 1274](https://github.com/dminner/lanterne/pull/1274), ANAL-014 | Derek: only speed limits for now | Open PR |
+
+## Shoulders
+
+### 13. Known widths count again · Live
+
+- **Before:** from July 12, 2026 no shoulder width reached the score. A new engine had left it out, and nothing failed.
+- **Tested:** 18 Greenway sections, 1,676 road miles.
+- **Result:** 133 of the 427 miles with a known width got credit, and our calculated risk fell by 2.36%. [ANAL-008, part 4](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md#4-shoulders-in-the-score)
+- **Decided by:** nobody had to. The rule was already written, and the code had lost it. [PR 1264](https://github.com/dminner/lanterne/pull/1264)
+
+### 14. A shoulder is normal until a source says something else · Live
+
+- **Before:** a shoulder counted only if we knew that it was paved and at least 4 feet wide, and only from 30 mph.
+- **Tested:** the same 18 sections.
+- **Result:** 72 more miles get credit, and none gets riskier. Our calculated risk falls by ~0.45%. That is an estimate, and it can be somewhat more in the live app.
+  [ANAL-015](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
+- **Weak spot:** some of these shoulders are probably earth, most of all in Virginia. Nobody looked at them.
+- **Decided by:** Derek, December 25.
+- **Now:** a shoulder without a width counts as normal, at every speed. Gravel, dirt or a curb gets no credit. If no source names a shoulder, it stays unknown.
+  [PR 1294](https://github.com/dminner/lanterne/pull/1294)
+
+### 15. Missing shoulders in the Florida Keys · Open PR
+
+- **Tested:** 49 miles where our data says nothing. Two AI readers looked at photos, and we compared them with Florida's own file.
+- **Result:** both readers saw 4 feet of pavement or more on 45 of the 49 miles. Florida lists a bike lane on 20 of those, so 25 miles of missing shoulder are left. Counting them would
+  lower our calculated road risk of this stretch by ~8%. [PR 1305](https://github.com/dminner/lanterne/pull/1305), ANAL-016
+- **Decided by:** nobody yet. The question waits for Derek.
+- **Photos of other Greenway places say something similar:** at 19 of 90 places both readers saw a shoulder that we don't count. By Florida's file 8 of the 19 are bike lanes, all in the Keys.
+  [PR 1274](https://github.com/dminner/lanterne/pull/1274), ANAL-014, open too
+
+## Sidewalks
+
+When a ride is on a sidewalk, we score the road beside it. On the Greenway 126 of 188 km on sidewalks had no score. [ANAL-011](../02-architecture/analysis/anal-011-sidewalks_without_a_score.md)
+
+| What | Tested, with the result | Who | What a rider sees | Status |
+| --- | --- | --- | --- | --- |
+| One missing millimetre blocked a whole score | 400 made-up routes: 147 that were blocked now finish, and the 49 that finished before are the same | The team | A finished score where only this gap was in the way. [PR 1266](https://github.com/dminner/lanterne/pull/1266) | Live |
+| Sidewalks beside divided highways lose the official number | 7.3 of 21.8 grey km would get one | The team | Still grey today. [PR 1279](https://github.com/dminner/lanterne/pull/1279) | Open PR |
+| A best guess for the 14.5 km that stay grey | On 19.0 km with a hidden number: 55% close, 40% too high, 4% too low | Waits for Derek | Grey | Found, not used |
+| The road beside it is mapped in two pieces | 2.0 km, and never the only gap in a ride | The team | Nothing | Tested, no change |
+
+## Crossings and lights
+
+### 16. Busy roads that cross your path · Live
+
+- **Before:** a road that crossed a rider who went straight on was often left out. A trail over a road without a mapped crosswalk could even read 0.00.
+- **Tested:** recorded Greenway sections and other test routes, before and after.
+- **Result:** 1,088 more crossings count, and the risk per mile goes from 6.483 to 6.662 (+2.8%). Much rests on estimates: 794 of 1,095 use the usual speed for that kind of road.
+  (1,088 counts each place once. 1,095 counts a place twice where two sections overlap.)
+- **Decided by:** the team, by the rules in [DS-015](../02-architecture/design/ds-015-safety_scoring_model.md) §9.8 ([PR 1084](https://github.com/dminner/lanterne/pull/1084)).
+- **Now:** a crossing counts when the map and the ride's line both show it. A possible turn is only a notice, without a number. [PR 1094](https://github.com/dminner/lanterne/pull/1094)
+
+### 17. A trail that bends at a road and goes on across it · Live
+
+- **Before:** the app took the move for a turn, so there was no crossing.
+- **Result:** 8 more crossings on 78 Greenway sections, and 3.2 more risk points on 32,216.
+- **Decided by:** Derek, December 24. [PR 1206](https://github.com/dminner/lanterne/pull/1206)
+
+### 18. Lights at a corner where the map cuts the street in two · Open PR
+
+- **Now:** the light belongs to two pieces of road, the app can't choose, and it drops the light.
+- **Tested:** eight Greenway parts, 747 miles. Only the part in Maryland was run again with the fix, and two short rides in New York. The other seven parts are worked out from the run before.
+  Where we have both, they agree to three decimals.
+- **Result, mostly calculated:** 525 lights and stop signs instead of 372. Our calculated risk rises by 2.6%, almost half of it on one stretch in Florida.
+- **Decided by:** the team. It is a bug against our own rule. [PR 1316](https://github.com/dminner/lanterne/pull/1316), ANAL-021
+
+### 19. Other crossing tests
+
+| Question | What we tested | Answer | Who | Status |
+| --- | --- | --- | --- | --- |
+| How many crossings get lost where the app isn't sure of the road? | 1,313 Greenway miles | 341 of 436 are missing without a word. Counting the ones we can prove would raise the whole score by ~0.1% to ~0.5%. [ANAL-010, part 1](../02-architecture/analysis/anal-010-lost_crossings_and_wrong_road_matches.md#1-lost-crossings) | On hold, after 4 of 13 parts | Found, not used |
+| How often do we score the street beside the right one? | 7,064 km of the Greenway | About 7.1 km, 0.1%. The simple fix made some places worse. [ANAL-010, part 2](../02-architecture/analysis/anal-010-lost_crossings_and_wrong_road_matches.md#2-wrong-road) | The team, so far | Tested, no change |
+
+### 20. Small fixes to the score · Live
+
+Derek approved the first one on December 23. The team decided the other three.
+
+| What was wrong | What we counted | Now |
+| --- | --- | --- |
+| A ride got no score at all, because one crossing on it couldn't be scored | One recorded ride of 8.5 km in South Carolina would have lost its score with change 16 | It gets a "~" score, and Receipts says which crossing is left out. Only for the owner's own ride. [PR 1102](https://github.com/dminner/lanterne/pull/1102), [PR 1105](https://github.com/dminner/lanterne/pull/1105) |
+| A crossing could take the traffic number of the street next to it | 24 route sections: 493 crossings have a score, before 485 | Only a number that belongs to the crossed road counts. [PR 1103](https://github.com/dminner/lanterne/pull/1103) |
+| One federal record can hold pieces of road that don't touch. We joined them with a straight line | Seven sections: the risk per mile moved by 0.44% at most | The pieces stay apart. [PR 1215](https://github.com/dminner/lanterne/pull/1215) |
+| Some rides got no score, because of one small unclear piece | Nine of 1,095 one-mile rides in the second fix | They get a "~" score, and that piece stays grey. [PR 1267](https://github.com/dminner/lanterne/pull/1267), [PR 1278](https://github.com/dminner/lanterne/pull/1278) |
+
+## Curves
+
+### 21. Ordinary curves stay out · Tested, no change
+
+- **Before and now:** curves add nothing to the score.
+- **Tested:** a new curve finder against Kentucky's own list, and 42 places that Derek looked at.
+- **Result:** the new finder found 75% of the very sharp miles, the old one 43%. But Derek called the label wrong on **all 36** marked curves. Finding a bend is not the same as knowing that it is dangerous.
+  [ANAL-009](../02-architecture/analysis/anal-009-curves.md)
+- **Decided by:** Derek. On December 25 they wanted curves on, and on December 26, after the check, they decided that ordinary curves don't count. Only switchbacks may count one day. Nothing finds them yet.
+- [PR 1269](https://github.com/dminner/lanterne/pull/1269) was closed without merging.
+
+## The map and the road card
+
+### 22. The light bulb takes the steps of a route · Live near the Greenway and in Philadelphia
+
+- **Before:** the map knew only OpenStreetMap's limits, and one fixed speed for each kind of road where there was none.
+- **Tested:** hidden limits on 5,383 miles.
+- **Result:** within 5 mph on 76% of the miles, the fixed speed on 48%.
+- **Decided by:** Derek saw pictures of before and after, and said yes to the new colors.
+- **Now:** the same steps as a route in these two areas, except for a limit carried along a road. Everywhere else the map is as before. [PR 1250](https://github.com/dminner/lanterne/pull/1250)
+
+### 23. Values say where they come from · Live, but not yet right on the bike map
+
+- **Before:** the same value had different names on different screens, and some words promised too much.
+- **Tested:** 60 sentences of our source pages. 35 work, 15 are about things that riders can't use yet, and 10 are something else. It was a simulated page, not a real phone.
+  [ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
+- **Decided by:** Derek chose the tiers, their names and their order.
+- **Now, on a route:** four tiers, the source with its state and year, and the roads behind an estimate. The bike map doesn't always do that yet (24). [PR 1252](https://github.com/dminner/lanterne/pull/1252), [PR 1258](https://github.com/dminner/lanterne/pull/1258),
+  [PR 1301](https://github.com/dminner/lanterne/pull/1301), [PR 1317](https://github.com/dminner/lanterne/pull/1317)
+
+### 24. Smaller map changes
+
+None of these changes a score. The team decided them, unless the row says something else.
+
+| What was wrong | What we counted | Now | Status |
+| --- | --- | --- | --- |
+| A line could have another color than its road's speed | 146 roads in 48 views. 76 had looked safer than they are | The color fits the speed. [PR 1207](https://github.com/dminner/lanterne/pull/1207) | Live |
+| A posted limit could look like a guess, and the other way round | 313 roads, 62 miles, in 64 views | Solid is posted, dashed is a guess. [PR 1214](https://github.com/dminner/lanterne/pull/1214) | Live |
+| Streets with a sidewalk had no line and no card | 738.7 of 11,793 miles in 96 views | They are drawn. [PR 1233](https://github.com/dminner/lanterne/pull/1233) | Live |
+| With a route open, the light bulb painted nothing | 0 roads before, 26 after, on one route | It paints, and the route stays on top. [PR 1290](https://github.com/dminner/lanterne/pull/1290), [PR 1309](https://github.com/dminner/lanterne/pull/1309) | Live |
+| The card didn't say if US Fed Hwy Admin has no limit, or if we can't tell | 995,775 roads in the map squares near the Greenway and in Philadelphia, not the whole US: no limit listed on 520,216, can't tell on 358,913 | It says which. [PR 1306](https://github.com/dminner/lanterne/pull/1306) | Live |
+| Bike lanes went missing in Queens, New York. **Our own mistake,** from change 14 | 1 of 7,967 files in the repo was refused. The national store was not fully counted | They are back. [PR 1313](https://github.com/dminner/lanterne/pull/1313) | Live |
+| **Zoomed out, the bike map shows our own fixed speed as if it were the posted limit:** "45, OpenStreetMap", without "~" | The line has the wrong color on 6,064 of 8,578 roads with a posted limit in our stored US files ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md#everywhere)) | **This is live today.** [PR 1320](https://github.com/dminner/lanterne/pull/1320) is meant to fix it. Derek, December 26: one number with "~" for a guess, never a range such as "25 mph or less" | Open PR |
+| The bike map can show another speed than a route | 8,537 of 12,065 roads without a limit would change | Not fixed yet. [PR 1320](https://github.com/dminner/lanterne/pull/1320) | Open PR |
+| A ride loads roads for the map that nobody asked for | 26 to 36 requests on four of five rides on a desktop, none after the change | Not fixed yet. Derek said yes to the change on December 25. [PR 1314](https://github.com/dminner/lanterne/pull/1314), [ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md) | Open PR |
+| A tap near the start or finish often opens no road card | Shown offline on a phone-size screen | Not fixed yet. [PR 1322](https://github.com/dminner/lanterne/pull/1322) | Open PR |
+
+## Riders' own corrections
+
+### 25. A rider's speed correction can count for everybody · Merged, not live
+
+- **Before and now:** a correction changes only that rider's own card and map.
+- **Why change it:** an edit to OpenStreetMap is one person's word too, and it goes live without anyone's yes. So riders are not less credible.
+- **Decided by:** Derek, December 25. A correction counts right away if it is the only limit, if it is higher, or if it is lower by 5 mph or less. A bigger drop waits, because a limit that is too low makes a road look safer than it is.
+  [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md)
+- **Tested:** in a browser with made-up riders and a throwaway database. No real correction has been counted.
+- **State:** the database part was installed on December 26, and **the switch is off**. [PR 1263](https://github.com/dminner/lanterne/pull/1263), [PR 1302](https://github.com/dminner/lanterne/pull/1302).
+  The page that says how much road a correction covers had to come first, and it is merged ([PR 1318](https://github.com/dminner/lanterne/pull/1318)). The new help words wait for the day of the switch
+  ([PR 1319](https://github.com/dminner/lanterne/pull/1319), open).
+- **Live already:** a rider can correct a road that they tap on a route, for their own card. [PR 1259](https://github.com/dminner/lanterne/pull/1259)
+- **Not built:** the AI check of speed signs, the state table of change 2, and corrections of bike lanes and shoulders that count for others.
+
+## Still open
+
+**Waits for Derek**
+
+- Should the missing shoulders in the Florida Keys count, where Florida lists no bike lane? (15)
+- Should a sidewalk get a "~" guess where no official number can be proven? The team says yes. (Sidewalks)
+- Should small country streets go from 1,000 to 200 cars, and may we assume two lanes on quiet roads? (12)
+- Loading the states' own traffic files. (12)
+- The day riders' corrections are switched on. (25)
+- Does the road card get a calmer look? On December 26 Derek called today's card cluttered and too black, with boxes everywhere. A version without boxes, in light and dark, is drawn, not built.
+- Should the shared limit of our road server go from 60 to 120 requests a minute? **Not decided.** The team's advice is to wait for PR 1314 and then count again. ([ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md))
+
+**Waits for work**
+
+- The order of the two speed sources, state by state. (2)
+- The open pull requests above: 1274, 1279, 1305, 1314, 1315, 1316, 1319, 1320 and 1322. The faults behind 1320 are live today.
+- A wrong number of lanes on about 130 m of 1,676 miles, where another road joins. Found, not fixed. ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md))
+- Traffic guesses from nearby counts answer on only 15 of 138 miles that have enough counts nearby, because the road also needs an official number of lanes. (ANAL-017)
+- Which of the shoulders without a type are really paved. (14)
+- The lost crossings and the wrong road matches. (19)
+- A finder for switchbacks. (21)
+- Published rides keep their old scores until they are scored again. Some already were (see [How to read this](#how-to-read-this)).
+
+**Can't be answered by these tests**
+
+- If the score fits real crashes. These tests check the facts that go into the score, not the score itself. A test against crashes is written up in [PR 1324](https://github.com/dminner/lanterne/pull/1324), ANAL-022, open.
+  In Philadelphia our score ties with the stress rating of PeopleForBikes, and in the suburbs theirs is a little ahead. Country roads are still open: only 28 of its crashes in ten years were there.
+- How good the bike lanes, shoulders, sidewalks and crossings are far from the Greenway. Most of those tests ran there.
+- Roads without a photo. A sign can only decide where somebody took a picture.
 
 
 ---
