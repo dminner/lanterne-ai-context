@@ -53531,8 +53531,9 @@ In every row a later correction with another number, and any place where riders 
 - A speed limit has no Approve and Reject while the switch is on. It is decided in the list of corrections that count.
 - A traffic report isn't there to decide. Nobody can tell from a photo or a desk how many cars pass (Derek: "there should never be an admin review on these").
 - A report that ends with what Lanterne showed the rider isn't there either (§1, point 8).
+- A bike lane report is left out too if the last answer is "None" while Lanterne knew nothing there, and the rider gave at least one other answer before that, also while it knew nothing. It stays on the list if an admin ever approved an answer in it, because then "None" says that the approved one is wrong. Derek, about a road that was sent four times and ended with "None": that "looks like someone playing around w/ the system and decidng not to submit anything". "None" as the first and only answer stays on the list, because there it tells us something. The app reads the earlier answers from the report's history, so this holds for old reports too. If the history doesn't load, the report stays on the list. It changes no score either way.
 
-The last two are left out of "Pending". "All states" still shows them, as "Nothing to decide". No row is changed or deleted.
+The last three are left out of "Pending". "All states" still shows them, as "Nothing to decide". No row is changed or deleted.
 
 **What was approved there isn't lost.** When a rider sends such a limit again so that it counts, the new list shows the earlier approval with its reason and photo, and **Approve again** settles it with one tap. This holds only while the value is the one that was approved.
 
