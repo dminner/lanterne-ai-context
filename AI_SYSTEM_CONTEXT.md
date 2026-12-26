@@ -52425,6 +52425,8 @@ If one fails, **it isn't used at all**, not even where it is higher, because nob
 
 - *On a route:* on each stretch that the route's own matching gives to that one piece. A stretch where the matching isn't sure which piece it is takes no correction.
 - *On the map:* on the tapped piece and no other.
+- *When a rider corrects a limit from a route:* a route has only the ridden part of a road, and its result says which OpenStreetMap way that is. The app takes the whole piece from the lightbulb's roads if it is there. If not, it asks Lanterne's own road data for that one road when the correction is sent: two small questions at most, with nothing loaded ahead and nothing from OpenStreetMap's servers. Without a signal it waits on the phone with the correction. If the road data has no such road there, or was reached and couldn't say three times in a row, the correction goes as a plain report. A try without a signal in between isn't counted, and doesn't start the count again. After a day without a signal it goes as a plain report too.
+- *When it can't be tied to one road,* for example where the tapped part goes over several, it is still sent, with its place on the route. Only its rider sees it, the card says so before and after, and it is in the admin's list. It counts for nobody.
 - *From a saved route:* today some corrections made there belong to that one saved analysis and name no piece of road (`route_segment`). They can't count for anyone else, and we don't guess the road afterwards. With `claude/route-road-reports-20261225` (#1259) a tap on a route finds the piece. It refuses where the tapped stretch covers several pieces.
 
 **At a crossing** the road that is crossed is often two pieces that meet there. Today both sides must have the same limit from the same source, or the crossing gets no score. **A correction never takes a crossing out of the score:**
@@ -52453,6 +52455,8 @@ If one fails, **it isn't used at all**, not even where it is higher, because nob
 **When older numbers drop out.** Settling a stretch puts the settled value in the place of the older numbers there, and setting a value aside takes it out. **Both hold only for corrections sent afterwards.** One that was sent before keeps its old comparison plus every later number, the settled one too, also if its rider sends the same value again. So nothing an admin does to another number lets a waiting one count. It waits until it is settled itself.
 
 **A slip.** A number that its author changed or took back before it was ever public doesn't enter the comparison, because it never counted for anybody. New ones come out at the next 10-minute mark (§7), so a rider has a few minutes to turn 55 into 35. The server decides whether it was public, in the same step as the change, and takes the last minute before a mark as public. The limit on record seen at that tap stays in the comparison.
+
+One known limit. A rider removes the whole report before the number was public, and later deletes the account. The database keeps that it was a slip when the app next asks about that road, and the app does that right after the removal. If it is just asking about that road, it asks once more when the answer is there. If it couldn't, for example because the app was closed or the signal was lost at that moment, and it never asks about that road again, then the number comes back into the comparison when the account is deleted. That can only make a lower number wait.
 
 So:
 
@@ -52514,7 +52518,7 @@ In every row a later correction with another number, and any place where riders 
 
 ## 5. The 👍
 
-**On the road card**, under the number:
+**On the road card**, in Source details, above the list of sources. It's one tap from the page that fixes the limit. That page is used on the bike and may not scroll, so there the source line only says it: *Corrected by a rider. 👍 by 3 other riders.*
 
 > **35** mph · Reported · User Observation
 > Corrected by a rider
@@ -52561,7 +52565,7 @@ In every row a later correction with another number, and any place where riders 
 
 **What someone could still find out.** Anyone may ask, so someone could ask for the same roads again and again and compare the answers. That can show:
 
-- **When, to about 10 minutes:** something appeared, changed or went. Never closer, but for the next line.
+- **When, to about 10 minutes:** something appeared, changed or went. Never closer, but for the next line. So every list in the answer has its own fixed order. Without one it follows the table, where a changed row moves, and that would tell at once.
 - **That a deleted or stopped account had these corrections:** all of them go at once, on every road, and that also gives the moment. A rider who deletes an account has a right to that, so it doesn't wait for a mark.
 - **That a changed stretch belongs together:** the new one fills just what the old one lost, so both are from one rider.
 - **A way:** corrections that appear at the same mark along connected roads can be one rider's, maybe from their own street. In the same way, 👍 that all start to count at one mark can be from one account that turned 7 days old.
@@ -52644,13 +52648,15 @@ If one is missing, it goes to an admin. A result that disagrees with Community C
 | A saved route | its owner analyzes it again, or the score version changes. That can be never |
 | A ride in the Library | an admin rescores it. In slice 1 that server doesn't read corrections, so none is in there |
 
+**A known limit on the map.** The roads ahead of a rider on a route keep the color of the limit on record, also where a rider's number is used, until this is fixed. Their card does show the rider's number. The map asks for those roads only outside the US (DS-018 §9.4).
+
 A new correction takes up to 10 minutes more to come out (§7). Saved routes are not refreshed in bulk, and not on every open. Derek declined both. An admin can't analyze someone's private route.
 
 **So a saved route tells its owner.** When it is opened, the app asks by id whether the corrections in it still hold with the same or a better level. If one doesn't, a short line stands by the score: *A rider's correction used here no longer counts. Analyze again to update the score.* The score stays until they do. Without a signal nothing is shown.
 
 **If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score.
 
-**Offline.** A correction or a 👍 made without signal waits on the phone and is sent later, as today. Until then it counts for nobody else, and the card says so. Only a no from our own functions is final. After any other answer, such as a 403 from a proxy, it stays on the phone with its stretch and is sent again. Only when the database says twice in a row that it doesn't have the function does a correction go as a plain report.
+**Offline.** A correction or a 👍 made without signal waits on the phone and is sent later, as today. Until then it counts for nobody else, and the card says so. Only a no from our own functions is final. A 👍 that got such a no is given back, with the line *It wasn't kept. Try again.* One that couldn't be sent reads *Not sent yet. We'll try again.* After any other answer, such as a 403 from a proxy, it stays on the phone with its stretch and is sent again. Only when the database says twice in a row that it doesn't have the function does a correction go as a plain report.
 
 **What a receipt keeps**, for each stretch: the value, the level, the number of 👍, the month, the public id, the stretch, the number it was compared with and where that came from, and the rule's name. The words name the number that was really used:
 
@@ -52671,6 +52677,9 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 | The author, when it waits and everybody uses it, because it is higher than the number without it (§3) | *Your number is in use for now, because it's higher than ours. We still check it.* |
 | The author, when it counts and another rider's number, or a settled one, is used there (§4) | *Only you use this number for now. Other riders see 45.* |
 | The author, when an admin set it aside | *Only you see this for now.* |
+| Before it is sent | *Other riders will see the number, but not who sent it. It can change new scores.* |
+| Before it is sent, where we can't tell the road | *We can't tell which road this is. So only you will see it for now, and we'll check it.* |
+| The author, when it went as a plain report | *Only you see this for now. It's on our list to check.* · *Only you see this for now. We couldn't match it to a road, so it's on our list to check.* |
 
 These replace "Score unchanged until verified", which goes away on the day the switch goes on, together with the answer to "How do I fix wrong road information?" in the app's help.
 
@@ -52686,10 +52695,21 @@ These replace "Score unchanged until verified", which goes away on the day the s
 
 From the merged commit, one command at a time, never `db push` (the live history has gaps):
 
-1. `supabase db query --linked -f supabase/manual/20261225_rider_corrections_count_preflight_v1.sql` only reads. If it stops, nothing is installed. Fix what it names first.
+1. `supabase db query --linked -f supabase/manual/20261225_rider_corrections_count_preflight_v1.sql` only reads. When all is well, it says *Nothing is there yet. Ready to install.* If it stops with an error, nothing is installed. Fix what it names first.
 2. `supabase db query --linked -f supabase/migrations/20261225130000_rider_corrections_count.sql` is one transaction: all of it goes in, or nothing. After an error, start again at 1.
-3. `supabase db query --linked -f supabase/manual/20261225_rider_corrections_count_verify_v1.sql` only reads.
+3. `supabase db query --linked -f supabase/manual/20261225_rider_corrections_count_verify_v1.sql` only reads. When all is well, it says *Installed. The switch is off, and an account can be deleted.* Anything else is an error.
 4. Only if 3 passes: `supabase migration repair --status applied 20261225130000`.
+
+**What it touches that is already there.** No stored row and no existing function changes. The new tables have links to three tables, and the database follows them when a row there is deleted:
+
+| Deleted | What happens in the new tables |
+| --- | --- |
+| An account (`auth.users`) | Its 👍 and their history go. Its corrections stay as bare numbers without the account, and an admin's decisions stay without the account they were about |
+| A report (`road_fact_reports`) or its history (`road_fact_report_events`) | The correction's link to it is emptied. Riders' reports are only deleted with their account |
+
+- **Deleting an account now also runs through these links,** so an error there would stop the deletion. The local test deletes nine accounts in every state: a correction that counts, waits, was changed, removed, approved, set aside or stopped, 👍 given and taken back, only a report, nothing at all, and the admin's own. Each one goes, and no link to it is left. The random test does it too.
+- **Step 3 checks this on the live database without deleting anything.** It reads from the database's own catalog what each link does, and stops if one is missing or would refuse a deletion.
+- **The lock.** To add the links, step 2 holds those three tables for a moment: they can be read, but nobody can write to them until it is done. If it can't get a lock within 3 seconds, it stops and has changed nothing. Then start again at 1.
 
 **If the check in step 3 stops:**
 
@@ -52701,6 +52721,8 @@ From the merged commit, one command at a time, never `db push` (the live history
 **If step 2 ends without a clear answer** (the connection dropped): run step 1. If it passes, nothing went in. If it says *already there*, everything did, so go on with step 3.
 
 **Taking it out later,** when the switch has been on: export the seven `rider_correction` tables, run the rollback, then `supabase migration repair --status reverted 20261225130000`.
+
+**The app's help** ("How do I fix wrong road information?", `front-door-answers.ts`) changes on the day the switch goes on, to: *Tap the road on the map, then tap what's wrong: speed, traffic, bike lane or shoulder. Other riders see a speed limit you corrected in a few minutes, and it can change new scores. If it's more than 5 mph lower than what we had, we check it first. Your other corrections change only your own card.*
 
 **Other texts that change on the day the switch goes on:** the order in DS-022 §4.0, "needs an administrator" in DS-029 §4.1, ADR-028, "no votes, counts, consensus" in the [contract for sending corrections](../../04-execution/road-fact-submissions-contract-v1.md), and the "not in use yet" marks in the guide of ADR-093.
 
