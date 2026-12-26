@@ -53289,6 +53289,8 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 | The official numbers didn't load, or nobody can say if one is this road's | nothing. Our estimate can be far off on a busy road |
 | No number at all | nothing |
 
+The lowest value on the form, 0.1 cars a minute, is about 95 a day. So on a road where we guess more than 1,900 it is an error.
+
 The app checks this before it sends anything. The database doesn't know our numbers, so it can't check again. That is enough, because the check is there for slips. Somebody who wants to do harm can also send a number that is 19 times off, and for that there is §6.
 
 20 comes from [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): of the honest counts of up to 10 minutes it throws away about 1 in 2,000 against an official number, and at most 1 in 280 against an estimate. No real rider's count is in that test, so we judge it again when there are a few hundred. In the code it is one number in one place.
@@ -53347,7 +53349,7 @@ The app checks this before it sends anything. The database doesn't know our numb
 | `decide_rider_correction_v1` | turns traffic on and off, and takes the photo of an approval, see below. It refuses to approve a count. Setting one aside works, by hand (§6) |
 | `list_rider_corrections_admin_v1` | keeps to speed, and also says if traffic is on and gives the photo of an approval |
 
-**The photo behind an approval, for speed (the same step).** `rider_correction_decisions` gets the column `photo_url`, empty for every row from before. Approving fills it, and the reason no longer carries the link. Only `https` links to Google Maps or Mapillary are taken, up to 1,000 characters. `read_rider_corrections_v1` gives it as `photo` beside Admin Approved, so that Source details can show riders the photo. Derek asked for that: "ideally link to image of speed limit sign street view beside its aerial pin". For earlier approvals it reads the link from the reason, where it stands as `Photo: https://…`, so none of them has to be done again. **AI Audited (DS-095 §6) has no column yet. It should call its link `photo_url` too,** so both are read the same way.
+**The photo behind an approval, for speed (the same step).** `rider_correction_decisions` gets the column `photo_url`, empty for every row from before. Approving fills it, and the reason no longer carries the link. Only `https` links to Google Maps or Mapillary are taken, up to 1,993 characters. `read_rider_corrections_v1` gives it as `photo` beside Admin Approved, so that Source details can show riders the photo. Derek asked for that: "ideally link to image of speed limit sign street view beside its aerial pin". For earlier approvals it reads the link from the reason, where it stands as `Photo: https://…`, so none of them has to be done again. **AI Audited (DS-095 §6) has no column yet. It should call its link `photo_url` too,** so both are read the same way.
 
 Nothing changes in the tables of the riders' own reports. Counts from before the switch don't count by themselves (§7).
 
