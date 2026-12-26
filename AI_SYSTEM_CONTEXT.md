@@ -6610,6 +6610,138 @@ Map data: OpenStreetMap contributors, ODbL.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-027-when_a_riders_count_is_an_error.md
+
+# ANAL-027 · When a rider's traffic count is so far off that it must be an error
+
+**Date:** December 26, 2026.
+**Status:** Finished test. The limit is in the rule of DS-093 §1.2, which isn't built yet. The method was written down and committed before we looked at the results.
+
+**No real rider's count is in this test.** It is worked out from official counts and from chance. We judge it again when there are a few hundred real counts.
+
+Derek, December 26, 2026, on riders' traffic counts: "there should never be an admin review on these unless the count is wildly off in
+which case it probably should just be thrown away and called an error." This test finds out how far "wildly off" is. The rule that uses it is
+in [DS-093](../design/ds-093-rider_corrections_that_count_spec.md) §1.2.
+
+## Short answer
+
+**20 times.** A count that comes out more than 20 times higher or lower than the number we have for the road is an error. That holds for an official number and for our own estimate alike, with one exception: **against our estimate, a count of 10 minutes or longer is never too low.**
+
+| Compared with | Honest counts of up to 10 minutes that it throws away |
+| --- | --- |
+| An official number: North Carolina, and Florida to check | 0.05% in both, about 1 in 2,000 |
+| Our estimate on main roads, ten states | 0.35%, about 1 in 280 |
+| Our estimate on small streets, North Carolina | 0.04%, about 1 in 2,700 |
+
+**Worked example.** We guess 1,000 cars a day in one lane for a small street. A rider counts 1 car in 5 minutes. That is about 210 cars a day, 5 times fewer. We use it. Another rider types 60 cars a minute there, because they took the box for cars an hour. That is about 57,000 a day, 57 times more. It isn't used.
+
+## The question
+
+A rider's count becomes cars a day in one direction. The road already has a number: an official one, or our own estimate. How many times higher or
+lower can an honest count be? Only beyond that do we call it an error. Two limits, because an official number is much closer to the truth than an estimate.
+
+## The method, fixed and committed before looking
+
+**An honest count is off for four reasons.** We put them together by chance, 200,000 times for each group of roads:
+
+| Reason | Where it comes from |
+| --- | --- |
+| 1. The number we have isn't today's true number | measured, below |
+| 2. One direction can carry more than half of the cars | an assumption: the share is around 50%, mostly between 36% and 64%, never outside 25% to 75% |
+| 3. This quarter of an hour isn't like the average one | an assumption: mostly between half and double (a log-normal spread of 0.35) |
+| 4. Few cars were counted, so chance matters | worked out: cars arrive at random. Half of the riders count for 1, 2, 3, 5 or 10 minutes. The other half stop at the third car, or after 5 minutes. Counts that DS-093 doesn't use are left out |
+
+**Reason 1 against an official number.** Two official counts of the same road, one after the other:
+
+- *To choose:* North Carolina's count stations. The newest count from 2021 on, against the last one before it, at most 6 years older.
+- *To check:* Florida. The state's real count of 2025 against the federal number of 2024, on the same road number and mile.
+
+**Reason 1 against an estimate:**
+
+- *Main roads:* the hidden counts of [ANAL-006](./anal-006-traffic_sources.md), last test: 50,000 counted places in ten states, with what the app would show there.
+- *Small streets:* North Carolina's count stations on local roads, against the 1,000 cars a day in one lane that the app uses.
+
+**The limits we try:** 3, 5, 10, 20, 50 and 100 times.
+
+**The rule.** For each of the two we take the smallest one that throws away
+
+- at most 1 in 200 honest counts, on the high side and the low side together, in each group: official, main roads, small streets, and
+- at most 1 in 100 in city, town and country, each alone.
+
+The same number holds for "times higher" and "times lower". If none passes, there is no limit for that one, and only the form's own scale, 120 cars a minute, stops a count.
+
+**It must hold with more spread too.** We repeat it with 0.5 in place of 0.35 for reason 3. If the limit fails there, we take the next higher one.
+
+**What we also look at, without choosing by it:** how many real mistakes the limit catches. We take the same counts and make them 60 times too high or too low, as if somebody mixed up a minute and an hour, and 10 times, for a slip in typing.
+
+**What this can't show.** No rider's count is in it. A number that a rider chose instead of counting can be off in ways that we haven't measured. North Carolina and Florida aren't the country. And in the app an official number can belong to another road beside this one.
+
+## Results
+
+**How far apart two official counts of one road are, and how far our estimates are off.** "True ÷ ours": 0.5 means that the road has half of the cars we thought.
+
+| | Roads | 1 in 100 is below | Middle | 1 in 100 is above |
+| --- | ---: | ---: | ---: | ---: |
+| North Carolina, the count before | 41,852 | 0.6 | 1.0 | 1.7 |
+| Florida, the federal number | 7,997 | 0.5 | 1.0 | 2.0 |
+| Our estimate, main roads | 50,000 | 0.09 | 0.87 | 3.1 |
+| Our estimate of 1,000, small streets | 18,767 | 0.03 | 0.28 | 5.0 |
+
+**Honest counts that each limit throws away,** in percent, too high and too low together:
+
+| Limit | 3 | 5 | 10 | **20** | 50 | 100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Official, North Carolina | 12.2 | 3.2 | 0.40 | **0.05** | 0.00 | 0.00 |
+| Official, Florida | 7.9 | 1.8 | 0.26 | **0.05** | 0.00 | 0.00 |
+| Estimate, main roads | 21.6 | 8.4 | 1.85 | **0.35** | 0.11 | 0.10 |
+| Estimate, small streets | 56.5 | 26.7 | 2.91 | **0.04** | 0.00 | 0.00 |
+
+- **Against an official number** 10 times passes at first. With more spread, 0.5, it throws away 0.54% in North Carolina and just misses. So by the rule it is 20.
+- **Against an estimate** 20 times is the first one that passes, also with more spread: 0.44% on main roads.
+- City, town and country pass alone too. The highest at 20 times is 0.44%, on country main roads, and 0.50% with more spread.
+- So one number does for both.
+
+**What it catches.** Of the same counts, made wrong on purpose:
+
+| The mistake | Official | Estimate, main roads | Estimate, small streets |
+| --- | ---: | ---: | ---: |
+| 60 times too high | 96 to 97% | 85% | 50% |
+| 60 times too low | 91 to 96% | 93% | 93% |
+| 10 times too high | 11 to 20% | 15% | 11% |
+| 10 times too low | 10 to 13% | 27% | 63% |
+
+A slip of 10 times mostly gets through. A lower limit would catch more of those, but it would throw away true counts too, most of all on small streets, where our guess of 1,000 is often far too high.
+
+## Longer counts, added after the review
+
+The counts above last 10 minutes at most. The app lets a rider count for much longer, and the review of this test found that the limit is wrong for those. So we ran it again with counts that all last equally long. In percent, at 20 times, with the usual spread:
+
+| Minutes | 5 | 10 | 15 | 20 | 30 | 60 | 120 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Too low, estimate, small streets | 0.00 | 0.00 | 0.00 | **8.11** | **10.59** | **9.29** | **8.26** |
+| Too low, estimate, main roads | 0.29 | 0.64 | 0.77 | 0.90 | 0.97 | 0.92 | 1.25 |
+| Too low, official, the higher of the two states | 0.01 | 0.03 | 0.03 | 0.03 | 0.02 | 0.01 | 0.01 |
+| Too high, the highest of all four | 0.12 | 0.11 | 0.11 | 0.11 | 0.10 | 0.10 | 0.11 |
+
+In 10 minutes even one car is about 95 a day, which is 10 times less than 1,000. In 20 minutes it is under 50, so the limit would throw away the most careful counts on the quietest streets. There our estimate is wrong, and the rider is right. A count of 10 minutes is long enough to trust its low side. Against an official number the limit stays for every length.
+
+## What came of it
+
+- DS-093 §1.2 uses 20 times, with the exception for longer counts. In the code it will be one number in one place.
+- If the official number didn't load, or nobody can say if it is this road's, nothing is compared. This test always had the right one of the two.
+- Such a count isn't kept. The rider reads one short sentence at once and can count again. No admin sees it, and there is no queue.
+
+**When to judge again:** when there are a few hundred real counts on roads with an official number. Then we can see how far off riders really are, also those who choose a number.
+
+## Data
+
+- [limits.csv](./anal-027/limits.csv): every limit in every group, for the three spreads.
+- [long_counts.csv](./anal-027/long_counts.csv): the counts of one length each.
+- [honest_counts.py](./anal-027/honest_counts.py): the program. It reads North Carolina's count stations, Florida's traffic file, US Fed Hwy Admin's 2024 file, its city areas, and the hidden counts that the last test of ANAL-006 saved.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -6819,6 +6951,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
+- [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -11397,6 +11530,8 @@ It replaces the rule of `v32`, which counted only a shoulder that was known to b
 - A width is filed: it decides the class. 1.2 m is 4 feet, because that is how 4 feet is written in metres. That no surface is filed doesn't matter.
 - A source says something else: no credit. Gravel, earth, a curb, a shoulder that is only partly paved, or none.
 - No source says anything about a shoulder: unknown, 1.00. Nobody assumes that there is one.
+- Cars regularly park on it: none, however wide it is, because only the part that a rider can use counts (Derek, 26 December 2026,
+  DS-093 §1.1). One parked car in a photo isn't enough. No source that we read says where cars park, so today only a person can say it.
 
 It is one rule for every source, and the score, the card, the cue sheet, the receipt and the detour comparison all ask `shoulderClass`.
 DS-029 §6.4 has the sources, their order, and each case with its miles.
@@ -21602,6 +21737,9 @@ field is not in its list, and the rest are numbered in order:
 | Territory Baseline | 9 | 8 | not listed |
 | National Baseline | 10 | 9 | not listed |
 
+Admin Approved and AI Audited keep their numbers for traffic, but have no way in there: nobody can judge a count from a photo or a desk
+(DS-093 §1.2).
+
 If an old saved value has a source that is not in the list, that one is shown as well, without a number. `sourceGuideRows` in
 `src/lib/presentation/source-guide.ts` gives every screen its rows, numbers and words. Derek approved those words on December 25,
 2026, and changed those of levels 1 to 4 the same day. A screen or a doc that describes a level says the same. The words say how a
@@ -22113,9 +22251,12 @@ Implementation note:
 - the traffic truth object may still carry internal confidence labels such as `official_per_lane` or `class_proxy`
 - those are not rider-facing semantic families
 - they must map through this spec before presentation, receipts, or score trace export
-- `observed`, `admin_approved`, OpenStreetMap sources and `user_observation` are
-  not traffic ladder rungs, live or target, even though several remain global
-  source types in the master source table
+- `observed` and OpenStreetMap sources are not traffic ladder rungs, live or target,
+  even though they remain global source types in the master source table
+- `community_consensus` and `user_observation` are **target** rungs for traffic (DS-093 §1.2,
+  December 26, 2026): the first ahead of the official number, the second right behind it.
+  **Not built.** Until they are, no rider's count is in a score. `admin_approved` and
+  `ai_audited` have no way in for traffic: nobody can judge a count from a photo or a desk
 - `regional_prior` answers for traffic only by state, road class and area type. Its lookup by state and road class
   alone is **inactive** (§6.2.2)
 
@@ -22451,6 +22592,7 @@ One that only says that there is a shoulder doesn't stop the next.
 the rule of v32, "only if we know it's paved and at least 4 feet wide". No width filed: normal, 0.85. No surface filed: the width
 counts. Gravel, earth, curb, partly paved and "no shoulder" are something else, and get no credit. Where no source says anything,
 the shoulder is unknown. It counts at every speed, but not where a bike lane gives credit already (DS-015 §8.5).
+A shoulder that cars regularly park on is none (Derek, 26 December 2026, DS-093 §1.1). Neither source here says where cars park.
 
 Going back to v32 gives the v32 score, except where the map has a surface as the word for the shoulder (`shoulder=asphalt`, `shoulder=dirt`):
 the reader of the tags is the same for every policy. No road in the saved map data changes by it. A policy before v32 reads neither the federal shoulder nor the map's `shoulder:*` tags,
@@ -53053,7 +53195,7 @@ Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The
 
 What follows from here on is ours.
 
-**Traffic keeps its order**, with the rider behind US Fed Hwy Admin (ADR-093). No rider's traffic number feeds a score, and this spec doesn't change that.
+**Traffic keeps its order**, with the rider behind US Fed Hwy Admin (ADR-093). On December 26, 2026, Derek decided that riders' traffic counts are used too: *Community Consensus: "BUILD IT AND GO LIVE"*, *User Observation: "USE IT"*. No admin judges a count, as he decided the same day. The rule is in §1.2. **Until slice 5 is built, no rider's traffic number feeds a score.**
 
 Speed is built first. The order for each field stands in one table in the code, with one entry that says whether riders count there yet, so turning on the next field changes that table and not the rule.
 
@@ -53071,6 +53213,8 @@ Speed is built first. The order for each field stands in one table in the code, 
 | 4 | protected | 8 ft and more |
 
 So a painted lane where the record says none counts. A buffered or protected lane there waits, and so does a shoulder of 8 ft where the record says 2 ft. The steps follow the choices in the correction editor. Choices that the score treats as no lane, or as no shoulder, share step 1. "The record" is the government's, else OpenStreetMap's. "Nothing on record" means that no source says anything. A source that says there is no lane is a record. If a source didn't answer, §3 holds.
+
+**Only the part of a shoulder that a rider can use counts** (Derek, December 26, 2026, who said no to a shoulder because of its parked cars). Where cars regularly park on it, it is none, however wide it is. One parked car in a photo isn't enough to say so. No source that we read tells where cars park, so this is a rule for whoever corrects a shoulder or judges one. The words of the choice will say it too: *The part you can ride on. If cars usually park there, choose none.*
 
 **What a score does with it**
 
@@ -53097,6 +53241,116 @@ The parts of at most 2 miles in §2 are for speed only.
 **Who settles one that waits:** an admin or Community Consensus. The weekly check of §9 settles speed limits only. On lanes and shoulders it can bring an admin a proposal, as above.
 
 Everything in §2 to §7 holds here too, also where stretches overlap. Where §3 says "highest", it means the least safe value here. The 👍 has the value in it: *Yes, there's a painted lane.*
+
+### 1.2 Traffic (slice 5)
+
+**A draft, not built.** The order: 2 Community Consensus, 4 US Fed Hwy Admin or the state, 5 User Observation, then the estimates. The thresholds below are ours and easy to change.
+
+**Levels 1 and 3 have no way in for traffic.** They keep their place in the shared order, so that a level has the same number everywhere. But nobody can tell from a photo or a desk how many cars pass in a day. Derek, December 26, 2026: "a traffic correction which i have no way of assessing - there should never be an admin review on these unless the count is wildly off in which case it probably should just be thrown away and called an error." So there is no admin list and no approval, and no count waits for anybody.
+
+**What a rider gives today.** The form asks for "Vehicles passing in your direction". A rider can
+
+- *count:* tap once for each car, for 10 seconds or more. The app keeps the cars, the seconds and the time of day,
+- *choose a value* from 0.1 to 120 cars a minute, or type one. It has no time of day.
+
+**From cars a minute to cars a day.** The score needs a day's cars in one lane. So the app works out *cars a day in the rider's direction*, always in the same way, on the card, in a score and in the database:
+
+> cars a minute × 60 ÷ the share of the day's cars in that hour
+
+- *The share* comes from the four curves that Plan uses (DS-062 §3.2, New York State's counters): the average of city and country, for a weekday or a weekend. From 7 am to 8 pm city and country are at most about 12% away from that average, so nobody has to know the kind of area.
+- *The hour and the day* are the local ones in the middle of the count.
+- *A chosen value* is taken as a usual daytime number, with the average hour from 7 am to 7 pm: 6.3% of the day.
+- *Rounded* to two digits, such as 3,200. Everything after this works with the rounded number: the comparisons below, the score, receipts, and what others see. So every app comes to the same answer.
+- *One direction:* every comparison below is between cars a day in one direction. An official number for both directions is halved first. One that already is for one direction stays as it is.
+- *One lane:* for the score, divided by the lanes in that direction. The lane count comes from the same place as for the other levels, and where nobody has one, it is one lane each way. Fewer lanes mean more cars in each, so that is the careful side.
+- *The other direction* of a two-way road gets the same number. A divided road has a piece for each side, so each needs its own count.
+
+**Worked example.** A rider counts 12 cars in 4 minutes on a Tuesday at 10:15 am, on a road with one lane each way. That is 3 a minute. That hour has 5.65% of the day's cars, so 3 × 60 ÷ 0.0565 = about 3,190, rounded to 3,200 cars a day in that lane.
+
+**Which numbers can count for others**
+
+| The rider gave | Can it count? |
+| --- | --- |
+| A count with 3 cars or more | yes. This is the "at least 3 taps" of the guide |
+| A count with fewer cars, but 5 minutes or longer | yes. A long count with one tap means low traffic. No car at all is used as one car in that time, never as zero |
+| A shorter count with fewer than 3 cars | no. Only the rider sees it |
+| A count from 8 pm to 7 am | no. Few cars pass then, so a small slip becomes a big one for the day |
+| A chosen value | yes, up to 120 a minute |
+| More than 120 a minute in one direction | no, that is more than the form's own scale |
+| A number wildly off | no, it is an error. See below |
+
+**Wildly off is an error.** A count or a chosen value that comes out **more than 20 times higher or lower** than the number we have for the road isn't used and isn't kept. We never compare with another rider's number. The rider reads it at once and can count again: *That can't be right, so we didn't save it.* with the button *Count again*. No admin sees it.
+
+| What we have for the road | What the count is compared with |
+| --- | --- |
+| An official number that is surely this road's | that number |
+| No official number | our own estimate. A count of 10 minutes or longer is then never too low, because on a quiet street our guess is what's wrong |
+| The official numbers didn't load, or nobody can say if one is this road's | nothing. Our estimate can be far off on a busy road |
+| No number at all | nothing |
+
+The app checks this before it sends anything. The database doesn't know our numbers, so it can't check again. That is enough, because the check is there for slips. Somebody who wants to do harm can also send a number that is 19 times off, and for that there is §6.
+
+20 comes from [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): of the honest counts of up to 10 minutes it throws away about 1 in 2,000 against an official number, and at most 1 in 280 against an estimate. No real rider's count is in that test, so we judge it again when there are a few hundred. In the code it is one number in one place.
+
+**When it counts**
+
+| There is already | One rider's number |
+| --- | --- |
+| No official number | is used right away, over any estimate, higher or lower |
+| An official number that is surely this road's | isn't used, because the official number is ahead of it. It shows in Source details, and others can 👍 it |
+| The official numbers didn't load, or nobody can say if one is this road's | isn't used while that is so |
+
+- *Community Consensus:* a 👍 from 2 or more other riders, as everywhere. It then goes ahead of the official number, higher or lower. The 👍 has the number in it. **What agrees with a number is a pressed 👍. A rider's real count also agrees with another real count if both come to the same number,** which is rare. Two riders who choose the same value from the scale don't agree by that, because it has only 15 steps. They see the first one and can agree with it. Their own count replaces their 👍, as in §5.
+- *Two single counts at one place:* the newest that counts, as in §4. A count goes ahead of a chosen value.
+- *One short count can be far lower than an estimate, and still counts right away.* A count of 3 cars is less sure than a sign. If the comparison below shows that short counts are often wrong, we ask for more cars.
+
+**What others see.** Only the cars a day in one direction, rounded to two digits, such as 3,200, and whether they were counted or chosen. **The answer never has the time of the count, how long it took, how many cars, or the taps.** Cars a minute next to cars a day would give the hour away too, so it has only one of them. Every number of a rider in it is rounded, and so is the one in a receipt. *What can still be known* is the same as for speed (§7): a new number comes out at the next 10-minute mark after it was sent, and most counts are sent from the road. The card shows it like every other traffic number, as the average minute of the day: 3,200 a day is about 2 a minute, and the 👍 says *Yes, about 2 a minute.* Riders go on seeing their own number as they gave it, with one line in Source details: *You counted 3 a minute. Over the whole day that's about 2.*
+
+**The rest is as for speed:** the stretch with its parts of at most 2 miles and the proof that it is the same road (§2), mistakes and abuse (§6), but for the admin's list and approvals, the 10-minute marks (§7), scores and receipts (§10). It is not carried to the next road, and Predicted never uses it: that level stands on official numbers only (DS-029 §7.2).
+
+**What a score does with it.** The number goes in as cars a day in one lane, with its own source name, so it is divided once and never again (DS-029 §6.2.3). A crossing takes the highest of its sides, as in §2, and one rider's low number never takes a crossing out of the score.
+
+**The words**
+
+| Where | Text |
+| --- | --- |
+| Source line | *Reported · User Observation* · *Reviewed · Community Consensus* |
+| The sentence under it, for a count | *Counted by a rider* · *Counted by a rider. 👍 by 3 other riders.* |
+| The same for a chosen value | *Estimated by a rider* · *Estimated by a rider. 👍 by 3 other riders.* |
+| The author, when an official number is used | *Only you use this number for now. US Fed Hwy Admin has a number for this road.* |
+| The author, when it is an error | *That can't be right, so we didn't save it.* · *Count again* |
+| The author, when it can't count | *Only you see this one. A count needs 3 cars or 5 minutes.* · *Only you see this one. We use counts from 7 am to 8 pm.* |
+
+**What has to be built**
+
+1. The rule and the conversion, as one function beside `chooseRiderSpeed`, and the tests of §15 for traffic.
+2. The stretch behind a traffic report. Today only a speed report sends one.
+3. The score: a step between the official number and the estimates, and one ahead of the official number.
+4. The card, Receipts, My corrections and the 👍.
+5. The map. The light bulb's traffic is the road-fragment feed of DS-018 §15.6 (#1329), and there is no second one. The feed is a file made ahead of time from public evidence, so riders' counts aren't in it. The app lays them over its pieces, as it does with speeds, and a piece with a rider's count then goes by the levels 2 or 5 of its switches and leaves the group it had. **For that a piece has to name its OpenStreetMap piece of road.** Today it has only an id of its own. That is one new optional field in the feed. Where the feed has no piece for a road, the rider's count is drawn on the road that the lightbulb has, so a place needs no feed before a count can show there.
+6. The check for errors, before anything is sent, and **a switch of its own**, so that traffic can go off without speed.
+7. The guide's words. For traffic, Admin Approved and AI Audited say *Not used for traffic* instead of *Not in use yet*, because they never will be. For the other two, *Not in use yet* goes on the day of the switch, and *We turn your taps into cars a minute* gets its second half: *and then into cars a day.*
+
+**The database step.** One file that changes functions and adds three columns. **It needs Derek's yes before it runs.** No row changes, nothing is deleted, and it comes with its own check and its own way back.
+
+| What | Change |
+| --- | --- |
+| `rider_correction_switch` | two new columns: is traffic on, off when it is installed, and since when. Only what comes in after that moment can count, also when it is sent again |
+| `rider_correction_decisions` | its list of allowed kinds gets *traffic on* and *traffic off* |
+| `submit_rider_correction_v1` | takes `traffic` too. **The correction keeps only cars a day.** The count with its times stays in the rider's own report, and goes with the account |
+| New: `rider_correction_cars_a_day` | the conversion above, with its 48 shares and the rounding. A test keeps it equal to the app's |
+| New: `rider_correction_fields_on` | which of the two are on |
+| `thumb_rider_correction_v1` | asks for the switch of the number's own field, so a count gets no 👍 while traffic is off |
+| `rider_correction_on_a_sign`, `rider_correction_state` | ask for each field if a number can count. Traffic never waits, so it has no highest number to compare with. An equal chosen value isn't a 👍 |
+| `read_rider_corrections_v1` | gives a field only while its switch is on, and traffic as cars a day. Riders' apps from before drop a field that they don't know. It also gives the photo of an approval, see below |
+| `decide_rider_correction_v1` | turns traffic on and off, and takes the photo of an approval, see below. It refuses to approve a count. Setting one aside works, by hand (§6) |
+| `list_rider_corrections_admin_v1` | keeps to speed, and also says if traffic is on and gives the photo of an approval |
+
+**The photo behind an approval, for speed (the same step).** `rider_correction_decisions` gets the column `photo_url`, empty for every row from before. Approving fills it, and the reason no longer carries the link. Only `https` links to Google Maps or Mapillary are taken, up to 1,000 characters. `read_rider_corrections_v1` gives it as `photo` beside Admin Approved, so that Source details can show riders the photo. Derek asked for that: "ideally link to image of speed limit sign street view beside its aerial pin". For earlier approvals it reads the link from the reason, where it stands as `Photo: https://…`, so none of them has to be done again. **AI Audited (DS-095 §6) has no column yet. It should call its link `photo_url` too,** so both are read the same way.
+
+Nothing changes in the tables of the riders' own reports. Counts from before the switch don't count by themselves (§7).
+
+**What we don't know yet.** No rider's count has been compared with an official one, so we can't say how often they are close. Chance alone moves a count of 3 cars by about 58% either way, and one of 30 cars by about 18%. As soon as there are a few hundred places with a rider's count and an official number, we compare them, write it up, and look at the 20 again.
 
 ## 2. The stretch a correction covers
 
@@ -53266,6 +53520,8 @@ In every row a later correction with another number, and any place where riders 
 | Too many at once | The limits for corrections stay: 120 an hour, 1,000 a day. 👍 get the same. |
 | A wrong one counts | An admin can set it aside, with a reason in the history. §10 says how long it still shows. The author keeps seeing their own number. The same rider can't make the same value count there again. |
 | Someone does it on purpose | An admin can stop one account. Its corrections and 👍 count for nothing any more. Numbers of it that were public stay in the comparison of §3, so stopping it releases nothing. To take one out for later corrections, the admin sets it aside or approves the right limit. Nothing is deleted, and it can be undone. |
+
+**For traffic there is no list,** because no admin judges a count (§1.2). If somebody tells us about a false one, we set it aside or stop the account by hand. For that we need its public id, which the answer for that road has.
 
 **Who reads the weekly list before slice 3?** An admin. Slice 1 has a list of all corrections with the limit at the tap, the biggest drop first. It shows what waits, what an admin decided and why, and who made each one. Nothing settles by itself before slice 3, except by Consensus. So the card must not name a day.
 
@@ -53500,7 +53756,8 @@ The server never trusts the app about what counts. It can't know the limits on r
 1. **Speed corrections count**, with 👍 and Consensus, on the road card, the map and new scores. Admin: approve, set aside, stop an account, the list, the switch. Needs from others: the piece of road behind a tap on a route (#1259), a place on the card for the 👍 (#1258), one step in the map's speed look-up (#1250), and from the same look-up a clear "US Fed Hwy Admin lists no limit here" (§3). Slice 1 starts to use that answer by itself as soon as the map gives it. #1252 has the right words for the levels. Two sentences there are still open: "for speed limits only", and that only an AI or an admin settles a flag, not Consensus.
 2. **Spoken corrections** (§8).
 3. **The weekly check** with "The sign we used" and the admin view (§9). The approvals of slice 1 store a value, a stretch, a reason and the day, but no photo and not what the sources said before. So they don't show that part until slice 3 stores it with them. Until then a correction that waits is settled by an admin or by Consensus (§6).
-4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. A rider's shoulder shows and changes no score yet (§1.1). Traffic isn't in any slice.
+4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. A rider's shoulder shows and changes no score yet (§1.1). Traffic is slice 5.
+5. **Traffic** (§1.2): Community Consensus and User Observation. It has a database step and a switch of its own.
 
 Each slice is its own pull request with its own yes for anything that touches the live database.
 
@@ -69774,7 +70031,7 @@ A rider needs two answers: how did you get this number, and how much weight shou
    | Territory Baseline | 9 | 8 | not listed |
    | National Baseline | 10 | 9 | not listed |
 
-   OpenStreetMap and cities have no traffic numbers, and nobody guesses a shoulder or a bike lane. If an old saved value has a source that is not in the list, that one is shown as well, without a number. A listed level can still be "Not in use yet".
+   Admin Approved and AI Audited have no way in for traffic, because nobody can judge a count from a photo or a desk (Derek, December 26, 2026, DS-093 §1.2). OpenStreetMap and cities have no traffic numbers, and nobody guesses a shoulder or a bike lane. If an old saved value has a source that is not in the list, that one is shown as well, without a number. A listed level can still be "Not in use yet".
 6. **An estimate shows "~" before its number, and nothing more on the card.** Where it came from stands two or three taps deep. No screen says "not scored", shows 0.00 for something unknown, or adds a sentence about how unsure we are.
 7. **City rules go by what they name.** An order for one exact street is Authoritative Posted. A rule for a kind of street is Zone Baseline.
 8. **A Territory Baseline for speed is the usual posted limit, measured. It is not the state's law**, and the receipt says so.
