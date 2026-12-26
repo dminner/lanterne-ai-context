@@ -8370,6 +8370,16 @@ Unknown / unavailable shoulder must never become an asserted `none`. Unknown rec
 credit (factor 1.00) but remains `unknown` / unavailable in trace and provenance, and lowers
 confidence (§6.4).
 
+**Which width counts (from runtime policy `live-crosswalk.v32`, 25 December 2026).** On roads of 30 mph and above
+with no bike lane, a shoulder lowers the risk if we know it's paved and at least 4 feet wide. 1.2 m is 4 feet, because that is
+how 4 feet is written in metres. The score, the card, the cue sheet, the receipt and the detour comparison all ask `shoulderClass`. That is one rule for every
+source. So `widthM` is the width a rider can use. A shoulder of earth and a curb are `none`, with width 0. Where a source says
+that there is a shoulder, but not how wide it is or that it's paved, the width is unknown. DS-029 §6.4 has the sources, their
+order, and each case with its miles. No factor and no gate on this page changed.
+
+From 12 July 2026 to `v31` no width reached these factors, so no new score had shoulder credit. The analysis read the
+federal widths and then left them out.
+
 Application rules:
 
 - Shoulder credit applies only when no dedicated bike facility is already providing operating-space credit.
@@ -12019,6 +12029,9 @@ Rule of thumb:
 - shoulder is assumed continuous until contradicted
 - but is more fragile than speed
 
+**Status (25 December 2026):** not built. Since July 2026 the scoring engine carries no shoulder along a road. A shoulder
+counts only on the stretch where its own record applies (DS-029 §6.4).
+
 ------
 
 ### 7.3 Bike Infrastructure
@@ -12277,7 +12290,7 @@ Once the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is
 
 - A rider's correction is `user_observation` and goes ahead of `osm_posted` and `authoritative_posted`. It counts for everybody unless it is more than 5 mph lower than the stated limit. DS-093 §3 has the details, such as small steps by several riders and a source that is missing. One that waits is used only where it is higher than the number without it.
 - With a 👍 from 2 or more other riders it is Community Consensus, below `admin_approved` and above AI Audited. No administrator is needed for that. This replaces "raw aggregation alone must not produce canonical truth". Values are still never averaged.
-- Bike lanes and shoulders: the same order, ahead of `official_imported` and `osm_derived`. What waits there is in DS-093 §1.1. A shoulder changes no score, because no width reaches it.
+- Bike lanes and shoulders: the same order, ahead of `official_imported` and `osm_derived`. What waits there is in DS-093 §1.1. A known shoulder width counts in the score from runtime policy `live-crosswalk.v32` on (DS-029 §6.4). A rider's report of one doesn't yet.
 - An administrator can approve one or set it aside.
 - §7 does not apply. A correction covers its own stretch, from a start to a stop, and is not propagated, so it makes no `observation_inferred` value. Propagation of the mapped limit under it goes on as without it.
 
@@ -18469,21 +18482,22 @@ A tapped road away from a route used to call its class speed `osm_inferred`. Tha
 
 **What feeds a score today.** A name does not switch a rank on. The policy guide says "Not in use yet" where the answer is no.
 
-| Rank | Speed | Traffic | Bike lane |
-| --- | --- | --- | --- |
-| Admin Approved | no, an approval changes no road data yet | no | no |
-| Community Consensus | no, a thumbs up from other riders is not counted yet | no | no |
-| AI Audited | no, planned | no | no |
-| OSM Posted | yes | not listed, it has no traffic numbers | yes |
-| Authoritative Posted | yes | yes | no, the federal file has none |
-| User Observation | no, only on the rider's own card and map | no | no |
-| Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried |
-| Predicted | yes | yes | not listed, unknown stays unknown |
-| Zone Baseline | no, no city or town source is read yet | not listed | not listed |
-| Territory Baseline | yes, on some main roads (DS-022 §6.1) | yes (§6.2) | not listed |
-| National Baseline | yes | yes | not listed |
+| Rank | Speed | Traffic | Shoulder | Bike lane |
+| --- | --- | --- | --- | --- |
+| Admin Approved | no, an approval changes no road data yet | no | no | no |
+| Community Consensus | no, a thumbs up from other riders is not counted yet | no | no | no |
+| AI Audited | no, planned | no | no | no |
+| OSM Posted | yes | not listed, it has no traffic numbers | yes, where the map has the width of a paved shoulder (§6.4) | yes |
+| Authoritative Posted | yes | yes | yes, where the record has the width of a paved shoulder (§6.4) | no, the federal file has none |
+| User Observation | no, only on the rider's own card and map | no | no | no |
+| Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried | not listed, not carried |
+| Predicted | yes | yes | not listed, unknown stays unknown | not listed, unknown stays unknown |
+| Zone Baseline | no, no city or town source is read yet | not listed | not listed | not listed |
+| Territory Baseline | yes, on some main roads (DS-022 §6.1) | yes (§6.2) | not listed | not listed |
+| National Baseline | yes | yes | not listed | not listed |
 
-This table leaves shoulders out for now. The change that brings their widths back adds them.
+**Shoulders** count from runtime policy `live-crosswalk.v32` on. On roads of 30 mph and above with no
+bike lane, a shoulder lowers the risk if we know it's paved and at least 4 feet wide (DS-015 §8.5).
 
 **Bike lanes** come from OpenStreetMap alone. No official list of them is connected.
 
@@ -19174,14 +19188,67 @@ No `predicted` or `baseline` ladder exists for bike facility at this time.
   - `observed`
   - `admin_approved`
 - `official_imported`
-  - authoritative imported shoulder truth when such a feed exists
+  - the shoulder in the federal record whose count was selected for the road (HPMS items 37 to 39)
 - `geometry_derived`
   - explicit mapped shoulder width / presence truth from OSM or geometry-linked tags
 - `relationship_inferred`
-  - continuity-based carried shoulder truth where allowed by DS-017
+  - continuity-based carried shoulder truth where allowed by DS-017. No code does this
 - `unknown`
 
 No `predicted` or `baseline` ladder exists for shoulder at this time.
+
+**What is live (runtime policy `live-crosswalk.v32`, shoulder policy `selected-shoulder-input.known-width.v2`).** Only
+the federal record and the map exist as sources, asked in that order. Derek's order, 25 December 2026, puts four before
+them once they exist: Admin Approved, Community Consensus, AI Audited, User Observation. Each is one more class at the
+front of `sourceClassPrecedence`. The first source that says how wide the shoulder is counts. One that only says that there
+is a shoulder doesn't stop the next.
+
+One rule for both: on roads of 30 mph and above with no bike lane, a shoulder lowers the risk if we know it's paved and at least
+4 feet wide, which is 1.2 m (DS-015 §8.5). A policy before v32 reads neither the federal shoulder nor the map's `shoulder:*` tags,
+so going back to v31 gives the v31 score.
+
+**The federal record**
+
+- It counts where that record's traffic count is proven for the road, or where an equal record of the same road and year
+  has the shoulder and the selected one doesn't. This is the rule for federal speed limits (DS-022 §4.0) and the same code.
+  Nothing is matched a second time, so the shoulder of a parallel road can't count.
+- The widths are whole feet. Item 38 is the right shoulder in the direction of the inventory. Item 39 is the left one,
+  which the manual asks for on divided highways only: there it is the inner one.
+- On a one-way carriageway the right one counts, and the inner one never does. On a two-way road the smaller of the filed
+  sides counts. Mostly only the right one is filed. It then stands for the road, also for a rider who goes the other way.
+  The record says nothing about that side.
+- The same limit holds on a divided highway whose traffic comes from the one record of the road, with its line on the other
+  carriageway (DS-043). The right shoulder in that record is then the outer one of the other direction.
+- A negative width, one over 20 ft, and 0 ft of a shoulder that the type says is there are unknown.
+
+Each case is one named line of `FEDERAL_SHOULDER_RULE` in `usable-shoulder.ts`. Derek may still change one.
+
+| Case | Item 37 | What counts | Miles | Risk if its width counted |
+| --- | --- | --- | ---: | ---: |
+| `paved` | 2 bituminous, 3 concrete | the width | 155 | 1.5% lower. This one counts |
+| `gravel` | 4 stabilized | unknown | 38 | 0.05% lower |
+| `partlyPaved` | 5 combination. The width is that of the paved and the unpaved part together | unknown | 82 | 0.9% lower |
+| `earth` | 6 earth | no shoulder, 0 | 233 | 1.0% lower |
+| `curb` | 7, 8 curb | no shoulder, 0 | | |
+| `noShoulder` | 1 none | no shoulder, 0 | | |
+| `noTypeFiled` | empty. 0 ft is no shoulder | unknown | 170 | 0.6% lower |
+
+The miles are those with a filed width of 4 ft and more where a shoulder can count, on 75 recorded sections of a long route with
+3,612 road miles. They are estimated from recordings of 24 December 2026. The risk is that of all of them together, with crossings.
+Most of the 170 miles without a type are in Virginia. Of Virginia's records with a type and a width, 34% are paved and 53% earth.
+
+**The map**
+
+- `shoulder`, `shoulder:right`, `:left` and `:both`, each with `:width` and `:surface`. A width without a unit is metres.
+- On a one-way road the rider's right side counts. That is `:left` where the line is drawn against the traffic (`oneway=-1`).
+  On a two-way road the smaller side counts, and only if both are known, because
+  the tags don't say which way the rider goes. `no` is no shoulder, and so is an unpaved one.
+- A width counts only with a paved surface tag on the shoulder itself: `shoulder:surface`, or its `:right`, `:left` or `:both` form.
+  The road's own `surface` doesn't prove the shoulder's. Without that tag there is a shoulder of unknown width.
+  A tag with two surfaces, such as `asphalt;gravel`, is like a federal combination: not known to be paved.
+- `shoulder=yes` without a width is a shoulder of unknown width: no credit (DS-015 §8.5). On the same sections that is 7 miles.
+  At 0.85 their risk would be 0.03% lower in all. `shoulderLikelihoodFactor` holds this case.
+- `cycleway=shoulder` is read neither as a lane nor as a shoulder yet: 21 miles. Later work.
 
 ### 6.5 Crossing Control
 
@@ -20082,6 +20149,7 @@ Implementation mapping:
 - preserve the exact width basis and threshold rule used to assign the bucket
 - if width was mapped rather than measured, keep the exact tags or geometry
   basis in input trace
+- the class comes from the width a rider can use (§6.4), so an earth shoulder of 8 ft is `none`
 
 ### C.4 Crossing control
 
@@ -21237,7 +21305,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v31` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v32` | live |
+| Runtime policy `live-crosswalk.v31`, with the same table and selection policy | historical from `v32` on. No shoulder width reached the score (§6.4) |
 | Runtime policy `live-crosswalk.v30`, with the same table and selection policy | historical from `v31` on. It had no speed values by state (DS-022 §6.1) |
 | Runtime policy `live-crosswalk.v29`, with the same table and selection policy | historical from `v30` on. A road without a limit took the usual speed of its class (DS-022 §8) |
 | Runtime policy `live-crosswalk.v28`, with the same table and selection policy | historical from `v29` on. It used no posted limit from a federal record (DS-022 §4.0) |
@@ -29429,7 +29498,7 @@ Nine of the 95 sections have such a line within 65 m of the route. The four in t
 
 **Not touched by this**
 
-- The speed limits and shoulders of the score. They come from the map layers, not from these records.
+- The speed limits and shoulders of the score. They came from the map layers then. Since runtime policies `v29` and `v32` they also come from these records.
 - The evidence map for developers. It still draws one line for each record.
 
 **Saved results.** Older receipts stay readable. A saved route keeps its counts until it is analyzed again, and published Library routes don't change.
@@ -29497,7 +29566,10 @@ Launch shoulder governance:
 | --- | --- | --- |
 | `shoulder_type` | `score_driving_now` when projected, code-table-valid, and policy-eligible | May provide Bike Support / shoulder evidence. |
 | `shoulder_width_r` | `score_driving_now` when projected and interpretation-valid | May provide shoulder width evidence. |
-| `shoulder_width_l` | `inspect_debug_only`, `future_directional_shoulder_layer` | Not score-driving by default. May become score-driving only after side/direction semantics and state coverage are proven. |
+| `shoulder_width_l` | `inspect_debug_only`, `future_directional_shoulder_layer` | It never gives credit of its own. From runtime policy `v32` it can lower the right width on a two-way road, because the smaller side counts (DS-029 §6.4). |
+
+The two `score_driving_now` rows are true from runtime policy `v32` on. From 12 July 2026 until then neither field reached the score (DS-015 §8.5).
+DS-029 §6.4 has the code table and the units.
 
 Launch surface/pavement governance:
 
@@ -49187,7 +49259,7 @@ So a painted lane where the record says none counts. A buffered or protected lan
 **What a score does with it**
 
 - *Bike lane:* the likelihood of a crash on that stretch is multiplied by 0.8 for a painted lane, 0.75 for a buffered one and 0.5 for a protected one (DS-015 §8.5). So these corrections will change scores.
-- *Shoulder:* **a shoulder changes no score today, a rider's included.** The scorer has a rule for its width, but no width reaches it yet. A correction names a width, so feeding it in would switch that rule on for those roads alone. We won't do that on the side. A rider's shoulder shows on the card with its rank, and no more, until Derek decides that scores use shoulder widths.
+- *Shoulder:* **the shoulder a rider reports changes no score today.** Known widths from the federal record and from OpenStreetMap count from runtime policy `live-crosswalk.v32` on (DS-029 §6.4). A rider's shoulder shows on the card with its rank, and no more, until slice 4 brings it in.
 
 **Where it starts and stops.** Speed holds for a whole road until a sign changes it. A bike lane doesn't: it comes and goes (DS-017 §7.3), and a shoulder is more fragile than speed too (§7.2). Derek, December 25, 2026, on bike lanes: "the trickier one we had solved for: start stop", and on shoulders: "Same". What we had solved is his rule for road fragments, of December 22, 2026:
 
@@ -49518,7 +49590,7 @@ The server never trusts the app about what counts. It can't know the stated limi
 1. **Speed corrections count**, with 👍 and Consensus, on the road card, the map and new scores. Admin: approve, set aside, stop an account, the list, the switch. Needs from others: the piece of road behind a tap on a route (#1259), a place on the card for the 👍 (#1258), one step in the map's speed look-up (#1250), and from the same look-up a clear "US Fed Hwy Admin lists no limit here" (§3). Slice 1 starts to use that answer by itself as soon as the map gives it. #1252 has the right words for the levels. Two sentences there are still open: "for speed limits only", and that only an AI or an admin settles a flag, not Consensus.
 2. **Spoken corrections** (§8).
 3. **The weekly check** with "The sign we used" and the admin view (§9). The approvals of slice 1 store a value, a stretch, a reason and the day, but no photo and not what the sources said before. So they don't show that part until slice 3 stores it with them. Until then a correction that waits is settled by an admin or by Consensus (§6).
-4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. Shoulders show and change no score. Traffic isn't in any slice.
+4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. A rider's shoulder shows and changes no score yet (§1.1). Traffic isn't in any slice.
 
 Each slice is its own pull request with its own yes for anything that touches the live database.
 
@@ -49555,7 +49627,7 @@ We build with these answers. Each is easy to change.
 - A small random test of whole histories: send, change, remove, 👍, admin steps, deleted accounts, batches. The promise: **a single rider's correction in use is never more than 5 mph below the stated limit, or below the highest number that was public there and wasn't settled before it was sent. The one exception is a correction that is higher than the number without it.** And no step on another public one makes a waiting correction count. (Taking back a slip that was never public can.)
 - Crossings: one side corrected and both, higher and lower, the same number from another source, a side without a number, a drop from 30 to 25, a guess of 25 and of 20 with a rider's 25, one settled side and one single one, such as Consensus 25 and a single 25 where OpenStreetMap says 30: the crossing stays in at 30. Never fewer crossings in the score than without User Observations, unless every side is settled.
 - The stretch: two on one piece, the newer cutting the older at an end and in the middle, a piece that was split, joined or turned round, a long one, a start or stop that isn't on the piece, two federal limits, two directions, a divided road, a stretch the matching isn't sure of. The roads beside it stay the same.
-- Bike lanes and shoulders: a start alone, a stop alone, both, neither, a stretch over several pieces, every pair of steps, nothing on record against a recorded "none", one side. No shoulder changes a score.
+- Bike lanes and shoulders: a start alone, a stop alone, both, neither, a stretch over several pieces, every pair of steps, nothing on record against a recorded "none", one side. No shoulder that a rider reports changes a score.
 - The tap: the piece under the finger on a line that joins several, and no stretch where two pieces meet.
 - The same bytes with the switch off and with no corrections. The same score and values with only corrections that wait.
 - The 👍: the author, the same rider twice, taken back, a changed value, a cut stretch, a new account by button and by its own correction, a guest.
@@ -56498,7 +56570,7 @@ caches, artifacts and canonical receipts is unchanged.
 - A correction that waits never makes a road look safer, in a score or on a shared map. The author sees it as their number on their own card and map. **Other riders see on the road card that it waits**, with its value and a 👍, but not whose it is (DS-093 §5, question 1). So this part of the October 24 amendment changes too.
 - **For traffic the old rule holds.**
 
-**Bike lanes and shoulders follow the same rule**, in a later step with its own release (Derek, the same day). A rider's correction goes ahead of the government record and OpenStreetMap there, and behind the three reviewed levels. What waits is a correction that makes the road look much safer than the record. DS-093 §1.1 proposes where that starts, and the following: such a correction has a start and a stop on the road, and each one starts a new road fragment. Without them it covers one block, never the whole road. Until that step is released, the old rule holds for them. A shoulder changes no score today, whoever reports it, because no width reaches the score.
+**Bike lanes and shoulders follow the same rule**, in a later step with its own release (Derek, the same day). A rider's correction goes ahead of the government record and OpenStreetMap there, and behind the three reviewed levels. What waits is a correction that makes the road look much safer than the record. DS-093 §1.1 proposes where that starts, and the following: such a correction has a start and a stop on the road, and each one starts a new road fragment. Without them it covers one block, never the whole road. Until that step is released, the old rule holds for them. A shoulder that a rider reports changes no score today. Known widths from the federal record and OpenStreetMap count from runtime policy `live-crosswalk.v32` on (DS-029 §6.4).
 
 ## Design Principle
 
@@ -64950,7 +65022,7 @@ Separate actions require clear labels and separate records. They let a rider hel
 
 **It holds once the switch in [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md) §11 is on.** Derek decided on December 25, 2026, that a correction which later got a 👍 from 2 or more *other* riders is Community Consensus, ahead of single corrections, OpenStreetMap and the government record. The rest of this amendment is ours, proposed with DS-093.
 
-"No mark … can change a route score" gets one exception: speed limits first, and bike lanes in a later release. For shoulders the 👍 raises the rank but no score, because scores use no shoulder width yet. A 👍 on a rider's correction says "I know this is right". With one from 2 or more *other* riders the correction becomes Community Consensus, and it counts in scores.
+"No mark … can change a route score" gets one exception: speed limits first, and bike lanes in a later release. For shoulders the 👍 raises the rank but no score, because scores use shoulder widths from the federal record and OpenStreetMap only (runtime policy `live-crosswalk.v32`). A 👍 on a rider's correction says "I know this is right". With one from 2 or more *other* riders the correction becomes Community Consensus, and it counts in scores.
 
 - The author's own 👍 never counts, and one rider counts once. A 👍 that is taken back is taken off. A second rider who corrects the same place to the same value counts as a 👍 too (DS-093 §14, question 2). An account counts once it is 7 days old, by its 👍 or by its own correction.
 - It is not a helpful mark. It has its own button with the value in it, its own words, its own record and its own count. A helpful mark, a comment, an ownership claim or an essay still changes no score.
@@ -65574,7 +65646,7 @@ Once Phase 2 is built, it replaces the rule in [ADR-040](adr-040-user-observatio
 
 Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. Admin Approved, Community Consensus, AI Audited, User Observation and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is one fixed number for the kind of road that we chose, the same in every state. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
 
-Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone.
+Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone. Shoulders come from the federal record and OpenStreetMap, and count since runtime policy `live-crosswalk.v32`.
 
 No score changed with this decision.
 
