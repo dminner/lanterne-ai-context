@@ -21160,11 +21160,41 @@ All of the following must render from the same canonical truth and trace payload
 - An official value shows its publisher, with the state and year one line below: "US Fed Hwy Admin · North Carolina, 2024". "HPMS" stands only in the deepest text of the guide, explained.
 - "Used here" in the guide is purple. Blue is only for the best level.
 - An estimate or a fallback has "~" before its number. That is all the card says about how sure it is. No "not scored", no 0.00 for something unknown, no caveat sentence.
-- The badge stands in Source Details and Receipts, two or three taps deep.
+- The badge stands in Source Details and Receipts, two or three taps deep, and on the source row of the correction page (§9.0.1).
 - The receipt says in one or two plain sentences where the value came from. They must be true for every value: with no shoulder or no bike lane it says "This comes from OpenStreetMap.", never that OpenStreetMap has one. A baseline names its place where the data has it: "North Carolina Territory Baseline".
 - An Extended or Predicted value names every parent: the road, its value, its source (OpenStreetMap, or US Fed Hwy Admin with state and year) and the distance (ADR-093). "Nearby" or "same road" alone is not provenance. Where a fact is unknown, the text says which one and shows the rest. Where the parents were not saved, it says so. The record id stands in the deepest step only.
 - The policy guide shows the levels in the field's own list and order (§4.0): eleven for speed, nine for traffic, six for shoulders and bike lanes, each with what it is and how it is found.
 - "Verified", "validated" and "certified" are not used, in any form (ADR-093). `src/test/architecture/source-words-guard.test.ts` checks this.
+
+### 9.0.1 The road card, three layers deep (ROAD-FACT-03, 2026-12-25)
+
+ADR-040 has the decision and the reason. The parts:
+
+| Layer | Part | Reads |
+| --- | --- | --- |
+| 1. Fix it | `RoadFactReportEditor.tsx` with `RoadFactSourceRow.tsx` | the value and source that the card shows |
+| 2. Every source | `RoadFactSourceDetails.tsx` | `sourceGuideRows` for the levels, their order and their numbers |
+| 3. One level | `RoadFactLevelSheet.tsx` | the words of `source-guide.ts`, the details saved with the value, and the parts of `road-fact-cards.ts` |
+
+- `src/lib/presentation/road-fact-sources.ts` puts the page together. It is the only place that decides what a level says on this road.
+- `src/lib/presentation/road-fact-tables.ts` makes the tables and the risk scale from the live constants. Never type a number of a rule there.
+- `src/lib/presentation/road-fact-cards.ts` has what stands under "How it works": tables, bars and lists, with their words. A test holds the numbers in the words of `source-guide.ts` to the live rules.
+- A row of a table is marked as this road's only where its number is the number on the card. The map has a list of its own, and an older saved route has the numbers of its day. The page then says so, and marks no row.
+- The page takes a point of the road. Where that point is not clearly in the US, nothing on it speaks of the US file or lists the US states. Words about the US states and "across the country" are left out there too.
+- The numbers by kind of area hold only in the US ("Outside every state", §6.2.5). Where the road is clearly outside it, National Baseline leaves out the points and the rows about them, and its traffic table has the average for all areas. It says that these are averages of US roads and that we don't have local ones yet. Near a border the point starts with "In the US,".
+- A level that gave this road nothing starts with "This level means:", and the words of the guide follow. They change only for a rider who has km, and for a road that is not clearly in the US.
+- Nothing on the card may say or suggest that a shoulder doesn't count (§6.4). On a route the slide-out has the sentence saved with the shoulder: how wide it is, and whether it's paved. Where no paved width is known, such as for gravel, the value stays unknown and the page still says what the source lists. On the risk scale only a paved width marks this road. "No shoulder" marks no row among the widths, because it can also be a wide one of earth.
+- An Extended value, and a Predicted one without its roads, says what it comes from and what was not saved. The sentence is the receipt's.
+- An official number of an older year stands without a number of lanes. Only today's lanes are known.
+- Nothing on a slide-out may look like it is about this road when it is not. A picture, place, date or number is this road's own, or it is called an example, or it is left out. The sign behind a limit is shown only from a real check of that road.
+- The results of tests on a slide-out come from the docs: the 400 places checked against signs, and how close a predicted limit gets, from DS-022. The sign counts for Philadelphia come from ANAL-004, "Zone Baseline: Philadelphia", and can be recounted from its file `philadelphia-signs.csv`.
+- Territory Baseline has the table of each state, for speed from `speed-by-state.v1.ts` and for traffic from the class table. It opens on the state of this road.
+- `RoadFactShortScreens.css` holds the correction page on short phones. A very long road name ends there after three lines, or four on its side. On its side the choices stand beside the rest, at full height, so every one can be tapped without scrolling. The code of the slide-outs loads with the card, not on opening: a rider can be out of reach of a network.
+- Two places wait for the corrections of riders that count: `thumbsUp` in `road-fact-sources.ts`, and `correctionAction` on the page, for a thumbs up on another rider's correction.
+- The table of which source goes first in each state joins US Fed Hwy Admin when the rule uses that order (§4.0).
+- The road card says "Normal" for a shoulder of unknown width. Its slide-out says "Yes" and "Width unknown". That word is open.
+- An old saved value from a level that the field no longer lists comes last, without a number.
+- A saved result holds only the source that was used. So the page can't show what the other levels had, or why a higher one gave nothing.
 
 ### 9.1 Summary vs expanded trace
 
@@ -58397,6 +58427,34 @@ above still holds except exactly the two points below.
 
 The prohibition on user input reaching the canonical resolver, scoring engine, shared heatmap,
 caches, artifacts and canonical receipts is unchanged.
+
+## Amendment — 2026-12-25 (ROAD-FACT-03): fix first, then every source, three layers deep
+
+Decided by Derek, December 25, 2026. It changes screens only. What a correction may do stays as ROAD-FACT-02 has it.
+
+**Why.** Riders fix a value on the spot, at times while on the bike. So the fix comes first, and nothing may make it slower
+or smaller. The way to the sources stood in a bottom corner, where nobody saw it.
+
+1. **First layer: fix it.** A tap on a value on the road card opens the correction page. One tap on a big sign picks the
+   value, as before. Right under the road name, one full-width row shows the value, the tier, the source and one short line.
+   The whole row is a button that opens the sources. On a phone of 375 by 667 every sign shows without scrolling.
+2. **Second layer: every source for this road**, best first, by tier (ADR-093). The value, its tier and its source stay in
+   the fixed header. A level that gave no value says one of three things: "Not in use yet", "Not needed" (below the level in
+   use) or "Not used" (above it). One big button goes back to the fix.
+3. **Third layer: one level.** What it is, what it says on this road, how it works, and its tables, in words that Derek
+   approved. An estimate names every road behind it, with its limit, source and distance. An official record number and the
+   tags on the map stand one step deeper. The value in the header stays in sight, and every title stays on one line.
+
+Rules for all three:
+
+- The value in use is purple and says CURRENT or "Used here". Pink is the rider's own report. Blue only means the best.
+- Every table and number comes from the constants and functions that the live rule uses. No screen works out a value that
+  another level would have given. What isn't saved with a result isn't shown.
+- A level says "Not in use yet" until the code uses it. An order or a rule that is planned is not told as if it were in use.
+- An estimate never marks a sign as CURRENT, because no one has stated that limit.
+- A value between two rows of the risk scale gets its own row with the scorer's own number. The shoulder scale marks this
+  road only where the shoulder is known to be paved and how wide it is.
+- A value that the card shows as "?" reads "Unknown" on every layer, never "None".
 
 ## Amendment — 2026-12-25: a rider's speed correction counts
 
