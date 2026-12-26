@@ -3715,7 +3715,8 @@ without one, the federal limit is 55. Is that a real limit, or a number that was
 - **It is the state's general limit filled in.** Kentucky's own table has a field for the official order behind a limit. For the 55s on roads without a
   count none of 13,178 miles has one. On roads with a count it is 1% of 9,199 miles. By state law 55 is the limit on a state highway unless something else is set.
 
-**Result: no change.** This is a judgment, not a test result: US Fed Hwy Admin stays first in Kentucky. About 206 miles where the federal 55 stands against a lower
+**Result: no change.** This is a judgment, not a test result: US Fed Hwy Admin stays first in Kentucky on roads with a traffic count. On roads
+without one the app doesn't use the federal limit for the road itself ([ANAL-026](./anal-026-federal_limits_without_a_count.md)). About 206 miles where the federal 55 stands against a lower
 limit on the map are to go to the AI check. All numbers in this part are from the note, not recounted.
 
 ## Zone Baseline: Philadelphia
@@ -3784,7 +3785,7 @@ All by Derek, on December 25, 2026.
 | Missouri: the state's own file is worth using where no other source has a limit. | Finding, not live |
 | Oregon: the state's file brings nothing new. | No change |
 | Florida: nothing new where both have a number. The state's extra roads are not tested. | No change for now |
-| Kentucky: the federal limits stay first, also without a traffic count. | No change. Our judgment, without proof for the 55 |
+| Kentucky: the federal limits stay first on roads with a traffic count. Without a count they aren't used for the road itself (ANAL-026). | No change. Our judgment, without proof for the 55 |
 
 ## What this can't show
 
@@ -6988,6 +6989,234 @@ Map data: OpenStreetMap contributors, ODbL.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-026-federal_limits_without_a_count.md
+
+# ANAL-026 · Federal speed limits on roads without a traffic count: are they right?
+
+**Date:** December 26, 2026.
+**Status:** Not settled. Federal limits on roads without a count aren't used for the road itself.
+
+This is a record of measurements, not a rule. The app gives a road its federal limit only where the record has a traffic
+count too ([DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §4.0).
+On other roads without a limit on the map it guesses. That guess looks at roads nearby, and there such
+a limit can be one vote of several (§8). Nothing here changes that.
+
+## Short answer
+
+- **Not settled.** Where OpenStreetMap has no limit, the federal one had the sign's number more often than our guess, in both of our tests. But the first test
+  had too many signs in one town, and the second found too few signs.
+- **First test:** 40 signs. Federal limit right on 32, our guess on 15. 21 of the 40 stand within 15 km around Valparaiso, Indiana.
+- **Second test, spread over ten states:** 26 signs. Federal limit right on 20, our guess on 2. We had asked for 40 signs before we looked. **14 are
+  missing.**
+- **The 2 of 26 doesn't mean that our guess is right on only 8% of roads.** The second test looked only at roads where the two numbers differ.
+- **Not shown: that a federal 55 is right on a small road.** In both tests together, one small road had one. But 55 is on about 45% of the miles (19,531 of
+  43,056), nearly all of them in Kentucky and South Dakota.
+
+## 1. The question
+
+US Fed Hwy Admin gives many small roads a limit but no traffic count. The app doesn't give the road that limit. Where the map has no limit either, it guesses.
+Would the federal limit be the better answer there?
+
+It would only fill gaps, never take the place of a limit on the map.
+
+## 2. How many miles
+
+**How we counted (measured).** We added up all records in the 2024 federal file with a limit from 15 to 85 mph and no traffic count, without
+interstates and ramps. **Size:** all 50 states, DC and Puerto Rico, 52,791 miles.
+
+| State | Miles | Most common limits |
+| --- | ---: | --- |
+| Indiana | 15,435 | 30 (23%), 45 (17%) and 25 (17%) |
+| Kentucky | 14,230 | **55 (93%)**, 35 (5%) |
+| South Dakota | 9,783 | 55 (57%), 25 (18%) |
+| Alabama | 2,922 | 25 (43%), 35 (37%) |
+| All other states | 685 | |
+| The other side of divided roads, mostly Minnesota, Mississippi, Wisconsin and West Virginia | 9,735 | 55 to 65 |
+
+This is how long the records are. We didn't take out roads that have a limit on the map, so using these limits would fill fewer miles than this.
+
+**Is it just the state's general limit?** We call it that where one number covers at least 80% of the miles of one kind of road.
+
+- **Kentucky: yes.** 55 is on 93% of these miles, and [ANAL-004](anal-004-speed_sources_audit.md) found no official order behind any of them.
+- **Indiana, South Dakota and Alabama: no.** The limits differ from road to road. South Dakota has 55 on more than half, but not on 80%.
+- Illinois (105 miles) and the other side of highways in Oregon (66 miles) also pass 80% with 55. Both are too short to say much.
+
+## 3. First test: the signs we had
+
+**The mark, set before we looked.** The federal limit passes if at least 30 roads have a sign, it is right at least 10 points more often than
+the guess, that isn't chance (p below 0.05), and it isn't right less often in any kind of road with 20 or more signs. The whole rule, as we wrote it:
+[rule-1-as-written.md](./anal-026/rule-1-as-written.md).
+
+**How we checked (measured, December 26, 2026).**
+
+1. We took the speed limit signs that our earlier tests had saved, in all states.
+2. We kept those on a road where US Fed Hwy Admin has a limit but no count, and OpenStreetMap has no limit. Each federal route and limit counts once.
+3. That left 95 roads. On one of them we had already read the photo ourselves. On the other 94 only Mapillary's software had read the sign.
+4. We drew 40 of the 94 by chance and read their photos from numbered pictures, without the limits in view. One picture showed a route number and not a
+   limit. The other 39, and the one from before, make 40 roads.
+5. The guess is what the app says, with the limits of the roads nearby. It can't include a limit carried along a ride, because there is
+   no ride here.
+
+| | Same as the sign | Within 5 mph | Average miss | Too low | Too high |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| US Fed Hwy Admin | **32 of 40 (80%)** | 37 (93%) | 1.5 mph | 3 | 5 |
+| Our guess | 15 of 40 (38%) | 33 (83%) | 5.2 mph | 4 | 21 |
+
+On 20 roads only the federal limit was right, on 3 only the guess. The test for chance that we had written into the mark gives p = 0.0005. **Don't read
+that as proof.** It treats every sign as independent, and neighbors aren't: one town often signs all its streets alike.
+
+**Where the signs stand (counted after the test, because the review asked).** Signs up to 10 km from the next one count as one area.
+
+| Area | Signs | Federal limit right | Guess right |
+| --- | ---: | ---: | ---: |
+| Valparaiso, Indiana, 15 km across | 21 | 19 | 9 |
+| Zionsville, Indiana, 7 km across | 5 | 1 | 3 |
+| One place in South Dakota, under 1 km across | 3 | 3 | 0 |
+| 11 single signs | 11 | 9 | 3 |
+| **All 14 areas** | **40** | **32** | **15** |
+| **Without Valparaiso** | **19** | **13** | **6** |
+
+- With each area as one vote, the federal limit is ahead in 8, the guess in 1, and 5 are even.
+- In Zionsville the guess was better.
+- 12 of the 20 roads where only the federal limit was right are streets with a 20 mph sign, where the guess says 25.
+
+So the signs speak for the federal limit where a town has its own low limits. They say less about the open road.
+
+| State or kind of road | Signs | Federal limit right | Guess right |
+| --- | ---: | ---: | ---: |
+| Indiana | 29 | 22 | 12 |
+| South Dakota | 7 | 6 | 0 |
+| Kentucky | 3 | 3 | 2 |
+| Virginia | 1 | 1 | 1 |
+| `residential` | 31 | 25 | 12 |
+| `tertiary` | 5 | 5 | 2 |
+| `unclassified` | 4 | 2 | 1 |
+
+Only Indiana has enough signs for a result of its own. The other states and the two small kinds of road are too few to judge alone.
+
+**Worked example.** 156th Avenue, South Dakota. [The sign](https://www.mapillary.com/app/?pKey=455842152882223) says 50. US Fed Hwy Admin says
+35, and our guess is 25. Both are too low, but the guess misses by more.
+
+**So the numbers pass the mark we had set, but the mark had assumed that the signs are spread out.** They aren't, so we didn't take this as the answer and made
+a second test.
+
+Every road, with its photo: [signs.csv](./anal-026/signs.csv).
+
+## 4. Second test: new signs, spread out
+
+**The mark, set before we looked.** The whole rule, as we wrote it: [rule-2-as-written.md](./anal-026/rule-2-as-written.md).
+
+1. **Enough signs:** at least 40 read, in at least 8 states. With fewer, the result is "not settled".
+2. **Right more often:** the federal limit has the sign's number on at least 10 points more of the roads than the guess.
+3. **Not by chance:** each county has one vote, and p is below 0.05.
+4. **Not lower more often:** the federal limit is below the sign on no more roads than the guess, and more than 5 mph below on no more roads.
+
+**How we checked (measured, December 26, 2026).**
+
+1. We listed roads where the two numbers differ: a federal limit without a count, no limit on the map, and another number as our guess. We left out
+   Indiana and all roads of the first test.
+2. In each state we went through the list in a random order, where every mile had the same chance, and asked Mapillary for a sign on the road.
+3. We took at most 2 roads in a county, 10 in Kentucky, 8 each in South Dakota and Alabama, and 4 in any other state.
+4. We read the photos from numbered pictures, without the limits, the guess or the state in view.
+
+We looked at 1,754 stretches of road in 24 states. Only 31 had a sign we could use, and 5 of those pictures showed a route number and not a limit. **So 26 signs count,
+in 10 states and 24 counties.**
+
+| | Same as the sign | Within 5 mph | Average miss | Too low | Too high |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| US Fed Hwy Admin | **20 of 26 (77%)** | 23 (88%) | 1.7 mph | 3 | 3 |
+| Our guess | 2 of 26 (8%) | 8 (31%) | 12.7 mph | 9 | 15 |
+
+- By county, 18 vote for the federal limit, 1 for the guess, and 5 are even (p = 0.0001).
+- More than 5 mph too low: 3 roads with the federal limit, 4 with the guess.
+- **So points 2 to 4 of the mark hold, but point 1 doesn't. Not settled.** We didn't lower the number of signs afterward.
+- **Two readings were a judgment call.** One sign says "SPEED 25" without the word LIMIT (Northwest Commercial Street, Oregon). One photo is blurred (KY 10,
+  Kentucky, read as 45). Without both it is 18 of 24 against 2 of 24.
+- **Read the 8% with care.** These are only roads where the two numbers differ. So it doesn't say how good our guess is on all roads.
+
+| State or kind of road | Signs | Federal limit right | Guess right |
+| --- | ---: | ---: | ---: |
+| Kentucky | 7 | 7 | 0 |
+| Alabama | 3 | 1 | 0 |
+| Mississippi | 3 | 2 | 1 |
+| South Dakota | 3 | 2 | 0 |
+| Iowa, Minnesota, Oregon, West Virginia (2 each) | 8 | 6 | 1 |
+| Rhode Island, Utah (1 each) | 2 | 2 | 0 |
+| **All** | **26** | **20** | **2** |
+| Ordinary roads | 16 | 13 | 0 |
+| The other side of divided roads | 10 | 7 | 2 |
+| Federal limit lower than our guess | 18 | 13 | 2 |
+| Federal limit higher than our guess | 8 | 7 | 0 |
+| Federal limit 55 | 3 | 2 | 1 |
+
+**Worked example.** Lake Bonita Road, Kentucky. [The sign](https://www.mapillary.com/app/?pKey=3752460391531150) says 35. US Fed Hwy Admin says 35
+too, and our guess is 55.
+
+**Where the federal limit was wrong by more than 5 mph, always too low:**
+
+| Road | Sign | Federal limit | Our guess |
+| --- | ---: | ---: | ---: |
+| [Big Laurel Highway, West Virginia](https://www.mapillary.com/app/?pKey=1086920635134438) | 55 | 45 | 55 |
+| [US 61, Mississippi](https://www.mapillary.com/app/?pKey=1998363573853477) | 65 | 55 | 65 |
+| [Elkwood Section Road, Alabama](https://www.mapillary.com/app/?pKey=535210731218440) | 45 | 35 | 40 |
+
+Every road, with its photo: [signs-2.csv](./anal-026/signs-2.csv).
+
+## 5. Why it would only fill gaps
+
+Where the map does have a limit, we found 30 more roads with a sign. OpenStreetMap was right on 21 of them, the federal limit on 16. These signs were read by software only. So they don't decide anything, but they give no reason to replace a limit on the map with a federal one.
+
+## 6. On the East Coast Greenway
+
+**How we checked (measured, December 26, 2026).** For 74 recorded sections in both directions we looked for federal records with a limit and no count
+that lie within 15 m of the route and run the same way.
+
+| State | Miles northbound |
+| --- | ---: |
+| Rhode Island | 0.41 |
+| Maryland | 0.28 |
+| Massachusetts | 0.22 |
+| North Carolina | 0.21 |
+| Virginia | 0.10 |
+| **All** | **1.2** |
+
+- Southbound it is about the same. The other states, South Carolina among them, have none beside the route.
+- **This is only how near the records are, not a gain.** Many lie beside a trail, or beside a road that has a limit already.
+- Three sections (`nb-2`, `sb-3` and `sb-4`) aren't in the scan, because they have no saved line of their own.
+
+**One section scored without and with these limits (a trial on our own computer, December 26, 2026).** We took Rhode Island, 63 miles northbound (`nb-5-c1aa`), because it has the
+most of these records.
+
+- **No limit from the map changed.** 6.4 miles of the section have one.
+- **The score is the same:** 0.821 per mile, with the same speed, traffic, lanes and shoulder on all 983 pieces of road and trail.
+- Of the 0.41 miles beside such a record, 0.31 are trail and 0.05 are left out of the score, with these limits or without. The one piece of road, 73 m of Plainfield Pike, already has the same 40 mph from
+  another federal record, one with a count.
+- One crossing, on the Blackstone River Bikeway, would have its 30 mph from US Fed Hwy Admin. The guess is 30 too.
+
+The trial ran on an earlier version of the code (`f3ebdf32d`). Later changes to which record counts weren't tried on this section.
+
+So this section shows that nothing breaks. It says nothing about whether the limits help. Only the signs in parts 3 and 4 can say that.
+
+## What's missing
+
+- **14 more signs** by the rule of the second test: at least 40, in at least 8 states, on roads where the two numbers differ.
+- **Small roads with a federal 55.** One small road in Kentucky had one, and there the sign agreed. The three in the second set are two divided highways and a ramp:
+  two right, one too low. 20 such roads in South Dakota go on the list for the weekly sign check, and
+  20 roads in Alabama with limits of 25 to 45.
+
+## What this can't show
+
+- **Every place.** 21 of the first 40 signs stand around one town (part 3), and the second set is small (part 4).
+- **A result for one state, or for the other side of divided roads.** Only Indiana has enough signs, nearly all in two small areas.
+- **Roads that nobody photographed.** Signs stand more often in towns and on streets people drive with a camera.
+- **What a second reader would see.** One reader read all signs, and looked twice at the unsure ones. In the first test the reader had seen a list of some of these roads with their limits before, but not
+  while reading.
+
+Photos: Mapillary, CC BY-SA 4.0. Map: © OpenStreetMap contributors.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-027-when_a_riders_count_is_an_error.md
 
 # ANAL-027 · When a rider's traffic count is so far off that it must be an error
@@ -7331,6 +7560,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
+- [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
