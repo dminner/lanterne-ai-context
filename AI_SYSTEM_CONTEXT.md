@@ -48687,8 +48687,8 @@ Derek, December 25, 2026: “we need to meter these things separately so I can s
 
 - **Spotting hazards means telling the kind of note.** That is what makes a hazard show at once. The same call reads the words too, and its cost can’t be cut in two. So it goes to the line that would still need it if the words moved to a sweep.
 - **A sweep has no bill.** Its cost is the share of one week of the plan. `scripts/sweep-use.mjs` adds up the tokens in Claude’s own record of the run, with its helpers, and turns them into one number at list price. `costs.ts` has what 1% of a week is worth, and when that was measured. Measure it again when the plan or the models change.
-- **No sweep notes itself yet.** Both may send the live database only what Derek agreed to, so this waits for his yes. Until then their lines say “No run noted yet”.
-- **A sweep runs the script first thing and last thing.** Each time also brings the last 40 days up to date, so a run that broke off is made whole by the next. Only “Noted” means it worked. If it didn’t, the sweep goes on and says so at the end.
+- **Both sweeps are told to note themselves,** since Derek said yes on December 25, 2026. The live database keeps one line about what each run used: its session number, the name of the scheduled task, its times and its counts. The closed-roads sweep runs first on January 1, 2027, the RUSA one on January 4. Until a run is noted, its line says “No run noted yet”.
+- **A sweep runs the script first thing and last thing.** With nothing to do, the first time is enough. Each time also brings the last 40 days up to date, so a run that broke off is made whole by the next. Only “Noted” means it worked. If it didn’t, the sweep goes on and says so at the end.
 - **Dollars and shares of the plan are never added together.**
 - **A time when nobody was counting shows “–”, never $0.** So does a sweep in a week without a noted run, because a run that wasn’t noted looks the same. When one paid line wasn’t counted, “All of it” shows “–” too.
 - **It names no one,** and no note, route or question. What one person cost is on People.
@@ -66086,7 +66086,7 @@ Only the first one is decided, and only for hazards. The second is proposed, and
 
 ## How every sweep works
 
-Proposed. Most of these rules come from the two sweeps we have. They don't follow all of them yet. The three-month one has no limit and no stop for a low plan, and it doesn't write down which AI read a page. Neither one follows rule 13: each may send the live database only what Derek agreed to, so this needs his yes first.
+Proposed. Most of these rules come from the two sweeps we have. They don't follow all of them yet. The three-month one has no limit and no stop for a low plan, and it doesn't write down which AI read a page. Both are now told to follow rule 13. Derek said yes on December 25, 2026 to keeping one line for each run in the live database.
 
 1. **It runs in Derek's own Claude app.** Lanterne's servers never hold his sign-in, and nothing a rider does can start a sweep.
 2. **A plain script makes the list.** It finds what is new or due. If that is nothing, the sweep stops and tells nobody.
