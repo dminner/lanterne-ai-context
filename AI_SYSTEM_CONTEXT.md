@@ -52506,6 +52506,13 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 
 **Where it ends inside a piece.** For speed only: a long piece can hide a change that nobody mapped. So a piece over 2 miles is cut into equal parts of at most 2 miles, and the correction covers the part with the tap. Where the limit on record changes inside the stretch, each side of the change is judged by itself (§3).
 
+**What the rider sees.** The speed page says how much road the correction covers, because that is often more, and sometimes less, than the section that was tapped.
+
+- *Before sending, where the app has the whole road:* "This covers 1.9 miles of this road." Under 0.2 miles it is in feet. The length comes from the stretch that would be sent, never from a second calculation.
+- *Before sending, where it doesn't,* as on a route without the lightbulb, or on the zoomed-out bike map: "This can cover up to 2 miles of this road." Nothing is loaded for it.
+- *After sending:* "Covers 1.9 miles of this road.", from the stretch that Lanterne took. Without a stretch there is no length.
+- *Where it can't be tied to one road, for the other facts, and with the switch off:* "Editing this section only", as before.
+
 **Proof that it's still the same road.** People split, join and turn round pieces in OpenStreetMap, and the id can stay. So a correction keeps the piece's length and its first and last point. Every reader checks, against the road it has loaded itself:
 
 - the length is the same within 3 m or 2%, whichever is larger,
@@ -52515,6 +52522,8 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 If one fails, **it isn't used at all**, not even where it is higher, because nobody knows where it belongs now. It goes on the weekly list. We never move it to another piece by guessing. The map draws roads a little simpler when it is zoomed out. If a piece no longer matches there, that map shows the number without the correction until the rider zooms in.
 
 **A known limit.** When a piece is split in OpenStreetMap, one part keeps the id and the other gets a new one. The new one has no history here, so without a limit on record a much lower number can count there at once. On the part that kept the id, numbers from before the split stay in the comparison of §3.
+
+**A simplified line is not the whole road.** The files of the zoomed-out bike map (US, Canada and the shared cache) hold lines made simpler by up to 12 m. The ends fit, but on about 4 roads in 10 the length is off by more than the 3 m or 2% above. So those rows are marked, and no correction takes its stretch from one: the app asks for that one road when the rider sends, as on a route. The lightbulb's roads carry the full line.
 
 **How it lands**
 
