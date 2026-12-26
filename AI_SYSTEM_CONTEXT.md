@@ -5711,7 +5711,7 @@ whether the app really does that.
   was the number in the score in every one of 57 made-up cases. That was the real code in a simulated page, not a real phone or browser.
 - **What didn't match:** the national speeds for country roads, the speed of a dirt track, shoulders without a width or on slow roads, gaps in a speed limit on
   a road that the map cuts into pieces. The shoulders are fixed since rule `live-crosswalk.v33`. The two speeds are fixed since `live-crosswalk.v34`. The gaps stay,
-  and the page will say it (part 2). The bike map still shows older fixed speeds than a route does (part 1, Everywhere).
+  and the page will say it (part 2). The bike map showed older fixed speeds than a route does. That is fixed (part 1, Everywhere).
 - **The traffic guess from nearby counts answers far less often than its page sounds.** It needs an official lane count on the road itself. On 138 miles
   that we could follow step by step there are enough counts nearby, and it answers on 15 (part 1, Traffic).
 - **One wrong number, on about 130 m of 1,676 miles:** where another road joins, mostly a ramp, a traffic guess can take that road's number of lanes for the main road.
@@ -5830,12 +5830,12 @@ the whole table again with it, all but the last line. Two answers changed, as sh
 | The number on the card is the one in the score | Seen: 57 cases | The same in all of them | works |
 | A best guess has a "~" | Seen: 57 cases | Every guess, and no reported value | works |
 | Receipts in Analyze say the same | Seen: 46 cases with a complete ride | The same | works |
-| The bare map takes the same steps as a route | Seen: 8 kinds of answer, with the prepared file. The bike map: the card's own functions, 8 made-up roads | The lightbulb with a prepared file: the same number and name. The bike map, and the lightbulb where there is no file: an older fixed number (table below) | **partly** |
-| The fixed speed on the bare map is called National Baseline | Seen | "~45 National Baseline" | works on the card. One tap deeper, the details still say "Extended" where there is no file (from the code, not seen) |
+| The bare map takes the same steps as a route | Seen: 8 kinds of answer, with the prepared file. The bike map: the card's own functions, 8 made-up roads | The lightbulb with a prepared file: the same number and name. The bike map, and the lightbulb where there is no file, had an older fixed number (table below) | **partly at first, now fixed** |
+| The fixed speed on the bare map is called National Baseline | Seen | "~45 National Baseline" | works. The page behind it says "National Baseline · Used here" too. An older details view got "Extended" for such a road (from the code, not seen). Now it gets the card's own source |
 | The four risk graphs show the numbers of the score | Code: compared one by one | Equal | code only |
 | "~1 cars per minute" for a screen reader | Seen, and still so on `main` at `40d6a14d9` | Wrong grammar | small text fix |
 
-**The bike map and a route don't always show the same speed.** Roads without a limit, and no limits nearby, with rule `v34`:
+**The bike map and a route didn't always show the same speed.** This is before the fix. Roads without a limit, and no limits nearby, with rule `v34`:
 
 | Road | On a route | Lightbulb, with a file | Bike map, and lightbulb without a file |
 | --- | --- | --- | --- |
@@ -5846,13 +5846,35 @@ the whole table again with it, all but the last line. Two answers changed, as sh
 | Philadelphia, `residential` | ~25 National Baseline | ~25 National Baseline | ~25 National Baseline |
 | Dirt track | ~10 National Baseline | ~10 National Baseline | ~10 National Baseline |
 
-The files cover the Greenway and Philadelphia, so in Arkansas the lightbulb shows the last column too. The difference is old: with `v33` it was 45 against 35 in
-Arkansas. The bike map takes its numbers from a table of its own (DS-092 §2.1) and never asks for the state or the roads nearby. So it says "National Baseline"
+The files cover the Greenway and Philadelphia, so in Arkansas the lightbulb showed the last column too. The difference is old: with `v33` it was 45 against 35 in
+Arkansas. The bike map took its numbers from a table of its own (DS-092 §2.1) and never asked for the state or the roads nearby. So it said "National Baseline"
 beside a number that the page of that level doesn't have. In the files of the US bike map that are
-in the repository, 12,065 roads have no limit. 8,939 of them, nearly all main roads, have another number than the National Baseline for towns. The bike map has the lower number, except on
-18 `trunk` roads. Zoomed out it is worse: those files leave the limit out, and the card shows the fixed speed as if it were the posted limit ("45, OpenStreetMap"). On 6,064 of 8,578
-roads that have a posted limit, the line then has the wrong color. It is a display only and changes no score.
-The fix is step 9 of DS-092.
+in the repository, 12,065 roads have no limit. 8,939 of them, nearly all main roads, had another number than the National Baseline for towns.
+
+**Fixed on December 26, 2026** (DS-092 §4.5). The bike map and the lightbulb now take a route's own last steps: a prepared file where there is one, else the state and the area. Counted on the
+same 12,065 roads, 1,199 miles:
+
+- **8,537 get another number** (638 miles): 5,861 go up and 2,676 go down. Without a prepared file nearly all go up by 5 mph (5,751 up, 13 down). With one most go down by 5 or 10
+  (110 up, 2,663 down), because a federal limit or the limits nearby are lower than the old fixed number.
+- **3,869 get another color** (339 miles).
+- 23,817 paths and 8,631 roads with a posted limit stay as they were. No score reads these rows.
+
+**Zoomed out the bike map was wrong in another way.** The files for that view leave the number of a posted limit out, and the card showed the fixed speed as if it were the posted limit ("45, OpenStreetMap").
+On 6,064 of 8,578 roads the line had the wrong color. The files do keep the class of the limit. So the line now has the color of that class (DS-092 §4.6). It is right on 7,481 of the 8,578 roads. The others:
+
+| The sign says | Roads | The card says | The line is | Why |
+| --- | ---: | --- | --- | --- |
+| 30 mph | 921 | ~30 | orange, 30 is green | One class holds 30 and 35. The line takes the faster one, so it looks a little worse |
+| 15 mph or less | 163 | ~25 | green, up to 15 is blue | One class holds all up to 25. A little worse |
+| 50 or 55 mph | 12 | ~40 | orange, 50 and more is red | One class holds all over 35. **This looks safer than it is.** They are pieces of five roads near Chicago: IL 71, Butterfield Road, West Colfax Street, East Dundee Road, and a trunk road at 41.51, −88.43 |
+| 20 mph, on a path | 1 | 5 mph | blue, 20 is green | Not a road, and the old fixed number stays. Two more such paths show 5 too |
+
+**What the card says, and why it changed on the same day.** The first version said "25 mph or less", "30 or 35 mph" or "40 mph or more". Derek saw the pictures and turned that down: numbers and "~" only. So a tap now
+reads the exact number from the small detail file of that place. We tried it on every such road with the app's own reader: it finds the number on 8,569 of 8,573 roads in the US and on 3,664 of 3,665 in Montréal. The file is
+typically 1.5 KB, and the largest is 27 KB. Until it is here the card shows the most common number of the class with "~". That number is the real one on 6,584 of the 8,569 roads in the US (77%) and on 2,660 of the 3,664 in
+Montréal (73%). DS-092 §4.6 has the counts for each class.
+
+The numbers of the lines come when the zoomed-out files are made again. That is on the list for later, with the line that leaves them out (DS-092 §4.6).
 
 **How to read it.** "Works" means that we saw it work. "Seen" means we put a road through the app and read the score, the card and the page of the level. "Real" means recorded Greenway rides. "Code" means we only read
 the code or ran the app's own tests, and that never counts as "works".
@@ -15550,7 +15572,9 @@ Blue has two meanings. A path or trail is blue, and there dashes mean a track, o
 
 **Joining never changes what a piece is.** Whether a way counts as a path for bikes can depend on its length: an unnamed footpath of more than a mile may count, a short one doesn't. That length is the piece's own, never the joined line's (`pieceLengthM`). So a sidewalk, steps or a footpath closed to bikes never looks like a path for bikes, however long the line is.
 
-Most rows arrive with a number: a road without a limit already has the fixed speed for its kind of road. Rows from the older saved tiles (DS-035) can arrive without one, and the map can use those while a route is loaded. Then the line and the card both take it from `getCardFixedSpeed` (`speed-presentation-controller.ts`): a tertiary road is "~35", and yellow. This is only for display. No score reads this function.
+**The speed of a road without a limit** is the one a route would show there: from a prepared file, else from the road's state and area (DS-092 §4). It holds for the lightbulb and the bike map, for the line and the card. Until the outlines of the areas have come, and outside the US, the row keeps the fixed speed for its kind of road. Rows from the older saved tiles (DS-035) can arrive without a number. Then the line and the card both take it from `getCardFixedSpeed` (`speed-presentation-controller.ts`). This is only for display. No score reads these.
+
+**A posted limit whose number is missing** shows the most common one in its class with "~": "~25", "~30" or "~40" (DS-092 §4.6). The zoomed-out bike map has such rows. The line has the color of 25, 35 or 40 mph, and it is solid, because a sign is behind it. A tap reads the exact number, also for the other pieces of that street in the same file. For the part of a road that lights up, the number on the card counts, as with any other estimate: "~25" goes on with 25, and not with "~30".
 
 Three more places follow the rule:
 
@@ -52219,7 +52243,8 @@ The lightbulb shows how fast cars go on every road. It should take the same step
 
 ## 1. What a rider sees
 
-- The same lines and colors as today. No new words on the map.
+- The number a route would show, on the lightbulb and on the bike map. The line has the color of that number.
+- A road always shows a number. Zoomed out, the bike map knows only the class of a posted limit, so a tap reads the exact number from a small stored file (§4.6).
 - A best guess has a “~” before the number. No sentence explains it.
 - Where a number comes from sits two or three taps deep, on the road’s card.
 
@@ -52227,15 +52252,15 @@ The lightbulb shows how fast cars go on every road. It should take the same step
 
 DS-022 §4.0 and §8 own the order. This table only says what the map needs for each step.
 
-| | Step | On the map today | Needs |
+| | Step | On the map before this | Needs |
 | --- | --- | --- | --- |
 | 1 | A checked limit (`admin_approved`) | no | A way to check. It is not designed yet, and no limit reaches this step |
 | 2 | A reviewed traffic order | no | A line in the file. There is one so far, on a ramp of US 206 in New Jersey |
 | 3 | The limit in OpenStreetMap | yes | nothing |
 | 4 | The federal limit (US Fed Hwy Admin, from its HPMS file), where OpenStreetMap has none | no | the file |
 | 5 | Roads nearby | no | the file |
-| 6 | The state: the usual limit there for this kind of road and area (DS-022 §6.1) | no | the file |
-| 7 | The area: city, town or country | no | the file |
+| 6 | The state: the usual limit there for this kind of road and area (DS-022 §6.1) | no | the file, or the outlines of the states and areas (§4.5) |
+| 7 | The area: city, town or country | no | the same |
 | 8 | One fixed speed for the kind of road | yes, from another table | the route’s table (§2.1) |
 
 `lookUpRoadSpeed` in `src/lib/road-speed/` takes these steps for one road. Every step is the function a route’s score asks, so the map has no rule of its own. The answer has the speed, the step, whether it is a guess, and each step before it with the reason why it didn’t count.
@@ -52248,9 +52273,9 @@ A route has one more step: a limit carried along the same road. The map can’t 
 
 ### 2.1 One table for the fixed speed
 
-Today a route and the map have two tables. The route’s table wins. It is part of the score, and wherever the two differ it has the higher speed, so no road looks safer on the map than in its score.
+A route and the map had two tables. The route’s table wins. It is part of the score, and wherever the two differ it has the higher speed, so no road looks safer on the map than in its score.
 
-| Kind of road | The map’s line | A route |
+| Kind of road | The map’s old table | A route, and now the map |
 | --- | ---: | ---: |
 | primary | 40 | 45 |
 | secondary | 35 | 40 |
@@ -52259,7 +52284,7 @@ Today a route and the map have two tables. The route’s table wins. It is part 
 | track | 8 | 10 (8 until December 26, 2026) |
 | ramps: motorway, trunk, primary, secondary, tertiary | 45, 35, 30, 25, 25 | 50, 40, 35, 30, 30 |
 
-Other kinds are the same in both. The map takes the route’s table when it draws. The older functions behind the map’s table stay as they are, because older score code reads them too. So no score changes.
+Other kinds are the same in both. The lightbulb and the bike map take the route’s table when they draw (§4.5). The older functions behind the map’s table stay as they are, because older score code reads them too. So no score changes.
 
 ### 2.2 One rule for a limit without a unit
 
@@ -52392,17 +52417,17 @@ The test of DS-022 §8.4, once more with the limits that the files use. The post
 ### 4.2 How a phone loads them
 
 1. Like the published bike paths: by place, checked by a checksum, and kept on the phone.
-2. Only while the lightbulb is on.
+2. Only while the lightbulb or the bike map is on, and only for the roads on the screen.
 3. The roads never wait for a file. If it comes later, the lines are drawn once more.
 4. A road’s card can be open when the file comes. It stays open and takes the new speed, so card and line agree. It closes only if the road itself has changed: its id, shape or tags.
-5. If it doesn’t come, the map shows what it shows today. No message. It is asked for again after 30 seconds at the earliest. A slow file doesn’t hold back the others.
-6. The id must fit. For a federal limit the length must fit too (3 m or 2%), because the limit may belong to one part of a road that has been cut since. Otherwise the road keeps what the map shows today. A guess holds for each part.
+5. If it doesn’t come, the road takes the last steps from the outlines (§4.5). No message. It is asked for again after 30 seconds at the earliest. A slow file doesn’t hold back the others.
+6. The id must fit. For a federal limit the length must fit too (3 m or 2%), because the limit may belong to one part of a road that has been cut since. Otherwise the road takes the last steps from the outlines (§4.5). A guess holds for each part.
 
-**The copy is not the map’s own.** The files come from the public OpenStreetMap copy of 22 December 2026, and the map’s database holds an older one. Of 8,447 miles of main road near the recorded rides, id and length fit on 93%. On 273 miles (3.2%) the road has no limit on the map and doesn’t fit: 5 miles because the id is not in both, 267 because the length is another. At first all of them kept today’s color. In the center of Philadelphia that was 6 of 50 miles, with ~35 mph beside streets at ~25. Now a guess counts there too, and only a road with a federal limit on file keeps today’s color. These are miles in the map’s copy near the recorded rides, not in the whole area.
+**The copy is not the map’s own.** The files come from the public OpenStreetMap copy of 22 December 2026, and the map’s database holds an older one. Of 8,447 miles of main road near the recorded rides, id and length fit on 93%. On 273 miles (3.2%) the road has no limit on the map and doesn’t fit: 5 miles because the id is not in both, 267 because the length is another. At first all of them kept today’s color. In the center of Philadelphia that was 6 of 50 miles, with ~35 mph beside streets at ~25. Now a guess counts there too, and only a road with a federal limit on file takes the last steps of §4.5. These are miles in the map’s copy near the recorded rides, not in the whole area.
 
 ### 4.3 Outside the prepared area
 
-The map shows exactly what it shows today. So a road just outside can have another color than its next piece inside. At 1,978 places a main road crosses the edge with the same tags on both sides. At 480 of them its color changes. That is one reason to reach 2 miles past the Greenway, and to do the whole country later.
+A road without a limit takes the last steps of a route there (§4.5). So a road just outside can have another color than its next piece inside. At 1,978 places a main road crosses the edge with the same tags on both sides. At 480 of them its color changes. That is one reason to reach 2 miles past the Greenway, and to do the whole country later.
 
 ### 4.4 “Lists no limit” or “we can’t tell”
 
@@ -52432,6 +52457,67 @@ A road that isn’t in a file proves nothing. So the roads where US Fed Hwy Admi
 | Can’t tell | 358,913 |
 
 - **Checked against the raw federal file** (December 26, 2026): 20 random roads from “no record runs near”, looked up by separate code at every 5 m. On all 20 no record ran along the road within 50 m.
+
+### 4.5 Without a file: the state and the area
+
+No file knows the limits nearby for most of the country. The two steps after that need only the place, and the app has the outlines for it already (`public/traffic-areas/`, DS-022). So a road without a limit takes the usual limit in its state, and else the usual one for its kind of road in a town or in the country. The place is the middle of the road. The functions, the numbers and the names are the ones of a route (`withPlaceSpeed`).
+
+- **The order stays.** A rider’s correction that counts ([DS-093](ds-093-rider_corrections_that_count_spec.md) §3), then the prepared file, then these last steps. A posted limit is never replaced.
+- **Outside the US** nothing changes. The Canadian bike map has its own rows.
+- **The outlines come in blocks,** each once. The roads don’t wait for them, and a block that fails is asked for again after 30 seconds at the earliest. Until then a road shows what it showed before.
+- **An open card** stays open on the bike map too and takes the new speed.
+
+It matters most on the bike map. Its rows had the map’s old table of §2.1 under the name “National Baseline”: ~35 on a country road where a route says ~55. Measured on 12,065 roads without a limit in the stored US files, 1,199 miles:
+
+| | Roads | Another number | up / down | Another color |
+| --- | ---: | ---: | ---: | ---: |
+| With a prepared file | 4,481 | 2,773 | 110 / 2,663 | 1,818 |
+| Without one | 7,584 | 5,764 | 5,751 / 13 | 2,051 |
+| Together | 12,065 | 8,537 | 5,861 / 2,676 | 3,869 |
+
+Without a file nearly all go up by 5 mph. With one most go down by 5 or 10. This is for show only. No score reads these rows.
+
+### 4.6 A posted limit without its number
+
+The stored files for the zoomed-out bike map (zoom 12 and further out) keep whether a road has a posted limit, but not the number. They do keep its speed class, and that was made from the number. The map used to show the fixed speed there as if it were the limit: “45, OpenStreetMap” on a street signed 25.
+
+**Derek’s rule, December 26, 2026:** a road always shows a number, with “~” when it isn’t the exact posted one. No ranges and no words like “25 mph or less”.
+
+**A tap reads the exact number.** The detail files, which the map uses when it is zoomed in, have it. A tap loads the one file of that place, and never a zoom or a pan. It is our own stored file, never the road service.
+
+- The number is then plain, from OpenStreetMap, tier Reported. The line, the lit part and the card all take it. The other pieces of the same street that are in that file take theirs too, without another request.
+- The card holds its speed back for up to 0.3 seconds, so a rider normally sees the exact number at once and “~30” doesn’t flash before it.
+- If the file can’t be read, the number with “~” stays, without a message. The next tap asks again.
+- Only the number is taken over. The name, the line and the tags stay as the map has them.
+
+| | Files | Typical | 90% are at most | Largest |
+| --- | ---: | ---: | ---: | ---: |
+| A detail file with roads, US | 7,967 | 1.5 KB | 3.5 KB | 27 KB |
+| A detail file, Montréal | about 730 | 2 KB | 6 KB | 14 KB |
+| A region’s list, US, read once before its first file | 290 | 7 KB | | 30 KB |
+
+Tried on every road of these files with the app’s own reader: the tap finds the number on 8,569 of 8,573 roads in the US and on 3,664 of 3,665 in Montréal.
+
+**Until then: the most common number, with “~”.** Counted over those same roads, their own limits from the detail files (`public/us-explore/cyclist`, `public/us-explore/p7-cyclist` and `public/canada-explore`):
+
+| Class | The card says | Roads whose limit is that number | The others | The line has the color of |
+| --- | --- | ---: | --- | --- |
+| up to 25 mph | ~25 | 5,607 of 7,026 | 20 on 1,256, 15 or less on 163 | 25, green |
+| 26 to 35 mph | ~30 | 921 of 1,455 | 35 on 534 | 35, orange |
+| over 35 mph | ~40 | 56 of 88 | 45 on 20, 50 on 8, 55 on 4 | 40, orange |
+| Montréal, the same classes | ~30 km/h | 2,403 of 3,407 | 40 on 998, 20 on 6 | 25 mph |
+| | ~50 km/h | 257 of 257 | | 35 mph |
+| | ~60 km/h | none zoomed out. In the detail files 148 of 176 | 70 on 25, 80 on 3 | 40 mph |
+
+The color is that of the class and not of the number. So “~30” is orange, because the class also holds 35 and a road must not turn green on a guess. After the tap a real 30 is green. Line and card always have the same color.
+
+With “~” the tier is Estimated, although the source is OpenStreetMap. A correction wins. Nothing else replaces it: not a guess, and not the federal limit of a prepared file. The map’s own limit comes before that one everywhere, and on 260 of 1,633 such roads the federal number was not the one on the map. **The number with “~” is for show only.** It is never put on the row, and a test holds the list of files that may read it: no score, route, receipt or correction.
+
+**Kilometers.** The Canadian files keep whole miles an hour, so a sign of 30 km/h came back as 31. The bike map now shows the number on the sign, zoomed in and out, in Montréal and in the rest of Canada. The signs there go by fives.
+
+On the 8,578 such roads whose number is known from another file, the color is right on 7,481 before a tap. Before this change it was right on 2,514.
+
+**Later:** the numbers themselves come when these files are made again. The line that leaves them out is in `buildUsCyclistWideRows` in `scripts/us-explore/us-cyclist-source-adapter.ts`.
 
 ## 5. When the rule or the data changes
 
@@ -52508,6 +52594,7 @@ The version explains none of these differences. To end them:
 | The usual limit in the state | Virginia Territory Baseline | “Typical for primary roads in Virginia rural areas” |
 | The usual speed in the area | National Baseline | “Typical for secondary roads in US rural areas” |
 | One fixed speed for the kind of road | National Baseline | nothing more |
+| A posted limit whose exact number isn’t here yet (§4.6) | OpenStreetMap, Estimated, with “~” | “OpenStreetMap has a limit for this road. The exact number isn’t here yet, so this is the most common one for a limit like it.” |
 
 For a guess from nearby roads the list says which road, how much, from whom and how far.
 
@@ -52541,7 +52628,7 @@ Holding the lightbulb will let every rider choose what it shows. Traffic can com
 | 6 | A route takes the guess from the files (§6). A version and a review of its own | scores, a little |
 | 7 | The rest of the country | colors and numbers |
 | 8 | A federal limit that changes along the road counts on its own stretch, 1,055 miles (§4) | colors and numbers, on a few roads |
-| 9 | The bike map’s card, and the lightbulb where there is no file, show the route’s number and name. Today they show the map’s own table of §2.1 as “National Baseline”, for example ~35 where a route says ~55, and one tap deeper “Extended” ([ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md)) | numbers and names on cards |
+| 9 | The bike map, and the lightbulb where there is no file, show the route’s number and name (§4.5), and zoomed out the exact limit after a tap (§4.6) ([ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md)) | numbers, names and colors on the map, no score |
 
 Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The combined US and Canada map must not read a US number alone as km/h.
 
@@ -52899,7 +52986,7 @@ If one is missing, it goes to an admin. A result that disagrees with Community C
 | A saved route | its owner analyzes it again, or the score version changes. That can be never |
 | A ride in the Library | an admin rescores it. In slice 1 that server doesn't read corrections, so none is in there |
 
-**A known limit on the map.** The roads ahead of a rider on a route keep the color of the limit on record, also where a rider's number is used, until this is fixed. Their card does show the rider's number. The map asks for those roads only outside the US (DS-018 §9.4).
+**On the bike map** the same corrections show in the same way: on the road's line, on its own part of a long road, and on the card. The roads ahead of a rider on a route show them too. The map asks for those roads only outside the US (DS-018 §9.4).
 
 A new correction takes up to 10 minutes more to come out (§7). Saved routes are not refreshed in bulk, and not on every open. Derek declined both. An admin can't analyze someone's private route.
 
