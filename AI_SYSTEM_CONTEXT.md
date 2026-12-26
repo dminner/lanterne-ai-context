@@ -7417,6 +7417,284 @@ In 10 minutes even one car is about 95 a day, which is 10 times less than 1,000.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-033-speed_limit_on_small_streets_without_one.md
+
+# ANAL-033 · Which speed limit should small streets get when the map has none?
+
+**Date:** December 26, 2026.
+**Status:** Study. Nothing in the app changes with this page. Derek decided on December 26, 2026 to use the numbers for long `unclassified` roads. They come with a
+change of their own, together with the one for small towns in Texas, and only for 14 states ([section 3](#a-stricter-condition-added-afterwards)).
+
+**A speed limit isn't how fast people drive.** Those are two kinds of data. This page is only about limits.
+
+This is a record of tests, not a rule. The rules are in [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §6 and §8.
+"Small streets" are the two kinds that OpenStreetMap calls `residential` and `unclassified`. Without a limit the app says 25 mph for the first and 30 for the
+second. City, town and country are the app's own areas, from the urban outlines of US Fed Hwy Admin.
+
+## Short answer
+
+| Question | Answer |
+| --- | --- |
+| Is the general limit in state law a better guess? | **No.** It passed in 1 of 131 tests: `residential` streets in small towns in Texas |
+| How good are 25 and 30 in the country? | **Poor, and too low.** In the average state, about half of the miles with a known limit have one that is more than 5 mph higher. Counted by miles over all states it is 67% and 89% |
+| Would one number for each state be better in the country? | `unclassified`: passes. `residential`: **fails** one of six checks. In both, a quarter of the miles would be more than 5 mph too high |
+| And only on roads longer than one mile? | `unclassified`: **passes** all nine checks, but in 6 of 20 states it brings no more miles within 5 mph. The check against outside files is a warning too. `residential`: **fails** one of nine |
+| And unpaved roads? | **Fails** for both kinds. They keep 25 and 30 |
+
+**Two things pull the risk of these roads down at the same time.** The limit we guess is mostly too low, and that makes a road look safer than it is. The new traffic number for
+the country, 250 cars instead of 1,000, takes another 30% off the same miles. See [section 4](#4-the-two-changes-together).
+
+**How to read the tables.** 48 / 45 / 7 means 48% of the miles within 5 mph, 45% more than 5 too low, 7% more than 5 too high. "Risk" is what the guess gives against what the
+real limit gives, with the same traffic. 100% is right. Below 100% a road looks safer than it is. All are averages over the states, each with the same weight.
+
+Every rule was written down before that part was counted: [rules-as-written.md](./anal-033/rules-as-written.md). Its part 1 is for sections 1 and 2 here, its parts 2 and 3 are for section 3.
+
+## 1. Does state law help?
+
+**The question.** Many states have a general limit for streets without a sign. Is it a better guess than 25 or 30?
+
+**The rule, in short.** Only the number in the law is tried, never the one that fits best. It must be exactly right on 70% of the known miles, within 5 mph on 90%, too low on at most 5%, and
+exactly right on 10 points more miles than today. It must also hold in both halves of the places, and in places where most streets have a limit or against federal limits.
+
+**Result: 130 of 131 fail.** That is every kind of street and area in 40 states and DC where the law's number isn't ours already. Some fail because too few
+limits are known. 95 have at least 50 known miles.
+
+- The law can be far from the limits on the map. Florida and Maryland say 30. On the city streets with a limit, 25 is exactly right on 72% and 86% of the miles, and 30 on 14% and 5%.
+- Cities in Texas come close: 30 is exactly right on 76% of 12,247 miles. But in the places where most streets have a limit it is 69.99%, and the rule asks for 70. On the 92 miles with a
+  federal limit it is 0%, though within 5 mph on 99%. **That is a fail.**
+
+**Weak spot:** the laws' numbers come from a private list on a university page. We read the state's own page for only 11 of them.
+
+## 2. Small towns in Texas
+
+**30 passes for `residential` streets in small towns.** It is the limit most Texas small towns have on the map.
+
+| 14,246 miles, 2,030 with a limit | Exactly right | Within 5 mph | More than 5 too low |
+| --- | ---: | ---: | ---: |
+| 25, as now | 10% | 95% | 4% |
+| **30** | **82%** | 94% | 1% |
+| 30, in 25 well-mapped towns | 93% | 97% | 1% |
+
+- **It isn't the law there.** The law's 30 is for an "urban district", and the law defines that as a built-up place outside any city or town
+  ([545.352](https://tcss.legis.texas.gov/resources/TN/htm/TN.545.htm), [541.102](https://tcss.legis.texas.gov/resources/TN/htm/TN.541.htm)). So it must never be called Texas law.
+- **No second source.** Federal limits cover too few of these streets.
+- **It meets the [stricter condition](#a-stricter-condition-added-afterwards) too,** so it will be used. 25 and 30 are only 5 apart, so "within 5 mph" can't tell them apart: 95.0% and 94.5%. Exactly right goes from 10% to 82%, and the
+  risk from 50% to 105%. It holds in both halves of the towns: 14% to 76%, and 4% to 90%.
+- **What it would do.** With 1,000 cars in a lane, the risk of such a mile goes from 0.50 to 1.05. On 445 stored RUSA rides in Texas that is 199 miles. 77 left turns between small streets would begin
+  to count. Half of the rides have none of these streets.
+
+## 3. In the country
+
+### How far off are 25 and 30?
+
+**Measured** on all states' small country streets, without private ones:
+
+| Average of the states | Miles without a limit | With a limit | Today | Risk |
+| --- | ---: | ---: | --- | ---: |
+| `residential`, 25 mph | 1,629,773 | 66,639 (4%) | 48 / **45** / 7 | 32% |
+| `unclassified`, 30 mph | 585,636 | 83,855 (13%) | 38 / **53** / 9 | 42% |
+
+Nobody chose 25 and 30 for the country. DS-022 §6.2 says that they were not measured.
+
+**Are roads with a limit just the busy ones?** Not as far as we can see. 25 is too low on 44% to 51% of the miles, whether a county has a limit on under 2% or on over half of its streets. Iowa's own file covers 53,626 miles of its
+`residential` country roads and says 55 on 91% of them. But we can't check for traffic.
+
+### What a new number must pass
+
+Three sets of roads: the known limits; the same, weighted so that they look like the roads without a limit; and counties where at least half of the miles have a limit. On each set, a new
+number needs
+
+1. more miles within 5 mph than today,
+2. risk no further from 100% than today,
+3. for the test by length only: at most 10 points more miles that are more than 5 mph too high.
+
+Numbers were always learned in some counties and tried in others.
+
+### One number for each state
+
+| | Today | A number for each state | |
+| --- | --- | --- | --- |
+| `residential`, known limits | 49 / 44 / 7, risk 33% | 52 / 23 / 25, risk 91% | passes |
+| ... weighted | 47 / 45 / 9, 34% | 51 / 23 / 26, 93% | passes |
+| ... well-mapped counties, 3 states | 52 / 48 / 0, 101% | 60 / 39 / 2, 122% | **fails on risk** |
+| `unclassified`, known limits | 37 / 54 / 9, 43% | 56 / 18 / 26, 98% | passes |
+| ... weighted | 40 / 50 / 10, 49% | 59 / 18 / 23, 95% | passes |
+| ... well-mapped counties, 6 states | 16 / 75 / 9, 51% | 75 / 1 / 24, 146% | passes |
+
+One number for all states fails for `residential`. States run from 25 to 55. For `unclassified`, 40 passes narrowly. We went no further with either, because a quarter of the miles would be too high.
+
+### Only on long roads
+
+These numbers showed that short streets fit 25 well and long ones don't. So the third part of the rules tried this: **a road longer than the cut gets its state's number. Shorter roads, roads tagged as unpaved, and states that don't gain in their own counties keep 25 or 30.**
+
+- **"Long" is the whole road:** pieces with the same name or number whose ends meet. A piece on the map can end at any bridge, so its own length says little.
+- **The cut:** half of the states chose it and the other half tested it, then the other way round. Both chose **one mile**, for both kinds of street.
+
+| | Today | With the new rule | |
+| --- | --- | --- | --- |
+| `residential`, known limits, 45 states | 48 / 45 / 7, risk 32% | 58 / 29 / 13, risk 62% | passes |
+| ... weighted | 47 / 45 / 9, 33% | 56 / 30 / 14, 61% | passes |
+| ... well-mapped counties, 3 states | 52 / 48 / 0, 101% | 66 / 26 / 8, 161% | **fails on risk** |
+| `unclassified`, known limits, 42 states | 38 / 53 / 9, 42% | 48 / 37 / 15, 66% | passes |
+| ... weighted | 40 / 50 / 10, 47% | 50 / 35 / 15, 70% | passes |
+| ... well-mapped counties, 7 states | 14 / 79 / 8, 46% | 38 / 48 / 14, 112% | passes |
+
+**`residential` fails.** Three states have such counties:
+
+| | Miles | Today | With the new rule |
+| --- | ---: | --- | --- |
+| Louisiana | 122 | 99 / 0 / 1, risk 262% | 84 / 0 / 16, risk 365% |
+| Oklahoma | 21,824 | 4 / 96 / 0, risk 13% | 48 / 45 / 6, risk 64% |
+| Texas | 4,149 | 53 / 47 / 0, risk 28% | 67 / 33 / 0, risk 55% |
+
+Today's average of 101% looks right only because Louisiana is far too high and the other two are far too low. That explains the fail. It doesn't undo it.
+
+**`unclassified` passes, but its average needs the same look.** Seven states have such counties:
+
+| | Miles | Today | With the new rule |
+| --- | ---: | --- | --- |
+| Nebraska | 54,246 | 0 / 100 / 0, risk 17% | no change |
+| Oklahoma | 9,581 | 7 / 93 / 0, risk 25% | 44 / 51 / 5, risk 62% |
+| Michigan | 595 | 2 / 98 / 0, risk 13% | 28 / 70 / 2, risk 39% |
+| Minnesota | 426 | 2 / 98 / 0, risk 13% | no change |
+| Texas | 407 | 23 / 76 / 1, risk 32% | 80 / 14 / 6, risk 73% |
+| North Carolina | 144 | 6 / 84 / 10, risk 17% | 65 / 4 / 31, risk 122% |
+| Virginia | 28 | 57 / 1 / 42, risk 203% | 45 / 0 / 55, risk 454% |
+
+**The 112% isn't as good as it looks.** It is an average of errors that cancel out. Virginia's 28 miles were too high and get much worse. Without Virginia the risk goes from about 20% to about 54%. That still passes.
+Nothing changes in Nebraska, which has by far the most miles here, nor in Minnesota.
+
+### A stricter condition, added afterwards
+
+"Passes all nine checks" is about the average of the states. On the counties held out, **6 of the 20 `unclassified` states that would get a number don't get more miles within 5 mph:**
+
+| | Within 5 mph, today and new | Risk, today and new |
+| --- | --- | --- |
+| Louisiana | 41%, 28% | 27%, 41% |
+| Georgia | 50%, 48% | 36%, 64% |
+| Virginia | 50%, 48% | 33%, 68% |
+| Nevada | 26%, 25% | 30%, 37% |
+| Wyoming | 12.3%, 12.1% | 26.6%, 26.8% |
+| Vermont | 84%, 84% | 64%, 64% |
+
+This was no breach of the rule. The rule asks for a gain inside the counties that a state learns from. But [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §8.1 lets a state's number in only where it improves things.
+So one more condition was set, on the counties held out:
+
+- **Old and new number more than 5 apart:** more miles within 5 mph than today.
+- **At most 5 apart:** more miles exactly right than today, and risk closer to 100%.
+
+**It was set after the results were seen, in two steps,** so it is a decision and not a test. It can only take states out. The first wording was "within 5 mph" for every state. The second point came when small towns in Texas missed that by
+half a point. "Within 5" can hardly tell 25 from 30, so there it measured the wrong thing.
+
+- **14 states stay:** Alabama, Illinois, Indiana, Michigan, Minnesota, North Carolina, Nebraska, New York, Ohio, Oklahoma, Pennsylvania, South Carolina, Texas and Wisconsin. They have 112,359 of the 127,833 miles that would change, and 4,732 of the
+  5,276 ride miles. The second wording changes none of them.
+- **Pennsylvania** is the only one of them that is 5 apart, 30 and 35. Exactly right goes from 5% to 21%, risk from 64% to 87%, and within 5 mph from 72% to 76%.
+- **Six keep 30.** Vermont is 5 apart too, and nothing changes on its held-out counties. Georgia and Virginia lose a real gain in risk by it, so they are the first to look at again.
+- For `residential`, 3 of 27 states would miss it: Florida (exactly right on 49%, then 47%), Washington (within 5 mph on 66%, then 64%) and South Dakota (no change).
+
+**Against files that the numbers never saw** (the states' own files and federal records, long roads only, and only states that get a number):
+
+| | Today | With the new rule |
+| --- | --- | --- |
+| `residential`, 12 states | 5 / 95 / 0, risk 12% | 55 / 26 / 19, risk 99% |
+| `unclassified`, 8 states | 20 / 79 / 1, risk 25% | 61 / 9 / **30**, risk 123% |
+
+- Iowa, `residential`, 19,364 miles: within 5 mph on 1%, then on 99%.
+- Alabama, `residential`, 268 miles: we would say 45. The middle limit in the records is 35.
+- Ohio, `unclassified`, 307 miles: we would say 55. The middle limit in its file is 45. That file mostly lists places where someone asked for a lower limit, so it leans low. It is a warning all the same.
+
+### Paved and unpaved
+
+| Known limits | Today | With the new rule |
+| --- | --- | --- |
+| `residential`, tagged as paved | 54 / 41 / 5 | 66 / 21 / 13 |
+| `unclassified`, tagged as paved | 40 / 54 / 6 | 54 / 31 / 15 |
+| `residential`, tagged as unpaved | 44 / 38 / 17 | keeps 25 |
+| `unclassified`, tagged as unpaved | 40 / 41 / 19 | keeps 30 |
+
+- **A number of its own for unpaved roads fails for both kinds.** For `residential`, fewer miles are within 5 mph in the well-mapped counties. For `unclassified`, the risk on the unpaved miles goes from 94% to 111%.
+- **The biggest weak spot: most of these roads have no surface on the map.** Of the miles that would change, that is 90% (`unclassified` alone: 75%). In Kansas, Iowa, Minnesota and South Dakota, 95% to 99% of
+  the long roads with a surface are unpaved. So where such a state has a number, a gravel road without a tag would get 55.
+
+## 4. The two changes together
+
+[ANAL-006 part 4](./anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right) found that 1,000 cars a day in a lane is far too many for these roads. [PR 1352](https://github.com/dminner/lanterne/pull/1352), not merged yet, makes it 250.
+That number is closer to the truth. **But until now, too many cars hid a part of the limits that are too low.** With 250 cars and today's limits, their risk is another 30% lower.
+
+**Worked out:** risk of one mile, straight, without a bike lane or shoulder.
+
+| Speed limit | 1,000 cars, as now | 250 cars |
+| ---: | ---: | ---: |
+| 25 | 0.50 | 0.35 |
+| 30 | 1.05 | 0.74 |
+| 35 | 1.80 | 1.26 |
+| 40 | 2.85 | 2.00 |
+| 45 | 4.25 | 2.98 |
+| 55 | 8.15 | 5.71 |
+
+**On 3,149 stored RUSA rides,** 331,803 miles, of which 30,880 are small country streets without a limit:
+
+| Miles that would change | Ride miles | Risk of a mile now | 250 cars only | 250 cars and the new limit |
+| --- | ---: | ---: | ---: | ---: |
+| `unclassified` | 5,276 | 1.05 | 0.74 | 3.33 |
+| `residential` | 10,727 | 0.50 | 0.35 | 2.05 |
+| Both | 16,003 | 0.68 | 0.48 | 2.47 |
+
+- **Where:** Texas 3,769 miles, Indiana 1,803, Pennsylvania 1,410, Wisconsin 1,336, North Carolina 866, New York 857. California has none.
+- **Whole rides:** with both changes and both kinds of street, 34% of the rides get riskier. With `unclassified` only, 15%. The middle ride doesn't change.
+- **Worked example.** Ten miles of long `unclassified` road in Wisconsin, without a limit. Now 30 mph and 1,000 cars: 10.5. With 250 cars: 7.4. With 250 cars and Wisconsin's 45 mph: 29.8.
+
+**Why it matters beyond one road:** a small road looks safer beside a main road than it is. Anything that compares the two leans toward the small one.
+
+## 5. What would settle `residential`
+
+- **More states with well-mapped counties.** The set that failed has three, and one of them has only 122 miles. Limits from state or county files, or read from signs in photos, in five or more other
+  states would give a fair answer.
+- **The surface.** Where the map has none, we need another source, or the new limit only goes to roads tagged as paved. On those the numbers above are better, but we saw that afterwards. It needs a rule and a test of its own.
+- **A new rule, written first.** The same rule on the same roads would give the same answer.
+
+## What this can't show
+
+- **We had seen the hint.** The test of one number for each state used all known limits before the test by length was planned. Splitting the states and counties helps, but doesn't remove that.
+- **Two of the three sets are nearly the same miles,** only weighted differently.
+- **Traffic.** Roads with a limit may be busier. We can't correct for it.
+- **State lines.** Each state was read alone. A road that crosses a state line was cut there and may look shorter than a mile. Then it keeps 25 or 30.
+- **A legal limit isn't the speed people drive,** least of all on narrow or gravel roads.
+- **A mapper may have typed in the general limit** without seeing a sign.
+- **The ride miles are a match by place and direction,** within 12 m. In Texas a slower match against every road came within 3%.
+
+## What the app would need
+
+The app holds only the pieces near a ride, so it can't work out the length of a whole road. It would need a prepared list of the roads that get the new number, like the files of
+[DS-092](../design/ds-092-speed_on_every_road_of_the_map_spec.md) §4. For `unclassified` that is about 88,000 road ids in 20 states. Where the app's copy of the map has cut a road another way, the road would keep 30.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [limit-by-law.csv](./anal-033/limit-by-law.csv) | Sections 1 and 2: all 131 tests, with every check |
+| [country-by-state.csv](./anal-033/country-by-state.csv) | Section 3: today's guess and one number for each state |
+| [long-country-roads.csv](./anal-033/long-country-roads.csv) | Section 3: the number for long roads in each state, or why it has none, and the miles that would change. The last column says whether it meets the stricter condition. The last row is small towns in Texas |
+| [rules-as-written.md](./anal-033/rules-as-written.md) | The rules, as written before counting |
+
+**The programs** are in [programs](./anal-033/programs/). Each says in its first lines what it does. They read files that aren't in this repository: OpenStreetMap by state (December 22, 2026), the 2024 records of US Fed Hwy Admin with
+their limits, the urban outlines of 2020, the files of Iowa, Kansas and Ohio, and the stored rides. `STUDY_DATA` is the folder with those, `STUDY_WORK` the one for results.
+
+| Table | Programs, in order |
+| --- | --- |
+| limit-by-law.csv | `collect.py` for each state, `part1_federal.py`, `part1.py`. The second needs the rows of the search for more cities. What it made from them is in `part1-federal.tsv` |
+| country-by-state.csv | `country.py` for each state, `part2.py`, `part2_by_state.py` |
+| long-country-roads.csv | `ride_points.py`, `join_roads.py` for each state, `part3.py`, `rides_by_state.py 1 1`, `part3_by_state.py` |
+| Other numbers | `part3_filled_counties.py`, `rides_effect.py`, `texas_rides.py TX`, `file_size.py` |
+
+After the paths were cleaned up, all programs for the tests ran again and gave the same results to the last digit. The ones that read the map were tried again on Vermont.
+
+Map data: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The counts in the three tables are made from it. Federal limits: Highway Performance Monitoring System, US Fed Hwy Admin, 2024. State files: the
+departments of transportation of Iowa, Kansas and Ohio.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -7631,6 +7909,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
 - [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
+- [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. 14 states get a number for long `unclassified` roads, and small towns in Texas get 30, in a change of its own.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
