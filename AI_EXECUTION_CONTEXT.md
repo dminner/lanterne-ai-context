@@ -91,6 +91,7 @@ Important files:
 - [ANAL-012 · Speed signs on the Greenway and blog rides](../02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md)
 - [ANAL-013 · The same road in two rides](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
 - [ANAL-015 · Shoulders, normal until a source says something else](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
+- [ANAL-017 · Does the app do what it says?](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.

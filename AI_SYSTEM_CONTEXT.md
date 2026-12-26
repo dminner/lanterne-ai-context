@@ -4707,10 +4707,26 @@ sides have a lane. So there are two honest ways to count:
 **Worked example.** Clays Mill Road in Lexington has a bike lane on both sides for 3.9 miles. The state's file has it as two rows, so it adds 7.8
 miles to the 351.
 
-**What is not known yet:** how much of the two lists is the same road. We compared only the totals, not place by place.
+**Laid over each other (measured, December 26, 2026).** Every 20 m of the state's list was compared with the map: a lane within 25 m that runs the same way.
+Each side of the road counts. The lengths here come from points every 20 m on the drawn lines, so the totals are a mile off from those above: 352 miles
+and not 351 for the list, 216 and not 217 for the map.
 
-**Decision: none yet.** The list is not in the app. Before it could be used, the two have to be laid over each other, and photos have to
-show who is right where they differ.
+| On the state's list | Miles | Share |
+| --- | ---: | ---: |
+| The map has a bike lane there too | 261 | 74% |
+| The map has the road, without a bike lane | 85 | 24% |
+| The map has a separate path beside it | 5 | 1% |
+| No road on the map within 25 m | 1 | 0% |
+
+The other way round, 36 of the map's 216 road miles with a lane are not on the state's list (17%).
+
+- **We can't say yet who is right on the 85 miles.** Patriot Parkway in Hardin County alone is 14 of them, collected in 2014.
+- One side can hide the other: where the map has a lane on only one side, this check counts both sides of the state's list as found.
+
+**Next step.** [kentucky-bike-lane-places.csv](./anal-008/kentucky-bike-lane-places.csv) has 60 places for a check on street photos, 30 only on the state's list and 30 only on
+the map. They were drawn by length with a fixed seed, at least 500 m apart. No photo has been looked up yet.
+
+**Decision: not in the score.** A government record would go before the map (ADR-093), and on 85 miles nobody knows which of the two is right.
 
 ## 3. Kentucky's speed limits and shoulders
 
@@ -4747,6 +4763,9 @@ on the other. A record can also say that there is a curb, earth or gravel. US Fe
 **Decision: none yet.** The file is not in the app. Derek has pinned another use for later: to teach a cheaper program to see shoulders in
 photos.
 
+**More exactly (December 26, 2026),** without interstates and parkways, each side counted: 2,657 miles with 2 to under 4 ft of pavement, 1,302 with 4 to 8 ft, 4,642 with more
+than 8 ft. That is about 8,600 miles of road side.
+
 ## 4. Shoulders in the score
 
 **Live since December 25, 2026** with rule `live-crosswalk.v32`. From July 2026 until then no shoulder width reached the score, because a new
@@ -4777,6 +4796,7 @@ without a width will count as a normal one. That is a change of its own.
 | File | What it holds |
 | --- | --- |
 | [start-stop-places.csv](./anal-008/start-stop-places.csv) | Part 1: the 40 places, both readings, the map and links to the photos. |
+| [kentucky-bike-lane-places.csv](./anal-008/kentucky-bike-lane-places.csv) | Part 2: the 60 places for the photo check. |
 | [kentucky-bike-lanes.csv](./anal-008/kentucky-bike-lanes.csv) | Part 2: Kentucky's bike lane miles by county, counted both ways, and by the year they were collected. |
 
 In `start-stop-places.csv` distances are metres from the start of the 600 m. `map_check` says how the readings fit the map.
@@ -5663,6 +5683,295 @@ tell which ones are paved.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md
+
+# ANAL-017 · Does the app do what its source pages say?
+
+**Date:** December 26, 2026.
+**Status:** Finished for what is live on this date. What is not built yet gets its test with the change that builds it.
+
+This is a record of tests, not a rule. The rules are in [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md),
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) (speed), [DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md)
+(order of sources) and [DS-015](../design/ds-015-safety_scoring_model.md) (score).
+
+Every value on a road card has a page that says where it comes from and how that works. Derek asked on December 25, 2026 to test
+whether the app really does that.
+
+## Short answer
+
+- **Most of what is built does what the pages say.** We tried 60 sentences. 34 work, 15 are about things that riders can't use yet, and 11 are something else. (Two of the 34, both
+  on shoulders, work since `v33`.) The number on the card
+  was the number in the score in every one of 57 made-up cases. That was the real code in a simulated page, not a real phone or browser.
+- **What didn't match:** the national speeds for country roads, the speed of a dirt track, shoulders without a width or on slow roads, gaps in a speed limit on
+  a road that the map cuts into pieces. The shoulders are fixed since rule `live-crosswalk.v33`. The two speeds have a change of their own in review. The gaps stay,
+  and the page will say it (part 2).
+- **The traffic guess from nearby counts answers far less often than its page sounds.** It needs an official lane count on the road itself. On 138 miles
+  that we could follow step by step there are enough counts nearby, and it answers on 15 (part 1, Traffic).
+- **One wrong number, on about 130 m of 1,676 miles:** where another road joins, mostly a ramp, a traffic guess can take that road's number of lanes for the main road.
+- **The 15 sentences about things that riders can't use yet** are marked as not built in the text of the pages. 13 aren't built, 2 are built and switched off.
+
+## 1. Every level, tried out
+
+**How we checked.** We put made-up roads at real places in New Jersey, North Carolina and Florida through the app's own scoring code, in a
+simulated page (jsdom) and without any connection. That is the real code, but no real browser and no phone. Each road has a value for one level, or for two so that one must win. Then we read the number in the score and
+what the card, the list of sources and the page of the level say. We did it on a loaded route with the switch
+for phone and for desktop, on a copy of the road's saved detail, and on a ride with only part of its detail. No ride was really saved and opened again. Version: `main` at `1006dd40c`, the last cases at
+`71d2491c`, all with rule `live-crosswalk.v32`. The shoulders were tried again with `v33` on `main` at `1abc20c6`. The sentences come from the text of the pages that Derek saw on December 25, 2026.
+
+**What this can't show.** The roads are made up, so it shows that the steps work, not how often each one answers. Part 2 has real rides. A simulated page has
+no layout, so it says nothing about how a card looks. Saving a ride and opening it again in a real browser is still to do.
+
+
+### Speed
+
+| The page says | How tested | What we saw | Answer |
+| --- | --- | --- | --- |
+| 1 Admin Approved: an admin ok'd this value | Code | No limit can get this level. The page says "Not in use yet" | said to be not built |
+| 2 Community Consensus: 👍 by 2 or more other riders | Code | Built, and switched off | said to be not built |
+| 3 AI Audited: weekly, from a sign photo | Code | Not on main | said to be not built |
+| 4 User Observation: a rider's correction counts, lower by more than 5 waits | Code | Built, and switched off | said to be not built |
+| A rider can speak a correction | Code | No such thing | said to be not built |
+| 5A: we read the road's own limit on the map, and it goes before the federal one | Seen: map 35, federal 50 | 35 in the score and on the card, "Stated, OpenStreetMap" (the level is called Reported now) | works |
+| In 11 states the federal limit goes first | Code | OpenStreetMap goes first everywhere | said to be not built |
+| If the map has no limit, we use US Fed Hwy Admin | Seen: federal 50, none on the map | 50, "US Fed Hwy Admin, New Jersey, 2024" | works |
+| If the map has two limits that differ, we use US Fed Hwy Admin | Code: the app's own test of this choice passes | With a federal 35 beside two map limits it takes 35. Without one it takes neither. No real road seen | code only |
+| A limit on the map that can't be read (`signals`) | Seen, with federal 50 | ~40 Territory. The federal 50 is not used. That is the written rule (DS-022 §4.0), but the page doesn't say it | works, page silent |
+| A government order that names the street counts here | Code | One order is in the app (US 206) | can't test on a made-up road |
+| 6 Extended: 45 / none / 45 is filled | Seen, and 18 real sections | On one single map piece with federal limits on both sides: filled, ~45. On a road of three map pieces with limits from the map: ~40 Territory. Real: 440 gaps, 6.3 miles still guessed, 0.3 filled. Cause: the app can't prove it is one road (59 of 62 gaps seen in two replays) | **partly**. Decided: the proof stays, the page will say it |
+| 45 / none / 35 and 45 / none / none are not filled | Seen on one single map piece, where 45 / none / 45 is filled | Not filled, ~40 Territory | works |
+| 7 Predicted: 2 or 3 limits within 5 miles | Seen: 40, 35, 35 nearby. One only | ~40 from 3 roads. With one: Territory | works |
+| In a city the average, rounded up | Seen: 40, 35, 35 | ~40 | works |
+| In the country the highest | Seen: 40, 35, 50 | ~50 | works |
+| Limits under 20 don't count | Seen: 15, 15 and 40 nearby | Territory instead | works |
+| Only on main roads | Seen: residential, service, track | Fixed number | works |
+| 8 Zone Baseline | Code | No such level answers | said to be not built |
+| 9 Territory: the state's usual limit | Seen: NJ city and country, NC country, FL city | 40, 50, 55, 45. The number in the score is the one in the page's table | works |
+| Only for kinds of road where it beat National Baseline | Seen: secondary and tertiary in a city | National answers there | works |
+| 10 National: main roads country 60/55/55/50, town 50/45/40/35, city 50/45/40/35 | Seen on main | City right. In a town `primary`, `secondary` and `tertiary` right, `trunk` has the state's number (NC 45). Country still the old ones | **doesn't**, the change is in review |
+| Freeway 65, small road 30, residential 25, service 20, living street 15, ramps 50/40/35/30/30 | Seen, all | Right | works |
+| Dirt track 10 | Seen on main | 8 | **doesn't**, the change is in review |
+
+### Traffic
+
+| The page says | How tested | What we saw | Answer |
+| --- | --- | --- | --- |
+| 1, 2: admin, other riders | Code | No count can get there. No question to other riders | said to be not built |
+| 4A: the federal count, divided by the lanes | Seen: 9,100 on 2 and on 4 lanes | 4,550 and 2,275 in the score, and the card has the same | works |
+| The newest year counts | Seen: 12,000 from 2020 and 9,100 from 2024 on one road | 9,100, "New Jersey, 2024" | works |
+| An older year alone still counts, and says so | Seen: 2020 only | Used, "2020" on the card | works |
+| 4B State DOT | Code | Not on main | said to be not built |
+| 5 User Observation: choose a value, or tap with the cars | Code | Both are there. 10 seconds is the least | not tried yet |
+| The taps become cars a minute, then cars a day | Code | Cars a minute only. It is saved as "not applied" | said to be not built |
+| 6 Extended traffic | Code | Never gives a value | said to be not built |
+| 7 Predicted: 2 to 10 counts within 5 miles **along the route** | Real: 104 stretches, 15.2 miles, on 18 sections. Made-up: counts beside the route | Used on the real rides, such as Turnbull Road, ~700 cars in all. Counts beside the route were not used | works |
+| "We divide all cars by the number of lanes" | Real: the same 104 stretches | Where two federal records with different lanes lie on one stretch, the guess takes the first one, also that of another road. 7 stretches at 4 places, about 130 m (table below). Real counts always use the lanes of their own record (17,614 stretches, all that the saved results show) | **wrong number**, tiny |
+| It needs the number of lanes | Real: all 104 stretches have one. At one place (section nb-3-c3, 67,842 to 67,876 m) there are enough counts nearby and no lanes, and the guess stays out: "no known lane basis" | As the page says. It means the federal lane count | works |
+| So with enough counts nearby it answers | Real: 138.3 miles on 18 sections, as far as the saved results show each step. Made-up: two counted roads and a third without a count, same kind, one after the other | It answers on 14.7 miles. On 123.6 the road has no federal lane count that can be used, and the average of the state or the country answers. OpenStreetMap has the lanes on 54.9 of them, but the app doesn't use those. The made-up third road got the national 5,418, with lanes on the map, and also with a federal record that has lanes but no count | **partly**, the page doesn't say it |
+| 8 Territory: the state's average | Seen: FL city primary and secondary | 6,635 and 5,430, "Usual in Florida". Both are in the table of the page | works |
+| 9 National: by kind of road and area | Seen: city, town and country, all four kinds | City 6,343 / 5,418 / 4,055 / 2,357, town 4,213 / 3,358 / 2,412 / 1,331, country 2,979 / 2,044 / 1,161 / 522 | works |
+| Small streets have a fixed number: 1,000, 1,000, 500, 500, track 5 | Seen | Right | works |
+| In Plan, one of 4 curves turns the day into hours | Code: all 96 shares are equal to the page. The app's own 75 tests of it pass | 7.28% at 4 PM, 2.43% at 10 PM | code only |
+
+**The four places with a wrong number of lanes:**
+
+| Place | Length | The other road there | How we know |
+| --- | ---: | --- | --- |
+| Russell Bell Bridge, Beaufort, South Carolina | 95 m | Ramps 07050502114N and 07050501934S, 1 lane | Worked out: these records lie 10 m from the route. The guess says ~28,000 cars in one lane. Beside the bridge a real count gives 32,900 / 2 = 16,450 |
+| Sea Mountain Highway, South Carolina | 26 m | Ramps 26050557218N and 26050557114N, 1 lane | Worked out: a ramp's record lies 1 m from the route |
+| Savannah Highway, South Carolina | 8 m | Not a ramp: side road 10070102400E, 2 lanes, 3,700 cars | Worked out from the records nearby |
+| Level Road, Maryland | 1 m | Ramp 12000RP00095--108904, 1 lane | On the receipt: the lane count comes from the ramp's record |
+
+At all four places the road has a real count of its own. It is passed over because two federal records fit the same stretch, and then the guess answers. The receipt of
+Level Road shows that. For the others we worked it out.
+
+**Why so few miles have a guess from nearby counts (measured on the 18 saved sections).** The saved results show each step for 1,119 of about 1,680 miles of
+road. Most of three long sections is missing (nb-1, nb-2 and sb-4). On 333 of the 1,119 no real count is used. On 15 the guess answers. On 124 only
+the federal lane count is missing: 79 miles of `tertiary`, 23 of `trunk`, 13 of `primary`, 4 of `secondary`, and 5 of small streets. On the rest there
+are fewer than two counts of the same kind of road within 5 miles along the route. The app also keeps a lane count back unless a count of cars belongs to the same stretch
+(DS-029 §7.2, "As built"). So the guess can only answer where a road has a count that wasn't used.
+
+### Bike lanes
+
+| The page says | How tested | What we saw | Answer |
+| --- | --- | --- | --- |
+| `track` Protected, lane with a buffer Buffered, `lane` Painted, shared or bus lane Shared, `no` None | Seen, all five | Right, with .5, .75, .8, 1 and 1 in the score | works |
+| If the map says nothing, it stays unknown | Seen | "Unknown", no credit | works |
+| Government Record, Kentucky | Code | None | said to be not built |
+| AI Audited | Code | None | said to be not built |
+| Mark where a lane starts, ends or changes type | Code | One type for the whole road only | said to be not built |
+
+### Shoulders
+
+| The page says | How tested | What we saw | Answer |
+| --- | --- | --- | --- |
+| Under 4 ft Narrow, 4 to 8 Normal, over 8 Wide | Seen: federal 3, 4, 9 ft | Narrow 1, Normal .85, Wide .8 | works |
+| The federal record goes before the map | Seen: federal 4 ft, map 3 m | Normal, US Fed Hwy Admin | works |
+| Gravel doesn't lower the risk | Seen: gravel 8 ft | No credit | works |
+| No width means normal | Seen: map `yes` without a width | `v32`: the card says Normal, the score gives no credit. `v33`: Normal, and .85 in the score | works since `v33` |
+| None beside a bike lane | Seen | No second credit | works |
+| It counts at every speed | Seen: 4 ft at 25 mph | `v32`: no credit. `v33`: .85 | works since `v33` |
+| If no source says there is one, it stays unknown | Seen | "Unknown" | works |
+| Mark where it starts, ends or gets wider | Code | None | said to be not built |
+
+We tried this table with the old rule, `live-crosswalk.v32`. PR 1294 then changed the shoulder rule (`live-crosswalk.v33`, [ANAL-015](anal-015-shoulders_normal_until_said_otherwise.md)), and we tried
+the whole table again with it, all but the last line. Two answers changed, as shown. A shoulder with a width but no type on file now counts by its width too.
+
+### Everywhere
+
+| The page says | How tested | What we saw | Answer |
+| --- | --- | --- | --- |
+| The number on the card is the one in the score | Seen: 57 cases | The same in all of them | works |
+| A best guess has a "~" | Seen: 57 cases | Every guess, and no reported value | works |
+| Receipts in Analyze say the same | Seen: 46 cases with a complete ride | The same | works |
+| The bare map takes the same steps as a route | Seen: 8 kinds of answer, with the prepared file | The same number and name | works, only where a prepared file exists |
+| The fixed speed on the bare map is called National Baseline | Seen | "~45 National Baseline" | works. The old label "Extended" is gone |
+| The four risk graphs show the numbers of the score | Code: compared one by one | Equal | code only |
+| "~1 cars per minute" for a screen reader | Seen, and still so on `main` at `40d6a14d9` | Wrong grammar | small text fix |
+
+**How to read it.** "Works" means that we saw it work. "Seen" means we put a road through the app and read the score, the card and the page of the level. "Real" means recorded Greenway rides. "Code" means we only read
+the code or ran the app's own tests, and that never counts as "works".
+
+## 2. Gaps that Extended speed should fill
+
+**The promise.** "We fill a gap only when the limits on both sides are the same. The road has to be joined all the way."
+
+**What we saw (counted on saved results, not run again).** 18 parts of the East Coast Greenway, 1,676 miles, scored with rule `v32`. We counted every
+gap in the limits with the same road name and the same limit on both sides.
+
+| | Gaps | Miles |
+| --- | ---: | ---: |
+| Filled by Extended | | 0.3 |
+| Still a guess | 440 | 6.3 |
+| Of these, the guess is more than 5 mph off the limit on both sides | | 0.8 |
+
+Where the 440 gaps are:
+
+| The road there | Gaps | Miles |
+| --- | ---: | ---: |
+| One single piece of the map | 149 | 3.2 |
+| Joined pieces, with another road at a joint | 134 | 2.1 |
+| Joined pieces, nothing else at the joints | 111 | 0.2 |
+| Pieces that share no point | 46 | 0.8 |
+
+290 of the 440 are shorter than 10 m, together 0.3 miles.
+
+**Why.** No federal record blocks them. Before it fills a gap, the app wants proof that the spot lies on one connected road. It cuts the ride only where one road
+proves to change into another. If several pieces of the map lie between two such cuts, it proves nothing for the whole stretch, and also not for a gap
+inside one single piece. This is from reading the code. In replays of two sections with today's `main`, 59 of 62 such
+gaps have the note "road not proven". The note doesn't say which of several causes it was, so the cause above comes from the code and not from the results. In
+the other 3 no reason was noted. The longest one, 535 m of US 17 in South Carolina, has 60 mph on both sides and is guessed at 55.
+
+**What it is worth (worked out from the same saved results).** We put the limit of both sides in place of each guess:
+
+| Filled | Change of all risk |
+| --- | ---: |
+| Gaps on one single piece | -0.013% |
+| All 440 gaps | -0.05% |
+| The section that changes most | -0.37% |
+
+These results ran without the area averages (part 5), so the guesses in them, also those of speed, are not exactly those of the live app.
+
+**Decided: the proof stays as it is.** The gain is too small for a change in protected code. The page will say it instead: a short gap is filled only where the
+app can prove that it is one connected road. Everywhere else the next level answers.
+
+**If someone comes back to this,** the narrow way is a fill where the map piece is the same on both sides and in the gap. It would reach 149 of the 440 gaps.
+
+## 3. Territory against the measured National Baseline
+
+**The question.** National Baseline for speed gets measured numbers (ANAL-007, part 3). That change is in review and not live. Is the state's own number still closer?
+
+**How we checked (measured, December 26, 2026).** The test of DS-022 §6.1 again, with the new numbers in the place of the old ones: each state's
+known limits are cut in two halves, one half sets the number and the other half checks it. First against federal limits, then against limits on the map.
+
+| Kind of road | Within 5 mph: state | National | Risk: state | National | After the change |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Country `trunk` | 79, 77% | 72, 74% | 107, 104% | 110, 107% | state |
+| Country `primary` | 77, 79% | 52, 60% | 105, 109% | 110, 114% | state |
+| Country `secondary` | 72, 69% | 59, 57% | 106, 116% | 117, 129% | state |
+| Country `tertiary` | 58, 63% | 64, 61% | 93, 112% | 100, 121% | state, by exception |
+| Town `trunk` | 43, 44% | 53, 58% | 112, 105% | 116, 109% | state, by exception |
+| Town `primary` | 38, 42% | 32, 39% | 91, 115% | 82, 102% | state |
+| City `primary` | 54, 61% | 45, 54% | 86, 99% | 97, 112% | state |
+
+The rule of DS-022 §6.1: a kind of road takes the state's number only if it passes both checks, more miles within 5 mph and a share of the risk that isn't
+farther from the truth.
+
+- **Town `trunk` and country `tertiary` fail a check and still keep the state's number.** The first version of this part sent both to National. That is a judgment, and the
+  reasons on both sides are in [ANAL-018](anal-018-state_or_national_speed.md).
+- **This test can hide a lot.** It counts every state the same and averages the risk first. So a state where the number is far too high and one where it is far too low can cancel each other out.
+- **`primary` in towns and cities keeps the state's number.** More miles are within 5 mph in both tests. On risk one test is closer to the truth and the other
+  farther from it. DS-022 §6.1 already had that case and keeps the state there.
+
+## 4. Philadelphia's 25 mph against our guess from nearby limits
+
+**The question.** Zone Baseline has rank 8 and Predicted has rank 7. In Philadelphia, which of the two is closer on collector streets (`tertiary`)?
+
+**How we checked (measured, December 26, 2026).** The app's own function guessed the limit of every collector street inside the city line, with all limits of
+that street itself hidden. Limits of other streets come from OpenStreetMap (December 22, 2026). Federal limits nearby are left out here, the app has them.
+Then we compared both answers with the signs of [ANAL-004](./anal-004-speed_sources_audit.md), and with the limits on the map. A street has many pieces, so its
+most common guess was compared with its sign.
+Streets with a state road number (`ref:penndot`) are left out, because the city's rule isn't about them.
+
+| City-owned collector streets | Miles, stretches | Answer | Exactly right | Within 5 mph | Too low by more than 5 | Average miss | Risk, true = 100% |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Signs in photos from 2020 on | 31.5, 52 | nearby limits | 46% | 92% | 3% | 3.6 mph | 143% |
+| | | 25 mph | 84% | 95% | 3% | 1.3 mph | 79% |
+| Signs in photos since October 19, 2018 | 63.3, 123 | nearby limits | 51% | 94% | 3% | 3.1 mph | 124% |
+| | | 25 mph | 82% | 93% | 6% | 1.4 mph | 75% |
+| Limits on the map | 46.1 | nearby limits | 54% | 92% | 2% | 3.0 mph | 117% |
+| | | 25 mph | 67% | 83% | 15% | 2.6 mph | 63% |
+
+- **25 mph is exactly right more often, and it takes off too much risk.** Where it is wrong, the street is faster. The guess from nearby limits errs on the safe side.
+- **So the order stays.** All 243 miles of collector streets without a limit (206.5 of them the city's) have enough limits nearby, and Zone Baseline never gets its turn there.
+- **Where Zone Baseline answers:** 1,773 miles of residential streets, with the same 25 as today, and 39 miles of `unclassified` streets, where today's number is 30.
+  Of the 10.5 miles of those streets with a limit on the map, 95% say 25.
+
+## 5. Which saved results had the area averages
+
+The app knows for each place whether it is a city, a town or the country, and in which state. It reads that from files. One of our replay tools (`run.ts`)
+didn't read them. That changed two things:
+
+- **Traffic.** A road without a count got the average for all areas: `primary` 3,894 cars a day in one lane, and not 5,418 (city) or 2,044 (country). So these
+  results say too much traffic on country roads and too little in cities.
+- **Speed.** A road without a limit never got the state's number or the one for its area. In the 18 saved sections 393 miles have the plain number of the
+  class. On 243 more miles the guess comes from limits nearby. There too the area counts: in the country the highest limit is taken, elsewhere the average.
+
+Roads with a real count and a real limit are not touched.
+
+| Document | Its results | Area averages |
+| --- | --- | --- |
+| ANAL-004, six Greenway parts | not traced | not known |
+| ANAL-005, 007, 012 | no replay of the score found | does not matter |
+| ANAL-006 §6 | "after" yes. "Before" is an older version that had no such averages | right in both |
+| ANAL-008 §4 | rule `v31` and `v32` | **without** |
+| ANAL-009 §3 | not traced | not known |
+| ANAL-010 | results with area averages, one study not checked | yes, as far as checked |
+| ANAL-011 | newest result of each of 77 parts, not traced | not known |
+| ANAL-013 part 1 | an older version that had no such averages | does not matter |
+| ANAL-013 part 2 | not traced | not known |
+
+**For ANAL-008 §4:** it compares two versions, and both ran without the files. So the difference it shows comes from the shoulders alone, but the totals are
+not those of the live app.
+
+## Data
+
+| File | What is in it |
+| --- | --- |
+| [state-against-national.txt](./anal-017/state-against-national.txt) | Part 3: the output of `scripts/research/speed_by_state.py test`. "Without" is the national number. |
+| [philadelphia-collectors.csv](./anal-017/philadelphia-collectors.csv) | Part 4: every piece of a collector street in the city, its limit on the map where there is one, and the app's guess. |
+
+Sources: map data from OpenStreetMap contributors, ODbL. Federal records: HPMS, US Federal Highway Administration. Signs: photos from Mapillary, CC BY-SA.
+Philadelphia's 25 mph on neighborhood streets: the city's announcement of October 19, 2018.
+
+## What this can't show
+
+- The cards were tried in a simulated page (jsdom), with a switch for phone and desktop. No real phone and no real browser. No ride was saved, stored and opened again.
+- We never signed in and never opened a live ride for this. A signed-in check on the live site is a separate step.
+- Corrections by riders, AI checks and counts of a state's own department are not live yet. They are tested when they are.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-018-state_or_national_speed.md
 
 # ANAL-018 · Is the national speed number better than the state's own, state by state?
@@ -6033,6 +6342,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-011](../analysis/anal-011-sidewalks_without_a_score.md): why sidewalks have no score, and how good a best guess would be.
 - [ANAL-012](../analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md): speed limit signs on the East Coast Greenway and on 14 long rides.
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
+- [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md): whether the app does what its source pages say, tried out sentence by sentence.
 - [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
