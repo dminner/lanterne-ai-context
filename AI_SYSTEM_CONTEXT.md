@@ -26753,6 +26753,8 @@ Bump it when:
 - a field changes type
 - derived field semantics change in a way that affects consumers
 
+The shoulder in the stored US bike map files needs no new version. The browser compares every other field with a fresh reading of the road's tags, and refuses the file if one differs. It does not compare the shoulder: it takes today's reading of the same tags (DS-015 §8.5).
+
 ## 7.4 `source_version`
 
 The source version describes upstream source semantics.
