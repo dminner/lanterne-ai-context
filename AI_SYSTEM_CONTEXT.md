@@ -15395,8 +15395,9 @@ The light bulb works on a route as it does on the bare map. (Decided 25 December
 - **When our files can't answer.** Outside the US, below zoom 10 and in a view of more than 64 squares of 0.05°, the public servers are asked, as before.
 - **Loading a route never turns the bulb on or off.** If it was on, its roads are there after the load. Apart from the rider's own tap or choice, only three things set it: a shared map link, which shows the map as it was sent; the way back from Street View, which brings back what the rider had; and the tutorial, which turns it on for its lesson about roads and off at its end.
 - **The roads ahead follow the bulb.** With GPS on, their speed colors show only while the bulb is on. In the US the map doesn't ask for them separately, because our own files already cover them.
-- **The route wins where they meet.** The bulb's roads, a rider's own speed corrections on them, and the roads ahead lie below every layer of the route (`viewportRoadsPane`), so the route's line and its tap come first, as DS-092 §6 says, whether the bulb or the route came first.
-- **No lit bulb without a word.** If not one road could load, the footer says "Road data could not be loaded".
+- **Nothing loads before a button.** With a route open, the roads around it load only while a road button is on: the light bulb, the bike, or one of the admin layers. The stored bike map files, and the list of them, wait for the bike button. Nothing on the screen uses them before that, and the route's own roads come with its analysis. So the first press can take a few seconds, and the footer says "Loading road data…" right away. With the buttons off no road around the route is drawn, so there is none to tap, as before. One thing gets worse: without a connection the first press finds nothing, where roads loaded in the background could show up before. With no route open, the map still loads them ahead of the button. `RouteMap.nothing-before-a-button.test.tsx` runs the map itself and fails when any loader in it asks too early, also one that is added later. Derek decided this on 25 December 2026. The protected test of the map's road loading describes the older rule and never tells the map that a route is open, so it stays as it is.
+- **The route wins where they meet.** The bulb's roads, a rider's own speed corrections on them, and the roads ahead lie below every layer of the route (`viewportRoadsPane`), so the route's line and its tap come first, as DS-092 §6 says, whether the bulb or the route came first. One exception: the highlight of a road that the rider tapped lies over everything until its card closes, so also over a piece of the route on the same road.
+- **No lit bulb without a word.** If not one road could load, the footer says "Road data could not be loaded". That includes a read that stopped at its own size limit, or left places out, without finding a road. A read that brought some roads says nothing, and neither does one that came to its end in a place without roads.
 
 The route's own line, its roads, its score and its recovery don't depend on any of this.
 
@@ -15614,6 +15615,19 @@ Rules:
 10. **Nothing changes for riders.** Without admin rights the filter does not exist: the same button, the same lines, the same work.
 
 Two things the switches leave alone. An open card still marks the whole road it is about, also the pieces that are hidden, because the card measures the whole road. And the roads shown ahead of a rider are not part of the lightbulb.
+
+## 16. When the road server is busy
+
+The public OpenStreetMap servers block an address that asks again right after a busy answer, and every request during the block makes it longer. That happened on 25 December 2026: the map asked for one tile after another and didn't stop at the first refusal.
+
+1. **One wait for all road requests.** After a 429 or 504 nobody is asked again until the wait is over: not the next tile, not a retry, not another loader, and not the public server in place of ours.
+2. **As long as the server says.** The wait is the time in `Retry-After` or in the answer's own words ("blocked for 2.1 hours"). Without a time that can be read it is one minute, and it is never more than five, so a wrong time can't stop the roads until a reload. Our proxy passes the words on, but not `Retry-After`.
+3. **A request that waits has failed.** It gets a 429 at once, so everything that needs roads reports it as it reports a real refusal. Roads that are already there stay. Nothing says that an area has no roads.
+4. **Not part of it:** stops, which ask from the rider's own address and have their own rules for trying again, and hazards and signal details, which ask only our own server. A route's score doesn't use these servers. The review step of the Route Builder asks our proxy by itself (`postOwnedOverpassQuery`) and doesn't wait either, and a background worker keeps its own wait.
+5. **Our own road server waits too.** Our proxy asks it first and the public servers only when it fails. So a busy answer means that both couldn't help. The proxy in the code can be told to ask only ours, but it isn't checked that the one in use can, and one that can't would ask the public servers during a block.
+6. **After the wait** nothing asks again by itself. The next move of the map or press of the button does.
+
+The wait is kept in the open page only. After a reload the map asks once.
 
 
 ---
@@ -26976,7 +26990,7 @@ Bump it when:
 - a field changes type
 - derived field semantics change in a way that affects consumers
 
-The shoulder in the stored US bike map files needs no new version. The browser compares every other field with a fresh reading of the road's tags, and refuses the file if one differs. It does not compare the shoulder: it takes today's reading of the same tags (DS-015 §8.5).
+The shoulder in the stored US bike map files needs no new version. In the close-up files the browser compares every other field with a fresh reading of the road's tags, and refuses the file if one differs. It does not compare the shoulder: it takes today's reading of the same tags (DS-015 §8.5). The files for the zoomed-out map hold no shoulder.
 
 ## 7.4 `source_version`
 
@@ -48820,8 +48834,9 @@ policy version.
 the saved accounting names them in `disputedRoad` too.
 
 **One place for every such part.** `buildRuntimeP7PartialOwnerDisplayProjection` is the only place that leaves a part out although the app has a
-name for its road. It records each one (`namedPiecesWithoutRoadOf`), and the step after it puts back the crossings of everything recorded, whichever
-rule left it out. A new rule of this kind must record its parts there. A part for which the app never had a name is not covered: nobody knows
+name for its road. It records two kinds (`namedPiecesWithoutRoadOf`): a piece where the two ways of naming the road disagree, and a proof of a road that stays
+unused. The step after it puts back the crossings of everything recorded. Two other kinds are not recorded: a road that isn't sure enough,
+and a proven wrong way. A new rule of this kind must record its parts there. A part for which the app never had a name is not covered either: nobody knows
 which roads the rider crosses there.
 
 **What it costs.** That part is grey and not in the number, from less than a meter to about 50 meters in the 9 rides. To count it too, a result needs
