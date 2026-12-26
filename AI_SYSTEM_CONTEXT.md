@@ -54035,6 +54035,13 @@ One thing makes the asking harder, and doesn't make it impossible:
 
 - One connection can ask 60 times in 10 minutes, for up to 1,000 roads each. We keep only a scrambled code and a count for that, for an hour, and never which roads were asked for. The ids of the roads go in the body of the request, not in its address.
 
+**One question for a whole ride** (`read_corrected_roads_v1`, not installed yet). A long ride has thousands of roads, and a handful has a correction. So an analysis of more than 1,000 roads first asks which of its roads have a correction that counts, with up to 40,000 roads in one ask. Then it reads the corrections of only those. The answer is a list of road ids and which of the two switches is on, and nothing else. It follows the same rule and the same 10-minute marks as the answer above. One connection can ask 12 times in 10 minutes, on a count of its own. After that, or where the database doesn't have it, an upload asks as before.
+
+There is on purpose no question for all roads there are. With few riders, that list would show at a glance where one person rides. But this makes asking for many roads easier, and that has a price. Someone could send the ids of all roads of a county and see which ones have a correction:
+
+- **What it shows:** roads where somebody corrected something. In a county with one active rider, that can be most of where this person rides. No name, no time, and not how many riders there are.
+- **What is new:** only the speed. The question for 1,000 roads shows the same. A county of 25,000 roads takes one ask instead of 25, and either way it is done within 10 minutes. By a rough count of 25 million roads, the whole US takes about 9 hours from one connection, where it took about 3 days.
+
 **When an ask for the map or the card gets no answer,** the app asks nothing for 30 seconds, then for twice as long each time, up to 10 minutes. The pause is for all roads together, however often one is tapped. When it is over, or any ask gets an answer, the open card and the map ask once more by themselves. It asks sooner when the signal is back, after the rider's own correction or 👍 arrived, and for another account. Until then the phone shows what it kept, and the rider's own stay on their screen.
 
 **Near home nothing is hidden or held back.** Field Notes do that: they hide everything within at least 300 m of a rider's home, and nobody can turn that off (DS-069). Here it is different on purpose, and question 5 asks Derek.
@@ -54108,7 +54115,7 @@ If one is missing, it goes to an admin. A result that disagrees with Community C
 | Open maps with a signal | up to 10 minutes after that |
 | A phone without a signal | up to 24 hours |
 | A saved route | its owner analyzes it again, or the score version changes. That can be never |
-| A ride in the Library | an admin rescores it |
+| A ride in the Library | it is scored again. The service does that only with a new version of the scorer |
 
 **On the bike map** the same corrections show in the same way: on the road's line, on its own part of a long road, and on the card. The roads ahead of a rider on a route show them too. The map asks for those roads only outside the US (DS-018 §9.4). A correction is held against the limit that the state puts first, also on the map. Before a tap on the zoomed-out map, and outside the prepared files, that can be another number than on a route: DS-092 §4.6 says where, and on how many roads.
 
@@ -54118,7 +54125,7 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 
 **If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score.
 
-**A ride in the Library** is scored by our own server. It asks the same question as an upload, with the same public key, and takes the same levels by the same rule. The same road gives the same speed, source and risk in both. The corrections are those of that day, never a saved answer. If they can't be read there, nobody would see that they are missing. So the server asks again twice after a failure, and then holds the ride with the reason `scoring_required_rider_corrections_unavailable`. The ride keeps its old score, and an admin can select it again. A switch that is off is an answer, and holds nothing. The database counts these asks like everybody's: at most 60 from one connection in 10 minutes, with up to 1,000 roads each. A ride has 30 to 270 roads a mile, most in towns. When the server asked too often, it waits for the next 10 minutes and then asks only for the roads that are left, at most 11 minutes in all.
+**A ride in the Library** is scored by our own server. It asks the same question as an upload, with the same public key, and takes the same levels by the same rule. The same road gives the same speed, source and risk in both. The corrections are those of that day, never a saved answer. If they can't be read there, nobody would see that they are missing. So the server asks again twice after a failure, and then holds the ride with the reason `scoring_required_rider_corrections_unavailable`. The ride keeps its old score, and an admin can select it again. A switch that is off is an answer, and holds nothing. The database counts these asks like everybody's (§7). A ride has 30 to 270 roads a mile, most in towns, so without the question for a whole ride one connection's asks can run out. When the server asked too often, it waits for the next 10 minutes and then asks only for the roads that are left, at most 11 minutes in all.
 
 **Offline.** A correction or a 👍 made without signal waits on the phone and is sent later, as today. Until then it counts for nobody else, and the card says so. Only a no from our own functions is final. A 👍 that got such a no is given back, with the line *It wasn't kept. Try again.* One that couldn't be sent reads *Not sent yet. We'll try again.* After any other answer, such as a 403 from a proxy, it stays on the phone with its stretch and is sent again. Only when the database says twice in a row that it doesn't have the function does a correction go as a plain report.
 
@@ -54216,6 +54223,7 @@ New tables of their own. The tables of `20261024_road_fact_reports_v1.sql` stay 
 | Function | Who | Does |
 | --- | --- | --- |
 | Read | everybody | The public answer of §7 for up to 1,000 roads, and whether given ids still hold |
+| Corrected roads (its own database step) | everybody | Which of up to 40,000 given roads have a correction that counts, for the analysis of a long ride |
 | Send | signed in | The same report as today, and the correction with its stretch, in one step |
 | Remove | signed in | Takes back one of the rider's own corrections, by its id. Removing the report takes back all of them on that piece |
 | 👍 | signed in | Give or take back. Refuses the author |
