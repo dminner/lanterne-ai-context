@@ -80,12 +80,6 @@ Important files:
 - `anal-001-indices_calculation.md`
 - `anal-002-score_calculation.md`
 - [ANAL-003 · East Coast Greenway study](../02-architecture/analysis/anal-003/README.md)
-- [ANAL-004 · Speed sources](../02-architecture/analysis/anal-004-speed_sources_audit.md)
-- [ANAL-005 · Carrying a speed limit along a road](../02-architecture/analysis/anal-005-carrying_a_speed_limit.md)
-- [ANAL-006 · Traffic sources](../02-architecture/analysis/anal-006-traffic_sources.md)
-- [ANAL-007 · Speed guesses where no limit is on file](../02-architecture/analysis/anal-007-speed_guesses.md)
-- [ANAL-008 · Bike lanes and shoulders in photos and state records](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md)
-- [ANAL-009 · Curves](../02-architecture/analysis/anal-009-curves.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.
@@ -63887,7 +63881,7 @@ The navigation engine is the ride-time system that helps the rider stay oriented
 
 - cue generation exists
 - GPS tracking exists
-- GPS look-ahead exists. It shows the roads ahead only while the light bulb is on (DS-018 §9.4)
+- GPS look-ahead exists
 - a navigation engine exists conceptually and in code
 - ride mode architecture has started taking shape
 
