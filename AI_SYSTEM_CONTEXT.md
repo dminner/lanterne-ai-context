@@ -5549,6 +5549,120 @@ Traffic counts: Highway Performance Monitoring System, US Fed Hwy Admin, 2020 an
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md
+
+# ANAL-015 · Shoulders: what changes when one is normal until a source says something else
+
+**Date:** December 25 and 26, 2026.
+**Status:** Finished. This is a record, not a rule. The rule is in [DS-015 §8.5](../design/ds-015-safety_scoring_model.md) and
+[DS-029 §6.4](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md).
+**Decision by Derek, December 25, 2026:** a shoulder is normal until a source says something else, and it counts at every speed.
+
+## Short answer
+
+- **72 of 1,676 road miles get safer. None get riskier.** That is 4% of the miles.
+- **The risk of all the sections together falls about 0.45%. That is an estimate, and it can be somewhat higher in the live app.** 9 of the 18
+  sections fall, the other 9 stay the same. The section that changes most falls 6.2% when it's scored the way the live app does it.
+- **Almost all of it comes from shoulders with a width but no surface on file.** Most are in Virginia.
+- **Some of those shoulders are probably earth.** In Virginia's federal records for 2024 near the Greenway, 196 miles
+  have a shoulder of 4 feet or more and no type. Another 27.4 miles have one with a type: 53% earth, 31% paved.
+
+## What was compared
+
+| | Before (`live-crosswalk.v32`) | After |
+| --- | --- | --- |
+| No width on file | no credit | normal, 0.85 |
+| No surface on file | no credit | the width counts |
+| Roads under 30 mph | no credit | the same credit as on other roads |
+| Gravel, dirt, a curb, partly paved | no credit | no credit |
+| Next to a painted, buffered or protected lane | adds nothing | adds nothing |
+
+## How it was measured
+
+The rides are 18 saved sections of the East Coast Greenway with 1,676 miles of road. The new rule was worked out from the saved rows of the `v32`
+score: the federal record or the map tags of each row say which class the shoulder now has. Before, 133 of those miles had shoulder credit.
+
+All of this, the two replays below included, ran without the files that tell the kind of area. The live app has them. So the speed and traffic
+guesses by state and area were missing, before and after alike.
+
+| Why the shoulder counts now | Miles | Change of all risk |
+| --- | ---: | ---: |
+| No surface on file | 67.4 | -0.442% |
+| Under 30 mph | 4.05 | -0.006% |
+| No width on file | 0.33 | -0.005% |
+| **Together** | **71.8** | **-0.453%** |
+
+9.2 of the 67.4 miles are on roads under 30 mph too. They count once, in the first row.
+
+**The check.** Two sections were scored again in full, offline, from the same saved source data. On every row only the shoulder factor changed.
+
+| Section | Miles that gain credit | Change of its risk | Worked out before |
+| --- | ---: | ---: | ---: |
+| The one that changes most | 11.97 | -6.46% | 11.89 miles, -6.42% |
+| One that barely changes | 1.31 | -0.07% | 1.31 miles, -0.07% |
+
+**As the live app does it.** Three sections were then scored in full by both rules, with the area files and with source data saved after the
+route numbers of the federal records went live on December 25, 2026. On every row only the shoulder factor changed, and no row got riskier.
+The totals count roads, paths and crossings.
+
+| Section | Risk before | Risk after | Change | Without the area files | Miles with credit, before and after | Biggest drop on one stretch, risk per mile |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| The one that changes most: a town | 287.69 | 269.96 | -6.16% | -6.46% | 0.49, 12.46 | 17.1 to 13.7 |
+| Country roads in Virginia | 482.06 | 471.55 | -2.18% | -1.55% | 3.52, 21.73 | 13.2 to 10.6 |
+| 46% of its miles have no speed limit on file | 392.40 | 391.97 | -0.11% | -0.12% | 8.41, 9.88 | 26.1 to 22.1 |
+
+The biggest drop counts every piece of road, however short. The numbers without the area files are scored in full for the town and worked out for
+the other two. In Virginia the drop is bigger with the files, because the speed guesses on the roads that gain are higher there: 44.5 instead of
+40.3 mph on average. So the 0.45% of all 18 sections is an estimate, and it can be somewhat higher in the live app: the three repeated here fall 2.5%
+together, against 2.2% without the files. The other 15 weren't repeated.
+
+**The same rule, read once more.** After the review, a surface that stands as the word for the shoulder (`shoulder=dirt`) is read too. The saved
+map data has 347 roads with a shoulder tag, and none of them changes by it. So the table above stands.
+
+## What went wrong on the way
+
+The first full run also had other traffic numbers on 0.13 miles. The cause was not the rule. That run read an older copy of the saved source data,
+without the road numbers that help match a traffic count. With the right copy the difference was gone.
+
+## Open point
+
+**Shoulders that name no type.** The rule goes by their width, because no source says that they are something else. The page of the Government
+Record says so. Some of them are probably not paved. On the 18 sections, 67.4 miles gain credit this way: 61.3 in Virginia and 6.1 in South
+Carolina. South Carolina's few miles make 45% of the whole drop, because those roads are riskier.
+
+This is what the federal records near the Greenway say about shoulders of 4 feet or more, in miles of road, 2024 only:
+
+| State | No type | With a type | Of those with a type |
+| --- | ---: | ---: | --- |
+| Virginia | 196.0 | 27.4 | 53% earth, 31% paved, the rest partly paved or gravel |
+| South Carolina | 27.9 | 3.0 | all partly paved |
+
+By records, with 2020 and 2024 together, Virginia has 842 with a type and a width: 53% earth and 34% paved. For 4 feet or more it's 660: 44% earth
+and 41% paved. The miles say more, because records differ in length.
+
+**Where the 6.1 miles in South Carolina are.** Almost all of them are on US 17. Names, mile points and widths come from the public federal file for 2024.
+
+| Road | County | Miles that gain credit | Between mile points | Width on file | Share of South Carolina's drop |
+| --- | --- | ---: | --- | --- | ---: |
+| US 17, Speedway Boulevard | Jasper | 1.45 | 2.4 and 6.7 | 5, 6 and 10 ft | 17% |
+| US 17, North Highway 17 | Charleston | 3.30 | 44.0 and 75.3 | 4 and 10 ft | 75% |
+| Seewee Road | Charleston | 0.39 | 1.0 and 1.5 | 4 ft | under 1% |
+| US 17, South Fraser Street | Georgetown | 0.95 | 0 and 2.8 | 8 and 10 ft | 7% |
+
+The miles are spread between those mile points, not one piece. The state's own shoulder file or photos of US 17 could settle this. That is a later step.
+
+The few shoulders with a type may not be like the others, so these shares are a hint and not a measurement. Photos or a file of the state could
+tell which ones are paved.
+
+## What this doesn't tell us
+
+- If the shoulders are there, how wide they really are, or if they are paved. Nobody looked at them.
+- How the rule works in other states. It depends on how often a state leaves the surface blank.
+- If the 0.85 is right. The [evidence register](../../research/res-013-score_evidence_register.md) says what supports it.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -5755,6 +5869,8 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
+
+[ANAL-015](../analysis/anal-015-shoulders_normal_until_said_otherwise.md) records what changes when a shoulder is normal until a source says something else: 72 of 1,676 miles get safer, and none riskier. The rule stays in DS-015 §8.5.
 
 ### ADR-011 and ADR-020
 ADR-011 is the original route slice model decision record. ADR-020 supersedes and expands it with the full atomic analysis unit architecture and OSM variable architecture. Both are retained for lineage. **ADR-020 is authoritative.**
@@ -10311,22 +10427,38 @@ plain-English equivalents are approximate). The DS-029 selected-input shoulder c
 
 | DS-029 shoulder value | Shoulder class | Width breakpoint (metric authority) | ShoulderLikelihoodFactor |
 | --- | --- | --- | ---: |
-| unknown / unavailable | unknown | width not resolved | 1.00 (no credit; remains `unknown` / unavailable in trace and provenance) |
+| unknown / unavailable | unknown | no source says that there is a shoulder a rider can use | 1.00 (no credit; remains `unknown` / unavailable in trace and provenance) |
 | `none` | none | `widthM < 0.6` (~2 ft) | 1.00 |
 | `narrow` | narrow | `0.6 <= widthM < 1.2` (~2-4 ft) | 1.00 |
-| `regular` (DS-029) / `normal` (DS-015) | normal | `1.2 <= widthM < 2.4` (~4-8 ft) | 0.85 |
+| `regular` (DS-029) / `normal` (DS-015) | normal | `1.2 <= widthM < 2.4` (~4-8 ft), or a shoulder without a filed width | 0.85 |
 | `wide` | wide | `widthM >= 2.4` (~8 ft and wider) | 0.80 |
 
 Unknown / unavailable shoulder must never become an asserted `none`. Unknown receives no mitigation
 credit (factor 1.00) but remains `unknown` / unavailable in trace and provenance, and lowers
 confidence (§6.4).
 
-**Which width counts (from runtime policy `live-crosswalk.v32`, 25 December 2026).** On roads of 30 mph and above
-with no bike lane, a shoulder lowers the risk if we know it's paved and at least 4 feet wide. 1.2 m is 4 feet, because that is
-how 4 feet is written in metres. The score, the card, the cue sheet, the receipt and the detour comparison all ask `shoulderClass`. That is one rule for every
-source. So `widthM` is the width a rider can use. A shoulder of earth and a curb are `none`, with width 0. Where a source says
-that there is a shoulder, but not how wide it is or that it's paved, the width is unknown. DS-029 §6.4 has the sources, their
-order, and each case with its miles. No factor and no gate on this page changed.
+**A shoulder is normal until a source says something else (Derek's decision, 25 December 2026, from runtime policy
+`live-crosswalk.v33`).** This was settled early in development: normal is 4 to 8 feet, narrow 2 to 4, and wide over 8.
+It replaces the rule of `v32`, which counted only a shoulder that was known to be paved and at least 4 feet wide.
+
+- A source says that there is a shoulder and nothing more: normal, 0.85. The width stays unknown everywhere. None is made up.
+- A width is filed: it decides the class. 1.2 m is 4 feet, because that is how 4 feet is written in metres. That no surface is filed doesn't matter.
+- A source says something else: no credit. Gravel, earth, a curb, a shoulder that is only partly paved, or none.
+- No source says anything about a shoulder: unknown, 1.00. Nobody assumes that there is one.
+
+It is one rule for every source, and the score, the card, the cue sheet, the receipt and the detour comparison all ask `shoulderClass`.
+DS-029 §6.4 has the sources, their order, and each case with its miles.
+
+**At every speed (the same decision).** Until `v32` a shoulder gave no credit below 30 mph. PR 155 had removed that limit on
+18 October 2026, and it came back on 9 November only because that change also gave the model a new name, which would have left the
+saved colors of public routes unreadable. So here the model and formula keep their names, and only the runtime policy has a new number.
+With the limit, a road with a wide shoulder got safer when its speed rose from 29 to 30 mph. A saved receipt from before still
+opens and still says "no credit below 30 mph".
+
+**A shoulder of 8 feet or more counts the same as a painted bike lane, 0.80,** because it gives the rider the same room (Derek, the
+same day). A test ties the two factors together, so one can't change without the other.
+
+What supports each of these numbers, and what doesn't, is in [RES-013](../../research/res-013-score_evidence_register.md).
 
 From 12 July 2026 to `v31` no width reached these factors, so no new score had shoulder credit. The analysis read the
 federal widths and then left them out.
@@ -10334,7 +10466,7 @@ federal widths and then left them out.
 Application rules:
 
 - Shoulder credit applies only when no dedicated bike facility is already providing operating-space credit.
-- Shoulder credit is most meaningful at 30 mph and above; below that, launch scoring may use 1.00 unless the model version explicitly changes.
+- Shoulder credit applies at every speed.
 - A path / MUP is not a protected on-road facility. It is handled by the path / MUP rule below.
 - Do not stack facility and shoulder credit in a way that double-counts the same operating space.
 
@@ -11443,7 +11575,7 @@ Source keys:
 | Facility values `0.50 / 0.75 / 0.80 / 1.00` | Protected / buffered / painted / none | `S-CMF-FACILITY`, `P-LANTERNE` | Calibrated launch constants | Values reflect stronger separation for protected, meaningful benefit for buffered, and modest benefit for painted. |
 | Shoulder likelihood concept | Operating-space reduction where no facility exists | `S-CMF-FACILITY`, `S-HSM-NCHRP` | Benchmark-informed / adapted | Shoulder matters as operating space, but should remain secondary to true facility separation. |
 | Shoulder values `1.00 / 0.85 / 0.80` | None or narrow / normal / wide | `S-CMF-FACILITY`, `P-LANTERNE` | Calibrated launch constants | A normal shoulder deserves real credit, while still remaining weaker than true dedicated facility separation. |
-| Shoulder application gate | Applies only when no facility and speed is at least 30 mph | `P-LANTERNE` | Calibration policy | Shoulder matters most where it actually changes passing-space conditions. |
+| Shoulder application gate | Applies only where no bike lane gives credit already | `P-LANTERNE` | Calibration policy | The same room isn't counted twice. The 30 mph minimum ended on 25 December 2026 (§8.5). |
 | Path / MUP zero continuous-road risk | Prevents fake road risk on separated paths | `P-LANTERNE` | Canonical rule | A true path should not accumulate road risk while still carrying crossing risk. |
 | 15 mph path-like threshold | Operational proxy for path treatment | `P-LANTERNE` | Measurement policy | Launch needs a workable proxy while staying conservative about safe-path certainty. |
 | Non-intersection crossing inclusion | Includes path-road and similar motor-vehicle conflict points | `S-LOCATION`, `S-PBCAT`, `P-LANTERNE` | Supporting evidence plus policy | Real motor-vehicle conflict points are not limited to formal intersections. |
@@ -20476,8 +20608,8 @@ A tapped road away from a route used to call its class speed `osm_inferred`. Tha
 | Admin Approved | no, an approval changes no road data yet | no | no | no |
 | Community Consensus | no, a thumbs up from other riders is not counted yet | no | no | no |
 | AI Audited | no, planned | no | no | no |
-| OSM Posted | yes | not listed, it has no traffic numbers | yes, where the map has the width of a paved shoulder (§6.4) | yes |
-| Authoritative Posted | yes | yes | yes, where the record has the width of a paved shoulder (§6.4) | no, the federal file has none |
+| OSM Posted | yes | not listed, it has no traffic numbers | yes, where the map says that there is a shoulder (§6.4) | yes |
+| Authoritative Posted | yes | yes | yes, where the record says that there is a shoulder (§6.4) | no, the federal file has none |
 | User Observation | no, only on the rider's own card and map | no | no | no |
 | Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried | not listed, not carried |
 | Predicted | yes | yes | not listed, unknown stays unknown | not listed, unknown stays unknown |
@@ -20485,8 +20617,8 @@ A tapped road away from a route used to call its class speed `osm_inferred`. Tha
 | Territory Baseline | yes, on some main roads (DS-022 §6.1) | yes (§6.2) | not listed | not listed |
 | National Baseline | yes | yes | not listed | not listed |
 
-**Shoulders** count from runtime policy `live-crosswalk.v32` on. On roads of 30 mph and above with no
-bike lane, a shoulder lowers the risk if we know it's paved and at least 4 feet wide (DS-015 §8.5).
+**Shoulders** count from runtime policy `live-crosswalk.v32` on. From `v33` on a shoulder is normal until a source says
+something else, at every speed. On a road with no bike lane, one of 4 feet or more lowers the risk (DS-015 §8.5).
 
 **Bike lanes** come from OpenStreetMap alone. No official list of them is connected.
 
@@ -21199,19 +21331,24 @@ No `predicted` or `baseline` ladder exists for shoulder at this time.
 **How much the map has (December 25, 2026).** Of 434,633 roads near the East Coast Greenway in our copy of OpenStreetMap, 346 have a tag
 about a shoulder, and one has a width.
 
-**What photos show: the trial on the Greenway (December 25, 2026, DS-095).** At 59 of 90 places no source has a shoulder that
-counts. At 19 of those, two separate looks at the photos both found 4 feet or more, most of them in the Florida Keys.
+**What photos show: the trial on the Greenway (December 25, 2026, DS-095).** At 59 of 90 places no source had a shoulder that
+counted. By the rule of the trial, one of 4 feet or more or without a width counted. Nothing on file, gravel, partly paved, or a narrower one didn't. At 19 of those, two separate looks at the photos both found 4 feet or more, most of them in the Florida Keys.
 
 What photos and a state's own records can tell us is in [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md).
 
-**What is live (runtime policy `live-crosswalk.v32`, shoulder policy `selected-shoulder-input.known-width.v2`).** Only
+**What is live (runtime policy `live-crosswalk.v33`, shoulder policy `selected-shoulder-input.normal-unless-stated.v3`).** Only
 the federal record and the map exist as sources, asked in that order. Derek's order, 25 December 2026, puts four before
 them once they exist: Admin Approved, Community Consensus, AI Audited, User Observation. Each is one more class at the
-front of `sourceClassPrecedence`. The first source that says how wide the shoulder is counts. One that only says that there
-is a shoulder doesn't stop the next.
+front of `sourceClassPrecedence`. The first source that says how wide the shoulder is counts, or that it isn't paved.
+One that only says that there is a shoulder doesn't stop the next.
 
-One rule for both: on roads of 30 mph and above with no bike lane, a shoulder lowers the risk if we know it's paved and at least
-4 feet wide, which is 1.2 m (DS-015 §8.5). A policy before v32 reads neither the federal shoulder nor the map's `shoulder:*` tags,
+**One rule for both: a shoulder is normal until a source says something else (Derek's decision, 25 December 2026).** It replaces
+the rule of v32, "only if we know it's paved and at least 4 feet wide". No width filed: normal, 0.85. No surface filed: the width
+counts. Gravel, earth, curb, partly paved and "no shoulder" are something else, and get no credit. Where no source says anything,
+the shoulder is unknown. It counts at every speed, but not where a bike lane gives credit already (DS-015 §8.5).
+
+Going back to v32 gives the v32 score, except where the map has a surface as the word for the shoulder (`shoulder=asphalt`, `shoulder=dirt`):
+the reader of the tags is the same for every policy. No road in the saved map data changes by it. A policy before v32 reads neither the federal shoulder nor the map's `shoulder:*` tags,
 so going back to v31 gives the v31 score.
 
 **The federal record**
@@ -21226,35 +21363,40 @@ so going back to v31 gives the v31 score.
   The record says nothing about that side.
 - The same limit holds on a divided highway whose traffic comes from the one record of the road, with its line on the other
   carriageway (DS-043). The right shoulder in that record is then the outer one of the other direction.
-- A negative width, one over 20 ft, and 0 ft of a shoulder that the type says is there are unknown.
+- A negative width and one over 20 ft are not a width. 0 ft of a shoulder that the type says is there is unknown.
+- A type without a width says that there is a shoulder. If only the left width is filed, it says nothing.
+- A record that says there is one, but not how wide, takes the width of an equal record of the same road and year. The other way
+  round isn't done: where the chosen record says nothing, an equal one with only a type isn't used.
 
 Each case is one named line of `FEDERAL_SHOULDER_RULE` in `usable-shoulder.ts`. Derek may still change one.
 
-| Case | Item 37 | What counts | Miles | Risk if its width counted |
+| Case | Item 37 | What counts | Miles | Risk where its width counts, or would |
 | --- | --- | --- | ---: | ---: |
-| `paved` | 2 bituminous, 3 concrete | the width | 155 | 1.5% lower. This one counts |
+| `paved` | 2 bituminous, 3 concrete | the width. Without one, normal | 155 | 1.5% lower |
 | `gravel` | 4 stabilized | unknown | 38 | 0.05% lower |
 | `partlyPaved` | 5 combination. The width is that of the paved and the unpaved part together | unknown | 82 | 0.9% lower |
 | `earth` | 6 earth | no shoulder, 0 | 233 | 1.0% lower |
 | `curb` | 7, 8 curb | no shoulder, 0 | | |
 | `noShoulder` | 1 none | no shoulder, 0 | | |
-| `noTypeFiled` | empty. 0 ft is no shoulder | unknown | 170 | 0.6% lower |
+| `noTypeFiled` | empty. 0 ft is no shoulder | the width | 170 | 0.6% lower |
 
 The miles are those with a filed width of 4 ft and more where a shoulder can count, on 75 recorded sections of a long route with
 3,612 road miles. They are estimated from recordings of 24 December 2026. The risk is that of all of them together, with crossings.
-Most of the 170 miles without a type are in Virginia. Of Virginia's records with a type and a width, 34% are paved and 53% earth.
+Most of the 170 miles without a type are in Virginia. Of Virginia's records near the Greenway with a type and a width, 34% are paved and 53% earth.
+So some of the shoulders that now count there are probably earth.
 
 **The map**
 
 - `shoulder`, `shoulder:right`, `:left` and `:both`, each with `:width` and `:surface`. A width without a unit is metres.
 - On a one-way road the rider's right side counts. That is `:left` where the line is drawn against the traffic (`oneway=-1`).
-  On a two-way road the smaller side counts, and only if both are known, because
-  the tags don't say which way the rider goes. `no` is no shoulder, and so is an unpaved one.
-- A width counts only with a paved surface tag on the shoulder itself: `shoulder:surface`, or its `:right`, `:left` or `:both` form.
-  The road's own `surface` doesn't prove the shoulder's. Without that tag there is a shoulder of unknown width.
-  A tag with two surfaces, such as `asphalt;gravel`, is like a federal combination: not known to be paved.
-- `shoulder=yes` without a width is a shoulder of unknown width: no credit (DS-015 §8.5). On the same sections that is 7 miles.
-  At 0.85 their risk would be 0.03% lower in all. `shoulderLikelihoodFactor` holds this case.
+  On a two-way road the smaller side counts, and only if there is one on both, because
+  the tags don't say which way the rider goes. With a shoulder on one side only it is unknown. `no` is no shoulder, and so is an unpaved one.
+- A width counts also without a surface tag. A surface tag on the shoulder itself (`shoulder:surface`, or its `:right`, `:left` or
+  `:both` form) with anything but a paved surface takes the credit away. One with two surfaces, such as `asphalt;gravel`, is like a
+  federal combination. The road's own `surface` says nothing about the shoulder.
+- A surface can also be the word for the shoulder itself, such as `shoulder=dirt` or `shoulder:both=paved`. The side's own words go first.
+- The card on the map, the detour comparison and the score read the tags with the same function, `readMappedShoulder`.
+- `shoulder=yes` without a width is a normal shoulder. On the same sections that is 7 miles, with 0.03% lower risk in all.
 - `cycleway=shoulder` is read neither as a lane nor as a shoulder yet: 21 miles. Later work.
 
 ### 6.5 Crossing Control
@@ -21880,7 +22022,7 @@ ADR-040 has the decision and the reason. The parts:
 - The page takes a point of the road. Where that point is not clearly in the US, nothing on it speaks of the US file or lists the US states. Words about the US states and "across the country" are left out there too.
 - The numbers by kind of area hold only in the US ("Outside every state", §6.2.5). Where the road is clearly outside it, National Baseline leaves out the points and the rows about them, and its traffic table has the average for all areas. It says that these are averages of US roads and that we don't have local ones yet. Near a border the point starts with "In the US,".
 - A level that gave this road nothing starts with "This level means:", and the words of the guide follow. They change only for a rider who has km, and for a road that is not clearly in the US.
-- Nothing on the card may say or suggest that a shoulder doesn't count (§6.4). On a route the slide-out has the sentence saved with the shoulder: how wide it is, and whether it's paved. Where no paved width is known, such as for gravel, the value stays unknown and the page still says what the source lists. On the risk scale only a paved width marks this road. "No shoulder" marks no row among the widths, because it can also be a wide one of earth.
+- Nothing on the card may say or suggest that shoulders don't count (§6.4). The slide-out says what the source has for the shoulder and what it doesn't: how wide it is, and whether it's paved. One without a width or a surface has its class, and the page says "We count it as normal". Where a shoulder gets no credit, such as one of gravel on a route, the value stays unknown and the page still says what the source lists. The risk scale marks the class that the score counts, and the table of widths only a width that a source has. "No shoulder" marks no row among the widths, because it can also be a wide one of earth.
 - An Extended value, and a Predicted one without its roads, says what it comes from and what was not saved. The sentence is the receipt's.
 - An official number of an older year stands without a number of lanes. Only today's lanes are known.
 - Nothing on a slide-out may look like it is about this road when it is not. A picture, place, date or number is this road's own, or it is called an example, or it is left out. The sign behind a limit is shown only from a real check of that road.
@@ -21908,7 +22050,6 @@ ADR-040 has the decision and the reason. The parts:
 - Two places wait for the corrections of riders that count: `thumbsUp` in `road-fact-sources.ts`, and `correctionAction` on the page, for a thumbs up on another rider's correction.
 - OpenStreetMap and US Fed Hwy Admin have the same parts in the same order for speed: `signCheck` in `road-fact-cards.ts`. Its numbers are in `speed-sign-check.ts`, and so is every word about which source goes first (`SOURCE_ORDER`). The table says which source was more accurate. It can't say "goes first" before the rule uses the order by state (§4.0). The reason why OpenStreetMap goes first names a state only where it won there.
 - The state of a road comes from what was saved with its speed, traffic or shoulder, or from the prepared speed file of the map (DS-092). It is never looked up on a tap. Without one, only the figures for all states are shown.
-- The road card says "Normal" for a shoulder of unknown width. Its slide-out says "Yes" and "Width unknown". That word is open.
 - An old saved value from a level that the field no longer lists comes last, without a number.
 - A saved result holds only the source that was used. So the page can't show what the other levels had, or why a higher one gave nothing.
 
@@ -23389,7 +23530,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v32` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v33` | live |
+| Runtime policy `live-crosswalk.v32`, with the same table and selection policy | historical from `v33` on. A shoulder counted only when known to be paved, and from 30 mph (§6.4) |
 | Runtime policy `live-crosswalk.v31`, with the same table and selection policy | historical from `v32` on. No shoulder width reached the score (§6.4) |
 | Runtime policy `live-crosswalk.v30`, with the same table and selection policy | historical from `v31` on. It had no speed values by state (DS-022 §6.1) |
 | Runtime policy `live-crosswalk.v29`, with the same table and selection policy | historical from `v30` on. A road without a limit took the usual speed of its class (DS-022 §8) |
@@ -59291,8 +59433,8 @@ Rules for all three:
   another level would have given. What isn't saved with a result isn't shown.
 - A level says "Not in use yet" until the code uses it. An order or a rule that is planned is not told as if it were in use.
 - An estimate never marks a sign as CURRENT, because no one has reported that limit.
-- A value between two rows of the risk scale gets its own row with the scorer's own number. The shoulder scale marks this
-  road only where the shoulder is known to be paved and how wide it is.
+- A value between two rows of the risk scale gets its own row with the scorer's own number. The shoulder scale marks
+  the class that the score counts (DS-015 §8.5), so one without a width is marked as normal and one of gravel isn't marked.
 - A value that the card shows as "?" reads "Unknown" on every layer, never "None".
 
 ## Amendment — 2026-12-25: a rider's speed correction counts

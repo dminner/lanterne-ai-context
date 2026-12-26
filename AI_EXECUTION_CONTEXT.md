@@ -90,6 +90,7 @@ Important files:
 - [ANAL-011 · Sidewalks without a score](../02-architecture/analysis/anal-011-sidewalks_without_a_score.md)
 - [ANAL-012 · Speed signs on the Greenway and blog rides](../02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md)
 - [ANAL-013 · The same road in two rides](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
+- [ANAL-015 · Shoulders, normal until a source says something else](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.
