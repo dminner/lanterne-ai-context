@@ -3714,7 +3714,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-077](../../03-adrs/adr-077-official_stops_and_practical_field_notes.md) | Official Stops and practical Field Notes | Recorded 2026-12-22 | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) |
 | [ADR-078](../../03-adrs/adr-078-service_hours_and_changes_in_access.md) | Service hours and changes in access | Recorded 2026-12-22 | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md) |
 | [ADR-079](../../03-adrs/adr-079-cyclists_almanac.md) | The Cyclist’s Almanac | Recorded 2026-12-22 | [DS-076](ds-076-cyclists_almanac_spec.md) |
-| [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) | Illustrations and the original photographs | Recorded 2026-12-22 | [DS-077](ds-077-illustrations_and_original_photographs_spec.md) |
+| [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) | Illustrations and the original photographs | Recorded 2026-12-22, amended 2026-12-25 | [DS-077](ds-077-illustrations_and_original_photographs_spec.md) |
 | [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rider contributions and independent confirmation | Recorded 2026-12-22 | [DS-078](ds-078-rider_contributions_and_independent_confirmation_spec.md) |
 | [ADR-082](../../03-adrs/adr-082-group_rides_and_meeting_places.md) | Group rides and meeting places | Recorded 2026-12-22 | [DS-079](ds-079-group_rides_and_meeting_places_spec.md) |
 | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Local shops, listing stewardship and partnerships | Recorded 2026-12-22 | [DS-080](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md) |
@@ -3725,7 +3725,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | A ride you can come back to | Recorded 2026-12-24, not live | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) |
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
-| [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
+| [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24, amended 2026-12-25 | [DS-087](ds-087-usage_meters_spec.md) |
 | [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
@@ -47177,6 +47177,18 @@ The last sentence gives the rider something to do with the story. The cables rep
 
 [Plate](../../../src/journal/Plate.tsx) pairs a separate drawing with the display copy of the original photograph or page. Preserve the author’s archival original separately. Until a real drawing exists, show the original once and let the reader enlarge it. Do not simulate an illustration with halftone, grayscale, edge tracing or a filter.
 
+### A drawing from words
+
+[WordPlate](../../../src/journal/WordPlate.tsx) shows a drawing its writer had made from a passage. It stands right after that passage. It turns, enlarges, keeps its side and works by keyboard like every other. These things differ:
+
+- The back shows the passage, as it reads now, cut short when it is long. The button says **See the words**. Nothing on it speaks of a photograph.
+- The caption may be blank. What the drawing shows is never blank, because it is read aloud to people who can’t see it.
+- In the dark it stands on paper. Nobody has checked its edges on black.
+- When the file doesn’t load, readers see nothing there. The story is whole without it.
+- The gallery has it in its place in the story, and counts it.
+
+The rest of this page is about drawings that Lanterne makes from photographs. The rules on lettering, faces and machines hold for both. For these, the writer is the one who looks before readers do.
+
 ### Choosing what to draw
 
 Read the story once for its arc. Then read the paragraphs on both sides of each photograph. Write down what changed for this rider here. Look for a detail the writer carried away, such as a sound, an object, a memory or a future they imagined. Sketch that idea before deciding how closely to follow the photograph. The writer’s own interpretation takes priority. The original and its description remain on the reverse. A bicycle in the photograph can simply mean “I was here.” Try looking over the tips of the aerobars into a tunnel. Sometimes the driveway alone draws the eye to the house. Leave the bike out when the scene already works. Give the most space and detail to what the rider stopped to see. A whole bicycle belongs when the bike itself matters to the passage. Check the sequence as a whole for a succession of parked bikes, even when each one makes sense in isolation.
@@ -48359,7 +48371,7 @@ A short ride that begins or ends where one of those does comes with them, also w
 
 # DS-086 — The writer’s desk
 
-**Status** Living specification · 2026-12-24 · Second version: writers type in the page itself
+**Status** Living specification · 2026-12-25 · Second version: writers type in the page itself
 
 **ADR parent** [ADR-090 · Writers edit their stories where they read them](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md)
 
@@ -48388,7 +48400,7 @@ Videos and magazine credits keep what they had.
 | Person | May |
 | --- | --- |
 | Anyone | Read what is published. |
-| The linked writer | Edit, add, rename, publish, delete and put back posts, flag a drawing and answer a new one, in their own journal. |
+| The linked writer | Edit, add, rename, publish, delete and put back posts, flag a drawing and answer a new one, and have one made from their words, in their own journal. |
 | Staff | Link an account by its email, unlink it, check a map link, draw, propose, close and undo. They can’t read a draft here. |
 
 The tables are closed. Every action is a database function that checks the account in the session, and the account the page thinks it speaks for. When the two differ, it refuses.
@@ -48445,6 +48457,61 @@ A flag names three files by the start of their SHA-256: the drawing readers see,
 
 A flag starts no job and calls no provider. Drawing is a person’s decision, and Lanterne’s cost.
 
+## A drawing from words
+
+**Switched off for everyone.** Decided in [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) and [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md). How it looks is in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). Private rides come later.
+
+1. A passage the writer is in, or points at, has a small **Draw this**. It stands over the gap below the words, so nothing moves.
+2. They may say what they want drawn. Left empty, the drawing comes from the passage.
+3. They see what is left and what this one takes, and say yes.
+4. The drawing comes back, and only they see it. They can go on writing meanwhile, or leave.
+5. Beside **Keep** it says not to keep one that shows a real person’s face. **Keep** needs one line on what it shows. A caption is up to them. Then readers have it, right after the passage. Another one that was there comes off.
+6. **Not this one** asks whether it came out wrong or they just don’t like it. The first isn’t counted, within a day of the drawing and as many times a day as the rule has tries ([DS-087](ds-087-usage_meters_spec.md)). Past that it says why, and the writer can still keep it or let it go. **Draw another version** is a new drawing with its own yes.
+7. A kept one can be taken off, put back, or given other words.
+
+One passage shows one drawing. There is no limit on how many a writer has made.
+
+### When the passage changes
+
+| The passage | Readers | The writer |
+| --- | --- | --- |
+| Has a small fix: two thirds of the words it was drawn from are still there | Still see it | Nothing to do |
+| Is about something else | Don’t see it | Is told, and can say **It still fits** |
+| Is taken out | Don’t see it | Is told. It comes back if the passage does |
+| Is an imported one, with its first words again | See it if it was drawn from those | Otherwise can say it still fits |
+
+The database decides what readers get (`journal_words_fit`), at every reading. The page asks the same (`stillFits`) so it can tell the writer. The back shows the passage as it reads now. The words a drawing was made from, and what the writer asked for, are only ever given to that writer. When a journal passes to somebody else, drawings that weren’t kept go, and so does what was asked for. Kept ones stay with the story, and its new writer gets the words they were made from, to judge whether they still fit.
+
+The same drawing asked for twice, even by a page with an old list, is drawn and counted once. One that was let go stays gone.
+
+### What is sent, and the switches
+
+`journal-draw` is the one way to a company that draws. It checks that the journal is theirs, holds a drawing on the meters, sends our rules with the passage and the wish, saves the file, and only then counts it. The rules come first and the writer’s words go in as marked data, so words that read like an order are still only words. The provider is asked for one picture and never told who, where or which post. The file is `words/<digest>.webp` in the same public folder as other drawings. Its name can’t be guessed and is on no list, like a new drawing from staff.
+
+When the company says no, the server’s log gets the number and the code, never any words. Only a no about the words themselves tells the writer that it couldn’t be drawn. A wrong setting of ours says that it didn’t work.
+
+Two switches are both off. Either one stops everything, and nothing is held or sent:
+
+- The drawing meters are closed. Then no page offers it.
+- The server setting `LANTERNE_JOURNAL_DRAWING` is not `on`. A test holds it to exactly that word.
+
+To open it, in this order:
+
+1. Count old drawing rules with units at a price: `select count(*) from meter_rules where meter = 'drawing' and over_limit <> 0`. It has to be 0, or the first migration stops. If it isn’t, ask Derek before touching them.
+2. Apply both migrations, one file at a time. Release the app. Deploy `journal-draw`.
+3. Pick the model. [OpenAI stops `gpt-image-2` on February 10, 2027](https://developers.openai.com/api/docs/deprecations) and names `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` instead. Check its price, put it in `provider-prices.ts`, and check that it draws on a transparent background. Name it in `LANTERNE_JOURNAL_DRAW_MODEL`.
+4. Set `LANTERNE_JOURNAL_DRAWING`, open the `member` meter with a small number, make one drawing with somebody watching, and look at it. Staff can’t have it alone: `member` is staff and everyone with a grant.
+5. Then open it for others.
+
+Before anybody pays, Derek approves the first sale and its price, and card memberships reach the meters ([DS-087](ds-087-usage_meters_spec.md)).
+
+### Not built
+
+- Buying drawings.
+- A check by a machine for faces or letters. The writer looks, and can say it came out wrong.
+- A button for staff to take one down. Until there is one, a kept drawing with a real person’s face can only be taken off by its writer.
+- Clearing away files of drawings that were let go.
+
 ## Deleting a story
 
 The story leaves the shelf, its series, the map, search, the Places list and the Field Notes library. Its address says the writer took it down. A landmark that only that story names goes from the map, the Places list and search with it. A place the guide lists too stays, without the journal. With no connection the app can’t know, so it shows what it has. The writer can still open it and put it back.
@@ -48453,7 +48520,7 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 
 ## Files
 
-[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [A box](../../../src/journal/desk/Words.tsx) · [The writer’s own journal](../../../src/journal/desk/Mine.tsx) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · Database, [first](../../../supabase/migrations/20261224000300_journal_desk.sql) and [now](../../../supabase/migrations/20261224043000_journal_in_place.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
+[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [A box](../../../src/journal/desk/Words.tsx) · [The writer’s own journal](../../../src/journal/desk/Mine.tsx) · [Drawing from words](../../../src/journal/desk/DrawWords.tsx) · [Its server path](../../../supabase/functions/_shared/journal-draw.ts) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · Database, [first](../../../supabase/migrations/20261224000300_journal_desk.sql), [now](../../../supabase/migrations/20261224043000_journal_in_place.sql) and [drawings from words](../../../supabase/migrations/20261225133100_draw_from_words.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
 
 ## Acceptance
 
@@ -48466,6 +48533,8 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 - Back lands the writer on the line they left, too. The room for their own part of the journal is held while it loads.
 - An edit that loses its place says so, and the place stays off until staff answer.
 - Nobody else can read or list a draft, by any way of asking.
+- With either switch off, nothing is held, sent or shown for a drawing from words.
+- A drawing from words is seen only when it was kept, and only beside a passage that is still about it.
 - One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
 
 
@@ -48479,7 +48548,7 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 
 **Decisions** [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md), [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md), [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md)
 
-**Code** `supabase/migrations/20261224000400_usage_meters.sql`, `supabase/functions/_shared/usage-meter.ts`, `supabase/functions/_shared/provider-prices.ts`, `src/lib/usage/meters.ts`. For costs: `supabase/migrations/20261225230000_costs.sql`, `src/lib/usage/costs.ts`, `scripts/sweep-use.mjs`
+**Code** `supabase/migrations/20261224000400_usage_meters.sql`, `supabase/migrations/20261225133000_drawings_prepaid.sql`, `supabase/functions/_shared/usage-meter.ts`, `supabase/functions/_shared/provider-prices.ts`, `src/lib/usage/meters.ts`. For costs: `supabase/migrations/20261225230000_costs.sql`, `src/lib/usage/costs.ts`, `scripts/sweep-use.mjs`
 
 ## What is counted
 
@@ -48499,15 +48568,16 @@ A second version of a picture is a new drawing. It needs its own yes.
 | Uncertain | The provider went quiet and may still answer. Up to 24 hours | Held |
 | Counted | Delivered | Used |
 | Let go | It failed, was no good, was cancelled or ran out of time | None |
-| Given back | Staff returned it | None |
+| Given back | Staff returned it, or its writer said a new drawing came out wrong | None |
 
 - A job is named by a digest of the work. The same work asked for twice, on two pages or after a retry, is one job.
 - All changes to one account wait their turn, so two requests cannot both take the last unit.
-- Included units go first, then extra units the person has, then units at a price.
-- A drawing, and anything at a price, needs the person’s yes to the exact number. The server checks it again.
+- Included units go first, then extra units the person bought or was given. There is no limit on how many of those they use. When both are gone it stops. A drawing is never owed.
+- A drawing needs the person’s yes to the exact number. The server checks it again.
 - Work that arrives after its hold ran out is still given to the person. We pay for it.
 - A drawing that arrives after a cancel is dropped. Words from a free voice note are never dropped. A job can be cancelled only before it goes to the provider.
-- Where a limit is on, an account has a set number of tries in 24 hours, so failing work cannot spend without end.
+- Where a limit is on, an account has a set number of tries in 24 hours, so failing work cannot spend without end. A good drawing is not a try. One that failed or was given back is.
+- A writer who says a new drawing came out wrong gets it back at once. We paid for it all the same, so there is an end to it: within 24 hours of the drawing, and as many in 24 hours as the rule has tries, by when they were given back. What staff give back as our mistake uses up the same number. Before a drawing is counted it can’t be given back yet. A change of mind is counted.
 - One page cannot let a job go while another page is still waiting for it.
 
 ## Months and plans
@@ -48563,12 +48633,13 @@ Derek, December 25, 2026: “we need to meter these things separately so I can s
 | Counting transcription, and listing every provider call | On |
 | Drawings | Off, on the server |
 | Holding units, stopping at a limit, limiting tries, asking for a yes | Built and tested with pretend providers. They start with the first limit |
-| Extra units and units at a price | Built and tested. Nothing sells them |
+| Extra units | Built and tested. Nothing sells them |
+| Drawing from words | Built and tested with a pretend artist. Off on the meters and on the server ([DS-086](ds-086-the_writers_desk_spec.md)) |
 
 ## What people see
 
 - **Rider:** Account, Profile. What they used, what is left, when it resets, and a history. It appears only when there is something to say.
-- **Before a drawing:** what is left, what this one takes, then the button. When none are left it says what still works.
+- **Before a drawing:** what is left, what this one takes, then the button. Only what a plan includes has an end date. When none are left it says what still works.
 - **Staff:** Admin, Usage, Meters. The rules, use, latest jobs, and anything where the two books disagree. Staff can change a rule or give back what a job used. Each change is recorded. What we pay is under Costs.
 
 ## Privacy
@@ -48582,7 +48653,7 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 ## Not built
 
 - Taking money.
-- Any screen that makes a drawing. `BeforeDrawing` is ready for it.
+- A way to buy drawings.
 
 
 ---
@@ -64808,7 +64879,7 @@ Most stops may have no Almanac entry. Concentrating research and art on the stro
 
 # ADR-080 — Illustrations and the original photographs
 
-**Status** Recorded · 2026-12-22
+**Status** Recorded · 2026-12-22 · Amended 2026-12-25: a drawing may come from words
 
 **Companion DS** [DS-077 · Reversible images, galleries and reading in the dark](../02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md)
 
@@ -64820,9 +64891,25 @@ The illustration makes a personal essay feel like part of Lanterne. The photogra
 
 ## Decision
 
-Pair each approved journal image with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Give the illustration a literal accessible description. The visible caption adds a detail from the writer’s world in their voice. Signal imagined scenes through the drawing and wording, without a recurring prefix. Preserve the photo description and credits on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
+Pair each approved journal image that has a photograph with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Give the illustration a literal accessible description. The visible caption adds a detail from the writer’s world in their voice. Signal imagined scenes through the drawing and wording, without a recurring prefix. Preserve the photo description and credits on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
 
 The photograph can say “I was here.” The illustration can show what the rider saw, remembered or imagined there. Look past the parked bicycle. The edge of a wheel or the tips of the bars can put the reader in the saddle while the eye goes to the gorge, house or street beyond. The drawing can also leave the bike out entirely. A memory from the passage belongs to the writer and does not establish a fact about the place.
+
+### A drawing from words
+
+Derek, December 25, 2026:
+
+> Let's offer the ability for AI to illustrate things beyond photos. If they're paying for it, there shouldn't be a limit to how much illustration they want and it could be a pretty cool way to bring writing to life
+
+So a writer may have a drawing made from a passage of their own, with no photograph.
+
+1. **The writer decides.** They ask for it, see what it takes, say yes and look at it. Readers get it only when its writer keeps it. The writer can take it off and put it back.
+2. **Turned over, it shows the words.** It never shows a photograph or says there is one.
+3. **It belongs to those words.** When the passage turns to something else or is taken out, readers no longer see the drawing. Its writer is told. They can say it still fits. It never stands beside words it was not made for.
+4. **It is imagined.** It proves nothing about a place, a road, a hazard or a score. The company that draws is told: no real person’s face, no lettering, no logo and nothing sexual. The rule is that no real person’s face is shown unless it was reviewed and approved. A machine can get it wrong, and nothing but the writer’s own look stops it yet. They are told not to keep one.
+5. **Only the passage and the writer’s wish are sent** to the company that draws. No name, email, location or other part of the post is added.
+
+Private rides (`src/completed`) come later. Nothing is built there.
 
 A photograph and its interpretation each need permission for their intended use. A public map photo, Street View link or external article earns no automatic place in the illustration process. A drawing is never evidence of present access, road layout or physical conditions.
 
@@ -65298,7 +65385,7 @@ A writer’s edit is never a Field Note, a report about a road or a safety claim
 - A story that was taken down is hidden at once. Its words and pictures stay in the app’s files until somebody runs the withdrawal script and that change is released. Copies on other sites, in browsers and in search engines are not ours to remove.
 - One journal has one account. Two people can’t edit the same story yet.
 - A mistake is live as soon as it is typed. History is the way back.
-- A new post has words only. Photos and drawings still come in with the import.
+- A new post has words, and drawings made from them once those are switched on ([ADR-080](adr-080-illustrations_and_original_photographs.md)). Photos still come in with the import.
 
 
 ---
@@ -65307,7 +65394,7 @@ A writer’s edit is never a Field Note, a report about a road or a safety claim
 
 # ADR-091 — Count use before charging for it
 
-**Status** Recorded · 2026-12-24. Limits and prices are not set. No one is charged.
+**Status** Recorded · 2026-12-24 · Amended 2026-12-25: no limit on drawings that are paid for. Included amounts and prices are not set. No one is charged.
 
 **Builds on** [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md)
 
@@ -65324,18 +65411,19 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 3. **Hold, then count.** The server holds the units before the work starts, counts them once on delivery, and lets them go if the work fails. Page views and feature counts can never allow spending.
 4. **One path to the provider.** Code on our servers that turns speech into text or asks for a picture goes through the meter. A test looks for the known addresses for that work and fails if a new file uses one.
 5. **Unknown stays unknown.** A cost we do not know is empty, never zero.
-6. **Terms are settings.** Included amounts, limits and prices are rows that staff can change. A change starts now and never rewrites an old month.
+6. **No limit on drawings a person paid for.** Derek, December 25, 2026: “If they're paying for it, there shouldn't be a limit to how much illustration they want”. A plan may include some. Past those, each drawing comes out of what the person already bought. There is no number at which it stops them, and nothing is ever owed, so Lanterne never pays a company ahead of them. A limit stays on tries that fail, and on how many good ones a person can send back.
+7. **Terms are settings.** Included amounts are rows that staff can change. A change starts now and never rewrites an old month.
 
 ## Where it starts
 
 | Meter | Starts as | Why |
 | --- | --- | --- |
 | Transcription | Counted, no limit | It is free to riders (ADR-086) |
-| Drawings | Off | No terms yet. A drawing can never be set to “counted, no limit”, because that would be paid work without a limit |
+| Drawings | Off | No terms yet. A drawing is always included or already bought. It can’t be set to “counted, no limit”, because then nobody would have paid for it |
 
 ## What this does not decide
 
-- How many drawings a plan includes, and the price past that. Derek decides.
+- How many drawings a plan includes, and what more of them cost to buy. Derek decides. Nothing sells them yet.
 - When a card is charged. Nothing here takes money.
 - Listening and voice mode. What listening costs us is counted ([DS-082](../02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md)). Charging for either needs its own meter.
 
