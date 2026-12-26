@@ -51597,7 +51597,7 @@ Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md)
 |---|---|---|
 | +1 Helpful | Public guide listing, shared by its Almanac cards | One reversible helpful mark per signed-in rider. No change to access, availability or confidence. |
 | Comment | Public discussion on the listing | Keep it on the listing. A claim here still needs review. |
-| Comment on a journal entry | Public discussion under that story | Anyone can read it. A free account lets a rider post and remove their own words. |
+| Comment on a journal entry | Signed-in readers of that story | A free account lets a rider read comments, post and remove their own words. |
 | Add your Field Note in the guide | Personal note at the selected pin | Save privately. A separate, explicit action would be needed to share it. |
 | Still there or Gone | An eligible imported place with its own source key | Update that observation through its existing vote model. Never count a listing mark. |
 | 👍 Yes, it's 35 | A rider's correction of a speed limit on one piece of road. Bike lane and shoulder later (not built) | One for each signed-in rider. Two or more from other riders make it Community Consensus, which can change scores ([DS-093](ds-093-rider_corrections_that_count_spec.md)). Never counted together with Helpful. |
@@ -51611,9 +51611,9 @@ The [guide migration](../../../supabase/migrations/20261222000100_philadelphia_g
 
 ## Journal comments
 
-[Comments](../../../src/journal/Comments.tsx) belong to one published story, by writer and slug. Readers can jump to them with `#comments`. Signing up or signing in brings the reader back there. When a map is open underneath, sign-in opens in another tab. A comment appears as “Rider” to others. It carries no public account details and changes no score.
+[Comments](../../../src/journal/Comments.tsx) belong to one published story, by writer and slug. Anyone can read the story. At `#comments`, guests see links to sign up for free or log in. They receive no comments or counts. After the usual signup questions and email confirmation, or after login, `#journal-comment` returns the reader to the comment box on that story with the cursor ready. When a map is open underneath, sign-in opens in another tab. A comment appears as “Rider” to others. It carries no public account details and changes no score.
 
-The [database](../../../supabase/migrations/20261226223500_journal_comments.sql) checks the signed-in account and the story on each post. A confirmed free account is enough. The guide’s text checks and limits apply here too, with up to 500 characters per comment and 20 journal comments per rider in 24 hours. The rider, the linked writer and admins can remove a comment. A retry cannot bring back removed words.
+The database checks the signed-in account and the story on [each read](../../../supabase/migrations/20261226230000_journal_comment_access.sql) and [each post](../../../supabase/migrations/20261226223500_journal_comments.sql). A confirmed free account is enough. The guide’s text checks and limits apply here too, with up to 500 characters per comment and 20 journal comments per rider in 24 hours. The rider, the linked writer and admins can remove a comment. A retry cannot bring back removed words.
 
 A draft has no discussion. Taking a story down closes its discussion to reading and posting. Putting the story back restores the discussion. Only a registered import or a post published from the desk can have comments. The story stays readable if comments fail to load.
 
