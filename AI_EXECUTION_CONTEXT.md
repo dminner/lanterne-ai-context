@@ -52589,9 +52589,9 @@ How: Used where a stretch has no limit of its own and the nearest limits on both
 
 OpenStreetMap Inferred
 
-What: On a route: a limit from OpenStreetMap carried along the same road. Anywhere else on the map: an estimate for this kind of road.
+What: A limit from OpenStreetMap carried along the same road, on a route.
 
-How: On a route, used where a stretch has no limit of its own and the nearest limits on both sides are the same. One of the two can be a federal or state limit. Anywhere else, used where OpenStreetMap has no limit that we can read.
+How: Used where a stretch has no limit of its own and the nearest limits on both sides are the same. One of the two can be a federal or state limit. Away from a route nothing is carried along a road. There the map goes on to the steps below ([DS-092](../02-architecture/design/ds-092-speed_on_every_road_of_the_map_spec.md)).
 
 Local Area Predicted
 

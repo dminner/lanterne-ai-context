@@ -3726,11 +3726,13 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | One personal journey per published expedition | Recorded 2026-12-24 | [DS-085](ds-085-personal_journeys_spec.md) |
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24, amended 2026-12-25 | [DS-087](ds-087-usage_meters_spec.md) |
+| [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) | The map reads official limits and guesses from prepared files | Proposed 2026-12-25 | [DS-092](ds-092-speed_on_every_road_of_the_map_spec.md) |
 | [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
+| [DS-092](ds-092-speed_on_every_road_of_the_map_spec.md) | Speed on every road of the map | [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) (proposed) | Draft |
 | [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
 | [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Built, switched off |
 
@@ -12867,7 +12869,9 @@ Holding the lightbulb does nothing yet, for anyone: the hold is reserved for cho
 | --- | --- | --- |
 | Official limit | A posted limit from federal or state records | When the map has such a line |
 | OSM limit | The road's own `maxspeed` in OpenStreetMap | Always |
-| Other guess | A best guess that is not the fixed speed, such as one from the area | When the map has such a line |
+| Nearby roads | A best guess from the limits of roads nearby (DS-092) | When the map has such a line |
+| Area | A best guess from the area: city, town or country (DS-092) | When the map has such a line |
+| Other guess | A best guess from an older source that is not the fixed speed | When the map has such a line |
 | Fixed speed | No limit was found, so the speed is the fixed one for that kind of road | Always |
 | Paths | Blue lines. They have no speed | Always |
 
@@ -49204,6 +49208,321 @@ Looking again means reading the agency's own page, then a second source. If the 
 
 ---
 
+## Source File: docs/02-architecture/design/ds-092-speed_on_every_road_of_the_map_spec.md
+
+# DS-092 — Speed on every road of the map
+
+**Status** Draft · 2026-12-25. Built and tested, not yet live: the lookup (§2), the files and the part of the map that reads them (§4), and two more switches for admins (§7). Live: the color of a line (DS-018 §15.5) and the admin’s switches (DS-018 §15.6). All else is a plan.
+
+**Decision** [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) (proposed)
+
+**Related** [DS-022 · Which speed counts](ds-022-speed_prior_and_area_baseline_policy_spec.md), [DS-018 · The map’s overlays](ds-018-viewport_overlay_hydration_and_client_budget_spec.md), [DS-043 · HPMS](ds-043-hpms_multifield_route_indexed_evidence_spec.md), [DS-061 · The map’s runtime](ds-061-viewport_road_runtime_overlay_lifecycle_and_render_diff_spec.md)
+
+The lightbulb shows how fast cars go on every road. It should take the same steps as an analyzed route, in the same order. The Greenway and Philadelphia come first.
+
+## 1. What a rider sees
+
+- The same lines and colors as today. No new words on the map.
+- A best guess has a “~” before the number. No sentence explains it.
+- Where a number comes from sits two or three taps deep, on the road’s card.
+
+## 2. The steps
+
+DS-022 §4.0 and §8 own the order. This table only says what the map needs for each step.
+
+| | Step | On the map today | Needs |
+| --- | --- | --- | --- |
+| 1 | A checked limit (`admin_approved`) | no | A way to check. It is not designed yet, and no limit reaches this step |
+| 2 | A reviewed traffic order | no | A line in the file. There is one so far, on a ramp of US 206 in New Jersey |
+| 3 | The limit in OpenStreetMap | yes | nothing |
+| 4 | The federal limit (US Fed Hwy Admin, from its HPMS file), where OpenStreetMap has none | no | the file |
+| 5 | Roads nearby | no | the file |
+| 6 | The state: the usual limit there for this kind of road and area (DS-022 §6.1) | no | the file |
+| 7 | The area: city, town or country | no | the file |
+| 8 | One fixed speed for the kind of road | yes, from another table | the route’s table (§2.1) |
+
+`lookUpRoadSpeed` in `src/lib/road-speed/` takes these steps for one road. Every step is the function a route’s score asks, so the map has no rule of its own. The answer has the speed, the step, whether it is a guess, and each step before it with the reason why it didn’t count.
+
+A route has one more step: a limit carried along the same road. The map can’t have it, because it depends on the ride.
+
+**Small streets** get no guess from nearby or from the area, on a route as on the map (DS-022 §8).
+
+**Where two federal limits for one road disagree at the same spot,** neither counts and there is no guess. The road keeps the speed the map shows today. A route does the same (DS-022 §4.0). In the prepared area this is 9 miles of main road.
+
+### 2.1 One table for the fixed speed
+
+Today a route and the map have two tables. The route’s table wins. It is part of the score, and wherever the two differ it has the higher speed, so no road looks safer on the map than in its score.
+
+| Kind of road | The map’s line | A route |
+| --- | ---: | ---: |
+| primary | 40 | 45 |
+| secondary | 35 | 40 |
+| tertiary | 30 | 35 |
+| service | 15 | 20 |
+| track | 8 | 10 |
+| ramps: motorway, trunk, primary, secondary, tertiary | 45, 35, 30, 25, 25 | 50, 40, 35, 30, 30 |
+
+Other kinds are the same in both. The map takes the route’s table when it draws. The older functions behind the map’s table stay as they are, because older score code reads them too. So no score changes.
+
+### 2.2 One rule for a limit without a unit
+
+Some roads have `maxspeed=35`, without “mph”. A sign is almost surely behind that number, and OpenStreetMap comes first. So it counts as a limit wherever it can be one:
+
+- **In the US** a number alone is mph if it is a multiple of 5 from 15 to 85, but not `50`. Any other number isn’t read, and the road shows its guess with “~”.
+- **In Canada** a number alone is km/h, as OpenStreetMap defines it.
+- **The place decides which country it is,** not the name of the file. The copy for Maine also holds streets of St. Stephen in New Brunswick, and the map has more of them. So a square that reaches outside the US holds every US road that has a speed, and a road that isn’t in its file keeps what the map shows today.
+
+**Outside the US** is a place where the outlines of the states give no area. A missing state isn’t enough: within 100 m of any state line they leave the state open. 1,884 roads in the squares have no state:
+
+| | Roads | What happens |
+| --- | ---: | --- |
+| Near a line between two states | 1,742 | They keep the federal limit and the area, as on a route. So the map and a route give the same answer |
+| In a gap of a few meters between two outlines, as on Eastern Avenue in Washington | 32 | They keep the federal limit. No area is known, on a route too |
+| In New Brunswick, as far as the copy for Maine reaches | 110 | As today |
+
+The map reads US numbers as mph already. It takes 10 to 75 as mph and all else as km/h. So from 15 to 75 most stay the same, and these change: `50` and what can’t be a limit in mph (such as `5`, `10`, `12`, `90` or `110`) give way to a guess, and `80` and `85` count as mph. **A route doesn’t read them yet.** That is step 5 in §9, because it changes scores. Around the Greenway and Philadelphia it is about 274 roads and 43 miles, and about 35 of those miles are in St. Stephen.
+
+**How sure is it?** 527 such roads in the US have a federal limit, 188 miles. Read as mph, 78% are within 5 mph of it. With “mph” in the tag it is 90%. For `35` it is 83%, and 3% if read as km/h. `50` is the exception: 41% as mph and 55% as km/h (37 roads, 17 miles, most in Texas and Maine). So nobody can tell what it means, and it is left out.
+
+## 3. Which federal record belongs to a road
+
+On a route a proof ties a record to the road (DS-043). The map has no ride, so the file uses the place. A road gets a federal limit only if all of this holds:
+
+1. A record is within 12 m and runs the same way within 14 degrees, at a point every 40 m. More than 3 m past its end a record doesn’t count.
+2. It is an ordinary one-way or two-way record. Ramps are left out.
+3. No other road is as near to the record. If one is, the record is left out.
+4. One value covers at least 80% of the road.
+5. It is a possible limit: 15 to 85 mph, in steps of 5.
+
+If one of these fails, the road takes its next step.
+
+**The names** for the card (§7) come from the whole federal file, the one that the road data server was filled from. The copy with the limits has no names, and it numbers its records in another way. So each record is found there by its route, start and end. In 1,347 recorded route rows from eight states, the record number and the route id were the same as in that file every time.
+
+A name is the record’s own route number if it is on a sign (“US 1”), else the name or number of the OpenStreetMap road that the record was matched to, where that match is clear. It is never guessed from a route code. Of the 25,981 federal limits behind a guess, 77% have a name. The others say “Road without a name”, with limit, source, state, year and distance. By state:
+
+| | Named |
+| --- | --- |
+| Pennsylvania, Washington, Virginia | 100% |
+| Rhode Island, New York, New Jersey, South Carolina, North Carolina | 95 to 99% |
+| Connecticut, New Hampshire, Georgia | 88 to 91% |
+| Maine | 70% |
+| Florida, Delaware | 50 to 52% |
+| Massachusetts, Maryland | 31 to 33% |
+
+The names add 0.05 MB to all files together.
+
+**Another road** (rule 3) is one of another class, or with another name and number. So the two sides of a divided road can share a record, and a frontage road with the main road’s own name can’t give it a limit that is too low. The class was added to this rule last. It took the federal limit from 417 roads without a mapped one (25 miles), and gave none.
+
+**A known gap:** if OpenStreetMap lacks a side road that has a record of its own, and that record runs within 12 m of a main road, the main road can take its limit, and that can be too low. Nothing in the data tells the two apart. In the 200 roads below it didn’t happen. `test_match_federal_limits.py` holds these cases.
+
+**Measured against routes** that have a proven federal limit (1,231 miles, 24 December): the same limit on 94.5%, none on 5.0%, another on 0.5%. That test used rules 1, 2 and 5, without the 3 m.
+
+**Checked by hand** (25 December, 100 random roads that will show a federal limit: 25 divided roads, 25 bridges, 25 beside a frontage road, 25 between city streets). What counts as wrong was written down first: the record runs on another road, also if the number happens to be right. More than one mistake that matters would make the rule stricter.
+
+- **First 100:** 98 right, 2 wrong. Both were pieces of 12 and 14 m at a corner where the record ends. So the 3 m were added.
+- **100 other roads after that:** all right.
+
+One agent looked at drawn lines, not at pictures from the air. The 3 m took the limit from 1,896 roads (74 miles) and gave one to 2,096 (130 miles), because a record that ends at a corner no longer disagrees with the next.
+
+## 4. The files
+
+One file is a square of 0.125 degrees, about 7 by 9 miles. The squares reach 2 miles to each side of the Greenway, and cover all of Philadelphia.
+
+| For the whole file | For each road that needs something |
+| --- | --- |
+| the version of the speed rule | the OpenStreetMap id and the length |
+| the date of the OpenStreetMap copy (22 December 2026) | the federal limit, also where OpenStreetMap won |
+| the year of the federal records (2024) | the area |
+| the version of the area outlines | the state |
+| whether the square reaches outside the US | the limits nearby that the guess comes from, each with its road, limit, distance and record number |
+
+The phone works out the speed and the step from this, with the route’s own functions. A road that it can answer alone is not in the file.
+
+**How big** (made with the app’s own code and weighed on 25 December)
+
+| | |
+| --- | --- |
+| Roads in the squares | 995,885 pieces, 160,878 miles |
+| Roads in the files | 234,557 |
+| All files | 545, together 2.23 MB. Philadelphia is 16 files, 0.18 MB |
+| One file | 1.5 KB in the middle, 49 KB at most (Washington) |
+| A phone’s view, close up (zoom 13) | 6 files at most, 3 KB in the middle, 128 KB at most |
+| A phone’s view, as far out as the lightbulb goes (zoom 10) | 35 files at most, 44 KB in the middle, 275 KB at most |
+
+The views have 390 by 844 points, at four places in each square. A phone asks for the squares of the roads it has loaded, and those can reach past its screen. In the test views it was up to 13 files at zoom 14, 187 KB in the center of Philadelphia.
+
+**What fills the main roads there** (trunk, primary, secondary and tertiary, 42,461 miles)
+
+| Step | Miles | |
+| --- | ---: | ---: |
+| OpenStreetMap | 22,854 | 54% |
+| Federal limit | 5,375 | 13% |
+| Roads nearby | 13,192 | 31% |
+| State | 953 | 2% |
+| Area | 8 | under 1% |
+| Fixed speed | 54 | under 1% |
+| As today: in New Brunswick (16), or two federal limits that disagree (9) | 25 | under 1% |
+
+The state’s table came last (speed rule v31, DS-022 §6.1). It took the place of the area on nearly all of its miles. The guess from nearby roads stayed the same on every one of these roads.
+
+**Another color.** Against today 10,334 of these miles (24%) get another color: green to yellow 4,822, yellow to green 2,506, green to red 1,423, yellow to red 1,302. It isn’t spread evenly. In the middle one of 175 squares in the country it is 52% of the main-road miles. In and around Philadelphia it is 21%, mostly from yellow to green. On all other roads it is 3,353 of 118,278 miles, nearly all of them ramps, because of the table in §2.1. Service roads are not counted here.
+
+**A limit that changes along the road.** On 1,055 miles of main road the map has no limit and the federal one changes on the way, for example from 45 to 35. A route takes each on its own stretch. The map has one speed for the whole piece, so it shows the guess. That is within 5 mph of the main federal limit on 81% of these miles (today’s speed: 56%). On 958 more miles a federal limit covers less than 80% of the road. The files could hold such limits by stretch. That is step 8 in §9.
+
+The changing limits and the edge (§4.3) were counted before the 3 m of §3 and before the state’s table. The 3 m changed the miles with a federal limit by 0.2%.
+
+### 4.1 How good is the guess?
+
+The test of DS-022 §8.4, once more with the limits that the files use. The posted limits of 28,938 roads are hidden with every piece of the same road, then guessed. The rule for “worse” was written down before the results: 3 points fewer within 5 mph, 3 points more too low, or the risk 5 points further from 100%. It is applied to the hidden limits and to the signs on roads that have a limit. This test was run before the state’s table took the place of the area, which fills 2% of the main-road miles. How good that table is stands in DS-022.
+
+| Within 5 mph / too low / too high, risk | Miles | The map today | A route’s guess | The files’ guess |
+| --- | ---: | --- | --- | --- |
+| Hidden limits | 5,383 | 48 / 19 / 33, 106% | 77 / 12 / 12, 99% | **76 / 11 / 13, 102%** |
+| … in cities | 3,358 | 49 / 7 / 44, 140% | 81 / 10 / 9, 95% | 80 / 10 / 10, 97% |
+| … in small towns | 293 | 42 / 7 / 51, 141% | 63 / 11 / 26, 115% | 59 / 11 / 30, 119% |
+| … in the country | 1,437 | 48 / 46 / 7, 72% | 74 / 12 / 14, 101% | 74 / 10 / 16, 105% |
+| Signs on the Greenway, limit hidden | 545 | 58 / 11 / 31, 116% | 76.5 / 8 / 16, 107% | 73.5 / 8 / 18, 110% |
+| Signs on the Greenway, no limit on file | 80 | 50 / 4 / 46, 152% | 83 / 2 / 16, 121% | 79 / 2 / 20, 130% |
+| Signs in Philadelphia, limit hidden | 47 | 9 / 0 / 91, 344% | 89 / 5 / 6, 107% | 90 / 4 / 6, 102% |
+| Signs in Philadelphia, no limit on file | 45 | 8 / 0 / 92, 376% | 97 / 0 / 3, 137% | 97 / 0 / 3, 142% |
+
+- **The files’ guess is not worse by that rule, but on the Greenway’s signs only just:** 2.94 points fewer, where 3 was the limit. It leans to the high side.
+- **Part of that is the test.** For the files more limits were hidden than for a route, because they know more of each road. With the same hiding both are within 5 mph on 76.5% there (5.8% too low, 17.7% too high for the files), and on 77% of the hidden limits. This second run was added after the first results.
+- **On the signs without a limit on file** the files are 4 points behind. These are 80 miles, too few to decide, so the rule left them out beforehand.
+- **Small towns are the weakest place** for both guesses.
+- The app quotes only the files’ figure for the map: **within 5 mph on 3 of 4 miles.**
+
+### 4.2 How a phone loads them
+
+1. Like the published bike paths: by place, checked by a checksum, and kept on the phone.
+2. Only while the lightbulb is on.
+3. The roads never wait for a file. If it comes later, the lines are drawn once more.
+4. A road’s card can be open when the file comes. It stays open and takes the new speed, so card and line agree. It closes only if the road itself has changed: its id, shape or tags.
+5. If it doesn’t come, the map shows what it shows today. No message. It is asked for again after 30 seconds at the earliest. A slow file doesn’t hold back the others.
+6. The id must fit. For a federal limit the length must fit too (3 m or 2%), because the limit may belong to one part of a road that has been cut since. Otherwise the road keeps what the map shows today. A guess holds for each part.
+
+**The copy is not the map’s own.** The files come from the public OpenStreetMap copy of 22 December 2026, and the map’s database holds an older one. Of 8,447 miles of main road near the recorded rides, id and length fit on 93%. On 273 miles (3.2%) the road has no limit on the map and doesn’t fit: 5 miles because the id is not in both, 267 because the length is another. At first all of them kept today’s color. In the center of Philadelphia that was 6 of 50 miles, with ~35 mph beside streets at ~25. Now a guess counts there too, and only a road with a federal limit on file keeps today’s color. These are miles in the map’s copy near the recorded rides, not in the whole area.
+
+### 4.3 Outside the prepared area
+
+The map shows exactly what it shows today. So a road just outside can have another color than its next piece inside. At 1,978 places a main road crosses the edge with the same tags on both sides. At 480 of them its color changes. That is one reason to reach 2 miles past the Greenway, and to do the whole country later.
+
+## 5. When the rule or the data changes
+
+A file never changes. Its name holds its checksum, and the list of files belongs to one version of the app.
+
+| What changes | What happens |
+| --- | --- |
+| The speed rule | The build compares three names (`scripts/road-speeds/check-files.ts`): the rule in the files, the rule of the lookup, and the rule a new route takes. If they aren’t all the same, or a file is missing or changed, the app isn’t built. So the files are made again in the same change. Without this check the app would ignore the old files, and the map would quietly go back to its old colors |
+| The map’s OpenStreetMap copy, or the federal year | The files are made again. Until then a road that was cut since takes a guess from the file, but no federal limit (§4.2) |
+| Only the map | Nothing. A route doesn’t read the files |
+
+**To make the files again**, with `$D` as the folder of the downloaded data:
+
+```
+scripts/road-speeds/make.sh $D/hpms-2024-states-20261223 $D/hpms-2024-speed-limits-20261224 \
+  $D/hpms-2024-full-20261225/HPMS2024.zip $D/osm-us-states-20261222 2026-12-22 <work folder> <new folder>
+rm public/road-speeds/*.bin && cp <new folder>/*.bin public/road-speeds/
+```
+
+Then the last line that `make.sh` prints replaces the list in `src/lib/road-speed/road-speed-release.ts`. It took 6 minutes and needs up to 7 GB of memory. `PYTHON` can name a Python with numpy, pandas, geopandas, shapely and pyogrio. The build says if something doesn’t fit.
+
+A saved route keeps the version of the rule it was made with. If it differs from the map because it is older, that version explains it.
+
+## 6. When the map and a route disagree
+
+**While a route is loaded, its own answer wins** on the ridden stretch, in the line and on the card. So a rider never sees two speeds for one road at the same time.
+
+**The files alone don’t make the two always equal.** Three recorded sections of the Greenway were compared road by road with the files (54 miles that have both). The route’s guess was worked out again with every federal limit it reads, as the final rule does:
+
+| | Miles | |
+| --- | ---: | ---: |
+| Same speed | 45.6 | 85% |
+| Up to 5 mph apart | 6.3 | 12% |
+| More than 5 mph apart | 1.9 | 4% |
+
+| Why they differ | Miles |
+| --- | ---: |
+| The guess from nearby roads. A route knows only the limits it reads near the ride, the file knows all within 5 miles | 6.9 |
+| A newer OpenStreetMap copy, with a limit that the route’s copy lacks | 0.8 |
+| Another answer to “which federal record is it” | 0.5 |
+
+The guess was also compared on every main road without a mapped limit near all the recorded rides (17,741 pieces, 4,379 miles). The two guesses are the same on 75% of the miles and within 5 mph on 92%. In the country, where the highest of the nearby limits counts, the file’s guess is more than 5 mph higher on 12%.
+
+The version explains none of these differences. To end them:
+
+- **The copy:** the map and the routes get the newer copy, or the files are made from theirs. Of 88,528 pieces of main road near the recorded rides, 91% are the same in that copy and in the newest one. 4% have another limit, 4% another length, and 1.5% another kind or no longer the same id.
+- **The guess:** let the route take the guess from the file too. This changes scores, so it needs its own version, its own comparison and its own review. The map may go live before that. **Until then the map and a new route can differ on about 1 mile in 4 of the main roads without a limit,** and the card of each says where its number comes from.
+
+## 7. What an admin sees
+
+**How it opens.** Double-tap the lightbulb, admins only (DS-018 §15.6, live). Holding it stays free for riders: speed, then traffic, then risk.
+
+**The switches.** One for each source that is on the map. The federal limit comes under “Official limit”, which is there already. The files bring two new ones: “Nearby roads” and “Area”. The usual limit of the state sits under “Other guess”, which is there already too and shows only while the map has such a line.
+
+```
+   [ Official limit ] [ OSM limit ] [ Nearby roads ] [ Area ] [ Other guess ] [ Fixed speed ] [ Paths ]
+          on              on              off           on           on              on           on
+```
+
+**One road.** The card shows the speed of the line, with “~” for a guess, and names its source with the four tiers and the names of [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md). A tap on the speed shows more:
+
+| The speed is | The name | Behind it |
+| --- | --- | --- |
+| The limit on the map | OpenStreetMap | nothing more |
+| A federal limit | US Fed Hwy Admin | “US Fed Hwy Admin · Virginia, 2024”. Near a state line only the year |
+| A guess from nearby roads | Predicted | how many roads and how far, then every limit behind it |
+| The usual limit in the state | Virginia Territory Baseline | “Typical for primary roads in Virginia rural areas” |
+| The usual speed in the area | National Baseline | “Typical for secondary roads in US rural areas” |
+| One fixed speed for the kind of road | National Baseline | nothing more |
+
+For a guess from nearby roads the list says which road, how much, from whom and how far.
+
+```
+   Mean of 3 posted limits nearby, rounded up
+   US 1: 45 mph, US Fed Hwy Admin, Virginia 2024, 0.6 mi away
+   Elm Street: 25 mph, OpenStreetMap, 0.8 mi away
+   Road without a name: 35 mph, US Fed Hwy Admin, Virginia 2024, 1.0 mi away
+   > Source records
+```
+
+These are the words of a route, from the same function, and its rules for a road’s name (DS-022 §13.4). The file finds the names with that function too.
+
+**One road, later.** Admins should also see both posted limits, so also the one that lost. That is built but left out of the first release.
+
+The switches only hide lines. A map that draws a source that lost would be a map no rider gets, so it isn’t planned.
+
+## 8. The hold: speed, traffic, risk
+
+Holding the lightbulb will let every rider choose what it shows. Traffic can come from the same match, as a second file. Risk is farther away: a score needs a direction, shoulders and curves for every road. Both need a plan of their own.
+
+## 9. Steps
+
+| | Step | Changes for riders |
+| --- | --- | --- |
+| 1 | The lookup, with tests against a route’s own path (built) | nothing |
+| 2 | The files, and the part of the map that reads them (built) | nothing |
+| 3 | Derek sees pictures of the same places before and after (done, the new colors are approved) | nothing |
+| 4 | The files go live with the site, in `public/road-speeds/`, like the published bike paths. The app’s explanations stay as they are. [EXEC-048](../../04-execution/exec-048-data-source-explainer.md) loses a sentence that is no longer true | colors and numbers around the Greenway and Philadelphia |
+| 5 | A route reads a limit without a unit, as in §2.2. A version of its own | scores, on a few roads |
+| 6 | A route takes the guess from the files (§6). A version and a review of its own | scores, a little |
+| 7 | The rest of the country | colors and numbers |
+| 8 | A federal limit that changes along the road counts on its own stretch, 1,055 miles (§4) | colors and numbers, on a few roads |
+
+Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The combined US and Canada map must not read a US number alone as km/h.
+
+## 10. Before step 4
+
+- The match is checked by hand on 100 roads (done, §3).
+- The guess in the files is tested on hidden limits and on signs (done, §4.1).
+- The programs that make the files are in the repository: `scripts/road-speeds/`, started with `make.sh` (done).
+- The whole app is tried on a phone’s and a desktop’s screen, also with a missing and a slow file (done).
+- Three recorded sections are compared, map against route, and the differences have a cause (done, §6).
+- Time and memory are measured before and after (done, but not on a real phone). In a browser slowed down to a quarter of the speed and a 1.6 Mbit network, the center of Philadelphia with its files loaded: a tap on the lightbulb draws the lines after 0.17 seconds, as before. The page holds 49 MB instead of 47. One run each. How long the files take the first time wasn’t timed; the roads don’t wait for them.
+
+
+---
+
 ## Source File: docs/02-architecture/design/ds-093-rider_corrections_that_count_spec.md
 
 # DS-093 — Rider corrections that count
@@ -65498,6 +65817,54 @@ ADR-086 says who pays for paid services, and that Lanterne has no lasting record
 - How many drawings a plan includes, and what more of them cost to buy. Derek decides. Nothing sells them yet.
 - When a card is charged. Nothing here takes money.
 - Listening and voice mode. What listening costs us is counted ([DS-082](../02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md)). Charging for either needs its own meter.
+
+
+---
+
+## Source File: docs/03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md
+
+# ADR-092 — The map reads official limits and guesses from prepared files
+
+**Status** Proposed · 2026-12-25. Built and tested, not yet live. Derek has approved the new colors.
+
+**Builds on** [DS-022](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md) (which speed counts), [DS-043](../02-architecture/design/ds-043-hpms_multifield_route_indexed_evidence_spec.md) (HPMS on a route), [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md) (the names of the sources), [ADR-058](adr-058-viewport_road_data_plane_and_overlay_ownership.md) (the map’s limits)
+
+**Specification** [DS-092](../02-architecture/design/ds-092-speed_on_every_road_of_the_map_spec.md)
+
+## Context
+
+DS-022 says which speed a road gets: a checked limit, then the limit in OpenStreetMap, then the federal limit (US Fed Hwy Admin), then roads nearby, then the usual limit in the state, then the area, then one fixed speed for the kind of road. The lightbulb knows only OpenStreetMap and a fixed speed. So the map and an analyzed route can show two speeds for one road.
+
+Two of the steps can’t be answered by the map alone:
+
+- **The federal limit.** It comes from the federal file, HPMS. On a route, a federal record is tied to a road by a proof that follows the ride. The map has no ride.
+- **Roads nearby.** The rule asks for every limit within five miles. A phone holds only the roads in view. In a trial in Philadelphia and its suburbs, a guess made from the view alone differed from the full answer on 3 to 11% of the roads. On a phone 8 to 12% changed when the map moved by half a screen.
+
+## Decision
+
+1. **Both answers are worked out once, ahead of time**, on our own computer from public files. The Greenway and Philadelphia come first.
+2. **The map reads them as small files, by place,** like the published bike paths. No live service, no database and no recurring job stand between the rider and the file.
+3. **One function decides,** `lookUpRoadSpeed`. It asks the same functions as a route’s score, in the same order. It makes the files, and the phone asks it again with the road’s own tags. The map has no rule of its own.
+4. **A doubtful federal record is left out.** The road then takes its next step. A missing limit is better than one from the road beside it.
+5. **A file names the rule it was made with.** The app isn’t built if that isn’t the rule of a new route. So a new rule and its files go out together. Without that check the app would ignore the old files, and the map would quietly go back to its old colors.
+6. **On a loaded route the route’s answer wins** on the ridden stretch, in the line and on the card.
+7. **A road that doesn’t fit keeps what the map shows today.** The files are made from the public OpenStreetMap copy and matched by id, without a large read of the map’s own database. A federal limit also needs the same length, because it may belong to one part of a road that has been cut since.
+8. **Where two federal limits disagree at one spot, there is no guess,** as on a route.
+
+## Other ways, and why not
+
+| Way | Why not |
+| --- | --- |
+| Work the guess out from the roads in view | A road changes its color when the map moves |
+| Ask the HPMS service for the visible area and match in the phone | Every move of the map asks a service. The database behind it is already short of memory |
+| Only on roads of an analyzed route | The two speeds for one road stay everywhere else, and the lightbulb is mostly used without a route |
+| Put the result into the road database | Needs a database change and a load of many rows, for values that change with a release |
+
+## What this does not decide
+
+- When a route reads the prepared guess too. It will, as a version and a review of its own, because it changes scores. The map may go live before that (DS-092 §6).
+- How signs are checked. The step for a checked limit is in the list, and nothing reaches it yet.
+- Traffic and risk on the lightbulb. A file for traffic can come from the same match.
 
 
 ---
