@@ -4126,9 +4126,10 @@ is the last real count, and the file has its year.
 - **New Mexico:** only rows marked A are counts.
 - **Ohio and Missouri** write 2025 on every row. That is the year of the number, not of the count.
 
-**Decision.** Derek asked on December 25, 2026 for these files to be put on the road data server if they are valuable. The plan is
-separate tables that touch nothing else. North Carolina, Missouri and Kentucky are prepared as the first ones. **On December 26, 2026
-nothing is loaded and no score uses them.**
+**Decision.** Derek asked on December 25, 2026 for these files to be put on the road data server if they are valuable. They
+get tables of their own that touch nothing else. **On December 26, 2026 the first three states were loaded:** North Carolina (34,494
+stretches of road), Missouri (31,527) and Kentucky (17,691). **No score uses them yet,** and the app cannot read them. That needs its own
+reviewed change.
 
 ## 2. Predicted against the baselines below it
 
@@ -4356,7 +4357,8 @@ So it holds up to 10,000 cars in the country, and up to 5,000 in towns and citie
 When it is wrong, the road mostly has more lanes, and then our number in one lane is too high. That is the careful side. Streets with
 one lane for both directions could not be tested, because the federal numbers have none.
 
-**Decision: none yet.** It is a finding, and it is not in the app.
+**Decision: none yet.** It is a finding, and it is not in the app. [ANAL-025](./anal-025-two_lanes_when_a_state_gives_only_cars.md) looks at
+it state by state. In towns the 93% from 2,000 to 5,000 cars comes from states that differ a lot: 99% in Florida, 82% in Missouri.
 
 ## 6. What the new averages did to the East Coast Greenway
 
@@ -6316,6 +6318,148 @@ the team's working notes and were not recounted. There is no data file.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md
+
+# ANAL-025 · Two lanes when a state gives only cars
+
+**Date:** December 26, 2026.
+**Status:** Finished test. The rule built on it is a draft in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2.8. Nothing is live.
+
+This is a record of a test, not a rule. It goes on from part 5 of [ANAL-006](./anal-006-traffic_sources.md), with one more state
+(Kentucky) and with the answers grouped the way the rule needs them.
+
+## Short answer
+
+- **The main limit:** the rule is for roads without a federal record and without lanes from anyone. So in North Carolina and Kentucky none
+  of them could be tested. All shares below come from other roads, which do have a federal record.
+- **We need the lanes** to turn cars a day into cars in one lane. North Carolina and Kentucky give the cars and no lanes.
+- **In those two states, two lanes is right on 98% or more of the miles up to 5,000 cars a day,** in the country and in towns.
+- **That doesn't hold everywhere.** In towns, from 2,000 to 5,000 cars, it is right on 87% in Ohio and 82% in Missouri. So each state has to
+  show it for itself.
+- **From 5,000 to 10,000 cars in the country** it is right on 97.9%, against 99.2% in the band below. Close, but not the same.
+- **When it is wrong, the road nearly always has more lanes than two.** Then our number is too high, and the road looks worse than it is.
+  The other mistake, a road with only one lane, can hardly show up in this test: the federal numbers have almost no such roads.
+
+## The question
+
+A two-way road has no lane count, not from the state and not on the map. May we divide the state's number by two, and still call
+the result the state's number?
+
+## How we checked (measured)
+
+- **Roads:** two-way roads in OpenStreetMap, from `primary` to `residential`, with no lane count on the map and no second roadway beside them.
+- **Compared with:** the lanes that US Fed Hwy Admin has for the same road. Right means it says two.
+- **Size:** 121,558 miles in eight states. Kentucky has 6,742 of them. The other seven have 114,816. ANAL-006 says 114,779 for these seven,
+  because its table left out every small group of roads under one mile, 38 miles in all.
+- **Cars a day** are the federal ones here, because these are the roads that have both.
+- **Town** means small towns and cities together. Within 100 m of the edge of a town the area is "not known".
+
+## Eight states together
+
+Share of the miles where two lanes is right:
+
+| Cars a day | Country | Miles | Town | Miles | Not known | Miles |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 to 2,000 | 99.9% | 66,376 | 99.1% | 18,849 | 99.7% | 1,663 |
+| 2,000 to 5,000 | 99.2% | 11,871 | 93.6% | 8,229 | 99.2% | 1,416 |
+| 5,000 to 10,000 | 97.9% | 2,173 | 85.5% | 6,332 | 95.0% | 573 |
+| Over 10,000 | 91.4% | 183 | 58.0% | 3,744 | 81.1% | 150 |
+
+**"99% up to 5,000 cars" is true for all areas together, not for towns.** Most of those miles are quiet country roads, and they hide the towns.
+
+## State by state
+
+Right in the country / right in town:
+
+| State | 0 to 2,000 | 2,000 to 5,000 | 5,000 to 10,000 | Over 10,000 |
+| --- | --- | --- | --- | --- |
+| North Carolina | 99.8% / 99.3% | 99.5% / 98.3% | 98.4% / 93.3% | 93.3% / 65.8% |
+| Kentucky | 100.0% / 99.6% | 99.8% / 99.2% | 99.5% / 95.7% | 88.1%* / 69.3% |
+| Florida | 98.4% / 99.8% | 100.0%* / 99.4% | 100.0%* / 97.0% | 92.3%* / 86.5% |
+| Pennsylvania | 100.0% / 100.0% | 99.3% / 98.6% | 98.3% / 97.5% | 92.2%* / 86.5% |
+| New Mexico | 99.8% / 98.8% | 99.5% / 97.5% | 94.0% / 80.6% | 89.2%* / 45.3% |
+| Illinois | 99.9% / 99.2% | 99.8% / 95.4% | 97.6% / 82.5% | 57.9%* / 51.2% |
+| Ohio | 99.7% / 90.8% | 99.1% / 86.6% | 97.5% / 76.7% | 99.4%* / 47.0% |
+| Missouri | 99.7% / 92.8% | 97.8% / 82.4% | 98.1% / 71.8% | 73.6%* / 44.6% |
+
+A star means fewer than 50 miles, too few to go by.
+
+- **North Carolina and Kentucky** hold up to 5,000 everywhere. The lowest of their numbers is 98.3%, North Carolina's towns.
+- **Ohio and Missouri** are the weak ones up to 5,000, and only in towns.
+- **Kentucky holds in the country up to 10,000 too:** 99.5%, on 136 miles. North Carolina has 98.4% there, on 653 miles.
+
+## How many miles it is about
+
+Miles where only the state has a number, and nobody gives the lanes (worked out):
+
+| Cars a day | North Carolina, country / town / not known | Kentucky, country / town / not known |
+| --- | --- | --- |
+| 0 to 2,000 | 20,667 / 1,546 / 483 | 13,536 / 122 / 151 |
+| 2,000 to 5,000 | 1,360 / 706 / 147 | 198 / 32 / 7 |
+| 5,000 to 10,000 | 84 / 231 / 16 | 5 / 3 / 0 |
+| Over 10,000 | 1 / 41 / 1 | 0 / 0 / 0 |
+
+So 99% of these miles have up to 5,000 cars. The whole question about 5,000 to 10,000 in the country is 89 miles.
+
+## Worked examples
+
+**Where it helps.** Tulls Creek Road in Currituck County, North Carolina: in the country, `tertiary`, no lanes from anyone. On 10.7 of its 10.8 miles
+the state gives 3,300 cars a day (on the last bit, 7,100).
+3,300 / 2 = 1,650 in one lane. The app's guess for that kind of road is 522.
+
+**What a miss costs** (made-up numbers). A town road has 4,000 cars a day and really has four lanes, two each way. We assume two, so we say 2,000 in one lane.
+The truth is 1,000. The road looks twice as busy as it is.
+
+## What we would do
+
+| Where | Up to 5,000 cars | 5,000 to 10,000 | Over 10,000 |
+| --- | --- | --- | --- |
+| Country | the state's number | `~` | `~` |
+| Town, or not known | the state's number, if the state passed for towns | `~` | `~` |
+
+- **The bar.** A state passes a band when two is right on at least 95% of the miles, at most 2% have only one lane, and there are at least
+  50 miles to go by.
+- By that bar North Carolina and Kentucky pass up to 5,000 everywhere. Ohio and Missouri would pass only in the country.
+- **From 5,000 to 10,000 some of it passes too, and we still choose the `~`.** It passes in the country (98.4% in North Carolina, 99.5% in
+  Kentucky), where the area is not known (97.4% and 97.0%), and in Kentucky's towns (95.7% on 410 miles). North Carolina's towns don't
+  (93.3%). We draw one line at 5,000 for every state and every area, because one line is easier to follow and none of these is as good as
+  the band below. That is a choice, not a result of the bar. It is about 108 miles: 89 in the country, 16 not known, 3 in Kentucky's towns.
+
+**What of the bar was written before the first look, and what came later**
+
+| Part | When |
+| --- | --- |
+| At least 95% right, at most 2% with one lane | December 25, before the first look at any lanes |
+| "Not where more than 10% is wrong; between the two, say so" | December 25. Left out here: a band now passes or it doesn't |
+| Judged for each road kind, area and size of count | December 25. Here all road kinds are taken together |
+| Judged for each state by itself | December 26, after the first look, because Ohio's and Missouri's towns were weak |
+| At least 50 miles | December 26, after the first look. The December 25 note had it only for another test, the one on small streets |
+
+We also ran the first bar as it was, for each road kind. In North Carolina and Kentucky no road kind is under 95% up to 5,000 cars, in any
+area. So the changes don't decide the result there.
+
+- **Two lanes that we assumed always say so,** one level deeper: "2 lanes assumed".
+
+## What this can't show
+
+- **The roads the rule is for.** They have no federal lanes, so nobody can check them this way. For Missouri's
+  new roads the state gives its own lanes: two was right on 99.7% of 8,593 miles.
+- **Roads with one lane for both directions.** The federal numbers have almost none, so this can't find them. Of the new
+  roads that do have a lane count on the map, 0.4% have one, nearly all under 1,000 cars. Kentucky was not in that count.
+- **One-way roads** were not tested. The rule doesn't cover them.
+- The federal lanes are the state's own report, not something we counted.
+
+## Data
+
+[two-lanes-by-band.csv](./anal-025/two-lanes-by-band.csv) has every state, area and band, with the miles, and how often the road has two lanes, more, or one.
+
+Traffic counts and lanes: Highway Performance Monitoring System, US Fed Hwy Admin, 2024. Cars a day on the new roads: North Carolina DOT and Kentucky Transportation Cabinet.
+Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -6523,6 +6667,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md): whether the app does what its source pages say, tried out sentence by sentence.
 - [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
+- [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -22020,6 +22165,70 @@ as "no count here".
   affected, so it counts as old. A rider's own partial route is analyzed again the next time its owner opens it from
   My Routes or Recent (DS-067 §18.5).
 - **Published and Library routes** are not touched. Their compiler already refuses a route with a failed count request.
+
+#### 6.2.8 Draft: a state's own counts, and two lanes when nobody gives them
+
+**Status: draft, not live.** No builder may use any of this yet. Until it goes live, §6.2.1 to §6.2.4 hold as written, also "No lane count
+is invented". The numbers are in [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md).
+
+**The main limit.** This rule is for roads without a federal record and without lanes from anyone. So in North Carolina and Kentucky none
+of them could be tested. All shares below come from other roads, which do have a federal record.
+
+**Which states.** First North Carolina and Kentucky. Missouri is loaded on the road server but left out of the first step.
+
+**Order between the two official files**
+
+1. US Fed Hwy Admin, where it has a number for the road.
+2. The state's own file, where US Fed Hwy Admin has none.
+3. The state goes first only if it says when the cars were counted, and that is later than the federal count. The two are never averaged.
+
+**Where the lanes come from.** The first one that answers:
+
+1. The state's own lanes for that count.
+2. The `lanes` tag in OpenStreetMap, on a two-way road without a second roadway beside it.
+3. Two, on such a road when neither of them says anything. This is an assumption and is always saved as one.
+
+This order is only for a state's own counts. A federal count keeps the rule of DS-043 §18.1: without its lanes it is not complete.
+
+**What two assumed lanes are worth**
+
+| Cars a day | Country | Town and city, or area not known |
+| --- | --- | --- |
+| Up to 5,000 | the state's number | the state's number, in a state that passed for towns |
+| Over 5,000 to 10,000 | `~` | `~` |
+| Over 10,000 | `~` | `~` |
+
+- **The state's number** is `authoritative_posted`. The card shows it like any other count. One level deeper it says "2 lanes assumed".
+- **`~`** is the same count over two lanes, shown as an estimate. It is not `authoritative_posted`. Its place in §6.2.1 has to be named
+  before this goes live.
+- **A state passes** a band when two lanes is right on at least 95% of the miles, at most 2% have one lane, and there are at least 50 miles
+  to go by. North Carolina and Kentucky pass up to 5,000 in the country and in towns. The 95% and the 2% were set before the first look at
+  any lanes, the 50 miles after it.
+- **Over 5,000 the `~` is our choice, also where a state passes.** From 5,000 to 10,000 the country passes in both states, so do the roads
+  where the area is not known, and so do Kentucky's towns (95.7%). They still get the `~`, to keep one line for every state and area.
+- **Not covered:** one-way roads, divided roads and ramps. There, no lanes means the count is not complete, and the next rung answers.
+
+**Why these limits.** The share of miles where two lanes is right, on roads where US Fed Hwy Admin has the lanes:
+
+| Cars a day | North Carolina, country / town | Kentucky, country / town | Eight states, country / town |
+| --- | --- | --- | --- |
+| 0 to 2,000 | 99.8% / 99.3% | 100.0% / 99.6% | 99.9% / 99.1% |
+| 2,000 to 5,000 | 99.5% / 98.3% | 99.8% / 99.2% | 99.2% / 93.6% |
+| 5,000 to 10,000 | 98.4% / 93.3% | 99.5% / 95.7% | 97.9% / 85.5% |
+| Over 10,000 | 93.3% / 65.8% | 88.1% on only 16 miles / 69.3% | 91.4% / 58.0% |
+
+Towns differ by state: from 2,000 to 5,000 cars it is 86.6% in Ohio and 82.4% in Missouri. That is why each state has to pass for itself.
+When two is wrong, the road nearly always has more lanes. Our number for one lane is then too high, which is the careful side.
+
+**Example.** Tulls Creek Road in North Carolina, in the country: 3,300 cars a day in the state's file, no lanes from the state or the map.
+3,300 / 2 = 1,650 in one lane, `authoritative_posted`, "2 lanes assumed" one level deeper.
+
+**Still open**
+
+- **For Derek, when the app step comes:** up to 5,000 cars, a count over two assumed lanes shows without a `~`. Today's §6.2.4 says "No lane
+  count is invented". Is "2 lanes assumed" one level deeper enough, or should these get a `~` too?
+- From 5,000 to 10,000, the parts that pass and still get the `~` are about 108 miles in the two states together, 89 of them in the country.
+- The names for the second official source, for assumed lanes and for the `~` value, in the saved result and in the policy version.
 
 ### 6.3 Bike Lane / Facility
 
@@ -52725,7 +52934,7 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 
 ## 2. The stretch a correction covers
 
-**One piece of road.** OpenStreetMap cuts roads into pieces ("ways"), usually where something about the road changes. A correction belongs to the piece the rider tapped, by its id. A line on the map can join several pieces, and the tap picks the one under the finger. A test shows that. Within 1 m of the spot where two pieces meet, the tap can't tell which one was meant. Then the correction gets no stretch and stays on the rider's own card.
+**One piece of road.** OpenStreetMap cuts roads into pieces ("ways"), usually where something about the road changes. A correction belongs to the piece the rider tapped, by its id. A line on the map can join several pieces, and the tap picks the one under the finger. A test shows that. Within 1 m of the spot where two pieces meet, the tap can't tell which one was meant. Then the correction gets no stretch and stays on the rider's own card, and the speed page says so before it is sent.
 
 **A start and a stop.** Every correction is stored as a stretch with a start and a stop on its piece of road, in meters from the piece's first point, together with how each of the two was found. For speed the app fills them in by itself: the whole piece, or the part below. For bike lanes and shoulders the rider sets them (§1.1).
 
@@ -52745,7 +52954,8 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 
 - *Before sending, where the app has the whole road:* "This covers 1.9 miles of this road." Under 0.2 miles it is in feet. The length comes from the stretch that would be sent, never from a second calculation.
 - *Before sending, where it doesn't,* as on a route without the lightbulb, or on the zoomed-out bike map: "This can cover up to 2 miles of this road." Nothing is loaded for it.
-- *After sending:* "Covers 1.9 miles of this road.", from the stretch that Lanterne took. Without a stretch there is no length.
+- *After sending:* "Covers 1.9 miles of this road.", from the stretch that Lanterne took. Without a stretch there is no length, and the line says that only the rider sees it, and why (§10). The phone keeps both with the receipt. On another device the same rider reads the general line, *It's on our list to check.*
+- *On the rider's own map:* their number colors only the stretch that it covers. It colors the whole piece where the phone doesn't know the stretch: on another device, for a plain report, and while it waits. A bike lane correction still colors the whole piece.
 - *Where it can't be tied to one road, for the other facts, and with the switch off:* "Editing this section only", as before.
 
 **Proof that it's still the same road.** People split, join and turn round pieces in OpenStreetMap, and the id can stay. So a correction keeps the piece's length and its first and last point. Every reader checks, against the road it has loaded itself:
@@ -52758,13 +52968,18 @@ If one fails, **it isn't used at all**, not even where it is higher, because nob
 
 **A known limit.** When a piece is split in OpenStreetMap, one part keeps the id and the other gets a new one. The new one has no history here, so without a limit on record a much lower number can count there at once. On the part that kept the id, numbers from before the split stay in the comparison of §3.
 
-**A simplified line is not the whole road.** The files of the zoomed-out bike map (US, Canada and the shared cache) hold lines made simpler by up to 12 m. The ends fit, but on about 4 roads in 10 the length is off by more than the 3 m or 2% above. So those rows are marked, and no correction takes its stretch from one: the app asks for that one road when the rider sends, as on a route. The lightbulb's roads carry the full line.
+**A simplified line is not the whole road.** The files of the zoomed-out bike map (US, Canada and the shared cache) hold lines made simpler by up to 12 m. The ends fit, but on about 4 roads in 10 the length is off by more than the 3 m or 2% above. So those rows are marked, and no correction takes its stretch from one: the app asks for that one road when the rider sends, as on a route. The lightbulb's roads carry the full line. If the number of a posted limit couldn't be read for the tapped line (DS-092 §4.6), the line takes it from the same road that the card asked for, so the two always go by one limit.
 
 **How it lands**
 
 - *On a route:* on each stretch that the route's own matching gives to that one piece. A stretch where the matching isn't sure which piece it is takes no correction.
 - *On the map:* on the tapped piece and no other.
-- *When a rider corrects a limit from a route:* a route has only the ridden part of a road, and its result says which OpenStreetMap way that is. The app takes the whole piece from the lightbulb's roads if it is there. If not, it asks Lanterne's own road data for that one road when the correction is sent: two small questions at most, with nothing loaded ahead and nothing from OpenStreetMap's servers. Without a signal it waits on the phone with the correction. If the road data has no such road there, or was reached and couldn't say three times in a row, the correction goes as a plain report. A try without a signal in between isn't counted, and doesn't start the count again. After a day without a signal it goes as a plain report too.
+- *When a rider corrects a limit from a route:* a route has only the ridden part of a road, and its result says which OpenStreetMap way that is. The app takes the whole piece from the lightbulb's roads if it is there. If not, it asks Lanterne's own road data for that one road when the correction is sent: two small questions at most, with nothing loaded ahead and nothing from OpenStreetMap's servers. If the road data has no such road there, the correction goes as a plain report right away. If nobody can say, it waits, as below.
+- *While nobody can say which road it is,* the correction waits on the phone and asks again, for up to a day. It waits through a closed app.
+  - The road service was too busy, had an error, or took over 10 seconds: it asks again after 30 seconds, then after twice as long each time, up to an hour. It never asks sooner than the service allows (`Retry-After`). This one pause is kept on the phone, apart from the corrections, and every question about one road looks at it: for a new correction, after Undo, after a time without a signal, in another tab, and when the app opens again. After it one question goes first, and the others wait for its answer. The map's own loading of roads has its own rules and doesn't look at it. The service answers everybody from one small allowance, so quick repeats would cause the next errors.
+  - No signal: the pauses grow to 5 minutes, and it asks at once when the signal or the rider is back.
+  - After a day, the next time that nobody can say, it goes as a plain report, and its rider reads: *Only you see this one. We couldn't measure the road.*
+  - Undo takes it back, and nothing is sent. A newer correction on the same road replaces it, unless the two are about different parts of a long road. It is only ever sent for the account that made it.
 - *When it can't be tied to one road,* for example where the tapped part goes over several, it is still sent, with its place on the route. Only its rider sees it, the card says so before and after, and it is in the admin's list. It counts for nobody.
 - *From a saved route:* today some corrections made there belong to that one saved analysis and name no piece of road (`route_segment`). They can't count for anyone else, and we don't guess the road afterwards. With `claude/route-road-reports-20261225` (#1259) a tap on a route finds the piece. It refuses where the tapped stretch covers several pieces.
 
@@ -52914,6 +53129,8 @@ One thing makes the asking harder, and doesn't make it impossible:
 
 - One connection can ask 60 times in 10 minutes, for up to 1,000 roads each. We keep only a scrambled code and a count for that, for an hour, and never which roads were asked for. The ids of the roads go in the body of the request, not in its address.
 
+**When an ask for the map or the card gets no answer,** the app asks nothing for 30 seconds, then for twice as long each time, up to 10 minutes. The pause is for all roads together, however often one is tapped. When it is over, or any ask gets an answer, the open card and the map ask once more by themselves. It asks sooner when the signal is back, after the rider's own correction or 👍 arrived, and for another account. Until then the phone shows what it kept, and the rider's own stay on their screen.
+
 **Near home nothing is hidden or held back.** Field Notes do that: they hide everything within at least 300 m of a rider's home, and nobody can turn that off (DS-069). Here it is different on purpose, and question 5 asks Derek.
 
 **Only corrections made while the switch is on can count.** Each one is stored with the words that the rider saw. Riders who corrected a road earlier were told "Your card and map only", so theirs never start to count by themselves. Sending it again under the new words makes it count. An app that is still open from before sends no stretch, so its corrections don't count either. After the switch was off, the corrections from its earlier time count again.
@@ -53016,9 +53233,12 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 | The author, when it waits and everybody uses it, because it is higher than the number without it (§3) | *Your number is in use for now, because it's higher than ours. We still check it.* |
 | The author, when it counts and another rider's number, or a settled one, is used there (§4) | *Only you use this number for now. Other riders see 45.* |
 | The author, when an admin set it aside | *Only you see this for now.* |
-| Before it is sent | *Other riders will see the number, but not who sent it. It can change new scores.* |
-| Before it is sent, where we can't tell the road | *We can't tell which road this is. So only you will see it for now, and we'll check it.* |
-| The author, when it went as a plain report | *Only you see this for now. It's on our list to check.* · *Only you see this for now. We couldn't match it to a road, so it's on our list to check.* |
+| Before it is sent. One short line, so the signs stay in reach on a small phone. "May", because one that is much lower gets checked first | *Other riders may see this soon.* |
+| Before it is sent, where we can't tell the road, also right where two pieces meet | *We can't tell which road this is, so only you will see it.* |
+| The author, while the correction waits because nobody could say which road it is | *Not sent yet. We'll try again.* |
+| The author, when nobody could say for a day | *Only you see this one. We couldn't measure the road.* |
+| The author, when it fits no road | *Only you see this for now. We couldn't match it to a road, so it's on our list to check.* |
+| The author, for any other plain report | *Only you see this for now. It's on our list to check.* |
 
 These replace "Score unchanged until verified", which goes away on the day the switch goes on, together with the answer to "How do I fix wrong road information?" in the app's help.
 
