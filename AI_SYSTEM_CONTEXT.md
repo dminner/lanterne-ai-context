@@ -9448,6 +9448,9 @@ Route load should prefer cached canonical artifacts. If a route must be scored l
 
 This matrix is the practical guardrail against future model drift. Every score-bearing item must say what role it plays, what source family or policy decision supports it, whether it is benchmark-derived or Lanterne-calibrated, and why the decision exists.
 
+The evidence behind each live number, what we have read ourselves and what we have not, is in the register
+[RES-013](../../research/res-013-score_evidence_register.md).
+
 Source keys:
 
 | Key | Source family / decision basis | Used for |
