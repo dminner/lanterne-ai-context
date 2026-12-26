@@ -3367,6 +3367,8 @@ Route Safety Score must remain:
 
 **Date:** December 25, 2026. **Code read:** `main` at `1dee4cb30`, route scoring rules `v30`.
 **Status:** The audit is finished. The sign check for single states is still running. Open parts are marked "Open".
+**Added December 26, 2026:** The sign check is finished. The final table and three more tests are in the parts marked "added December 26,
+2026". The rest is as written on December 25.
 
 This document records what we knew when we chose the four tiers for speed sources, and how we knew it. It is a
 record, not a rule. The rules for speed are in [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md), and the
@@ -3402,6 +3404,11 @@ A name says how a value was obtained or checked. It never promises that the valu
 "validated" and "certified" are not used for a source, on a screen, on a receipt or in the docs.
 
 Blue is the color for the highest level of something good, such as safety or accuracy. It is not only for separated paths.
+
+**Added December 26, 2026.** Later on December 25 Derek decided two things. The green tier gets a new name, **Reported**, because a report can
+be wrong. The name is not live yet: on this date the app and ADR-093 still have the old one. And a rider's own report moves up to rank 4. So
+the two sources that this document calls 4A and 4B become 5A and 5B. That order is in
+[ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md).
 
 ## What fed a route score on this date
 
@@ -3541,6 +3548,176 @@ The 2020 limit on photos was still part of the test when it was written. It was 
 **Small gaps cover fewer miles.** The two sources agree on 136,674 miles, differ by 1 to 5 mph on 13,415 and by more on
 17,465. The miles per state are in [state-miles.csv](./anal-004/state-miles.csv).
 
+### State by state: the final table (added December 26, 2026)
+
+The table above was open when this audit was written. All 50 states and DC have since been read. The test for a winner did not
+change. **This table is decided, but not live:** OpenStreetMap still goes first everywhere until it is built.
+
+**US Fed Hwy Admin goes first in only 12 states:**
+
+| Where the two differ by | US Fed Hwy Admin goes first in |
+| --- | --- |
+| 1 to 5 mph and by more | Connecticut, Kentucky, Massachusetts, Washington |
+| more than 5 mph only | Colorado, Delaware, Montana, New Mexico, Oregon, Utah, Virginia |
+| 1 to 5 mph only | Maine |
+
+Everywhere else OpenStreetMap goes first, because it won or because the state is too close to call.
+
+| | Signs decided | Only OpenStreetMap right | Only US Fed Hwy Admin right | Neither or both | States: OpenStreetMap won, US Fed Hwy Admin won, too close |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Differ by 1 to 5 mph | 1,180 | 619 | 457 | 104 | 17, 5, 29 |
+| Differ by more than 5 mph | 1,492 | 933 | 446 | 113 | 28, 11, 12 |
+
+**These sums are not a national share.** The goal was 30 signs for each state and gap, however big the state is. Some have
+fewer, a few have more.
+
+In each cell the first number counts the stretches where only OpenStreetMap was right, the second those where only US Fed Hwy Admin was
+right. "Too close" means OpenStreetMap stays first.
+
+| State | Differ by 1 to 5 mph | Differ by more than 5 mph |
+| --- | --- | --- |
+| Alabama | OpenStreetMap, 18 to 9 | OpenStreetMap, 24 to 2 |
+| Alaska | Too close, 1 to 0 | Too close, 2 to 7 |
+| Arizona | Too close, 14 to 14 | OpenStreetMap, 13 to 0 |
+| Arkansas | Too close, 6 to 3 | Too close, 10 to 0 |
+| California | OpenStreetMap, 23 to 3 | OpenStreetMap, 50 to 2 |
+| Colorado | Too close, 15 to 10 | **US Fed Hwy Admin**, 9 to 17 |
+| Connecticut | **US Fed Hwy Admin**, 0 to 15 | **US Fed Hwy Admin**, 7 to 16 |
+| Delaware | Too close, 9 to 12 | **US Fed Hwy Admin**, 3 to 10 |
+| Florida | Too close, 10 to 16 | Too close, 14 to 12 |
+| Georgia | OpenStreetMap, 13 to 1 | OpenStreetMap, 36 to 5 |
+| Hawaii | Too close, 8 to 14 | OpenStreetMap, 29 to 13 |
+| Idaho | OpenStreetMap, 14 to 6 | Too close, 8 to 10 |
+| Illinois | OpenStreetMap, 21 to 8 | OpenStreetMap, 22 to 7 |
+| Indiana | OpenStreetMap, 19 to 8 | OpenStreetMap, 17 to 7 |
+| Iowa | OpenStreetMap, 20 to 5 | OpenStreetMap, 18 to 6 |
+| Kansas | OpenStreetMap, 13 to 1 | OpenStreetMap, 45 to 1 |
+| Kentucky | **US Fed Hwy Admin**, 1 to 12 | **US Fed Hwy Admin**, 5 to 15 |
+| Louisiana | OpenStreetMap, 24 to 3 | OpenStreetMap, 37 to 1 |
+| Maine | **US Fed Hwy Admin**, 8 to 22 | Too close, 12 to 18 |
+| Maryland | OpenStreetMap, 17 to 10 | OpenStreetMap, 21 to 9 |
+| Massachusetts | **US Fed Hwy Admin**, 7 to 20 | **US Fed Hwy Admin**, 8 to 19 |
+| Michigan | OpenStreetMap, 21 to 8 | OpenStreetMap, 23 to 7 |
+| Minnesota | Too close, 17 to 11 | OpenStreetMap, 17 to 9 |
+| Mississippi | Too close, 5 to 2 | OpenStreetMap, 26 to 3 |
+| Missouri | OpenStreetMap, 13 to 2 | Too close, 16 to 11 |
+| Montana | Too close, 1 to 2 | **US Fed Hwy Admin**, 3 to 13 |
+| Nebraska | Too close, 13 to 16 | Too close, 11 to 16 |
+| Nevada | OpenStreetMap, 13 to 6 | OpenStreetMap, 13 to 1 |
+| New Hampshire | Too close, 14 to 9 | OpenStreetMap, 20 to 7 |
+| New Jersey | Too close, 18 to 11 | OpenStreetMap, 20 to 9 |
+| New Mexico | Too close, 1 to 9 | **US Fed Hwy Admin**, 5 to 18 |
+| New York | Too close, 18 to 12 | OpenStreetMap, 30 to 15 |
+| North Carolina | Too close, 11 to 18 | OpenStreetMap, 22 to 5 |
+| North Dakota | Too close, 6 to 1 | Too close, 6 to 1 |
+| Ohio | OpenStreetMap, 22 to 7 | OpenStreetMap, 74 to 12 |
+| Oklahoma | OpenStreetMap, 15 to 0 | OpenStreetMap, 23 to 5 |
+| Oregon | Too close, 11 to 15 | **US Fed Hwy Admin**, 10 to 18 |
+| Pennsylvania | Too close, 10 to 6 | OpenStreetMap, 13 to 2 |
+| Rhode Island | Too close, 6 to 8 | Too close, 3 to 5 |
+| South Carolina | Too close, 14 to 12 | Too close, 13 to 11 |
+| South Dakota | Too close, 6 to 3 | OpenStreetMap, 18 to 9 |
+| Tennessee | Too close, 12 to 16 | Too close, 15 to 13 |
+| Texas | OpenStreetMap, 22 to 4 | OpenStreetMap, 23 to 4 |
+| Utah | Too close, 12 to 17 | **US Fed Hwy Admin**, 7 to 20 |
+| Vermont | Too close, 13 to 12 | OpenStreetMap, 17 to 10 |
+| Virginia | Too close, 11 to 16 | **US Fed Hwy Admin**, 10 to 18 |
+| Washington | **US Fed Hwy Admin**, 10 to 19 | **US Fed Hwy Admin**, 10 to 18 |
+| Washington DC | Too close, 14 to 9 | Too close, 3 to 0 |
+| West Virginia | Too close, 7 to 4 | OpenStreetMap, 25 to 2 |
+| Wisconsin | OpenStreetMap, 19 to 7 | OpenStreetMap, 49 to 4 |
+| Wyoming | Too close, 3 to 3 | OpenStreetMap, 18 to 3 |
+
+- **Worked example.** Middletown Avenue in Connecticut, 3.3 miles. US Fed Hwy Admin says 45, OpenStreetMap says 30.
+  [The sign](https://www.mapillary.com/app/?pKey=810558094803823) says 45. That is one of the 16 in Connecticut's second column.
+- **How many miles it touches.** In those states the two differ by 1 to 5 mph on 1,477 of 13,415 such miles in the whole US, and by more than 5 mph on
+  2,760 of 17,465.
+- **Close calls.** Small gaps in North Carolina (89.98%) and Hawaii (89.5%) missed the 90% by a hair. In New Mexico 9 of 10 small gaps went to
+  US Fed Hwy Admin, but the test asks for at least 12 stretches where exactly one source is right.
+- **Montana and Delaware.** US Fed Hwy Admin is right far more often there, but also too low a little more often. That did not
+  undo the win.
+- **The hint above did not hold.** With all states read, "US Fed Hwy Admin does better where the two rarely differ" is not true. Only a state's own
+  signs can pick its winner.
+- **The date of the photo** still makes no clear difference.
+- **Iowa** raised its general limit from 55 to 60 mph on July 1, 2026. The federal file is from 2024 and can't have that. The order for Iowa
+  stays the same either way.
+
+### A state's own speed limits against US Fed Hwy Admin (added December 26, 2026)
+
+**The question.** Some states publish their own speed limits. Are they better than what the state sent to US Fed Hwy Admin? It matters where
+OpenStreetMap has no limit, because the federal number is used there.
+
+**How we checked (measured, December 25, 2026).** Same signs, same rules, read without seeing the limits. We compared roads where OpenStreetMap has no limit and the two
+files differ.
+
+| State | They differ by | Signs decided | State right | US Fed Hwy Admin right | Neither |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Kansas | more than 5 mph | 15 | **15** | 0 | 0 |
+| Ohio | more than 5 mph | 15 | **13** | 2 | 0 |
+| Ohio | 1 to 5 mph | 15 | **13** | 2 | 0 |
+| Iowa | more than 5 mph | 15 | **13** | 1 | 1 |
+| Iowa | 1 to 5 mph | 15 | **14** | 1 | 0 |
+
+- **Together the state was right on 68 of 75.**
+- **Roads where only the state has a limit:** right on 15 of 15 in Kansas and 15 of 15 in Ohio. In Iowa no usable sign was found.
+- **Worked example.** East Pancake Boulevard in Kansas, 1.7 miles. US Fed Hwy Admin says 65, the state's file says 30.
+  [The sign](https://www.mapillary.com/app/?pKey=142863608542344) says 30.
+- **It doesn't beat OpenStreetMap.** Where the map has a limit, the map stays first.
+
+What the three files would bring, in miles where OpenStreetMap has no limit (from the note, not recounted):
+
+| | Kansas | Ohio | Iowa |
+| --- | ---: | ---: | ---: |
+| The state's number would replace the federal one | 83.0 | 214.6 | 8,331.2 |
+| Only the state has a number | 3,095.8 | 8,600.0 | 267.8 |
+
+Of Iowa's 8,331 miles, 6,654 come from the new general limit of 60. No sign was found for those, so there the law itself is the reason.
+
+**The other three states:**
+
+| State | Result |
+| --- | --- |
+| Oregon | The same data. At 143 of 143 random points where the state has a number, it equals the federal one |
+| Florida | The same where both have a number, at 200 of 200 random points. The state's file has limits on about 15,000 more miles. How many of those the map lacks was not counted, and none was tested |
+| Missouri | Not better where both have a number: 11 to 7 for the state, a chance of 82%. The test asks for 90% |
+
+**But Missouri has limits where nobody else has one:** 23,031 miles, each road counted once (from the note, not recounted). There the state's number was
+compared with the guess we use today:
+
+| The state says | Signs decided | State closer to the sign | Our guess closer | The same |
+| --- | ---: | ---: | ---: | ---: |
+| 55 | 15 | **11** | 3 | 1 |
+| any other number | 15 | **9** | 3 | 3 |
+
+The 55 is good on the open road. In some towns the sign says less, and there it is too high.
+
+**Status: only a finding.** None of these files is in the app. A first quick look at these states mixed up the directions of the roads, so its numbers
+are not used here.
+
+### Kentucky: is the federal 55 real? (added December 26, 2026)
+
+**The question.** US Fed Hwy Admin goes first in Kentucky. But the signs behind that all stood on roads with a traffic count. On 13,194 miles
+without one, the federal limit is 55. Is that a real limit, or a number that was filled in?
+
+**How we checked (measured, December 25, 2026).** We drew two lists of such roads and looked for signs.
+
+| | OpenStreetMap says something else | OpenStreetMap has no limit |
+| --- | ---: | ---: |
+| Stretches looked up | 34, all there are | 60 |
+| Decided by a sign | **0** | **1** |
+
+- **The signs can't settle it.** Almost nobody has photographed these roads.
+- **Worked example, the only one.** KY 32, Long Lick Pike, 19.4 miles, no limit on the map.
+  [The sign](https://www.mapillary.com/app/?pKey=177479060832557) says 55, like the federal file.
+- **The first Kentucky test says little about 55 either.** 62 of its 257 stretches had a federal 55. One of them was decided, and there OpenStreetMap was
+  right: US 41, sign 45. The 15 wins for US Fed Hwy Admin were on roads of 15 to 50 mph, mostly in towns.
+- **So for the 55 there is no proof either way,** with or without a traffic count.
+- **It is the state's general limit filled in.** Kentucky's own table has a field for the official order behind a limit. For the 55s on roads without a
+  count none of 13,178 miles has one. On roads with a count it is 1% of 9,199 miles. By state law 55 is the limit on a state highway unless something else is set.
+
+**Result: no change.** This is a judgment, not a test result: US Fed Hwy Admin stays first in Kentucky. About 206 miles where the federal 55 stands against a lower
+limit on the map are to go to the AI check. All numbers in this part are from the note, not recounted.
+
 ## Zone Baseline: Philadelphia
 
 A Zone Baseline uses anything a local government has officially published about its speed limits. Philadelphia is the
@@ -3598,6 +3775,17 @@ All by Derek, on December 25, 2026.
 | Internal code names stay as they are. | Old saved routes depend on some of them. |
 | Photo age does not matter, unless an official source shows a broad change of limits. | Limits rarely change, but a city can change many at once. |
 
+**Added December 26, 2026:**
+
+| Result | State |
+| --- | --- |
+| US Fed Hwy Admin goes first in 12 states, for the gaps in the final table. | Follows from Derek's rule above. Decided, not live |
+| Kansas, Ohio and Iowa: the state's own file should go before the federal one. | Finding, not live |
+| Missouri: the state's own file is worth using where no other source has a limit. | Finding, not live |
+| Oregon: the state's file brings nothing new. | No change |
+| Florida: nothing new where both have a number. The state's extra roads are not tested. | No change for now |
+| Kentucky: the federal limits stay first, also without a traffic count. | No change. Our judgment, without proof for the 55 |
+
 ## What this can't show
 
 - Roads without photos may differ. OSM mappers can use the same photos, so OSM may be better exactly where we could check.
@@ -3606,6 +3794,13 @@ All by Derek, on December 25, 2026.
 - Long stretches were more likely to be drawn. So a share is the share of drawn stretches, not of all roads.
 - Most of the other states have only a few signs so far.
 
+**Added December 26, 2026:** That last point is settled. All but Alaska, Arkansas and North Dakota now have at least 15 deciding
+signs for at least one of the two gaps. What stays:
+
+- With about 100 cells and a 90% bar, a few winners will be luck.
+- Some states used up their whole list and still have few signs.
+- Missouri's result rests on 30 stretches, and most of its roads have no sign in any photo.
+
 ## Data
 
 | File | What it holds |
@@ -3613,6 +3808,17 @@ All by Derek, on December 25, 2026.
 | [sign-check.csv](./anal-004/sign-check.csv) | All 1,494 stretches we looked at, with both limits, the sign, the photo date and a link to the photo. |
 | [state-miles.csv](./anal-004/state-miles.csv) | Miles per state where the two agree, differ by 1 to 5 mph, and differ by more. |
 | [philadelphia-signs.csv](./anal-004/philadelphia-signs.csv) | The 914 Philadelphia stretches with a sign, with the photo date and link. |
+
+Added December 26, 2026:
+
+| File | What it holds |
+| --- | --- |
+| [state-order.csv](./anal-004/state-order.csv) | The final table: for each state and gap the signs on each side, the chance, and who goes first. |
+| [state-sign-check.csv](./anal-004/state-sign-check.csv) | The 2,297 stretches with a deciding sign behind it. The big gaps of the first seven states are in `sign-check.csv`. |
+| [state-files-kansas-ohio-iowa.csv](./anal-004/state-files-kansas-ohio-iowa.csv) | The 105 stretches with a sign: the federal limit, the state's own and the sign. |
+| [state-files-missouri-oregon-florida.csv](./anal-004/state-files-missouri-oregon-florida.csv) | The 233 stretches with a sign in these three states. |
+
+Some stretches of the earlier draw are in both `sign-check.csv` and `state-sign-check.csv`. Don't add the two files up.
 
 In `sign-check.csv`:
 
@@ -3626,6 +3832,795 @@ repeat readings and the six Greenway sections come from working notes and can't 
 
 Photos: Mapillary, CC BY-SA. Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring
 System, Federal Highway Administration.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-005-carrying_a_speed_limit.md
+
+# ANAL-005 · How far can a known speed limit be carried along the same road?
+
+**Date:** December 26, 2026. The test ran on December 25, 2026.
+**Status:** Finished. **Conclusion: no change.** One follow-up test is still open (see "Still open").
+
+This is a record of a test, not a rule. The rule for carrying a limit is in
+[DS-017](../design/ds-017-truth_resolution_and_propagation_spec.md) §7.1, and the steps below it are in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §8. The score did not change.
+
+## Short answer
+
+- **The rule stays: we fill a gap only when both sides have the same limit.** That is our conclusion from the test. The rule was within 5 mph on 95% and 97% of the miles.
+- **At 5 to 10 miles, a carried limit did better in one half of the test and worse in the other.** Put together it is a tie, with
+  hidden limits as the check. No street sign tests that distance.
+- **How a carry goes wrong depends on the check.** With hidden limits it is mostly too low (at 5 to 10 miles 16% too low, 3% too high), which makes a road look
+  safer than it is. On street signs it is the other way round: at 1 to 5 miles in towns and cities 6% too low, 37% too high.
+- **On those signs the long carry clearly loses:** within 5 mph on 57%, the next step on 76%.
+- **Under half a mile, a carry from one side is a little better** in the hidden test. On street signs it was not more often
+  within 5 mph.
+
+## The question
+
+A road has a known limit in one place and none farther on. Today we use the known limit only if the road has the same limit
+again on the other side of the gap. We call that Extended. Otherwise the next steps answer: Predicted (two or three limits
+nearby), then Territory Baseline (the usual limit in the state), then National Baseline (one number for the kind of road).
+
+Derek's question was about long gaps of 5 or 10 miles, not half a mile: is a carried limit better there than what we would fall
+back to?
+
+## Test 1: hidden limits
+
+**Measured.** We made up rides over real roads in 18 states. We hid known limits in gaps as long as the real ones. Then we
+guessed them in two ways: carried along the same road, and with the app's own next steps.
+
+- **Size:** 83,636 pieces of road, 12,361 miles, 3,904 roads.
+- **Two halves.** Ten states were used to choose a rule: AL, CO, KS, MO, NC, NY, OR, TX, WA and WY. Eight were kept apart to check it:
+  GA, IA, MI, MN, NM, OH, PA and VA.
+- **The tables show** main roads (`trunk`, `primary`, `secondary`, `tertiary`) where the road keeps its class and its name or
+  number. We act as if only one side were known. If both were, each side is tried and gets half of the miles.
+- **How to read it:** 81 / 16 / 3 means 81% of the miles within 5 mph, 16% more than 5 too low, 3% more than 5 too high.
+- **"Next step"** is what the app's own code answers without a carry.
+
+| Miles from the known limit | First 10 states: carried | Next step | Roads | Other 8 states: carried | Next step | Roads |
+| --- | --- | --- | ---: | --- | --- | ---: |
+| 0 to 0.25 | 89 / 7 / 4 | 82 / 6 / 13 | 1,571 | 89 / 7 / 4 | 82 / 7 / 12 | 1,057 |
+| 0.25 to 0.5 | 84 / 10 / 6 | 79 / 7 / 14 | 1,019 | 87 / 9 / 4 | 81 / 8 / 11 | 764 |
+| 0.5 to 1 | 81 / 14 / 6 | 76 / 8 / 17 | 777 | 84 / 12 / 4 | 82 / 9 / 10 | 599 |
+| 1 to 2 | 79 / 15 / 6 | 75 / 9 / 16 | 510 | 82 / 14 / 4 | 82 / 9 / 9 | 374 |
+| 2 to 3 | 79 / 16 / 5 | 76 / 9 / 16 | 267 | 81 / 15 / 3 | 82 / 8 / 10 | 200 |
+| 3 to 5 | 81 / 15 / 4 | 74 / 9 / 18 | 167 | 84 / 15 / 1 | 83 / 8 / 9 | 124 |
+| **5 to 10** | **81 / 16 / 3** | **74 / 11 / 15** | 95 | **80 / 16 / 4** | **91 / 3 / 7** | 59 |
+
+Rounding can make a row add up to 99 or 101. The data file has one more digit. Over 10 miles there are only 10 roads in each
+half, too few to say anything.
+
+### At 5 to 10 miles
+
+| | First 10 states | Other 8 states | Both, worked out |
+| --- | ---: | ---: | ---: |
+| Miles of road | 325.6 | 221.0 | 546.6 |
+| Within 5 mph: carried / next step | 80.7% / 74.0% | 80.2% / 90.5% | 80.5% / 80.7% |
+| Too low: carried / next step | 16.4% / 11.4% | 16.1% / 3.0% | 16.3% / 8.0% |
+| Risk against the true limit: carried / next step | 91% / 99% | 91% / 100% | not worked out |
+
+- "Risk" uses the score's speed weights with the same traffic. 100% is right. Below 100% a road looks safer than it is.
+- The difference within 5 mph was +6.7 points in the first half and -10.4 in the other. By chance alone the first could lie between -11 and
+  +25, and the second between -26 and +3 (from the note, not recounted). So neither half proves a winner.
+
+**Two worked examples,** each 5 to 10 miles from the known limit:
+
+- **NC 181, North Carolina.** The limit is 45. The carried limit says 45, Predicted says 55. The carry is right.
+- **NM 193, New Mexico.** The limit is 55. The carried limit says 30, the usual limit in the state says 55. The carry is 25 mph too low.
+
+### When both sides of the gap are known
+
+| | First 10 states | Roads | Other 8 states | Roads |
+| --- | --- | ---: | --- | ---: |
+| **Same limit on both sides, today's rule** | **95 / 4 / 1** | 879 | **97 / 2 / 1** | 581 |
+| The next step on those miles | 87 / 5 / 8 | | 85 / 6 / 9 | |
+| Two different limits: next step, as today | 57 / 21 / 22 | 354 | 71 / 18 / 11 | 239 |
+| Two different limits: take the nearest | 59 / 31 / 10 | | 62 / 31 / 6 | |
+| Two different limits: take the higher | 69 / 10 / 21 | | 80 / 2 / 18 | |
+| Two different limits: take the lower | 43 / 56 / 1 | | 30 / 69 / 1 | |
+
+Taking the higher one looks good here. On street signs it was too high 45% of the time, against 18% for the next step, on
+30 roads (from the note, not recounted). So those gaps stay as they are.
+
+## Test 2: street signs
+
+**Measured.** We looked for real gaps where the app has no limit now, today's rule gives nothing, and a carry would give a number.
+We read the sign in a street photo first and only then compared it with the two answers.
+
+- 17,242 gap pieces were looked up. 1,029 had a speed sign on file (both from the note, not recounted).
+- **585 signs** in 15 states could be used. 352 of them, on 175 main roads, fit the main question: one side known, same
+  class and same name or number.
+
+| Signs in towns and cities | Signs | Roads | Carried | Next step | Exactly right: carried / next step | Average miss, mph |
+| --- | ---: | ---: | --- | --- | --- | --- |
+| Up to 0.5 mile | 207 | 129 | 84 / 4 / 12 | 87 / 4 / 9 | 70% / 45% | 2.5 / 3.6 |
+| 0.5 to 1 mile | 59 | 42 | 86 / 7 / 7 | 88 / 5 / 7 | 61% / 36% | 2.8 / 4.0 |
+| 1 to 5 miles | 51 | 25 | 57 / 6 / 37 | 76 / 4 / 20 | 41% / 43% | 7.1 / 4.2 |
+
+Here the shares are shares of signs, not miles. Places at a town's edge, where the app can't tell town from country, are in. The file rounds distances to 0.01 mile. So one sign moves from the second row to the
+first when you recount it, and "exactly right" becomes 69% and 62%.
+
+**Worked example.** On Idlewild Road (SR 3143) in North Carolina the nearest known limit is 35, about half a mile away.
+Predicted says 40. [The sign](https://www.mapillary.com/app/?pKey=408169711154527) says 35. Both are within 5 mph, but only the
+carried limit is exactly right.
+
+**On the East Coast Greenway,** 12.1 miles on 15 roads have such a gap and a sign. There the carry was within 5 mph on 46% of
+the miles, and the next step on 65%. Nearly every miss was too high (from the note, not recounted). 15 roads are too few to decide.
+
+## The conclusion
+
+**No change.** This is our conclusion from the test: today's rule stays, and a gap is filled only when both sides have the same limit.
+
+Derek hasn't decided on it separately. On December 26, 2026 Derek said that a comparison with the old number for the kind of road isn't needed.
+
+The test notes had leaned to a small yes for one case: up to half a mile, on main roads in towns and cities. That would fill about
+390 of 63,180 miles, or 0.6%. On signs it was exactly right more often, but not more often within 5 mph. It was not built.
+
+## Still open
+
+A follow-up test asks whether a known limit on the same road should have two votes inside Predicted. It is still running. No
+result is given here.
+
+## What this can't show
+
+- **Nothing about signs at 5 to 10 miles.** No sign in the sample lies more than 5 miles from a limit on the same road with one
+  side known. At that distance only the hidden limits speak.
+- **Only 18 states.** California, Florida, Tennessee and most others were not run.
+- **The hidden test is easy on a carry, and the signs are hard on it.** Real gaps often begin where a limit changes, and signs often
+  stand there. The truth is likely in between.
+- **"Right" in test 1 means the limit on file,** from OpenStreetMap or, where the map has none, US Fed Hwy Admin. That can be wrong too.
+- **"Exactly right" and "average miss" were added** after the first signs were read. The first measure was "within 5 mph".
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [by-distance.csv](./anal-005/by-distance.csv) | Test 1: pieces, roads, miles and shares for each distance and each half of the states. Recounted for this document. |
+| [signs.csv](./anal-005/signs.csv) | Test 2: all 585 signs, with the place, the sign, both answers, the distance and a link to the photo. |
+
+In `signs.csv`, `app_says_now` is the next step's answer and `app_level_now` says which step gave it. The rows for the main question
+have `known_on_both_sides`, `class_changes` and `name_or_number_changes` all `False`, and a main road class.
+
+Photos: Mapillary, CC BY-SA. Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring
+System, US Fed Hwy Admin.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-006-traffic_sources.md
+
+# ANAL-006 · Where our traffic numbers come from, and how good the guesses are
+
+**Date:** December 26, 2026. The tests ran from December 23 to 25, 2026.
+**Status:** Finished tests. Some led to a change that is live, some are only findings. Each part says which.
+
+This is a record of tests, not a rule. The rules for traffic are in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2, §7.2 and Appendix H, and in
+[DS-043](../design/ds-043-hpms_multifield_route_indexed_evidence_spec.md).
+
+Traffic here is cars a day. "In one lane" means all cars divided by the number of lanes.
+
+## Short answer
+
+| Question | Answer | State |
+| --- | --- | --- |
+| Do states have better traffic files than the one they send to US Fed Hwy Admin? | Seven of the 21 states we could compare do | Finding, not live |
+| Is Predicted (counts nearby) better than the baselines below it? | No. It was off by 2,530 cars, they were off by 1,699 | Predicted is live. Changing that is an open question for Derek |
+| Should a national average follow population? | No. For traffic it was further off | Tested, no change |
+| Is 1,000 cars a day in one lane right for small streets? | In the country it is far too high. In towns and cities nothing lower passed, but it is too low in some cities | Finding, not live |
+| Can we assume two lanes on a two-way road without a lane count? | On quiet roads yes: right on 99% of the miles with up to 5,000 cars a day. On busy town and city roads no | Finding, not live |
+| What did the 2024 averages do to the East Coast Greenway? | 23.0% less risk | Live since December 2026 |
+
+## 1. A state's own traffic file against US Fed Hwy Admin
+
+**The question.** States send their numbers to US Fed Hwy Admin once a year. The system is called HPMS. Some states also publish
+their own file. Is that one better?
+
+**How we checked (measured).** 22 states have a file we could reach. In each we picked 40 boxes by chance and compared road by
+road. 21 states gave a result, over 17,693 miles where both have a number. A state counts as better if clearly more of its counts are newer
+or it clearly has more roads.
+
+| Result | States |
+| --- | --- |
+| **State file better** | North Carolina, Illinois, Pennsylvania, Florida, New Mexico, Ohio, Missouri |
+| Newer number, but not shown to be better | Texas, Kansas, Maryland, Arizona, Colorado, Iowa, Michigan, New Hampshire, Oregon, Washington |
+| The same numbers | New York, Indiana, Louisiana |
+| US Fed Hwy Admin better | New Jersey |
+| Can't tell | Alabama |
+
+| State | Miles compared | Share with a newer number | More miles of road than US Fed Hwy Admin |
+| --- | ---: | ---: | ---: |
+| North Carolina | 622 | 85%, a guess | 80% |
+| Illinois | 1,016 | 36% | 56% |
+| Pennsylvania | 882 | 55% | 0% |
+| Florida | 895 | 51% | 1% |
+| New Mexico | 456 | 31% | 7% with a number of their own |
+| Ohio | 752 | 26%, a guess | 48% |
+| Missouri | 408 | 27%, a guess | 24% |
+
+"A guess" means that the file doesn't say when the cars were counted. We called a count newer when the number changed by more than the usual
+yearly growth. These three states win by their extra roads, not by that share.
+
+Mostly the federal file is the state's own data, one year older. So part of the newer counts will come by itself next year. The extra
+roads will probably not.
+
+New Mexico's file has 224% more miles. But nearly all of those carry the same few numbers, so they are flat guesses.
+
+### What a load would bring
+
+For the seven states we then used the whole file. **Worked out:** the miles where OpenStreetMap has a road, US Fed Hwy Admin has no
+number and the state has one. "Changes the score" means the traffic factor would change.
+
+| State | New miles | Miles where the traffic factor changes | Of those, up |
+| --- | ---: | ---: | ---: |
+| Illinois | 33,510 | 30,435 | 260 |
+| North Carolina | 32,120 | 21,584 | 3,164 |
+| Ohio | 27,911 | 16,548 | 866 |
+| Missouri | 10,678 | 5,656 | 501 |
+| New Mexico | 4,246 | 2,885 | 78 |
+| **Five states** | **108,465** | **77,108** | **4,869** |
+| Pennsylvania | 37 | 25 | 5 |
+| Florida | 49 | 36 | 19 |
+
+- Most of the gain is quiet roads that would at last look quiet. The smaller part matters more for safety: about 4,900 miles go up.
+- Most of it comes from one guess of ours, the 1,000 for small streets. With parts 4 and 5 below in place, 20,330 of the
+  77,108 miles would still change. With part 4 alone it is 20,754.
+- **Worked example.** Powhatan Road in North Carolina has no federal number. We use 1,485 cars a day in one lane. The state's file gives 3,750, also in one lane (from
+  the note, not recounted).
+
+### Kentucky
+
+Kentucky's own file was already on hand. It has the same road numbers and mile marks as the federal one, so they compare exactly.
+Interstates and parkways are left out.
+
+| | Miles |
+| --- | ---: |
+| The state has a number | 28,367 |
+| US Fed Hwy Admin has a number | 13,488 |
+| Both | 13,410 |
+| Only the state | 14,956 |
+
+These are from the note, not recounted. An early note called some of Kentucky's numbers estimates. That was wrong: the field we would use
+is the last real count, and the file has its year.
+
+### Traps in the files
+
+- **Missouri:** the field named AADT is one direction only. `ROADWAY_AADT` is the whole road.
+- **Pennsylvania:** some roads are drawn once for each direction, with half of the cars on each.
+- **New Mexico:** only rows marked A are counts.
+- **Ohio and Missouri** write 2025 on every row. That is the year of the number, not of the count.
+
+**Decision.** Derek asked on December 25, 2026 for these files to be put on the road data server if they are valuable. The plan is
+separate tables that touch nothing else. North Carolina, Missouri and Kentucky are prepared as the first ones. **On December 26, 2026
+nothing is loaded and no score uses them.**
+
+## 2. Predicted against the baselines below it
+
+**The question.** Where a road has no count, the app first tries Predicted: the average of 2 to 10 official counts on roads of
+the same kind within 5 miles. Below that stand Territory Baseline (state, kind of road and area) and National Baseline.
+Is Predicted really the better guess?
+
+**How we checked (measured).** We hid official counts and guessed them. The test then compared Predicted with the baselines on the
+same roads. The full method was written down before the results. It is in DS-029, Appendix H.3.
+
+| On the same roads | Average miss, cars a day in one lane |
+| --- | ---: |
+| Predicted, as built | 2,530 |
+| The baselines below it | **1,699** |
+
+- Predicted gave an answer on 53% of the miles.
+- A second version, which also compares only roads in the same kind of area, was off by 2,023. The baselines were off by 1,709
+  there. So it loses too.
+- **What it is not:** a perfect copy of the app. The test measures in a straight line and knows the lanes of every road. The app
+  measures along the route.
+- **No worked example:** the result file keeps only the averages, not the single roads.
+
+**Decision: none yet.** The test was made for information only, so Predicted stays where it is. Moving it below the
+baselines or dropping it would change scores. That is a question for Derek. On the Greenway little depends on it: 24 of 2,698 miles
+with an official or predicted number are predicted (from the note, not recounted).
+
+## 3. Should bigger states have more say?
+
+**The question.** National Baseline is an average of all official records, each one counted alike. Derek's idea: take each state's own average and weight
+it by how many people live there.
+
+**How we checked (worked out from the published table).** We left out one state at a time, made the national number from the
+others in three ways, and compared it with that state's own average. A state takes part with at least 20 records for that kind of road and area.
+"Off by" is cars a day in one lane.
+
+| Area | Tests | Every record alike, as today | By population | Every state alike |
+| --- | ---: | ---: | ---: | ---: |
+| Country | 100 | **640** | 801 | 682 |
+| Town | 99 | **590** | 641 | 598 |
+| City | 99 | 739 | 757 | **698** |
+
+**Worked example.** Main roads of class `primary` in the country, with Colorado left out. Colorado's own average is 1,181. Every record alike gives
+2,051. By population it is 2,356, further off.
+
+**Result: no change.** Population loses in all three areas. Counting every state alike is a little better in cities and worse
+elsewhere, so it was not taken up. For speed limits the same idea did work ([ANAL-007](./anal-007-speed_guesses.md)).
+
+## 4. Small streets: is 1,000 cars right?
+
+**The question.** For `residential` and `unclassified` roads we use a fixed 1,000 cars a day in one lane. Does it fit?
+
+**How we checked (measured against the states' numbers).** We used small streets in five states that have a state number and no federal
+one. Each state was the test once. A new number had to pass three conditions in every state: it hides at most
+10% of the risk, roads that are much busier than the guess are at most 10%, by length and speed, and its average miss is smaller than that of 1,000.
+
+**In the country, 200 passes in all five states, for both kinds of street.** 1,000 hides no risk there,
+but it gives 34% to 43% too much.
+
+| Test state | Miles | Total risk with 1,000, `residential` / `unclassified` | With 200 | Miles much busier than the guess: with 1,000, with 200 |
+| --- | ---: | --- | --- | --- |
+| North Carolina | 16,537 | 34% / 35% too high | 6% / 6% too low | 103, then 750 |
+| Missouri | 3,776 | 35% / 39% too high | 6% / 3% too low | 29, then 120 |
+| Ohio | 12,144 | 40% / 42% too high | 2% / 1% too low | 24, then 141 |
+| New Mexico | 1,421 | 41% / 40% too high | 1% / 2% too low | 10, then 18 |
+| Illinois | 25,539 | 42% / 43% too high | 1% / 0% too low | 4, then 42 |
+| All | 59,417 | | | 170, then 1,070 |
+
+- "Much busier" means that the road's real traffic factor is at least a third higher than the guess's.
+- **The price:** about 900 more miles would look too quiet, most of them in North Carolina.
+- **Worked example of that price.** Garner Chapel Road in North Carolina, 9.3 miles, `unclassified`, 55 mph. The state counts up to 2,700 cars
+  a day there. With two lanes that is 1,350 in one lane. 1,000 is close, 200 is not (from the note, not recounted).
+- **In towns and cities nothing lower passed,** so 1,000 stays. But it is not right everywhere. Much busier roads are 22% in Missouri's cities and 18% in
+  North Carolina's. In Missouri's cities 1,000 also hides 14% (`residential`) and 30% (`unclassified`) of the risk.
+- Every number of 500 or less gives the same score, because the traffic factor has a floor there. So 200 or 500 only changes the
+  number on the screen.
+- **What it can't show:** these are streets a state chose to count. We expect the others to be quieter, but can't prove it. Five
+  states are not the country.
+
+**Decision: none yet.** It is a finding. The app still uses 1,000.
+
+## 5. Two lanes when nobody says how many
+
+**The question.** We need the lanes to work out cars in one lane. Many two-way roads have no lane count on the map. Is two a safe
+assumption?
+
+**How we checked (measured).** On 114,779 miles of such roads in seven states, US Fed Hwy Admin does have the lanes. Two is right on
+**97.0%**.
+
+| Area | Under 1,000 cars | 1,000 to 2,000 | 2,000 to 5,000 | 5,000 to 10,000 | 10,000 to 15,000 | Over 15,000 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Country | 100% | 100% | 99% | 98% | 93% | only 16 miles |
+| Town | 99% | 95% | 93% | 83% | 55% | 19% |
+| City | 100% | 98% | 93% | 85% | 72% | 35% |
+
+So it holds up to 10,000 cars in the country, and up to 5,000 in towns and cities. Most of the 97.0% comes from quiet roads.
+
+**Worked example.** City roads with 5,000 to 10,000 cars a day: 4,955 miles. Two lanes is right on 85.1% of them.
+
+When it is wrong, the road mostly has more lanes, and then our number in one lane is too high. That is the careful side. Streets with
+one lane for both directions could not be tested, because the federal numbers have none.
+
+**Decision: none yet.** It is a finding, and it is not in the app.
+
+## 6. What the new averages did to the East Coast Greenway
+
+**Live.** In December 2026 the fixed numbers for main roads were replaced by averages of the official 2024 numbers, by kind of
+road, area and state. The full test is in DS-029, H.3.11 to H.3.13.
+
+**Worked out** from a replay of 77 of the 78 parts of the route, each place counted once in each direction:
+
+| | Risk before | Risk after | Change | Crossings that count |
+| --- | ---: | ---: | ---: | --- |
+| Northbound | 20,324.7 | 15,993.1 | -21.3% | 1,127, then 1,109 |
+| Southbound | 20,419.2 | 15,392.7 | -24.6% | 1,146, then 1,125 |
+| Both | 40,743.9 | 31,385.8 | -23.0% | 2,273, then 2,234 |
+
+- **All of the change on ridden roads is on 910 miles without an official number.** There the risk went from 13,332.5 to 4,249.9.
+- **Worked example.** On the 64 miles of `trunk` road without an official number, the risk went from 7,703.9 to 1,385.6.
+- On the 2,698 miles with an official or predicted number nothing changed.
+- **Known weak spot:** `trunk` roads on the Greenway are still guessed too low. On 77% of the 245 miles with a 2024 count the average is below
+  the count.
+
+The percentages were worked out again from the totals. The totals are from the note and DS-029, not recounted.
+
+## What this can't show
+
+- A state's number is a second source, not proof. For part 1 we did not count cars.
+- An official number can itself be an estimate. Our copy does not always say which.
+- Roads with a count may be busier than roads without one. Then every test with hidden counts makes the guesses look too low.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [state-traffic-files.csv](./anal-006/state-traffic-files.csv) | Part 1: the 22 states, with the result, the miles and the shares. |
+| [new-miles-by-state.csv](./anal-006/new-miles-by-state.csv) | Part 1: what a load would bring in seven states, by kind of road. |
+| [population-test.csv](./anal-006/population-test.csv) | Part 3: all 298 tests, each with one state left out. |
+| [small-streets.csv](./anal-006/small-streets.csv) | Part 4: every number we tried, by state, area and kind of street. |
+| [two-lanes.csv](./anal-006/two-lanes.csv) | Part 5: how often two lanes is right, by area and cars a day. |
+
+Part 2 is in `scripts/research/traffic-table-procedure.v1/final.json`, under "nearby rule, for information only". Part 3 starts from
+`values.json` in the same folder and the people in each state in the 2020 census.
+
+Traffic counts: Highway Performance Monitoring System, US Fed Hwy Admin, 2024, and the departments of transportation of the
+states named. Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-007-speed_guesses.md
+
+# ANAL-007 · Speed guesses where no limit is on file
+
+**Date:** December 26, 2026. The tests ran on December 24 and 25, 2026.
+**Status:** Finished tests. Predicted and Territory Baseline are live. The measured national speeds are only a finding.
+
+This is a record of tests, not a rule. The rules are in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §6, §7 and §8.
+
+## Short answer
+
+| Step | What it does | How good | State |
+| --- | --- | --- | --- |
+| Predicted | Two or three known limits nearby | Within 5 mph on 76.6% of 5,364 miles | Live (rule `v30`) |
+| Territory Baseline | The usual limit in the state | Better than National Baseline on country roads and some others | Live for those (rule `v31`) |
+| National Baseline, today | One fixed number for the kind of road, with four rows by area | Off by 8.6 mph on average | Live |
+| National Baseline, measured | An average of the states, by population | Off by 7.8 mph on average | **Finding, not live** |
+| Ramps | One fixed number for each kind of ramp | Within 5 mph of the middle limit in the country | Live, checked, no change |
+| Dirt tracks | 8 mph | Not measured | Live. 10 was suggested, and the score would not change |
+
+**How to read the tables.** 77 / 12 / 12 means 77% within 5 mph, 12% more than 5 too low, 12% more than 5 too
+high. In part 1 these are shares of miles. In part 3 they are averages over the states, and each state has the same weight. "Risk" is what the guess gives against what the true limit gives, with the same traffic. 100% is right. Below 100% a road looks
+safer than it is.
+
+## The start: how far off was one number for each kind of road?
+
+**Measured, December 24, 2026.** We took the roads near 95 recorded routes on the East Coast. 3,145 of the bigger ones had no limit on
+the map, but the federal file has one. So we could see how good each kind of guess would have been there.
+
+| The guess | Within 5 mph |
+| --- | ---: |
+| The fixed number for the kind of road | 39% |
+| The middle limit for the kind of road | 42% |
+| ... and for the area (city, town, country) | 59% |
+| ... and for the state | 68% |
+| The limits of similar roads nearby | **75%** |
+
+These are from the note, not recounted. They are shares of roads, not miles. The result: ask the roads nearby first, then the
+state's value, then the value by area. Derek decided on December 24, 2026 that all three steps are to be used.
+
+## 1. Predicted
+
+**The question.** If two or three roads nearby have a limit, how close is a guess made from them?
+
+**How we checked (measured).** We hid the known limit of a road, together with every other piece of the same road. The app's own code
+made the guess. 28,938 pieces of road, 5,364 miles, near 95 recorded routes from Florida to Maine.
+
+| | Miles | Fixed number for the kind of road | Table by kind and area | All steps, as built | Risk: fixed number, all steps |
+| --- | ---: | --- | --- | --- | --- |
+| City and town | 3,638 | 49 / 7 / 44 | 57 / 32 / 11 | **79 / 10 / 10** | 140%, 98% |
+| Country | 1,432 | 48 / 46 / 7 | 69 / 21 / 10 | **74 / 12 / 14** | 72%, 101% |
+| Area unknown | 294 | 47 / 28 / 25 | the same | 60 / 22 / 18 | 88%, 92% |
+| All | 5,364 | 48 / 18 / 33 | 59 / 29 / 11 | **77 / 12 / 12** | 106%, 99% |
+
+With one more digit the last row is **76.6 / 11.6 / 11.8**. That adds up to 100.0. The rounded numbers add up to 101.
+
+**Average or highest?** Cities and towns take the average, rounded up to the next 5. The country takes the highest limit. That second rule was
+tested on 12 other states that had not been used before:
+
+| Country roads, 7,241 miles | Within 5 / too low / too high | Risk |
+| --- | --- | ---: |
+| Average, rounded up | 78 / 19 / 3 | 93% |
+| **Highest** | **82 / 11 / 7** | **100%** |
+
+**Against real signs on the Greenway:**
+
+| Main roads with a sign | Miles | Fixed number | All steps |
+| --- | ---: | --- | --- |
+| No limit on file | 79.7 | 50 / 4 / 46 | **83 / 1 / 16** |
+| A limit on file, hidden | 544.6 | 58 / 11 / 30 | **76 / 8 / 16** |
+
+**Worked example.** On 80 miles of the Greenway the app has no limit but a street photo shows the sign. The fixed number is within 5 mph on 50% of
+them. The guess from the roads nearby is within 5 mph on 83%.
+
+**Where it stays weak:** country `secondary` roads. The guess is too low on 29% of 367 miles.
+
+**Decision.** Built and live since December 25, 2026 with rule `live-crosswalk.v30`. The numbers of this part are in DS-022 §8.4 and
+were not recounted here, because the test data is not in the repo.
+
+## 2. Territory Baseline against National Baseline
+
+**The question.** Is the usual limit in a state closer than one number for the whole country?
+
+**How we checked (measured).** We split the known limits of each state in two halves by county. One half made the number, the other half tested it.
+We did it against federal limits and against limits on the map. This table shows the federal ones. A kind of road takes
+part only if more miles are within 5 mph and the risk does not get farther from the truth.
+
+| Kind of road | State value within 5 mph | Without it | Average miss, with and without | Used |
+| --- | ---: | ---: | --- | --- |
+| Country `trunk` | 79% | 52% | 3.9 and 6.7 | yes |
+| Country `primary` | 77% | 49% | 4.0 and 9.8 | yes |
+| Country `secondary` | 72% | 21% | 4.5 and 11.7 | yes |
+| Country `tertiary` | 58% | 29% | 7.0 and 12.6 | yes |
+| Town `trunk` | 43% | 37% | 8.8 and 10.5 | yes |
+| Town `primary` | 38% | 32% | 8.9 and 9.5 | yes |
+| City `primary` | 54% | 45% | 7.1 and 7.9 | yes |
+| City `tertiary` | 63% | 52% | 6.5 and 7.0 | no, risk 66% against 79% |
+| Town `tertiary` | 53% | 43% | 8.3 and 8.3 | no, risk 53% against 68% |
+| City `trunk` | 51% | 52% | 7.8 and 9.4 | no |
+| City `secondary` | 58% | 62% | 6.9 and 7.4 | no |
+| Town `secondary` | 43% | 50% | 8.5 and 9.0 | no |
+
+**Worked example.** `secondary` roads in the country. The national number was 45. The usual limit is 55 in North Carolina, 45 in
+Pennsylvania and 70 in Texas. With the state's number the average miss fell from 11.7 to 4.5 mph.
+
+**Against real signs on the Greenway,** 300.5 miles: 62 / 6 / 32 without the state value, 64 / 8 / 28 with it. A small gain. City
+`primary` got a little worse there, 53% within 5 mph before and 51% after. On country `primary`, `secondary` and `tertiary` the state value gave too much risk
+there: 126%, 151% and 146% of the risk with the sign.
+
+**Result.** A state value is used only where it beats what answers without it. Live with rule `live-crosswalk.v31`. These numbers are
+in DS-022 §6.1 and were not recounted here.
+
+## 3. National Baseline: measured, not chosen
+
+**The question.** Today's national speeds are numbers we chose. Derek asked on December 25, 2026 for a measured average instead: take each state's
+usual limit and weight it by how many people live there. Is that closer?
+
+**How we checked (measured).** For each kind of main road and area we left out one state at a time. The other states made the number, and we checked it
+against the known limits of the state left out. The federal file and OpenStreetMap were checked apart, with the same weight. Together that is
+**981,558 miles** with a limit. A road that has a limit in both sources is in there twice.
+
+The shares are **averages over the states and the two sources**, each with the same weight. They are not shares of these miles.
+
+| Area | Miles | Today | Average miss | Risk | Measured | Average miss | Risk |
+| --- | ---: | --- | ---: | ---: | --- | ---: | ---: |
+| Country | 620,846 | 42 / 48 / 10 | 9.5 | 80% | **61 / 16 / 23** | **7.4** | 115% |
+| Town | 59,482 | 44 / 21 / 35 | 8.9 | 113% | 49 / 22 / 29 | 8.6 | 99% |
+| City | 301,230 | 56 / 14 / 31 | 7.6 | 110% | the same | 7.6 | 110% |
+| All | 981,558 | 47 / 28 / 25 | 8.6 | 96% | **55 / 17 / 28** | **7.8** | 110% |
+
+The new numbers, in mph. Bold means a change:
+
+| Kind of road | Country: today, measured | Town: today, measured | City: today, measured |
+| --- | --- | --- | --- |
+| `trunk` | 55, **60** | 55, **50** | 50, 50 |
+| `primary` | 50, **55** | 45, 45 | 45, 45 |
+| `secondary` | 45, **55** | 40, 40 | 40, 40 |
+| `tertiary` | 40, **50** | 35, 35 | 35, 35 |
+
+- **City `trunk` keeps 50.** The average is 46.5, which would round to 45. In the test 50 was within 5 mph more often.
+- **Worked example.** Country `secondary` roads, 120,097 miles. The average of 49 states is 55.3, so the number is 55. In an average state today's 45 is too low on 63%
+  of the miles, and 55 on 17%.
+- **What gets worse.** The guess would be too high more often in the country: 23% in an average state, against 10%. The risk goes from 80% to 115% of the
+  true one. So it moves from "looks too safe" to "looks a bit too dangerous".
+- **Country `primary` is a mixed case:** within 5 mph falls from 57% to 55%, but the average miss falls from 8.9 to 6.5. For
+  country `trunk` it is the other way round: within 5 mph rises from 49% to 70%, and the average miss from 7.0 to 7.2.
+
+**Status: only a finding.** The app still has the old numbers. A change would alter scores, so it needs its own release. After it the Territory
+test of part 2 has to run again, because it was measured against the old numbers.
+
+## 4. Ramps
+
+**The question.** Ramps rarely have a limit on the map. We use 50 mph for a `motorway_link`, 40 for a `trunk_link` and 35 for a `primary_link`. Lower values
+of 40, 30 and 25 were proposed, because they fit the ramps near the Greenway. Do they fit the country?
+
+**How we checked (measured).** We counted all 543,367 ramps in the 50 states and DC. 44,995 of them have a limit.
+
+| Ramp | We use | Proposed | Middle limit in the country | Ramps with a limit |
+| --- | ---: | ---: | ---: | ---: |
+| `motorway_link` | 50 | 40 | 55 | 29,038 |
+| `trunk_link` | 40 | 30 | 45 | 4,774 |
+| `primary_link` | 35 | 25 | 35 | 5,273 |
+| `secondary_link` | 30 | none | 35 | 3,795 |
+| `tertiary_link` | 30 | none | 30 | 2,115 |
+
+**Worked example.** Near 95 recorded East Coast routes the middle limit of a `motorway_link` was 40. In the whole country it is 55. So 40 would have been 15 too
+low.
+
+**Result: no change** (December 24, 2026). Every value in use is within 5 mph of the middle one. The full text is in DS-022 §4.4.1. More than nine in ten
+ramps have no limit, and the others may not be typical.
+
+## 5. Dirt tracks
+
+A `track` without a limit counts as 8 mph. That is a number we chose. It was not measured. Derek suggested 10 on December 25, 2026. The
+score would stay the same, because every speed of 15 mph or less has the same weight. **Not changed yet.**
+
+## What this can't show
+
+- **Hidden limits are not the real case.** Roads with a limit on file are bigger than average. Roads without one may differ.
+- **The East Coast has most of the evidence for Predicted.** The country rule was tested in 12 other states.
+- **In the national test each state has the same weight,** small or large. So it says how good the guess is in a typical state, not on a
+  typical mile.
+- **"Right" is the limit on file.** It can be wrong. [ANAL-004](./anal-004-speed_sources_audit.md) shows how often.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [national-by-class.csv](./anal-007/national-by-class.csv) | Part 3: today's and the measured number for each kind of road and area, with both results. |
+| [usual-limit-by-state.csv](./anal-007/usual-limit-by-state.csv) | Parts 2 and 3: the usual limit in each state that the average is made of. |
+
+The usual limits come from `scripts/research/speed_by_state.py`. For parts 1, 2 and 4 the tables above are copied from DS-022.
+
+Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring System, US Fed Hwy Admin, 2024. People
+in each state: 2020 census.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md
+
+# ANAL-008 · Bike lanes and shoulders: what street photos and a state's own records can tell us
+
+**Date:** December 26, 2026. The tests ran on December 25, 2026.
+**Status:** Finished tests. Nothing here is in the app, except the shoulder rule named in part 4.
+
+This is a record of tests, not a rule. The rules are in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.3 and §6.4 and in
+[DS-015](../design/ds-015-safety_scoring_model.md) §8.5.
+
+## Short answer
+
+- **An AI can propose where a bike lane or a shoulder starts or stops. It can't settle it alone.** Two readings agreed on "it changes
+  here" or "it doesn't" at 36 of 40 places. But on the exact spot they were within 25 m at only 8 of 12 points.
+- **Most photos of bike lanes are older than the map.** At 17 of 20 bike lane places the map was edited after the newest photo. There a photo
+  can't prove the map wrong.
+- **Kentucky's own bike lane list is not much longer than the map's.** Counted the same way it is 351 miles against 304. By miles of road the
+  map even has more. An earlier note compared 351 with 214, which mixed two ways of counting.
+- **Kentucky has a shoulder record for about 27,600 miles of road. The federal file has a shoulder wider than 0 on 2,826.** But a record is not a paved shoulder: 24% have
+  no pavement, and the rest is mostly narrow.
+
+## 1. Can photos show where a bike lane or shoulder starts and stops?
+
+**The question.** A correction to a bike lane or shoulder needs a start and an end. Can an AI find them in street photos?
+
+**How we checked (measured).** The rule was written down before any photo was looked up.
+
+1. One place is 600 m of one road, in one direction of travel.
+2. There were 20 places for bike lanes, 10 in Philadelphia and 10 on the East Coast Greenway, and 20 for shoulders near the Greenway. On
+   half of them the map has a change, on the other half it has none.
+3. An AI read the photos without knowing what the map says. A second, fresh reader did the same places again, mostly with photos from
+   other days.
+4. "Good enough to settle it alone" was set at 90% for both questions: does it change, and is the spot within 25 m?
+
+| | Bike lanes | Shoulders |
+| --- | ---: | ---: |
+| Places | 20 | 20 |
+| Both readings agree: a change or no change | 18 (90%) | 18 (90%) |
+| Points that both saw | 4 | 8 |
+| Of these, within 25 m of each other | 3 | 5 |
+
+- The distances between the two readings were 1, 14, 14 and 60 m for bike lanes, and 1, 4, 6, 6, 24, 128, 167 and 196 m for shoulders. So a
+  reading is nearly exact or far off, and one reading alone doesn't show which.
+- Half of the places have no change, and those are easy. So the 90% looks better than it is.
+
+**Against the map (OpenStreetMap):**
+
+| | Photos fit the map | Neither reading sees the map's change | Both see a change the map lacks | Open |
+| --- | ---: | ---: | ---: | ---: |
+| Bike lane, the map has a change (10) | 3 | 6 | | 1 |
+| Bike lane, the map has no change (10) | 9 | | 0 | 1 |
+| Shoulder, the map has a change (10) | 0 | 8 | | 2 |
+| Shoulder, the map has no change (10) | 8 | | 1 | 1 |
+
+- **Bike lanes:** at all six places where neither reading sees the change, the map was edited after the newest photo. The lane may simply be newer than the photo.
+- **Shoulders:** where the tag on the map ends, the shoulder mostly goes on. A missing tag means that nobody wrote it down.
+
+**Two worked examples:**
+
+- **North 13th Street, Philadelphia.** The map says a protected lane starts 359 m into the stretch. The readings say 362 m and 347 m. All
+  three fit. ([Photo before](https://www.mapillary.com/app/?pKey=1015877014819552),
+  [photo after](https://www.mapillary.com/app/?pKey=992626128606061))
+- **North 12th Street, Philadelphia.** The map says a painted lane ends at 143 m. Neither reading sees a lane at all. But the newest photo is from
+  March 2023, and the map was edited in July 2026. So this settles nothing.
+
+**How often are there enough photos?** At 26 of 100 places in Philadelphia and 25 of 28 on the Greenway (from the note, not
+recounted).
+
+**Result.** By the rule set before the test, photos may propose a start or an end, but not settle it. Nothing was built from this test.
+
+### The second photo trial
+
+A later trial looked at whole stretches: is there a bike lane, and is there a shoulder of 4 feet or more? Its method, results and data are
+in DS-095, "Checking riders' fixes with AI", which is still a proposal in pull request 1274. They are not repeated here.
+
+## 2. Kentucky's bike lanes against OpenStreetMap
+
+**The question.** Kentucky keeps one of the better state lists of bike lanes. Is it worth using next to OpenStreetMap?
+
+**How we checked (measured, recounted for this document).** We added up all bike lanes in the state's file of April 2026, and all bike lanes on the
+map in Kentucky. The state's file has one row for each side of the road. The map has one line for the road and says which
+sides have a lane. So there are two honest ways to count:
+
+| | Kentucky's list | OpenStreetMap |
+| --- | ---: | ---: |
+| Each side counted, so a road with a lane on both sides counts twice | **351 miles** | **304 miles** |
+| Miles of road with a lane on at least one side | **193 miles** | **217 miles** |
+
+- **Correction.** An earlier note put 351 next to 214. The 351 counts each side and the 214 counts each road once, so they can't be compared. The
+  state's list is not half again as long as the map.
+- "Bike lane" is painted, green or separated here. Lanes shared with cars are left out of both. On the map a lane on a two-way road without a side named is
+  counted on both sides.
+- **25 of 120 counties** have any. Lexington and Louisville together have 223 of the 351 miles.
+- **Over half is old.** 190 of the 351 miles were collected in 2014 or earlier (54%). 17 miles have no date.
+- The list can't tell a buffered lane from a painted one, and has only 0.3 miles marked as separated.
+
+**Worked example.** Clays Mill Road in Lexington has a bike lane on both sides for 3.9 miles. The state's file has it as two rows, so it adds 7.8
+miles to the 351.
+
+**What is not known yet:** how much of the two lists is the same road. We compared only the totals, not place by place.
+
+**Decision: none yet.** The list is not in the app. Before it could be used, the two have to be laid over each other, and photos have to
+show who is right where they differ.
+
+## 3. Kentucky's speed limits and shoulders
+
+**Speed limits (from the note, not recounted).** Interstates and parkways are left out.
+
+| | Miles |
+| --- | ---: |
+| The state has a limit | 27,629 |
+| US Fed Hwy Admin has a limit | 27,657 |
+| Both | 27,600 |
+| Both, and the same number | 27,551 |
+
+So it is the same data, and the state's file brings nothing new for speed. The federal 55 in Kentucky has its own part in
+[ANAL-004](./anal-004-speed_sources_audit.md#kentucky-is-the-federal-55-real).
+
+**Shoulders (measured, recounted for this document).** The state's file has a shoulder record for 27,612 miles on one side of the road and 27,539
+on the other. A record can also say that there is a curb, earth or gravel. US Fed Hwy Admin has a shoulder width on 3,074 miles in Kentucky. On
+2,826 of them it is above 0.
+
+| Paved width in the state's file, both sides together | Share of the miles |
+| --- | ---: |
+| 0 ft | 23.7% |
+| Under 2 ft | 60.7% |
+| 2 to under 4 ft | 4.8% |
+| 4 to under 8 ft | 1.5% |
+| 8 ft or more | 9.3% |
+
+- So only about one mile in nine has 4 feet of pavement or more.
+- **Not certain:** we take the field `SURFWID` as the paved width. We found no guide to the file that says so.
+- **It is not new either.** About three quarters of the rows were last changed in 2016.
+
+**Worked out from the table:** the file could give a shoulder credit on roughly 3,000 miles of road, if the field means what we think.
+
+**Decision: none yet.** The file is not in the app. Derek has pinned another use for later: to teach a cheaper program to see shoulders in
+photos.
+
+## 4. Shoulders in the score
+
+**Live since December 25, 2026** with rule `live-crosswalk.v32`. From July 2026 until then no shoulder width reached the score, because a new
+engine had dropped it. Since then a paved shoulder with a known width counts again.
+
+| | |
+| --- | --- |
+| Checked on | 18 parts of the Greenway, 1,676 miles of road |
+| Miles with a known width | 427 |
+| Miles that get a credit | 133 |
+| Risk, with crossings | 2.36% lower |
+
+These are from the note, not recounted. The 18 parts were not picked by chance. For the whole recorded route the estimate is about 1.5% lower. A first
+estimate of 5% was wrong. The rule and the cases are in DS-029 §6.4.
+
+**Decided, not live on this date.** Derek, December 25, 2026: a shoulder is normal until a source says something else. So a record that names a shoulder
+without a width will count as a normal one. That is a change of its own.
+
+## What this can't show
+
+- **The photo test is small.** Only 12 points were seen by both readings. "3 of 4" is a hint, not a rate.
+- **No outside truth.** Both readers are the same kind of AI and can share a mistake.
+- **One state is not the country.** Kentucky keeps better lists than most states we have looked at, so others may have less.
+- **Nothing here was checked on the road.**
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [start-stop-places.csv](./anal-008/start-stop-places.csv) | Part 1: the 40 places, both readings, the map and links to the photos. |
+| [kentucky-bike-lanes.csv](./anal-008/kentucky-bike-lanes.csv) | Part 2: Kentucky's bike lane miles by county, counted both ways, and by the year they were collected. |
+
+In `start-stop-places.csv` distances are metres from the start of the 600 m. `map_check` says how the readings fit the map.
+
+Photos: Mapillary, CC BY-SA. Map data: OpenStreetMap contributors, ODbL. Kentucky's records: Kentucky Transportation Cabinet. Federal
+records: Highway Performance Monitoring System, US Fed Hwy Admin, 2024.
 
 
 ---
@@ -4092,6 +5087,13 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 ## Lineage Notes
 
 [ANAL-004](../analysis/anal-004-speed_sources_audit.md) is the audit behind the four tiers for speed sources: what fed a route score on December 25, 2026, and which source street signs agree with. It is a record. The tiers are not yet written into DS-022 and DS-029, which hold the rules.
+
+More records of tests, all from December 26, 2026. None of them holds a rule:
+
+- [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md): how far a known speed limit can be carried along the same road.
+- [ANAL-006](../analysis/anal-006-traffic_sources.md): traffic sources, and how good the traffic guesses are.
+- [ANAL-007](../analysis/anal-007-speed_guesses.md): speed guesses where no limit is on file.
+- [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md): what street photos and a state's own records can tell us about bike lanes and shoulders.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -12302,6 +13304,8 @@ Each dimension behaves differently. This is intentional.
   - stronger evidence (DOT/OpenStreetMap posted)
   - explicit override
 
+How far one limit can be carried was tested on 25 December 2026: [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md). No change.
+
 ------
 
 ### 7.2 Shoulder
@@ -12956,7 +13960,19 @@ Route creation must be allowed to suspend background overlay hydration when nece
 Reason:
 - route creation analysis should not compete with non-critical overlay prewarm right before analysis begins
 
-Scope (DRAW-OVERLAYS-01, 2026-11-17): only background prewarm is suspended (no overlay button on). An overlay the rider has switched on keeps its source and keeps acquiring while they draw and pan. An unaccepted draft does not leave free Explore for overlay source selection. While drawing, a tap on overlay paint places a waypoint and opens no road card.
+Scope (DRAW-OVERLAYS-01, 2026-11-17): only background prewarm is suspended (no overlay button on). An overlay the rider has switched on keeps its source and keeps acquiring while they draw and pan. An unaccepted draft does not change the overlay's source. While drawing, a tap on overlay paint places a waypoint and opens no road card.
+
+### 9.4 With a route open
+
+The light bulb works on a route as it does on the bare map. (Decided 25 December 2026. Until then a route sent the bulb to the public OpenStreetMap servers. When they refused, the bulb lit up and the map stayed empty.)
+
+- **Same roads.** In the US the bulb reads our own road files, with a route open, while one loads, and heading-up. The speeds come with them (DS-092). The bike button follows the same rule (`selectOwnRoadsView`).
+- **When our files can't answer.** Outside the US, below zoom 10 and in a view of more than 64 squares of 0.05°, the public servers are asked, as before.
+- **Only the rider's tap turns the bulb on or off.** Loading a route changes nothing about it. If it was on, its roads are there after the load.
+- **The roads ahead follow the bulb.** With GPS on, their speed colors show only while the bulb is on. In the US the map doesn't ask for them separately, because our own files already cover them.
+- **No lit bulb without a word.** If not one road could load, the footer says "Road data could not be loaded".
+
+The route's own line, its roads, its score and its recovery don't depend on any of this.
 
 ## 10. Separation of Duties
 
@@ -15026,8 +16042,8 @@ check against signs below. The order is:
 Phase 2 is built, which needs new database tables and Derek's yes.
 
 - *The two sources.* They become ranks 5A and 5B. Which one is 5A is set state by state, once for gaps of up to 5 mph and once for
-  bigger ones. The signs for that table are still being read
-  ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). Until it is in, the map is 5A everywhere. Where the two are more than
+  bigger ones. The signs for that table have been read, and the order is decided for all 50 states and DC
+  ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). It is not live: until it is built, the map is 5A everywhere. Where the two are more than
   5 mph apart, an AI audit is to decide between them.
 - *A rider's report* becomes rank 4, above both. An edit to the map is one person's word too and goes live without approval. The
   report counts right away if the road has no stated limit, if it is higher than the stated one, or if it is lower by 5 mph or less.
@@ -15721,6 +16737,8 @@ When `tertiary` lacks strong local or corridor evidence:
 ## 8. Selection algorithm
 
 **Status (2026-12-24):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.state-limit.v7`, inside runtime policy `live-crosswalk.v31`. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+
+The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
 When stronger speed evidence is absent, prior resolution must follow this order. On screen, step 3 is Predicted, step 4 Territory
 Baseline, and steps 5 and 6 are both National Baseline (§4):
@@ -19492,6 +20510,8 @@ No `predicted` or `baseline` ladder exists for bike facility at this time.
 
 No `predicted` or `baseline` ladder exists for shoulder at this time.
 
+What photos and a state's own records can tell us is in [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md).
+
 **What is live (runtime policy `live-crosswalk.v32`, shoulder policy `selected-shoulder-input.known-width.v2`).** Only
 the federal record and the map exist as sources, asked in that order. Derek's order, 25 December 2026, puts four before
 them once they exist: Admin Approved, Community Consensus, AI Audited, User Observation. Each is one more class at the
@@ -19712,6 +20732,8 @@ Required stored trace:
 - source document / Street View links when applicable
 
 ### 7.2 `local_area_predicted` traffic
+
+Tests of this step, the baselines below it and the states' own files are in [ANAL-006](../analysis/anal-006-traffic_sources.md).
 
 Eligibility:
 
@@ -29973,6 +30995,8 @@ OSM and mapped estimates remain weaker than projected official traffic/speed sou
 `aadt` is official annual average daily traffic. It maps to `traffic_aadt` after route projection.
 
 Inspect may display derived vehicles per minute, but the selected evidence value remains AADT unless the score/display contract explicitly carries both units.
+
+How the states' own traffic files compare with HPMS is in [ANAL-006](../analysis/anal-006-traffic_sources.md) §1.
 
 Conversion guidance:
 
@@ -66404,7 +67428,7 @@ A rider needs two answers: how did you get this number, and how much weight shou
    | Estimated | Amber | 6 Extended · 7 Predicted |
    | Fallback | Red | 8 Zone Baseline · 9 Territory Baseline · 10 National Baseline |
 
-   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. Until that table is in, OSM Posted is 5A everywhere.
+   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. Until that table is live, OSM Posted is 5A everywhere.
 
 2. **A name says how a value was found or checked. It never says that the value is true.** So "verified", "validated" and "certified", in any form, are not used for a source or a value: not on a screen, not on a receipt, not in the docs. Say what happened instead: "Reviewed by an admin", "Matches the street sign".
 3. **Blue is the color for the highest level of something good**, such as safety or accuracy. It is not only for a separated path. Reviewed gets that blue. Blue never means "current", "selected" or "used here". The value in use is purple (`IN_USE_HEX`), and a rider's own report is hot pink.
@@ -66526,7 +67550,7 @@ No score changed with this decision.
 ## Planned, not built
 
 - **AI Audited.** An AI looks at the evidence for a road where OSM Posted and Authoritative Posted are more than 5 mph apart, and at every flag above.
-- **The state table for 5A and 5B.** One row for each state, with the source that goes first for gaps of up to 5 mph and for bigger ones. The signs are still being read, so no state has a row yet.
+- **The state table for 5A and 5B.** One row for each state, with the source that goes first for gaps of up to 5 mph and for bigger ones. The signs have been read and the order is decided for all 50 states and DC ([ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md)). It is not live.
 - **Rider reports that count**, as described above.
 - **Community Consensus**, as described above.
 
