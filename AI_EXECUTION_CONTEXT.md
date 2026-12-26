@@ -79,17 +79,6 @@ This is where scoring and index math lives.
 Important files:
 - `anal-001-indices_calculation.md`
 - `anal-002-score_calculation.md`
-- [ANAL-003 · East Coast Greenway study](../02-architecture/analysis/anal-003/README.md)
-- [ANAL-004 · Speed sources](../02-architecture/analysis/anal-004-speed_sources_audit.md)
-- [ANAL-005 · Carrying a speed limit along a road](../02-architecture/analysis/anal-005-carrying_a_speed_limit.md)
-- [ANAL-006 · Traffic sources](../02-architecture/analysis/anal-006-traffic_sources.md)
-- [ANAL-007 · Speed guesses where no limit is on file](../02-architecture/analysis/anal-007-speed_guesses.md)
-- [ANAL-008 · Bike lanes and shoulders in photos and state records](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md)
-- [ANAL-009 · Curves](../02-architecture/analysis/anal-009-curves.md)
-- [ANAL-010 · Lost crossings and wrong road matches](../02-architecture/analysis/anal-010-lost_crossings_and_wrong_road_matches.md)
-- [ANAL-011 · Sidewalks without a score](../02-architecture/analysis/anal-011-sidewalks_without_a_score.md)
-- [ANAL-012 · Speed signs on the Greenway and blog rides](../02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md)
-- [ANAL-013 · The same road in two rides](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.
@@ -52567,77 +52556,15 @@ Do not combine the 2024 and 2020 row counts as a single "source records" denomin
 
 What: Official roadway data published by government transportation agencies.
 
-How: Lanterne ingests official roadway records from the Federal Highway Administration's HPMS, which the states fill in: currently 19.6 million section records and about 106.4 million risk-relevant data points across traffic, speed, lane count, shoulder, surface, and pavement-condition fields. We then match those records to the route.
-
-Changed Dec 25, 2026: this text used to add "and roughly 35 state DOT datasets". Nothing supported that number, and the counts
-above are HPMS alone.
-
-## Speed
-
-Speed has its own order, because signs agree with OpenStreetMap more often than with HPMS. The words on
-screen are in `src/lib/presentation/source-guide.ts` (ADR-093). The texts below give the reasons behind them. The order and the checks behind the numbers are in [DS-022 §4.0, §6.1 and §8.4](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md).
-
-OpenStreetMap Posted
-
-What: The speed limit mapped for this road in OpenStreetMap.
-
-How: Read from the road's maxspeed tag. It goes ahead of the federal limit because it is right more often. We checked 400 stretches where the two were more than 5 mph apart against signs in street photos. Across the country, OpenStreetMap was right on about 69% of such roads and the federal limit on about 31%. We use this order until we can check roads one by one.
-
-Authoritative Posted
-
-On screen since December 25, 2026: US Fed Hwy Admin (ADR-093).
-
-What: The speed limit that the US Federal Highway Administration has for this road.
-
-How: Each state sends in its own numbers. The file is called HPMS. Used where OpenStreetMap has no limit for the road, or two that differ. A state gives one limit for a whole section of road, so a lower limit through a town can be missing.
-
-Authoritative Inferred
-
-What: A federal or state limit carried along the same road.
-
-How: Used where a stretch has no limit of its own and the nearest limits on both sides are the same.
-
-OpenStreetMap Inferred
-
-What: A limit from OpenStreetMap carried along the same road, on a route.
-
-How: Used where a stretch has no limit of its own and the nearest limits on both sides are the same. One of the two can be a federal or state limit. Away from a route nothing is carried along a road. There the map goes on to the steps below ([DS-092](../02-architecture/design/ds-092-speed_on_every_road_of_the_map_spec.md)).
-
-Local Area Predicted
-
-What: An estimate from the speed limits of roads nearby.
-
-How: Used where we know no limit for a main road. We take the limits of the nearest roads of the same kind, up to three, within 5 miles. On some roads smaller ones count too. In the country the highest of these limits counts, elsewhere their average, rounded up to 5 mph. We tested our estimates on East Coast roads whose limit we hid. They were within 5 mph on 77% of the miles, and one fixed speed for each kind of road was on 48%.
-
-Regional Prior
-
-What: The usual speed limit for this kind of road in this state.
-
-How: Used on some main roads where fewer than two roads nearby have a limit, and on big highways in the country also where more of them do. It is the middle of the known limits on such roads in this state, in the country, in towns or in cities. Half of it comes from the federal records and half from OpenStreetMap. We use it only for the kinds of road where it was right more often in our tests than the next steps.
-
-Highway Area Baseline
-
-What: One fixed speed for this kind of road in a city or in the country.
-
-How: Used where fewer than two roads nearby have a limit and the step before has no answer, and only where it was right more often than one fixed speed for the kind of road.
-
-Highway Baseline
-
-What: One fixed speed for this kind of road.
-
-How: Used where no other source has an answer. Small streets always take it when we know no limit for them.
+How: Lanterne ingests official roadway records from the Federal Highway Administration and roughly 35 state DOT datasets: currently 19.6 million section records and about 106.4 million risk-relevant data points across traffic, speed, lane count, shoulder, surface, and pavement-condition fields. We then match those records to the route.
 
 ## Authoritative Inferred
 
-This is the general text. Speed (above) and traffic (below) each have their own.
+What: Official government speed or traffic data carried from its measured span across the applicable roadway.
 
-What: Official government data carried from its measured span across the applicable roadway.
-
-How: Government readings are often assigned to very short roadway spans, sometimes around 100 ft. Unless a different posted record supersedes it, Lanterne carries that official reading along the same roadway until a major intersection, road transition, or other break could plausibly change the value.
+How: Government readings are often assigned to very short roadway spans, sometimes around 100 ft. Unless a different posted record supersedes it, Lanterne carries that official reading along the same roadway until a major intersection, road transition, or other break could plausibly change the speed rule or traffic flow.
 
 Traffic-specific variant:
-
-Status on December 25, 2026: not in use yet. The code runs, but it has never given a value (DS-029 §N.0).
 
 What: Official government traffic data carried from its measured span across the applicable roadway.
 
@@ -58489,8 +58416,6 @@ Phase 0 report: `docs/04-execution/reports/exec-058-phase-0-long-route-temporal-
 Rider Judgment Register: `docs/04-execution/reports/exec-058-rider-judgment-register.md`
 RES-003b rider-decision matrix: `docs/04-execution/reports/exec-058-res-003b-rider-decision-matrix.md`
 
-**Saving a trip is authorized separately**, in [ADR-089](../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), 2026-12-24. That opens nothing in Phase 3.
-
 ## 1. Program Thesis
 
 Lanterne must support a truthful route-distance-indexed timeline for rides of any length and execute route-scale temporal projection in bounded browser workers.
@@ -63303,8 +63228,6 @@ records the floors measured on Tims and Capitol.
 
 # System Manual — Expedition System
 
-> **Replaced, December 24, 2026.** A rider’s trip is now a personal journey ([ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md), [DS-085](../../02-architecture/design/ds-085-personal_journeys_spec.md)). The checkpoints, the resume card and the automatic start described here are gone. What this manual says about analysis windows still stands.
-
 ## Purpose
 
 The expedition system makes Lanterne work for long routes that span hours, days, sleep stops, browser restarts, and phone interruptions.
@@ -63891,7 +63814,7 @@ The navigation engine is the ride-time system that helps the rider stay oriented
 
 - cue generation exists
 - GPS tracking exists
-- GPS look-ahead exists. It shows the roads ahead only while the light bulb is on (DS-018 §9.4)
+- GPS look-ahead exists
 - a navigation engine exists conceptually and in code
 - ride mode architecture has started taking shape
 
@@ -64633,95 +64556,6 @@ This system is healthy when:
 - the rider can silence them instantly
 - the alerts that do speak are actually helpful
 - the system feels calm and trustworthy rather than needy
-
-
----
-
-## Source File: docs/04-execution/01_system_manuals/sys-011-city_research_and_publication.md
-
-# SYS-011 — City research and publication
-
-**Operating manual · December 22, 2026**
-
-Use this manual for every city, expansion and refresh. The [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) explains why. The linked ADRs and design specifications set the boundaries. The [city guide README](../../../scripts/city-guide/README.md) holds reproduction commands for each implemented edition. Follow [AGENTS.md](../../../AGENTS.md) for the current delivery process.
-
-Keep common instructions here. Put local inputs, contacts, leads, actual counts, outstanding work and costs in the private city brief and ledgers. Never paste those into this manual, a pull request or a public directory. Repository documents can be republished in public AI context. Record the manual’s commit in each batch receipt. Update the manual when a shared procedure changes.
-
-## 1. Establish the assignment
-
-Use the [brief template](../../../scripts/city-guide/city-brief-template.md). Identify the city boundary, adjoining region, language, local time zones, edition, data rights, authorized spend, permitted changes and whether the request includes publication. A template cannot authorize publishing, spending, contact or use of private records.
-
-Work from fresh main in an isolated checkout. Preserve concurrent work. Reproduce the current edition using its compiler and reviewed inputs before changing it. Compute counts and fingerprints from current data, including supplements. Account for the difference between a pilot receipt and the live edition. Preserve source IDs, route joins, card numbers, warnings and discussions. Compare the served edition where available.
-
-For a first city, record which layers already cover it. Establish independent city and listing identities before writing data. Check existing keys across cities, including the discussion and route lookup tables. The current Philadelphia compiler, time zone, IDs and database allowlist are specific to that edition. A new city needs its own reviewed integration. A city with no guide can still build a private research inventory. Report missing inputs, preserving uncertainty about completeness.
-
-## 2. Find who writes about riding here
-
-Begin with local writing before ranking individual places. Use [DS-073](../../02-architecture/design/ds-073-local_sources_and_contributor_relationships_spec.md). The first deliverable is a searchable private directory and a list of leads tied to specific reports. A directory built only from websites already cited by listings misses the most interesting sources.
-
-1. Search city, neighborhood, regional and local-language names with terms riders use. Try cycling zine, bike newsletter, ride report, overnight, brevet, fixed gear, social ride, trail work, community bike shop and local framebuilder. Check public newsletters, library zine collections, club archives, community calendars, route stewards and nonprofit publications. Record searched areas and gaps.
-2. Follow bylines, contributor pages, recommendations, interviews, issue archives, photo credits and links out to writers’ own sites. Look for the names of rides, bridges, shops, meeting places and events. Search those names again. Include older accounts and nearby towns. Keep a queue of new publications and unresolved leads. Reuse a regional publisher across boundaries.
-3. Record publisher, canonical URL, language, coverage, individual author, dated item, last check, relationship, claim supported, access and reuse limits. Save the discovery trail. Keep publication, calendar, social profile, group, venue and route distinct. Resolve mirrors and syndication to one underlying account. Link a social profile from the publisher when possible. If direct reading is unavailable, label that gap privately. Never infer the content of a post.
-4. For each promising item, ask what a passing rider would want to know. Send a missing service to place research, a meeting pattern to the ride ledger, a historical detail to the Almanac and a personal account to credited further reading. Check each claim with its appropriate authority. Keep local writing discoverable even if it yields no new pin.
-5. Report which neighborhoods, languages and kinds of riding remain thin. Track distinct publishers, authors, reports, discoveries and verified additions separately. Pause a branch when following its links produces only repeats or unsupported leads. Save the next search and reason for pausing. Never describe a bounded search as exhaustive.
-
-**Philadelphia example.** [The Trellis](https://www.thetrellisphilly.com/about/) points to a calendar and contributors. [Julian Bender’s archive](https://www.julianbender.net/bikepacking) reaches back to early Pine Barrens rides. [His design account](https://www.thetrellisphilly.com/reflections-on-the-jersey-devil-hunt-pt-1/) and [Dan Powers’s ride](https://www.thetrellisphilly.com/speak-of-the-devil/) offer different perspectives. Check the [route steward](https://jerseydevilhunt.com/route-map/) for revisions. A transit connection needs its own current evidence. A link implies no partnership or permission to reprint.
-
-## 3. Reconcile and research
-
-Keep the following private records in resumable batches. Preserve old inputs and version new decisions. On restart, check the last completed batch, changed inputs and due follow-ups before purchasing or repeating research.
-
-| Record | Minimum information |
-|---|---|
-| Input | Original ID, provider, source, scope, prior matches, canonical entity and disposition with reason |
-| Place and service | Stable branch and service IDs, names and aliases, address, entrance, coordinates and basis, existing layers, possible duplicates and merge evidence |
-| Claim | Subject, supported fact, evidence URLs, dates, authority, confidence, contradictions, access restrictions, next check and decision |
-| Ride | Organization, series, dated occurrence, time zone, weekday, local minutes, role of each place, supporting dates, exceptions and current organizer link |
-| Batch | Revision, input fingerprints, completed IDs, new candidates, deferrals, next work, actual charges, estimates and comparison with previous release |
-
-- Reconcile Official Stops, Field Notes, permitted route facts, the published guide and new discoveries. Give every original ID one disposition. Several inputs can describe one service. An entity can appear in multiple layers. Never add overlapping queues. Resolve exact branches, address variants and service locations before spending on deeper research. Keep separate doors and services distinct.
-- Screen for practical access, scarcity, alternatives and detour. A formal restaurant can matter in a remote location. Prioritize missing shops, repairs, water, toilets, access and late-night help. Follow city coverage into suburbs and rural corridors, tracking geographic gaps separately. Research surviving candidates directly. Skip a separate paid qualification round by default.
-- Use permitted facts. Exclude Ride with GPS descriptions from ingestion, storage, intermediary drafts, logs and output. Check legacy material before reuse. Use public maps as leads within their permitted scope. Write from independently established facts. Credit sources, retain links and check new prose for copied passages. Author-approved journal publication follows [its own procedure](../../../scripts/journal/README.md).
-- Check the responsible operator, municipality, transit agency, university, grounds owner or other primary source for each current service. Investigate conflicts and chain locations using exact branch locators, historical names and addresses. Record unknowns. Do not infer drinking water, bathroom availability, overnight access or safe travel from a category or location.
-- Attach hours to the service, with local time zone, weekdays, minutes, split and overnight windows, fuzzy events, exceptions, seasons and last check. Preserve planned dates separately from confirmed changes. Maintain dated follow-ups and unresolved community checks. See [DS-075](../../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md). A follow-up date in a ledger does not schedule a server task.
-
-## 4. Decide what the rider sees
-
-| Evidence | Treatment |
-|---|---|
-| Useful facility with basic facts | Preserve the Official Stop. Avoid a redundant recommendation. |
-| A service or place where a rider needs specific advice | Lead the Field Note with the action, entrance, constraints and uncertainty. |
-| Unconfirmed lead | Keep for research. Public discovery requires a supported, clearly qualified, non-sensitive listing. Exclude unverified claims from recommendations. |
-| Closed, disputed or changed | Preserve history. Explain active restrictions and when a recheck is due. |
-| Duplicate, irrelevant, misleading or sensitive | Record the alias or exclusion privately and explain why. |
-| Substantiated story | Attach zero to three distinct, credited cards after practical research. Offer independent Almanac reading and identify potential illustrations. |
-
-**Street View is part of every research batch.** This goes for AI agents and people. Some places are easy to miss: a public toilet, a fountain, a trail connection, steps, a ramp. For each place you research, ask from the note: would more thoughtful camera placement make this Street View incredibly more helpful? If so, pick the view by hand and save it in [picked-views.json](../../../src/lib/field-notes/picked-views.json). Follow [DS-074 · Street View](../../02-architecture/design/ds-074-official_stops_and_practical_field_notes_spec.md#street-view) and its 15th & Arch example. Most places keep the automatic link, and nobody needs to open it. If no photo shows the thing, save nothing.
-
-For every city and refresh, use [DS-076 · How the Almanac sounds](../../02-architecture/design/ds-076-cyclists_almanac_spec.md#how-the-almanac-sounds) before selecting or drafting stories. Give a researcher a specific question, the public leads and the detail that sparked it. Ask what the reader might miss and what a summary might lose. Where separate accounts overlap, [check what they reveal together](../../02-architecture/design/ds-076-cyclists_almanac_spec.md#what-a-community-can-recognize-together) and verify the connection and permission for each use. The editor reopens the evidence, writes the card and checks how it reads. Apply the same standard if one person does both jobs. No private writing samples are required.
-
-Choose a place or object for artwork. Avoid drawn faces unless the likeness has been specifically reviewed and approved as accurate and flattering. Preserve permissions separately for hosting, images, public pins and narration. Personal experiences can motivate research without changing a score or determining access.
-
-For groups, keep starts, pickups, stops, finishes, post-ride gatherings, nearby businesses and parking permission separate. Apply [DS-079](../../02-architecture/design/ds-079-group_rides_and_meeting_places_spec.md). Include documented ride nights, times, pace, units and drop policy when supported. Provide a direct organizer link. Identify historical patterns and dated examples. Never promise a departure from an old listing. Keep youth locations, private homes, prospective offers and introductions out of public data. Show the ownership invitation only on a reviewed, independent local business listing. Individual restaurants can qualify. Exclude chains, franchises and uncertain operators. Record eligibility by stable identity. A gathering at a café does not make the ride or parking lot claimable. No outreach in a research pass.
-
-## 5. Publish and verify within scope
-
-- Add ride times to `src/city-guide/ride-times.json`: one row for each date or usual time, with the page it was read on. Read a sample back against the pages before release.
-- Add hours for a place that has none to `src/city-guide/service-hours.json`, with the page they were read on. Hours in the edition always win. A directory or a news story is never a published schedule. Leave out a place whose pages disagree, or that may have closed. Put hours for one date under `dates`, for places in the edition too, and what the hours cannot say under `notes`.
-- Compare the reviewed batch against the baseline before refreshing digests. Compile twice and compare outputs. Check deduplication, changed facts, names, language, permissions, original wording, evidence dates, numeric hours, warnings and stable links. Confirm there are no unreviewed files or private fields in the public output.
-- Review new and revised cards under [DS-076](../../02-architecture/design/ds-076-cyclists_almanac_spec.md#reviewing-the-writing). Record the evidence check and the editorial decision separately in the private batch notes. Include a reason for a held card. Keep an independently verified practical listing available when its story needs more work.
-- Open every hand-picked Street View link on a computer. The door, tap, steps or ramp must be in the middle of the picture without moving it. Record the photo date. List the places you picked, the ones you kept automatic and the ones with no good photo in the batch notes.
-- For new listings verify exact route IDs, allowlisted discussions and stable card links. Test an additive migration on a disposable database when required. Apply only the reviewed migration for that release. Preserve unrelated pending work. Keep helpful marks, independent confirmations, private notes and public discussions separate.
-- Run focused tests, the guarded production build and phone and desktop checks for the affected surfaces. Test unavailable data, stale evidence and ambiguous matches. Follow the independent review and PR workflow in AGENTS.md. A builder without the required reviewer should leave a tested PR with its exact revision and a clear review request. Never self-approve.
-- For an authorized release, verify production by reading the changed listings, searches, sources, routes, maps, Almanac links, discussions and guest permissions. Never create fake public contributions. Record what was actually verified and which facts still need checking. Keep a receipt and remove finished worktrees.
-
-## 6. Close a batch
-
-Report input IDs reconciled, unique services, net changes by layer and category, leads, merges, conflicts, exclusions, deferrals and gaps. Give distinct counts for cards and places with cards, publishers and articles, organizations and meeting roles. Show what a new source contributed.
-
-Report total actual charges, currency, known estimates separately, unknown costs and any missing metering. For comparable coverage, divide actual incremental research spend by net new unique published Field Notes. If charges are incomplete, label any known subtotal and leave the full rate unknown. For zero or negative net additions report no unit rate. Report corrections separately.
-
-Record the PR, reviewed commit, release revision, public links, evidence date, remaining work and next private checkpoint. Continue through the authorized scope without a new approval for routine batches. Close with a named boundary for unresolved records and the reason for each outstanding decision.
 
 
 ---
