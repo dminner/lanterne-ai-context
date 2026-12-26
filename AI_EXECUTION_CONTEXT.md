@@ -97,7 +97,7 @@ Important files:
 - [ANAL-021 · Missing lights and stop signs](../02-architecture/analysis/anal-021-missing_lights_and_stop_signs.md)
 - [ANAL-023 · How many road requests the map makes](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md)
 
-Start with [ASS-034 · Why we changed our road facts, December 23 to 26, 2026](../assessments/ass-034-why_road_facts_changed_december_2026.md). It sums up these tests from ANAL-004 on.
+Start with [ASS-034 · Why we changed our road facts, December 23 to 26, 2026](../assessments/ass-034-why_road_facts_changed_december_2026.md). It sums up these tests from ANAL-004 on. Why OpenStreetMap or US Fed Hwy Admin goes first for a speed limit is in [ASS-035](../assessments/ass-035-source_rationale_openstreetmap_or_us_fed_hwy_admin.md).
 
 ### 02-architecture/design
 This is where the **design specs** live.
@@ -65703,6 +65703,7 @@ Assessments retain evidence, tradeoffs and unresolved questions. A proposed asse
 
 | Assessment | Scope |
 | --- | --- |
+| [ASS-035 — Source rationale: OpenStreetMap or US Fed Hwy Admin](ass-035-source_rationale_openstreetmap_or_us_fed_hwy_admin.md) | Which of the two goes first for a speed limit, in which states, what the street signs said, and how sure we are. |
 | [ASS-034 — Why we changed our road facts, December 23 to 26, 2026](ass-034-why_road_facts_changed_december_2026.md) | What we tested about speed, traffic, bike lanes, shoulders, sidewalks, crossings, curves and the map, what we changed and why, who decided, and what is still open. Links to the ANAL files on `main`. The others are named with their open pull request. |
 | [ASS-032 — Reusable contracts and rider UI](ass-032-reusable-contracts-and-rider-ui-assessment.md) | Shipped UI repairs and receipts, ranked keep/consolidate/retire recommendations, Field Notes direction and wider audit questions still unverified. |
 | [ASS-033 — Saved-route services index](ass-033-route-services-index-opportunity.md) | Stops/search evidence, three reproduced discrepancies, compact route profile proposal, privacy/coverage boundaries and bounded offline parity slice. |
@@ -76980,7 +76981,7 @@ Derek authorized the next bounded slice: reuse Add to route's geometry-only rout
 
 # ASS-034 · Why we changed our road facts, December 23 to 26, 2026
 
-**Date:** December 26, 2026. **Code read:** `main` at `535d50afe`, scoring rule `live-crosswalk.v34`. All dates are US Eastern.
+**Date:** December 26, 2026. **Code read:** `main` at `535d50afe`, scoring rule `live-crosswalk.v34`. Updated later that day for `v35` and `v36`. All dates are US Eastern.
 **Status:** Overview. The state of each pull request was read on December 26, 2026, and it will change.
 
 This is a record of what we changed and why. It is not a rule, and it decides nothing new. The rules are in
@@ -76999,7 +77000,6 @@ sidewalk. For four days we checked those facts against street signs, official re
 - **Shoulders.** Known shoulders were lost in July. They count again, and a shoulder is normal until a source says something else.
 - **Crossings.** A busy road that crosses your path now counts in more places. Our calculated risk went up by 2.8% on the rides we tested.
 - **Curves.** We tried, and Derek saw that the labels were wrong. So curves still don't count.
-- **One fault we know is still live.** Zoomed out, the bike map can show our own fixed speed as if it were the posted limit (24).
 - **Many tests ended with "no change".** They are listed too, so nobody has to run them again.
 
 **What we can't say:** that every number is now right. A sign, a map and an official record can each be wrong, and two that agree are not proof.
@@ -77017,7 +77017,7 @@ sidewalk. For four days we checked those facts against street signs, official re
 
 - **Sources.** "OpenStreetMap" is the map that volunteers make. "US Fed Hwy Admin" means its records of roads. The states fill them in, and the system is called HPMS.
 - **Tiers.** Reviewed, Reported, Estimated and Fallback say how we got a value. They don't promise that it is true ([ADR-093](../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md)).
-- **"~"** marks an estimate. We know one place where it is missing today, the zoomed-out bike map (24). An official traffic number can be the state's own estimate, too.
+- **"~"** marks an estimate. An official traffic number can be the state's own estimate, too.
 - **"The team"** means the agents who built or tested it, not Derek.
 - **Saved rides.** A change is live for a new analysis. A merge alone gives no published ride a new score. That takes a separate rescore. 132 rides were scored again on December 24
   ([PR 1191](https://github.com/dminner/lanterne/pull/1191)), and Derek said yes to doing it for ten rides through Morro Bay in California ([PR 1245](https://github.com/dminner/lanterne/pull/1245)).
@@ -77034,16 +77034,16 @@ sidewalk. For four days we checked those facts against street signs, official re
 - **Result:** in seven states OpenStreetMap was right on 85% of 375 stretches, US Fed Hwy Admin on 10%. In one draw over the other 43 states and DC it was 56% and 31% of 178.
   [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md)
 - **Decided by:** Derek, December 25.
-- **Now:** the limit on the map goes first. Where the map has none, the federal limit counts. [PR 1210](https://github.com/dminner/lanterne/pull/1210)
+- **Now:** where the map has no limit, the federal one counts. Where both have one and they differ, the state decides since December 26 (2). [PR 1210](https://github.com/dminner/lanterne/pull/1210)
 
-### 2. Some states keep a better federal record · Open PR
+### 2. Some states keep a better federal record · Live
 
 - **Before:** OpenStreetMap goes first in every state.
 - **Tested:** the same check for all 50 states and DC, once for gaps of 1 to 5 mph (1,180 signs) and once for bigger ones (1,492 signs).
 - **Result:** US Fed Hwy Admin should go first in 12 states: four for both kinds of gap, seven only for the bigger ones and Maine only for the small ones.
   [Final table](../02-architecture/analysis/anal-004-speed_sources_audit.md#state-by-state-the-final-table-added-december-26-2026)
 - **Decided by:** Derek chose to go state by state. The table follows from the test.
-- **Built:** the state decides, for small and big gaps apart, on a route and on the map. What it changes on the Greenway: [ANAL-019](../02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md). [PR 1327](https://github.com/dminner/lanterne/pull/1327)
+- **Now:** the state decides, for small and big gaps apart, on a route and on the map. Live since December 26. The reasons in one place: [ASS-035](ass-035-source_rationale_openstreetmap_or_us_fed_hwy_admin.md). What it changes on the Greenway: [ANAL-019](../02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md). [PR 1327](https://github.com/dminner/lanterne/pull/1327)
 
 ### 3. Roads nearby (Predicted) · Live
 
@@ -77213,9 +77213,9 @@ When a ride is on a sidewalk, we score the road beside it. On the Greenway 126 o
 - **Result:** 8 more crossings on 78 Greenway sections, and 3.2 more risk points on 32,216.
 - **Decided by:** Derek, December 24. [PR 1206](https://github.com/dminner/lanterne/pull/1206)
 
-### 18. Lights at a corner where the map cuts the street in two · Open PR
+### 18. Lights at a corner where the map cuts the street in two · Live
 
-- **Now:** the light belongs to two pieces of road, the app can't choose, and it drops the light.
+- **Before:** the light belongs to two pieces of road, the app couldn't choose, and it dropped the light. Now it counts once.
 - **Tested:** eight Greenway parts, 747 miles. Maryland, the Florida coast, and New Jersey and Pennsylvania southbound were run before and after. The other five are worked out from the run before.
 - **Result, partly calculated:** 560 lights and stop signs instead of 372. Our calculated risk rises by 3.7%, 41% of it on one stretch in Florida.
 - **Decided by:** the team. It is a bug against our own rule. [PR 1316](https://github.com/dminner/lanterne/pull/1316), ANAL-021
@@ -77257,15 +77257,15 @@ Derek approved the first one on December 23. The team decided the other three.
 - **Tested:** hidden limits on 5,383 miles.
 - **Result:** within 5 mph on 76% of the miles, the fixed speed on 48%.
 - **Decided by:** Derek saw pictures of before and after, and said yes to the new colors.
-- **Now:** the same steps as a route in these two areas, except for a limit carried along a road. Everywhere else the map is as before. [PR 1250](https://github.com/dminner/lanterne/pull/1250)
+- **Now:** the same steps as a route in these two areas, except for a limit carried along a road. Everywhere else see change 24. [PR 1250](https://github.com/dminner/lanterne/pull/1250)
 
-### 23. Values say where they come from · Live, but not yet right on the bike map
+### 23. Values say where they come from · Live
 
 - **Before:** the same value had different names on different screens, and some words promised too much.
 - **Tested:** 60 sentences of our source pages. 35 work, 15 are about things that riders can't use yet, and 10 are something else. It was a simulated page, not a real phone.
   [ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
 - **Decided by:** Derek chose the tiers, their names and their order.
-- **Now, on a route:** four tiers, the source with its state and year, and the roads behind an estimate. The bike map doesn't always do that yet (24). [PR 1252](https://github.com/dminner/lanterne/pull/1252), [PR 1258](https://github.com/dminner/lanterne/pull/1258),
+- **Now, on a route:** four tiers, the source with its state and year, and the roads behind an estimate. Zoomed out, the bike map shows a guess with "~" until you tap the road (24). [PR 1252](https://github.com/dminner/lanterne/pull/1252), [PR 1258](https://github.com/dminner/lanterne/pull/1258),
   [PR 1301](https://github.com/dminner/lanterne/pull/1301), [PR 1317](https://github.com/dminner/lanterne/pull/1317)
 
 ### 24. Smaller map changes
@@ -77280,23 +77280,23 @@ None of these changes a score. The team decided them, unless the row says someth
 | With a route open, the light bulb painted nothing | 0 roads before, 26 after, on one route | It paints, and the route stays on top. [PR 1290](https://github.com/dminner/lanterne/pull/1290), [PR 1309](https://github.com/dminner/lanterne/pull/1309) | Live |
 | The card didn't say if US Fed Hwy Admin has no limit, or if we can't tell | 995,775 roads in the map squares near the Greenway and in Philadelphia, not the whole US: no limit listed on 520,216, can't tell on 358,913 | It says which. [PR 1306](https://github.com/dminner/lanterne/pull/1306) | Live |
 | Bike lanes went missing in Queens, New York. **Our own mistake,** from change 14 | 1 of 7,967 files in the repo was refused. The national store was not fully counted | They are back. [PR 1313](https://github.com/dminner/lanterne/pull/1313) | Live |
-| **Zoomed out, the bike map shows our own fixed speed as if it were the posted limit:** "45, OpenStreetMap", without "~" | The line has the wrong color on 6,064 of 8,578 roads with a posted limit in our stored US files ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md#everywhere)) | **This is live today.** [PR 1320](https://github.com/dminner/lanterne/pull/1320) is meant to fix it. Derek, December 26: one number with "~" for a guess, never a range such as "25 mph or less" | Open PR |
-| The bike map can show another speed than a route | 8,537 of 12,065 roads without a limit would change | Not fixed yet. [PR 1320](https://github.com/dminner/lanterne/pull/1320) | Open PR |
-| A ride loads roads for the map that nobody asked for | 26 to 36 requests on four of five rides on a desktop, none after the change | Not fixed yet. Derek said yes to the change on December 25. [PR 1314](https://github.com/dminner/lanterne/pull/1314), [ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md) | Open PR |
-| A tap near the start or finish often opens no road card | Shown offline on a phone-size screen | Not fixed yet. [PR 1322](https://github.com/dminner/lanterne/pull/1322) | Open PR |
+| **Zoomed out, the bike map shows our own fixed speed as if it were the posted limit:** "45, OpenStreetMap", without "~" | The line has the wrong color on 6,064 of 8,578 roads with a posted limit in our stored US files ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md#everywhere)) | A guess has "~" now. [PR 1320](https://github.com/dminner/lanterne/pull/1320). Derek, December 26: one number with "~" for a guess, never a range such as "25 mph or less" | Live |
+| The bike map can show another speed than a route | 8,537 of 12,065 roads without a limit would change | Near the Greenway and in Philadelphia it takes the steps of a route. Elsewhere in the US a road without a limit gets the usual number for its state or kind of road, as on a route, but no federal limit and no guess from roads nearby. [PR 1320](https://github.com/dminner/lanterne/pull/1320) | Live |
+| A ride loads roads for the map that nobody asked for | 26 to 36 requests on four of five rides on a desktop, none after the change | The map loads roads only when a rider asks. Derek said yes on December 25. [PR 1314](https://github.com/dminner/lanterne/pull/1314), [ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md) | Live |
+| A tap near the start or finish often opens no road card | Shown offline on a phone-size screen | The road card opens there. [PR 1322](https://github.com/dminner/lanterne/pull/1322) | Live |
 
 ## Riders' own corrections
 
-### 25. A rider's speed correction can count for everybody · Merged, not live
+### 25. A rider's speed correction can count for everybody · Live for speed limits
 
-- **Before and now:** a correction changes only that rider's own card and map.
+- **Before:** a correction changed only that rider's own card and map.
 - **Why change it:** an edit to OpenStreetMap is one person's word too, and it goes live without anyone's yes. So riders are not less credible.
 - **Decided by:** Derek, December 25. A correction counts right away if it is the only limit, if it is higher, or if it is lower by 5 mph or less. A bigger drop waits, because a limit that is too low makes a road look safer than it is.
   [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md)
-- **Tested:** in a browser with made-up riders and a throwaway database. No real correction has been counted.
-- **State:** the database part was installed on December 26, and **the switch is off**. [PR 1263](https://github.com/dminner/lanterne/pull/1263), [PR 1302](https://github.com/dminner/lanterne/pull/1302).
-  The page that says how much road a correction covers had to come first, and it is merged ([PR 1318](https://github.com/dminner/lanterne/pull/1318)). The new help words wait for the day of the switch
-  ([PR 1319](https://github.com/dminner/lanterne/pull/1319), open).
+- **Tested:** in a browser with made-up riders and a throwaway database. No real correction was part of the test.
+- **Now:** the database part was installed and switched on on December 26. [PR 1263](https://github.com/dminner/lanterne/pull/1263), [PR 1302](https://github.com/dminner/lanterne/pull/1302).
+  The page that says how much road a correction covers had to come first, and it is merged ([PR 1318](https://github.com/dminner/lanterne/pull/1318)). The new help words are live
+  too ([PR 1319](https://github.com/dminner/lanterne/pull/1319)).
 - **Live already:** a rider can correct a road that they tap on a route, for their own card. [PR 1259](https://github.com/dminner/lanterne/pull/1259)
 - **Not built:** the AI check of speed signs, and corrections of bike lanes and shoulders that count for others.
 
@@ -77308,14 +77308,12 @@ None of these changes a score. The team decided them, unless the row says someth
 - Should a sidewalk get a "~" guess where no official number can be proven? The team says yes. (Sidewalks)
 - Should small country streets go from 1,000 to 200 cars, and may we assume two lanes on quiet roads? (12)
 - Loading the states' own traffic files. (12)
-- The day riders' corrections are switched on. (25)
 - Does the road card get a calmer look? On December 26 Derek called today's card cluttered and too black, with boxes everywhere. A version without boxes, in light and dark, is drawn, not built.
-- Should the shared limit of our road server go from 60 to 120 requests a minute? **Not decided.** The team's advice is to wait for PR 1314 and then count again. ([ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md))
+- Should the shared limit of our road server go from 60 to 120 requests a minute? **Not decided.** The team's advice is to count again now that PR 1314 is live. ([ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md))
 
 **Waits for work**
 
-- The order of the two speed sources, state by state: built, in an open pull request. (2)
-- The open pull requests above: 1274, 1279, 1305, 1314, 1315, 1316, 1319, 1320 and 1322. The faults behind 1320 are live today.
+- The open pull requests above: 1274, 1279, 1305 and 1315.
 - A wrong number of lanes on about 130 m of 1,676 miles, where another road joins. Found, not fixed. ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md))
 - Traffic guesses from nearby counts answer on only 15 of 138 miles that have enough counts nearby, because the road also needs an official number of lanes. (ANAL-017)
 - Which of the shoulders without a type are really paved. (14)
@@ -77329,6 +77327,106 @@ None of these changes a score. The team decided them, unless the row says someth
   In Philadelphia our score ties with the stress rating of PeopleForBikes, and in the suburbs theirs is a little ahead. Country roads are still open: only 28 of its crashes in ten years were there.
 - How good the bike lanes, shoulders, sidewalks and crossings are far from the Greenway. Most of those tests ran there.
 - Roads without a photo. A sign can only decide where somebody took a picture.
+
+
+---
+
+## Source File: docs/assessments/ass-035-source_rationale_openstreetmap_or_us_fed_hwy_admin.md
+
+# ASS-035 · Source rationale: OpenStreetMap or US Fed Hwy Admin for speed limits
+
+**Date:** December 26, 2026. **Status:** Live since December 26, 2026, from scoring rule `live-crosswalk.v36` on ([PR 1327](https://github.com/dminner/lanterne/pull/1327)).
+
+This document explains why one source goes before the other. It is a record, not a rule. The rule is in
+[DS-022 §4.0](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md). The full test is in
+[ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md), and what it changes is in
+[ANAL-019](../02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md). Why the other sources stand where they do is in
+[ASS-034](ass-034-why_road_facts_changed_december_2026.md).
+
+## The verdict
+
+**OpenStreetMap goes first, except in 12 states where US Fed Hwy Admin did better.** We read real speed limit signs in street photos, on roads
+where the two sources disagree.
+
+| The two differ by | US Fed Hwy Admin goes first in | Everywhere else |
+| --- | --- | --- |
+| 5 mph or less | Connecticut, Kentucky, Maine, Massachusetts, Washington | OpenStreetMap |
+| more than 5 mph | Colorado, Connecticut, Delaware, Kentucky, Massachusetts, Montana, New Mexico, Oregon, Utah, Virginia, Washington | OpenStreetMap |
+
+If only one of them has a limit that we can use for the road, that one counts.
+
+## What the signs said
+
+These are the stretches where the sign agreed with only one of the two, in all 50 states and Washington, DC:
+
+| The two differ by | OpenStreetMap right | US Fed Hwy Admin right |
+| --- | ---: | ---: |
+| 5 mph or less | 619 (58%) | 457 (42%) |
+| more than 5 mph | 933 (68%) | 446 (32%) |
+
+On 217 more stretches both were right or neither was. These are not shares of the country, because we aimed for about the same number of signs
+in every state, big or small.
+
+**Most of the time there is nothing to decide.** On 82% of the 167,554 miles where both have a limit, they give the same one. They differ by 5 mph or
+less on 8%, and by more on 10%.
+
+## Why we do it this way
+
+- **Why not US Fed Hwy Admin first everywhere?** That sounds safer, because it is the official record. It was the first decision, on December 24,
+  and it was never in use. The signs were against it. The federal record often gives one number for a long stretch. In Kansas that
+  number runs on through towns.
+- **Why not OpenStreetMap first everywhere?** That was live until this rule. In 12 states the signs were against it. In Connecticut the
+  federal limit was the right one on all 15 small gaps where only one source was right.
+- **Why state by state?** Each state sends in its own part of the federal record, and the winner changed from state to state. We looked for a shortcut, such
+  as how often the two disagree in a state. It didn't work. Only a state's own signs can pick its winner.
+- **Why small and big gaps apart?** The answer can differ inside one state. In Maine US Fed Hwy Admin wins the small gaps, and the big ones are too
+  close to call.
+- **Why OpenStreetMap when it is too close to call?** It did better when we add up all the states. Too close to call were 29 states on small gaps and
+  12 on big ones, with Washington, DC, counted as a state.
+
+**What the split by state gains.** On the same signs, OpenStreetMap first everywhere picks the right source on 68% of the big gaps and 58% of the small
+ones. With the state table it is 75% and 63%. The table was made from these same signs, so on other roads the gain is probably smaller.
+
+## When a state changes sides
+
+US Fed Hwy Admin goes first only if all three are true:
+
+1. On at least 12 stretches exactly one of the two sources was right.
+2. The chance that US Fed Hwy Admin is right more often is 90% or more.
+3. It isn't more than 5 mph too low so often that this undoes the win. In Montana and Delaware it was too low a little more often than OpenStreetMap. We judged
+   that this didn't undo the win.
+
+For a big gap, "right" means within 5 mph of the sign. For a small gap it means exactly the number on the sign. The signs were read before anyone looked at
+the two limits.
+
+**Worked example.** Middletown Avenue in Connecticut, 3.3 miles. OpenStreetMap says 30 and US Fed Hwy Admin says 45.
+[The sign](https://www.mapillary.com/app/?pKey=810558094803823) says 45. In Connecticut US Fed Hwy Admin goes first, so the app uses 45.
+
+## What it changes
+
+- **On the East Coast Greenway:** on the 549 miles we scored before and after, total risk goes up 4%, almost all of it in Virginia. 11.4 miles get a higher
+  limit and 3.5 a lower one. We picked these miles because nearly all the changes are there. So for the whole Greenway the rise is much smaller.
+- **Signs on the 15 Greenway miles that change:** they agree with the new limit on 3.7. On the rest we found no sign.
+- **On the map,** in 16 areas, 519 miles get a higher limit and 235 a lower one. Elsewhere the map has no federal limits yet, so it shows
+  OpenStreetMap's.
+- **Rides that already have a score** keep it until they are scored again.
+
+## How sure we are
+
+- **Thin wins.** On big gaps in Colorado, Oregon, Virginia and Washington, and on small gaps in Washington, if one stretch had gone the other way,
+  OpenStreetMap would go first again. One of Virginia's stretches was corrected after the results were known.
+- **A state's answer is not a road's answer.** The other source can still be right on a single road. A rider's correction goes before both.
+  If it is more than 5 mph lower, it waits until an admin or 2 other riders agree.
+- **A few winners will be luck.** The table has about 100 answers.
+- **Photos.** Roads without street photos could not be checked. Mappers can use the same photos, so OpenStreetMap may look better here than it is.
+- **Federal records without a traffic count** were not tested, and today a score doesn't use their limits.
+- **The federal record in the test is from 2024.** The map copy is from December 22, 2026.
+
+## When to look again
+
+- A new year of the federal record comes out.
+- A state sets a new general limit, as Iowa did on July 1, 2026.
+- The weekly sign check, once it is built, finds that a state's winner is often wrong.
 
 
 ---

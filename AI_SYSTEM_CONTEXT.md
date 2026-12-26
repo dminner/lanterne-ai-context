@@ -6193,7 +6193,7 @@ Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance 
 # ANAL-019 · Which speed limit goes first, state by state: what it changes
 
 **Date:** December 26, 2026.
-**Status:** Measured. The rule is built and not live yet. The table of eight sections in §3 was measured before the change to shoulders (PR 1294)
+**Status:** Measured. The rule has been live since December 26, 2026 (`live-crosswalk.v36`). The table of eight sections in §3 was measured before the change to shoulders (PR 1294)
 and before the measured national speeds (PR 1311). Two sections were measured again with both, right below that table.
 
 This is a record of measurements, not a rule. The rule and the table of the states are in
