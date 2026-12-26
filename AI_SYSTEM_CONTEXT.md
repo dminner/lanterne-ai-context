@@ -3735,6 +3735,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-092](ds-092-speed_on_every_road_of_the_map_spec.md) | Speed on every road of the map | [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) (proposed) | Draft |
 | [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
 | [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | On, for the writer only |
+| [DS-096](ds-096-order_ahead_spec.md) | Order ahead | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 
 ---
 
@@ -47429,7 +47430,7 @@ A Sunday pickup at the Trellis does not move a ride’s origin from Bok. The Wed
 
 ## Current experience
 
-A shop can have a practical listing, an independently researched [Almanac profile](https://www.lanterne.io/almanac?shops=1), ride associations and discussion. The [ownership disclosure](../../../src/components/field-notes/ListingOwner.tsx) explains future management. Show **I own this listing** only on a listing for an identified business. A guide entry needs a reviewed business ID. A map note needs an exact match to it. Independent restaurants and shops can qualify. Match a business in the meeting directory to its reviewed name and locality. Exclude chains, franchises and uncertain operators even when they have a dedicated business entry. Never show the invitation on a ride, public artwork, park, historical landmark, shared facility or unknown record. Opening it collects nothing and grants no authority. The [location links](../../../src/city-guide/Shared.tsx) offer external street imagery and maps. Imagery can be old, unavailable or at the wrong door.
+A shop can have a practical listing, an independently researched [Almanac profile](https://www.lanterne.io/almanac?shops=1), ride associations and discussion. The [ownership disclosure](../../../src/components/field-notes/ListingOwner.tsx) explains future management. Show **I own this listing** only on a listing for an identified business. A guide entry needs a reviewed business ID. A map note needs an exact match to it. Independent restaurants and shops can qualify. Match a business in the meeting directory to its reviewed name and locality. Exclude chains, franchises and uncertain operators even when they have a dedicated business entry. Never show the invitation on a ride, public artwork, park, historical landmark, shared facility or unknown record. Opening it collects nothing and grants no authority. The [location links](../../../src/city-guide/Shared.tsx) offer external street imagery and maps. Imagery can be old, unavailable or at the wrong door. Some listings also have the store’s own order page ([DS-096](ds-096-order_ahead_spec.md)).
 
 ## Research and future stewardship
 
@@ -50044,6 +50045,97 @@ Left out: a steep street in Butler that isn't a hazard by Derek's measure, the c
 - An unanswered, refused or forgotten one is never on the map.
 - Another account, a reader and a signed-out visitor get nothing.
 - No score, route check or saved result reads any of it.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-096-order_ahead_spec.md
+
+# DS-096 — Order ahead
+
+**Status** Living specification · 2026-12-25
+
+**Related** [ADR-083 · Local shops, listing stewardship and partnerships](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md), [DS-080 · Shop profiles](ds-080-local_shops_listing_stewardship_and_partnerships_spec.md), [DS-090 · Food and water](ds-090-food_and_water_for_a_ride_spec.md)
+
+A rider can order at a stop before getting there. The button opens the store’s own order page, **at that exact store** (Derek, December 25, 2026). There’s no smallest size for a chain. Any stop can have the button when its link opens the right store.
+
+## What the rider sees
+
+One button, **Order ahead**, in two places:
+
+- On the card of a stop on the map, for the chains below. It has a row of its own over the other buttons. A chain’s stores can arrive after the card opens, and on a phone the card grows up from the bottom, so only the text moves while the card has room to grow.
+- On a Philadelphia guide listing that has an order page of its own.
+
+It opens a new tab. We don’t place the order, pay, or send the store anything about the rider.
+
+**When we aren’t sure, there’s no button.** Nothing on the screen says why. The wrong store is worse than no button.
+
+## How we know which store it is
+
+The map’s own data says a stop is a Wawa. It doesn’t say which one. [All the Places](https://www.alltheplaces.xyz/) publishes each chain’s own store list, free for any use (CC0). [The build script](../../../scripts/order-ahead/build.mjs) turns those lists into one small file for each chain, `public/order-ahead/<chain>.json`: a point and a store code. The app reads a chain’s file only when a rider opens a stop of that chain. Without a signal there’s no button, and the next stop asks again.
+
+[The match](../../../src/lib/pois/order-ahead.ts):
+
+1. The stop’s brand has to be the chain. Its name counts only when the map gives no brand.
+2. The chain has exactly one store within 150 meters. None, or two, is no match.
+3. Some stops on the map have a link with the store’s number in it. That number counts too, even when the list is missing the store. If the list and the link name different stores, there’s no button. If the list has that number more than 300 meters away, the link was copied from another store, and there’s no button.
+
+Checked against real stops on December 25, 2026:
+
+| Where | Links | Same store number or street number | Same store, address written another way | Wrong store |
+| --- | --- | --- | --- | --- |
+| Sheetz in Pennsylvania, by store number | 340 | 340 | 0 | 0 |
+| Eleven chains in and around Ohio, by street number | 294 | 285 | 9 | 0 |
+
+The lists have gaps. Nearly every Sheetz in Pennsylvania gets a button, about 7 in 10 Wawas near Philadelphia, and about 3 in 10 Casey’s in Iowa. The rest are missing from the list and have no number on the map. A listed store without a code we can use stays in the file with an empty one, so a stop beside it isn’t taken for the next store over.
+
+About 25 of the 20,000 listed stores are more than 25 km from the ZIP code in their own address. Some have the wrong point, and some have a typo in the ZIP. None gives a wrong button today: either no other store of that chain is near, or both are listed there and neither gets a button.
+
+## The chains
+
+Each link was opened at two or more stores, most at four or five picked at random, and showed that store.
+
+| Chain | Stores with a code | Chain | Stores with a code |
+| --- | --- | --- | --- |
+| Popeyes | 3,122 | Penn Station | 311 |
+| Papa Johns | 3,066 | Sweetgreen | 292 |
+| Wingstop | 2,732 | Planet Smoothie | 157 |
+| Little Caesars | 2,327 | Pollo Tropical | 122 |
+| Waffle House | 2,104 | Torchy’s Tacos | 120 |
+| Cold Stone Creamery | 1,100 | The Coffee Bean & Tea Leaf | 111 |
+| Crumbl | 997 | Taco Cabana | 107 |
+| Wawa | 969 | Quiznos | 94 |
+| Sheetz | 872 | 85°C Bakery Cafe | 92 |
+| Casey’s | 618 | | |
+| Caribou Coffee | 484 | | |
+| Round Table Pizza | 363 | | |
+
+**Left out, and why**
+
+| Chain | Why |
+| --- | --- |
+| Starbucks, Taco Bell, Del Taco, Jack in the Box, Church’s, Noodles, Einstein, Smoothie King, Qdoba, Raising Cane’s, Five Guys, A&W, HTeaO, Nekter | They have a page for each store. Its code isn’t in the free list. |
+| Subway, Domino’s, Wendy’s, Jimmy John’s, Auntie Anne’s, Kwik Trip, Jet’s, Whataburger, Peet’s, Dave’s Hot Chicken, Burger King, Ike’s, MOD, Habit, Chick-fil-A | No link we found opens one store. |
+| Carl’s Jr., Hardee’s | The link opened the store only some of the time. |
+| Firehouse Subs, Applebee’s, Culver’s, Dairy Queen | Not settled. |
+| Dunkin’, 7-Eleven, McDonald’s, Panera, Royal Farms, Jersey Mike’s, Denny’s, Panda Express, CAVA, Shake Shack | Not checked yet. |
+
+## Keeping it right
+
+```sh
+node scripts/order-ahead/build.mjs
+npx vitest run src/lib/pois/order-ahead.test.ts scripts/order-ahead
+```
+
+Run it about once a month, and look at the difference before saving it. A list that lost more than a fifth of its stores is a bad run, so the script keeps the file we have. [By hand](../../../scripts/order-ahead/by-hand.json) holds what we saw on a chain’s own site: stores its list is missing, and stores that take no orders. The Wawa at 38th and Spruce in Philadelphia says online ordering is coming soon, so it has no button.
+
+**To add a chain:** find the link that opens one store, and a code for it in the free list. Open at least four stores picked at random, and read the address on each page. Then add the chain to the script and to the match. Open a site that refuses automated reads in a normal browser. Never get around a check for robots.
+
+**To add a guide listing:** open the store’s order page and read its address there. Add the listing’s ID and the link to [`order-links.json`](../../../src/city-guide/order-links.json). Leave out a page for all of a business’s locations, a page that needs an account first, and one for catering only.
+
+## Money
+
+These are the stores’ own free links. Nobody pays us. If a link ever pays, it says **Paid link** beside it. Paying never puts a stop on the map, moves it up, or keeps another one off (ADR-083).
 
 
 ---
