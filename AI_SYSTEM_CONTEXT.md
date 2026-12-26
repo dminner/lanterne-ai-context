@@ -15106,14 +15106,13 @@ They may:
 
 ------
 
-**Today (2026-12-25).** An admin's review of a rider's correction is recorded, and changes no road data and no score. Answers
-from several riders are not counted together. One rider's report changes no score, and neither does agreement alone.
+**For speed limits §11.6 holds instead,** while the switch of [DS-093 §11](ds-093-rider_corrections_that_count_spec.md) is on
+(ADR-093). One rider's report counts right away, unless it is more than 5 mph lower than the reported limit or we can't tell what is
+on record. Then it waits until an admin or 2 other riders settle it. The weekly AI check is not built.
 
-**Decided, not built.** Once Phase 2 of ADR-093 is built, it replaces the rule above. For bike lanes and shoulders a rider's report
-goes first in the order too, and DS-093 proposes when it counts. For speed limits one rider's
-report will count right away, unless it is more than 5 mph lower than the reported limit. Then it is flagged, and an AI, an admin
-or other riders settle it. A rider's correction with a thumbs up from 2 or more other riders counts, as Community Consensus. Until each is
-live, this section holds as written.
+**For everything else this section holds as written.** An admin's review of a rider's correction is recorded, and changes no road
+data and no score. Answers from several riders are not counted together. One rider's report changes no score, and neither does
+agreement alone. For bike lanes and shoulders a rider's report is to go first in the order too (DS-093 §1.1, not built).
 
 ------
 
@@ -15173,9 +15172,9 @@ Truth is earned, not assumed.
 
 
 
-## 11.6 Rider corrections that count (rule decided 2026-12-25, details proposed, not built)
+## 11.6 Rider corrections that count (decided 2026-12-25, live for speed limits)
 
-Once the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is on, this section replaces §11 and §11.5 **for speed limits**, and after a later release for bike lanes and shoulders. Until then they hold as written. For traffic they keep holding.
+While the switch in [DS-093](ds-093-rider_corrections_that_count_spec.md) §11 is on, this section replaces §11 and §11.5 **for speed limits**. For bike lanes and shoulders it does so after a later release, and until then §11 and §11.5 hold there as written. For traffic they keep holding.
 
 - A rider's correction is `user_observation` and goes ahead of `osm_posted` and `authoritative_posted`. It counts for everybody unless it is more than 5 mph lower than the reported limit. DS-093 §3 has the details, such as small steps by several riders and a source that is missing. One that waits is used only where it is higher than the number without it.
 - With a 👍 from 2 or more other riders it is Community Consensus, below `admin_approved` and above AI Audited. No administrator is needed for that. This replaces "raw aggregation alone must not produce canonical truth". Values are still never averaged.
@@ -17626,8 +17625,9 @@ order that names one exact street is not a baseline. It is Authoritative Posted.
 road. This replaces the decision of 2026-12-24, which put the federal limit first. It was never in use. The reason is the
 check against signs below. The order is:
 
-1. `admin_approved`: someone has reviewed the road. So it is above both sources. The live score does not read it for
-   speed yet.
+1. A rider's correction of this stretch, while the switch of [DS-093 §11](ds-093-rider_corrections_that_count_spec.md) is on. First
+   one that an admin approved, then one that 2 or more other riders agree with, then a single one. A single one that is more
+   than 5 mph lower waits (DS-093 §3). An `admin_approved` limit from anywhere else is still not read by the live score.
 2. A reviewed traffic order that names this road. A person has read it for this road and this milepost. The selector puts
    it before the mapped limit. But `reviewed-road-speed.ts` passes an order on only while the ramp has no `maxspeed` tag
    on the map. There is one such order: the exit of US 206 at Red Lion, New Jersey. So today no order goes ahead of a
@@ -17637,19 +17637,19 @@ check against signs below. The order is:
    can't read is not the same as none (table below).
 5. The steps below, and last the usual speed for the class.
 
-**Decided, not built (2026-12-25, ADR-093).** Nothing here changes a value or a score yet. The order above holds everywhere until
-Phase 2 is built, which needs new database tables and Derek's yes.
+**The rest of ADR-093, decided on 2026-12-25.** Riders' corrections of a speed limit count (DS-093). The state table, the AI check
+and the flag for a new copy of the map are not built, and change no value or score yet.
 
 - *The two sources.* They become ranks 5A and 5B. Which one is 5A is set state by state, once for gaps of up to 5 mph and once for
   bigger ones. The signs for that table have been read, and the order is decided for all 50 states and DC
   ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). It is not live: until it is built, the map is 5A everywhere. Where the two are more than
   5 mph apart, an AI audit is to decide between them.
-- *A rider's report* becomes rank 4, above both. An edit to the map is one person's word too and goes live without approval. The
+- *A rider's report* is rank 4, above both. This is live. An edit to the map is one person's word too and goes live without approval. The
   report counts right away if the road has no reported limit, if it is higher than the reported one, or if it is lower by 5 mph or less.
-- *A big drop waits.* A report more than 5 mph lower than the reported limit is flagged and does not count for others yet. The rider
+- *A big drop waits.* This is live. A report more than 5 mph lower than the reported limit is flagged and does not count for others yet. The rider
   who sent it still sees their own number.
-- *Who settles a flag.* A weekly AI sweep tries every flag first, and what it settles becomes AI Audited. Only what is still unclear
-  goes to an admin and becomes Admin Approved.
+- *Who settles a flag.* An admin, which makes it Admin Approved, or a thumbs up from 2 or more other riders, which makes it Community
+  Consensus. Both are live. A weekly AI sweep is to try every flag first. It is not built.
 - *A new copy of the map* whose limit is more than 5 mph lower than the copy before gets the same flag and the same steps.
 
 **The check against signs (2026-12-24).** Where the two sources were more than 5 mph apart, signs were read in street
@@ -21390,7 +21390,7 @@ These are the only canonical DS-015 provenance families for score-bearing truth:
 
 | Family | Meaning |
 | --- | --- |
-| `observed` | Field observation that an administrator approved, or first-hand evidence that was checked |
+| `observed` | Field observation that an administrator approved, first-hand evidence that was checked, or a rider's correction of a speed limit that counts (DS-093) |
 | `official_imported` | Authoritative agency source such as DOT, HPMS, or equivalent |
 | `geometry_derived` | Deterministic derivation from route or road geometry / OSM explicit tag truth |
 | `relationship_inferred` | Inferred from stronger nearby or related evidence through continuity or other documented relationship |
@@ -21485,12 +21485,12 @@ A tapped road away from a route used to call its class speed `osm_inferred`. Tha
 
 | Rank | Speed | Traffic | Shoulder | Bike lane |
 | --- | --- | --- | --- | --- |
-| Admin Approved | no, an approval changes no road data yet | no | no | no |
-| Community Consensus | no, a thumbs up from other riders is not counted yet | no | no | no |
+| Admin Approved | yes, for a rider's correction (DS-093 §6) | no | no | no |
+| Community Consensus | yes (DS-093 §5) | no | no | no |
 | AI Audited | no, planned | no | no | no |
 | OSM Posted | yes | not listed, it has no traffic numbers | yes, where the map says that there is a shoulder (§6.4) | yes |
 | Authoritative Posted | yes | yes | yes, where the record says that there is a shoulder (§6.4) | no, the federal file has none |
-| User Observation | no, only on the rider's own card and map | no | no | no |
+| User Observation | yes, unless it waits (DS-093 §3) | no, only on the rider's own card | no, only on the rider's own card | no, only on the rider's own card and map |
 | Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried | not listed, not carried |
 | Predicted | yes | yes | not listed, unknown stays unknown | not listed, unknown stays unknown |
 | Zone Baseline | no, no city or town source is read yet | not listed | not listed | not listed |
@@ -21502,13 +21502,15 @@ something else, at every speed. On a road with no bike lane, one of 4 feet or mo
 
 **Bike lanes** come from OpenStreetMap alone. No official list of them is connected.
 
-**A rider's report: decided, not built (2026-12-25).** An edit to OpenStreetMap is one person's word too, so a rider's report
-stands above it. For bike lanes and shoulders it stands first too. When it counts there is in DS-093 §1.1 (slice 4, not built). A rider's limit counts right away if the road has no reported limit, if it is higher than the reported one, or if it
+**A rider's report (decided 2026-12-25, live for speed limits).** An edit to OpenStreetMap is one person's word too, so a rider's report
+stands above it. For bike lanes and shoulders it is to stand first too, but it doesn't count there yet (DS-093 §1.1, slice 4, not built). A rider's limit counts right away if the road has no reported limit, if it is higher than the reported one, or if it
 is lower by 5 mph or less. If it is more than 5 mph lower, it is flagged and does not count for others yet, and the rider still
-sees their own number. A weekly AI sweep tries every flag first. What it settles becomes AI Audited. Only what is still unclear
-goes to an admin and becomes Admin Approved. A thumbs up from 2 or more other riders settles a flag too: that is Community Consensus. A new copy of OpenStreetMap whose limit is more than 5 mph lower than the copy before
-gets the same flag and the same steps. AI Audited is also to look at roads where OSM Posted and Authoritative Posted are more than
-5 mph apart. All of this needs new database tables and Derek's yes. Today no rider's report feeds a score.
+sees their own number. An admin settles a flag, which makes it Admin Approved. A thumbs up from 2 or more other riders settles it too:
+that is Community Consensus. One switch in the database turns all of this on and off (DS-093 §11).
+
+**Not built.** A weekly AI sweep is to try every flag first, and what it settles becomes AI Audited. It is also to look at roads where
+OSM Posted and Authoritative Posted are more than 5 mph apart. A new copy of OpenStreetMap whose limit is more than 5 mph lower than
+the copy before is to get the same flag and the same steps.
 
 **The audit trail (decided, not built).** A person must be able to check every AI Audited limit, and every Admin Approved one the
 same way: the photo of the sign beside an aerial map with a pin where the sign stands. Source Details shows both, and the receipt
@@ -21525,9 +21527,9 @@ links to them. Each entry keeps:
 | The outcome | settled, or sent to an admin and why |
 | Later changes | every one, so it can be undone |
 
-**Community Consensus** is decided too, and
-not live yet: a rider's correction with a thumbs up from 2 or more other riders counts for the score. Until its release DS-017 §11,
-ADR-028, ADR-040 and ADR-081 hold: agreement alone can't change a score.
+**Community Consensus** is live for speed limits while the switch of [DS-093 §11](ds-093-rider_corrections_that_count_spec.md) is on:
+a rider's correction with a thumbs up from 2 or more other riders counts for the score. For everything else DS-017 §11, ADR-028,
+ADR-040 and ADR-081 hold as before: agreement alone can't change a score.
 
 ### 4.1 Active source types
 
@@ -50553,7 +50555,7 @@ Use [Lanterne’s visual language](../../05-product/prod-007-visual_language.md)
 | Comment | Public discussion on the listing | Keep it on the listing. A claim here still needs review. |
 | Add your Field Note in the guide | Personal note at the selected pin | Save privately. A separate, explicit action would be needed to share it. |
 | Still there or Gone | An eligible imported place with its own source key | Update that observation through its existing vote model. Never count a listing mark. |
-| 👍 Yes, it's 35 (planned, not built) | A rider's correction on one piece of road: speed first, later bike lane and shoulder | One for each signed-in rider. Two or more from other riders make it Community Consensus, which can change scores ([DS-093](ds-093-rider_corrections_that_count_spec.md)). Never counted together with Helpful. |
+| 👍 Yes, it's 35 | A rider's correction of a speed limit on one piece of road. Bike lane and shoulder later (not built) | One for each signed-in rider. Two or more from other riders make it Community Consensus, which can change scores ([DS-093](ds-093-rider_corrections_that_count_spec.md)). Never counted together with Helpful. |
 | Author saw their own note again | Author’s observation | Refresh recency without an independent confirmation. |
 
 ## Scope and privacy
@@ -52860,7 +52862,7 @@ Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The
 
 # DS-093 — Rider corrections that count
 
-**Status** Decided by Derek, 2026-12-25, with the answers of §14. Slice 1 is built and off. Slices 2 to 4 aren't built. Until the switch in §11 is on, the old rule holds: a correction changes the rider's own card and map only.
+**Status** Decided by Derek, 2026-12-25, with the answers of §14. Slice 1 is built, and on since December 26, 2026. Slices 2 to 4 aren't built. While the switch in §11 is off, the old rule holds: a correction changes the rider's own card and map only.
 
 **Decisions** [ADR-040, amendment of 2026-12-25](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081, amendment of 2026-12-25](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md), ADR-093 (pull request #1252), [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md)
 
@@ -53283,9 +53285,16 @@ From the merged commit, one command at a time, never `db push` (the live history
 
 **Taking it out later,** when the switch has been on: export the seven `rider_correction` tables, run the rollback, then `supabase migration repair --status reverted 20261225130000`.
 
-**The app's help** ("How do I fix wrong road information?", `front-door-answers.ts`) changes on the day the switch goes on, to: *Tap the road on the map, then tap what's wrong: speed, traffic, bike lane or shoulder. Other riders see a speed limit you corrected in a few minutes, and it can change new scores. If it's more than 5 mph lower than what we had, we check it first. Your other corrections change only your own card.*
+**The app's help** ("How do I fix wrong road information?", `front-door-answers.ts`, and "Road facts and observations" on the Help page, `lessons.ts`) says what is true while the switch is on:
 
-**Other texts that change on the day the switch goes on:** the order in DS-022 §4.0, "needs an administrator" in DS-029 §4.1, ADR-028, "no votes, counts, consensus" in the [contract for sending corrections](../../04-execution/road-fact-submissions-contract-v1.md), and the "not in use yet" marks in the guide of ADR-093.
+- *Tap the road on the map, then tap what's wrong: speed, traffic, bike lane or shoulder. Sign in first, so we can keep it. Other riders can see your speed limit in a few minutes, but not who sent it, and it can change new scores. If it's more than 5 mph lower than what we had, we check it first. For now, only you see your fixes to traffic, bike lanes and shoulders.*
+- *Other riders can see a speed limit you fix, but not who sent it, and it can change new scores. For now, only you see your other fixes.*
+
+These words go live with the app on the day the switch goes on. If the switch goes off again, reverting that one pull request brings the old words back. The chat's server function (`route-intent`) reads only the questions and ids of that file, never the answers, so it needs no release for this.
+
+**The list "My corrections"** follows the switch by itself, for speed only. A row says *In use*, *Waiting for other riders* or *Only you see it* where the app can tell. That needs the limit on record, and the list never loads a road for it. So a single rider's number that isn't clearly too low says *Sent*, unless the app has its road already. The road's card has the full answer.
+
+**Other texts that say the switch is on,** and go back with the same pull request: DS-017 §11 and §11.6, DS-022 §4.0, DS-029 §3 and §4.0, DS-078, ADR-028, ADR-040, ADR-081, ADR-093 and the [contract for sending corrections](../../04-execution/road-fact-submissions-contract-v1.md). The marks "Not in use yet" on the screens follow the switch by themselves.
 
 ## 12. What is stored (slice 1)
 
@@ -57048,6 +57057,9 @@ Date: 2026
 Pending spec: DS-069 (Field Notes: Schema, Confirmation, Lifecycle and Route Projection), under ADR-070. The earlier DS-016 pointer was never written and that number is used elsewhere.
 Related ADRs: ADR-026 (Canonical Route Identity)
 
+Amended by ADR-093 and DS-093, live since December 26, 2026: agreement between riders can change a score, but only for a corrected speed limit. There a thumbs up
+from 2 or more other riders is Community Consensus. A +1 on a Field Note still changes no score.
+
 Note: This ADR is self-contained at the decision level.
       DS-016 will define the schema and interaction model when field notes are implemented.
 
@@ -60258,6 +60270,8 @@ Status: Accepted
 Date: 2026-04-03
 
 > **Note, December 25, 2026.** For speed limits, [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md) replaces the rule that one rider's report can't change a score, once its Phase 2 is built. It is not built yet. Until then this decision holds as written.
+>
+> **Since December 26, 2026, the switch in [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md) §11 is on,** and a rider's speed correction counts, as the amendment of December 25, 2026, below says. An edit to OpenStreetMap is one person's word too, and it already reached our scores without anyone's approval. For everything that isn't a speed limit this decision holds as written. If the switch goes off, it holds for speed limits again.
 
 ## Context
 
@@ -68996,6 +69010,8 @@ Keep helpfulness, discussion, personal memory and independent confirmation disti
 [ADR-028](adr-028-field_note_confirmation_model.md) remains authoritative for independent confirmations. [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) governs observation evidence. No mark, comment, ownership claim or personal essay can change a route score, bestow authority on an author or silently publish a private note.
 
 > **Note, December 25, 2026.** For speed limits, [ADR-093](adr-093-four_tiers_for_where_a_value_comes_from.md) replaces the rule that one rider's report can't change a score, once its Phase 2 is built. It is not built yet. Until then this decision holds as written.
+>
+> **Since December 26, 2026, the switch in [DS-093](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md) §11 is on,** and a rider's speed correction counts, as the amendment of December 25, 2026, below says. An edit to OpenStreetMap is one person's word too, and it already reached our scores without anyone's approval. For everything that isn't a speed limit this decision holds as written. If the switch goes off, it holds for speed limits again.
 
 ## Tradeoff
 
@@ -69537,7 +69553,7 @@ Two of the steps can’t be answered by the map alone:
 
 # ADR-093 — Four tiers for where a value comes from
 
-**Status** Decided by Derek · 2026-12-25. Phase 1, the names and the screens, is built. Phase 2 is decided in part and not built.
+**Status** Decided by Derek · 2026-12-25. Phase 1, the names and the screens, is built. Of Phase 2, riders' corrections of a speed limit are live since December 26, 2026 (DS-093), with Admin Approved and Community Consensus. The rest is decided in part and not built.
 
 **Builds on** [ADR-042](adr-042-evidence_resolution_and_truth_propagation_model.md) and [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md)
 
@@ -69615,7 +69631,7 @@ Decided by Derek on December 25, 2026. Nobody knows what "HPMS" or "Authoritativ
 
 ## A rider's report of a speed limit
 
-Decided by Derek on December 25, 2026. **Not built.** No rider's report feeds a score today. This is part of Phase 2, which needs new database tables and Derek's yes.
+Decided by Derek on December 25, 2026. **Live for speed limits since December 26, 2026,** behind one switch in the database (DS-093 §11). The AI sweep and the check of a new copy of OpenStreetMap, below, are not built.
 
 An edit to OpenStreetMap is one person's word too, and it goes live without anyone's approval. So our riders are not less credible than its mappers. User Observation is first in Reported.
 
@@ -69627,13 +69643,13 @@ An edit to OpenStreetMap is one person's word too, and it goes live without anyo
 
 If it is more than 5 mph lower, it is flagged and does not count for others yet. The rider who reported it still sees their own number. A limit that is wrongly low makes a road look safer than it is, so only big drops wait.
 
-**Who settles a flag.** A weekly AI sweep tries every flag first. [ADR-094](adr-094-ai_checks_run_in_scheduled_sweeps.md) says how sweeps run. What it can settle becomes AI Audited. Only what is still unclear after that goes to an admin, and what the admin settles becomes Admin Approved. Other riders can settle a flag too: with a thumbs up from 2 or more of them the correction is Community Consensus, and it counts.
+**Who settles a flag.** An admin or other riders, as below. Once it is built, a weekly AI sweep tries every flag first. [ADR-094](adr-094-ai_checks_run_in_scheduled_sweeps.md) says how sweeps run. What it can settle becomes AI Audited. Only what is still unclear after that goes to an admin, and what the admin settles becomes Admin Approved. Other riders can settle a flag too: with a thumbs up from 2 or more of them the correction is Community Consensus, and it counts.
 
-**A new copy of OpenStreetMap** gets the same flag and the same steps where its limit is more than 5 mph lower than in the copy before.
+**A new copy of OpenStreetMap** is to get the same flag and the same steps where its limit is more than 5 mph lower than in the copy before.
 
 ## Community Consensus
 
-Decided by Derek on December 25, 2026. **Not live yet.** It is being built apart from the names in this decision.
+Decided by Derek on December 25, 2026. **Live for speed limits** (DS-093 §5).
 
 Community Consensus is a rider's correction that got a thumbs up from 2 or more other riders. It counts for the score. The rider who made the correction is not one of the two.
 
@@ -69673,11 +69689,11 @@ The photos come from Mapillary and are shown with its logo, a link and "CC BY-SA
 
 ## What replaces the older rule
 
-Once Phase 2 is built, it replaces the rule in [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md) and DS-017 §11 that one rider's report can't change a score. This is for speed limits, and also for bike lanes and shoulders, decided by Derek on December 25, 2026, and not live. DS-093 has the rule for when a report on a bike lane or shoulder counts. It is a proposal so far, only the order is decided. Community Consensus replaces the rule in the same places, and in [ADR-028](adr-028-field_note_confirmation_model.md), that agreement between riders can't change a score. Until each is live, the older rule holds.
+For speed limits this now replaces the rule in [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](adr-081-rider_contributions_and_independent_confirmation.md) and DS-017 §11 that one rider's report can't change a score. For bike lanes and shoulders it is decided by Derek on December 25, 2026, and not live. DS-093 has the rule for when a report there counts. It is a proposal so far, only the order is decided. Community Consensus replaces the rule in the same places, and in [ADR-028](adr-028-field_note_confirmation_model.md), that agreement between riders can't change a score. Where it isn't live, the older rule holds.
 
 ## What feeds a score today
 
-Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. Admin Approved, Community Consensus, AI Audited, User Observation and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is the average limit for the kind of road across the country, by area on main roads (DS-022 §6.2). Freeways, ramps and small streets have one fixed number that we chose. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
+Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: Admin Approved, Community Consensus, User Observation, OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. The first three do so only through riders' corrections (DS-093). AI Audited and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is the average limit for the kind of road across the country, by area on main roads (DS-022 §6.2). Freeways, ramps and small streets have one fixed number that we chose. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
 
 Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone. Shoulders come from the federal record and OpenStreetMap, and count since runtime policy `live-crosswalk.v32`.
 
@@ -69687,8 +69703,7 @@ No score changed with this decision.
 
 - **AI Audited.** An AI looks at the evidence for a road where OSM Posted and Authoritative Posted are more than 5 mph apart, and at every flag above.
 - **The state table for 5A and 5B.** One row for each state, with the source that goes first for gaps of up to 5 mph and for bigger ones. The signs have been read and the order is decided for all 50 states and DC ([ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md)). It is not live.
-- **Rider reports that count**, as described above.
-- **Community Consensus**, as described above.
+- **Rider reports that count for bike lanes and shoulders** (DS-093 §1.1).
 
 ## What this does not decide
 
