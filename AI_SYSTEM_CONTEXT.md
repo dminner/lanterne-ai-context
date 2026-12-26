@@ -3732,6 +3732,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
 | [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
+| [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Built, switched off |
 
 ---
 
@@ -18057,6 +18058,8 @@ Many of the notes Lanterne wrote from public routes carry `hazard`, a list of ki
 - **A vote never removes one.** People can disagree, and that doesn't cancel what the first person said. When riders vote a place gone, its own pin goes, and its hazard stays in the list, on the map and on the ride. That holds for a closed road too. An admin who retires a place takes both away.
 
 **What the server sends.** `read_rwgps_compendium_places` puts three things inside `written`, only for a note with a hazard: `hazard`, `directionMatters`, and `pinDates`, the date each pin was last changed at its source. A pin with no date is left out. Only the kinds above go out, from a fixed list in the function. Any closed road or bridge goes out as `closed road`, and anything else as `other`. It never sends the rest of what is saved with the note. An app that doesn't know these keys ignores them ([migration](../../../supabase/migrations/20261224120000_route_note_hazards.sql)).
+
+A passage of a rider's journal can tell of a hazard too. Its writer marks the spot, and it follows the same rules as a note here ([DS-094](ds-094-hazards_in_stories_spec.md)).
 
 ### 2.9 Grades and the pepper dial
 
@@ -48427,6 +48430,8 @@ A passage keeps its place while most of its original words are still there (`sti
 
 The page tells the writer when a place comes off. Staff see it in Journals. They keep the place, choose a new quote from the passage or none, or take the place off. Their answer comes before the first quote, and counts for those exact words only.
 
+The writer is also asked where a warning in their story was ([DS-094](ds-094-hazards_in_stories_spec.md)). That is switched off until Derek turns it on.
+
 ## Drawings
 
 A flag names three files by the start of their SHA-256: the drawing readers see, the one in the app and the photograph. There is one open flag for a picture. Only the writer whose photograph it is can change what it shows.
@@ -49486,6 +49491,94 @@ We build with these answers. Each is easy to change.
 - An approved value after the author changes it, removes it and leaves.
 - The database: no direct access, nothing about a rider in the public answer, no way in one answer to tell that two corrections have one author, batches, repeated reads, replays, limits, switch on, off and on, an old app, the rollback, all in a throwaway local database.
 - The app: an answer that is late, missing, old or broken never stops a score or the map. A saved route whose correction is gone shows its line.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-094-hazards_in_stories_spec.md
+
+# DS-094 — Hazards in stories
+
+**Status** Built, switched off · 2026-12-25
+
+**Related** [ADR-040 · Reports are evidence, not the truth of the road](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-094 · AI checks run in scheduled sweeps](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md), [DS-028 · Hazards](ds-028-hazard_ingestion_normalization_and_presentation_spec.md) §2.8, [DS-072 · Linking passages, places and routes](ds-072-linking_passages_places_and_routes_spec.md), [DS-086 · The writer’s desk](ds-086-the_writers_desk_spec.md)
+
+A rider writes "I crossed the tracks too close to parallel". That's a warning another rider could use, if we knew where. So we ask the person who was there to **mark the spot on the map** (Derek, December 25, 2026). Lanterne never guesses the spot from the words.
+
+## The tie
+
+A story has the words. The map has the hazard. The tie holds both ends: the exact words and the passage they're in, what it was, and the spots the writer marked.
+
+- **One thing has one marker.** When the map already has the hazard, the story goes on that one.
+- **It works both ways.** The story opens the hazard on the map. The hazard's card opens the story at those words.
+- **The words stay the writer's.** We show their sentence in quotes, never our version of it. When an edit takes the sentence out of the passage, the tie leaves the map, and the writer is asked again.
+
+## Where it shows
+
+| Place | What a rider sees |
+| --- | --- |
+| The story, under the passage | The name of the hazard, like **Railroad tracks →**. It opens the map there, with the hazard's card open. |
+| A hazard Lanterne found | Its own card and grade, as before. Then *Rider-reported: "…"* with the writer's sentence, and **Read the story**. |
+| A Field Note that tells of the same thing | The note as before. Under it, *From a rider's journal*, the sentence, and **Read the story**. |
+| Neither | A marker of its own, the same amber speech mark a note's warning has. *Rider-reported*, the sentence, and **Read the story**. |
+| The hazard list, and a card during a ride | The same row the hazard has now, with the sentence. A ride speaks only the recorded lines it always had. |
+
+Two things are one when they're the same kind and within 100 m, the rule DS-028 §2.8 has for notes. A tie can also name the Field Note it belongs to, for when the two don't use the same word. The writer's spot always wins: a note that stands somewhere else, or says nothing on this ride, never takes it over. "Something else" never joins another "something else" by its kind alone.
+
+The story's link shows the hazard even when the ride on the map doesn't pass it. During a ride, a drawing or a detour the map stays put, and the page says to finish that first.
+
+It's a report like any other. It never changes a safety score, a route check, or the grade of a hazard Lanterne found. Nobody's disagreement erases it.
+
+## Asking the writer
+
+1. Words in the story that sound like a warning are found on the writer's own device (`warnings.ts`). It's a list of things a rider meets on the road, not AI, so it costs nothing and sends nothing. It would sooner miss one than ask about a figure of speech.
+2. Under that passage the writer sees **Where was this?** with **Mark the spot** and **Not a hazard**. A draft isn't asked about until it's published.
+3. **Mark the spot** opens a map near a place the story already has on it. They tap where it was. A ring shows something of that kind Lanterne already knows, or a place we found that may be it. A tap within 100 m of a ring means that thing. They can mark up to 20 spots, for a road with a cattle guard in every valley. A tap from too far out brings the map closer instead, because it could be a mile off.
+4. They can say what it was, and which way they rode if it only matters that way.
+5. **I don't remember** and **Not a hazard** both end it. Neither puts anything on the map. Each warning is asked about once.
+
+A marked one has **Change**, which opens the same map. **Not a hazard** there takes it off.
+
+**It doesn't ask about** roads with no shoulder, heavy traffic, or dogs all day long. Those are a stretch, not a spot, and Lanterne already has the traffic and the road for the first two. It doesn't offer *closed road* either. Closures open again, so they belong to the list somebody checks (DS-091).
+
+**A stop with no water** is one of the choices: *No water here*. It isn't a hazard of the road, but it can hurt a rider in a desert as much as one. For now it shows as a rider's report. Taking such a place out of the water stops Analyze offers (DS-090) isn't built.
+
+## Who sees it
+
+**Only the writer**, for now. The server answers the journal's own account and nobody else. Readers get nothing about it, not even in what the page downloads. The switch is `VITE_STORY_HAZARDS_ENABLED`; without it the lines, the map to mark on and the question to the server are not used at all. Showing marked hazards to every rider is Derek's decision.
+
+A private ride (DS-084) isn't part of this yet. When it is, its writer says yes to each hazard before anybody else sees it.
+
+## What a sweep can add
+
+A sweep on Derek's Claude plan (ADR-094) can read published stories for warnings the word list misses. It adds rows as `asked`, with places to look first in `maybe`. Those come from OpenStreetMap and street photos, and only the writer sees them, as rings. Once a spot is marked, a sweep can look at it again to say more, like the angle of the tracks. It never takes back what the writer said. No sweep runs yet, and each kind needs its own yes.
+
+## The trial
+
+On December 25, 2026 we read Derek's 21 published stories by hand and looked for each spot.
+
+| Story | The words | What we found | Now |
+| --- | --- | --- | --- |
+| DNF: Hāna Hiatus | Cattle grates "at every valley" | OpenStreetMap has five on that part of Piʻilani Highway. Street photos from July 2020 show two of them. | Tied |
+| The Knot at Bear Lake | "the Wading River Bridge" | Our Field Note *Metal deck, Wading River bridge*. OpenStreetMap doesn't say the deck is metal, so Lanterne couldn't have found it alone. | Tied to the note |
+| Halfway Done | The same bridge, not named | The same note | Asks |
+| Ride of My Life, Part 1 | Tracks "too close to parallel" | Mars Evans City Road crosses the tracks at about 21°, the sharpest of 48 crossings between Butler and Cranberry. | Asks, with a ring there |
+| The Knot at Bear Lake | "Cattle grates on the road" | Three on the route the story describes. A photo shows one. | Asks, with three rings |
+| 125 Miles of Mojave | A dry fountain at a picnic area | Four picnic or water spots on the River Mountains Loop Trail could fit. Nothing says which. | Asks, with four rings |
+
+Left out: a steep street in Butler that isn't a hazard by Derek's measure, the closed store in Kaupō that our note already says is closed, long stretches of busy road in Kentucky and Missouri, and things that were only there that day, like a downed tree. The road out past Hāna that was washed out in 2024 is left out too. We found no current word on it.
+
+## Files
+
+`src/journal/story-hazards.ts` (the store), `story-views.ts` (the tie), `standing.ts` (whether the words are still there), `warnings.ts` (finding them), `HazardLines.tsx` and `desk/MarkSpot.tsx` (asking), `src/lib/field-notes/note-hazards.ts` and `src/components/note-hazard-map.ts` (the cards), `supabase/migrations/20261225150000_story_hazards.sql`. Database checks: `bash supabase/tests/story_hazards/run-local.sh`.
+
+## Acceptance
+
+- A marked spot within 100 m of the same hazard on the map adds words to it and never a second marker.
+- A hazard's card opens the story at its passage, and the story opens that card.
+- An unanswered, refused or forgotten one is never on the map.
+- Another account, a reader and a signed-out visitor get nothing.
+- No score, route check or saved result reads any of it.
 
 
 ---
