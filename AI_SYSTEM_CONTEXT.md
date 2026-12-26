@@ -5648,6 +5648,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-092](../../03-adrs/adr-092-official_road_facts_reach_the_map_as_prepared_files.md) | The map reads official limits and guesses from prepared files | Proposed 2026-12-25 | [DS-092](ds-092-speed_on_every_road_of_the_map_spec.md) |
 | [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
+| [ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md) | One pace for every screen | Decided 2026-12-26 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -68407,4 +68408,58 @@ The paid batch service was the other choice for everything. It is cheaper than r
 - How often each new sweep runs, and its limit. Its own spec says so.
 - What an AI may settle by itself about a speed limit. ADR-093 does.
 - Whether the line riders agree to when they send a note should say that an AI reads it. Today it says "Lanterne Admin".
+
+
+---
+
+## Source File: docs/03-adrs/adr-096-one_pace_for_every_screen.md
+
+# ADR-096 — One pace for every screen
+
+**Status** Decided by Derek · 2026-12-26
+
+**Builds on** [DS-090 · Food and water](../02-architecture/design/ds-090-food_and_water_for_a_ride_spec.md), which reads the rider's own rides, and Derek's words of December 19, 2026: "we should assume 10mph counting stops to be overruled by a saved speed"
+
+## Context
+
+Many screens turn miles into time: Weather, Plan, the cue sheet, drawing, trips. Each had its own idea of how fast the rider goes. Only Food and water used their real rides. Derek, December 26, 2026:
+
+> it seems like anyting with a pace should pull from a default field set in profile preferences which should include a static number that the user sets OR this dynamic field based on past performance
+
+## Decision
+
+**Preferences holds one choice, "Your pace": My past rides, or A number I set. Every screen with a pace starts from it.**
+
+- **My past rides** uses the averages on the rider profile page, for the distance nearest the route. A 200K gets the rider's 200K pace. The bike is the one picked in Food and water, or the one ridden most.
+- **A number I set** is what the rider typed: an average with stops, and a moving speed.
+- **Before a rider chooses,** a typed number is used. With none, past rides are. With neither, 10 mph with stops; time while drawing and Plan's wind have no saved moving speed then, and use 15 mph and 10 mph as before.
+- **Until we know whether the rider typed a number,** past rides don't lead on a guess. Weather waits a moment, so it loads once. Other screens start at 10 or 15 mph and change when the answer comes.
+- **A rider can still set a speed for one route.** That comes first, and never changes the choice.
+- **A speed typed while drawing** is for that drawing when past rides set the pace, or would if they were in. With no rides it is the number in Preferences, as before.
+- When past rides are chosen but can't be read, the typed number is used, and Preferences says the rides couldn't be read. Weather, the cue sheet and Plan say where their number came from.
+- An average of past rides is a best guess for the next one, so it shows with "~".
+
+| Screen | Which average |
+| --- | --- |
+| Weather, the cue sheet's times, Plan's ride length, weather while drawing | With stops |
+| Time while drawing, Plan's wind | While moving |
+| Food and water | The rider's own rides always, hills included. It needs their power and stops, which a typed number can't give |
+| Trips, the front page's ride times | The typed number only, because of the rule below |
+
+## Past rides never leave the page
+
+They come from Strava, which allows them to be shown to that rider only, for 48 hours at most, and never to an AI.
+
+- The pace is worked out in the open page, each time, from the stored profile. It is never saved, put in a link, or counted.
+- It goes when the profile goes: at its end time, on a disconnect, and at sign-out.
+- A box that starts with it never saves it. Only what the rider types is kept.
+- **A saved plan keeps only its score** when past rides set its pace. The speed, the wind's watts and the exact figures behind the score are left out, because they would give the speed away.
+- **A trip keeps its speed** and copies it to the rider's account, so it starts from the typed number.
+- **The front page's chat sends a rider's words to an AI,** so nothing from Strava goes near it.
+- The account keeps only which of the two was chosen.
+- Weather asks our server for a place and a day. The pace decides which day, and is not sent.
+
+## Where it lives
+
+`src/lib/account/pace.ts` works it out. `src/hooks/useRiderPace.ts` gives it to a screen. A new screen with a pace uses that hook. It doesn't read the saved speeds itself.
 
