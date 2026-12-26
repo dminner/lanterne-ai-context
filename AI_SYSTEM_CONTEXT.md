@@ -4412,7 +4412,7 @@ states named. Map data: OpenStreetMap contributors, ODbL.
 # ANAL-007 · Speed guesses where no limit is on file
 
 **Date:** December 26, 2026. The tests ran on December 24 and 25, 2026.
-**Status:** Finished tests. Predicted and Territory Baseline are live. The measured national speeds are only a finding.
+**Status:** Finished tests. Predicted and Territory Baseline are live. The measured national speeds are live from rule `v34` on.
 
 This is a record of tests, not a rule. The rules are in
 [DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §6, §7 and §8.
@@ -4423,10 +4423,10 @@ This is a record of tests, not a rule. The rules are in
 | --- | --- | --- | --- |
 | Predicted | Two or three known limits nearby | Within 5 mph on 76.6% of 5,364 miles | Live (rule `v30`) |
 | Territory Baseline | The usual limit in the state | Better than National Baseline on country roads and some others | Live for those (rule `v31`) |
-| National Baseline, today | One fixed number for the kind of road, with four rows by area | Off by 8.6 mph on average | Live |
-| National Baseline, measured | An average of the states, by population | Off by 7.8 mph on average | **Finding, not live** |
+| National Baseline, before | One fixed number for the kind of road, with four rows by area | Off by 8.6 mph on average | Until rule `v33` |
+| National Baseline, measured | An average of the states, by population | Off by 7.8 mph on average | Live from rule `v34` on |
 | Ramps | One fixed number for each kind of ramp | Within 5 mph of the middle limit in the country | Live, checked, no change |
-| Dirt tracks | 8 mph | Not measured | Live. 10 was suggested, and the score would not change |
+| Dirt tracks | 10 mph | Not measured | Live from rule `v34` on. It was 8, and the score is the same |
 
 **How to read the tables.** 77 / 12 / 12 means 77% within 5 mph, 12% more than 5 too low, 12% more than 5 too
 high. In part 1 these are shares of miles. In part 3 they are averages over the states, and each state has the same weight. "Risk" is what the guess gives against what the true limit gives, with the same traffic. 100% is right. Below 100% a road looks
@@ -4510,6 +4510,10 @@ part only if more miles are within 5 mph and the risk does not get farther from 
 | City `secondary` | 58% | 62% | 6.9 and 7.4 | no |
 | Town `secondary` | 43% | 50% | 8.5 and 9.0 | no |
 
+**`primary` in small towns is a weak yes** (checked again on December 26, 2026). In the risk above, a half that is too low and one that is too high cancel each other out. Half by half the state's
+number is off by 23% against federal limits and National by 20%. Against the map it is 29% and 18%. It still has more miles within 5 mph (38 against 32%, 42 against 39%). The average miss is
+smaller against federal limits (8.9 against 9.5) and larger against the map (8.6 against 8.3). It stays in use.
+
 **Worked example.** `secondary` roads in the country. The national number was 45. The usual limit is 55 in North Carolina, 45 in
 Pennsylvania and 70 in Texas. With the state's number the average miss fell from 11.7 to 4.5 mph.
 
@@ -4555,8 +4559,11 @@ The new numbers, in mph. Bold means a change:
 - **Country `primary` is a mixed case:** within 5 mph falls from 57% to 55%, but the average miss falls from 8.9 to 6.5. For
   country `trunk` it is the other way round: within 5 mph rises from 49% to 70%, and the average miss from 7.0 to 7.2.
 
-**Status: only a finding.** The app still has the old numbers. A change would alter scores, so it needs its own release. After it the Territory
-test of part 2 has to run again, because it was measured against the old numbers.
+**Decision.** Live from rule `live-crosswalk.v34` on. "Today" in this part means the numbers before it. The Territory test of part 2 ran again
+against the new numbers. By the two checks `trunk` in small towns and `tertiary` in the country would take the national 50. They keep the state's number as a written
+exception. That is a judgment. For town `trunk` 50 is seldom the real limit, and the average miss is smaller with the state's number. For country `tertiary` the states cancel each other out:
+50 is far too high in the northeast.
+The numbers are in DS-022 §6.1.
 
 ## 4. Ramps
 
@@ -4582,7 +4589,7 @@ ramps have no limit, and the others may not be typical.
 ## 5. Dirt tracks
 
 A `track` without a limit counts as 8 mph. That is a number we chose. It was not measured. Derek suggested 10 on December 25, 2026. The
-score would stay the same, because every speed of 15 mph or less has the same weight. **Not changed yet.**
+score stays the same, because every speed of 15 mph or less has the same weight. **Changed to 10** with rule `live-crosswalk.v34`.
 
 ## What this can't show
 
@@ -5699,12 +5706,12 @@ whether the app really does that.
 
 ## Short answer
 
-- **Most of what is built does what the pages say.** We tried 60 sentences. 34 work, 15 are about things that riders can't use yet, and 11 are something else. (Two of the 34, both
-  on shoulders, work since `v33`.) The number on the card
+- **Most of what is built does what the pages say.** We tried 60 sentences. 35 work, 15 are about things that riders can't use yet, and 10 are something else. (Four of the 35 work only
+  since a later rule: two on shoulders since `v33`, two on speed since `v34`.) The number on the card
   was the number in the score in every one of 57 made-up cases. That was the real code in a simulated page, not a real phone or browser.
 - **What didn't match:** the national speeds for country roads, the speed of a dirt track, shoulders without a width or on slow roads, gaps in a speed limit on
-  a road that the map cuts into pieces. The shoulders are fixed since rule `live-crosswalk.v33`. The two speeds have a change of their own in review. The gaps stay,
-  and the page will say it (part 2).
+  a road that the map cuts into pieces. The shoulders are fixed since rule `live-crosswalk.v33`. The two speeds are fixed since `live-crosswalk.v34`. The gaps stay,
+  and the page will say it (part 2). The bike map still shows older fixed speeds than a route does (part 1, Everywhere).
 - **The traffic guess from nearby counts answers far less often than its page sounds.** It needs an official lane count on the road itself. On 138 miles
   that we could follow step by step there are enough counts nearby, and it answers on 15 (part 1, Traffic).
 - **One wrong number, on about 130 m of 1,676 miles:** where another road joins, mostly a ramp, a traffic guess can take that road's number of lanes for the main road.
@@ -5747,9 +5754,9 @@ no layout, so it says nothing about how a card looks. Saving a ride and opening 
 | 8 Zone Baseline | Code | No such level answers | said to be not built |
 | 9 Territory: the state's usual limit | Seen: NJ city and country, NC country, FL city | 40, 50, 55, 45. The number in the score is the one in the page's table | works |
 | Only for kinds of road where it beat National Baseline | Seen: secondary and tertiary in a city | National answers there | works |
-| 10 National: main roads country 60/55/55/50, town 50/45/40/35, city 50/45/40/35 | Seen on main | City right. In a town `primary`, `secondary` and `tertiary` right, `trunk` has the state's number (NC 45). Country still the old ones | **doesn't**, the change is in review |
+| 10 National: main roads country 60/55/55/50, town 50/45/40/35, city 50/45/40/35 | Seen on main with `v32`. With `v34` in the app's own tests, all twelve | `v32`: the old numbers in the country. `v34`: right. In most states the state's own number answers first | works since `v34` |
 | Freeway 65, small road 30, residential 25, service 20, living street 15, ramps 50/40/35/30/30 | Seen, all | Right | works |
-| Dirt track 10 | Seen on main | 8 | **doesn't**, the change is in review |
+| Dirt track 10 | Seen on main with `v32`. With `v34` on a recorded ride | `v32`: 8. `v34`: 10 | works since `v34` |
 
 ### Traffic
 
@@ -5823,10 +5830,29 @@ the whole table again with it, all but the last line. Two answers changed, as sh
 | The number on the card is the one in the score | Seen: 57 cases | The same in all of them | works |
 | A best guess has a "~" | Seen: 57 cases | Every guess, and no reported value | works |
 | Receipts in Analyze say the same | Seen: 46 cases with a complete ride | The same | works |
-| The bare map takes the same steps as a route | Seen: 8 kinds of answer, with the prepared file | The same number and name | works, only where a prepared file exists |
-| The fixed speed on the bare map is called National Baseline | Seen | "~45 National Baseline" | works. The old label "Extended" is gone |
+| The bare map takes the same steps as a route | Seen: 8 kinds of answer, with the prepared file. The bike map: the card's own functions, 8 made-up roads | The lightbulb with a prepared file: the same number and name. The bike map, and the lightbulb where there is no file: an older fixed number (table below) | **partly** |
+| The fixed speed on the bare map is called National Baseline | Seen | "~45 National Baseline" | works on the card. One tap deeper, the details still say "Extended" where there is no file (from the code, not seen) |
 | The four risk graphs show the numbers of the score | Code: compared one by one | Equal | code only |
 | "~1 cars per minute" for a screen reader | Seen, and still so on `main` at `40d6a14d9` | Wrong grammar | small text fix |
+
+**The bike map and a route don't always show the same speed.** Roads without a limit, and no limits nearby, with rule `v34`:
+
+| Road | On a route | Lightbulb, with a file | Bike map, and lightbulb without a file |
+| --- | --- | --- | --- |
+| Arkansas, country `secondary` | ~55 National Baseline | ~55 National Baseline | ~35 "National Baseline" |
+| Arkansas, country `tertiary` | ~50 National Baseline | ~50 National Baseline | ~30 "National Baseline" |
+| Pennsylvania, country `secondary` | ~45 Pennsylvania Territory Baseline | the same | ~35 "National Baseline" |
+| Pennsylvania, city `secondary` | ~40 National Baseline | ~40 National Baseline | ~35 "National Baseline" |
+| Philadelphia, `residential` | ~25 National Baseline | ~25 National Baseline | ~25 National Baseline |
+| Dirt track | ~10 National Baseline | ~10 National Baseline | ~10 National Baseline |
+
+The files cover the Greenway and Philadelphia, so in Arkansas the lightbulb shows the last column too. The difference is old: with `v33` it was 45 against 35 in
+Arkansas. The bike map takes its numbers from a table of its own (DS-092 §2.1) and never asks for the state or the roads nearby. So it says "National Baseline"
+beside a number that the page of that level doesn't have. In the files of the US bike map that are
+in the repository, 12,065 roads have no limit. 8,939 of them, nearly all main roads, have another number than the National Baseline for towns. The bike map has the lower number, except on
+18 `trunk` roads. Zoomed out it is worse: those files leave the limit out, and the card shows the fixed speed as if it were the posted limit ("45, OpenStreetMap"). On 6,064 of 8,578
+roads that have a posted limit, the line then has the wrong color. It is a display only and changes no score.
+The fix is step 9 of DS-092.
 
 **How to read it.** "Works" means that we saw it work. "Seen" means we put a road through the app and read the score, the card and the page of the level. "Real" means recorded Greenway rides. "Code" means we only read
 the code or ran the app's own tests, and that never counts as "works".
@@ -5878,7 +5904,7 @@ app can prove that it is one connected road. Everywhere else the next level answ
 
 ## 3. Territory against the measured National Baseline
 
-**The question.** National Baseline for speed gets measured numbers (ANAL-007, part 3). That change is in review and not live. Is the state's own number still closer?
+**The question.** National Baseline for speed gets measured numbers (ANAL-007, part 3). That change is `live-crosswalk.v34`. Is the state's own number still closer?
 
 **How we checked (measured, December 26, 2026).** The test of DS-022 §6.1 again, with the new numbers in the place of the old ones: each state's
 known limits are cut in two halves, one half sets the number and the other half checks it. First against federal limits, then against limits on the map.
@@ -17781,9 +17807,44 @@ The source of `regional_prior` is `speed-by-state.v1`: the usual limit of a road
 - **`tertiary` in cities and small towns passed the first check and failed the second.** Its values are within 5 mph on 9 to 11 points more miles, but too low by 10 mph or more on 3 to 5 points more. So they give 13 to 19 points less of the true risk, where the class value already gives too little. These roads keep the class value.
 - City `trunk`, city `secondary` and small-town `secondary` failed the first check.
 - `primary` in cities and in small towns is about even on risk: closer to the truth against one source, farther from it against the other. It takes part because more miles are within 5 mph.
+- **`primary` in small towns is weak (checked again on 2026-12-26).** In the averages above too low and too high cancel out. Looked at half by half, the state's value is farther from the true risk against both sources. It stays, and it's the first one to look at if this rule is reworked ([ANAL-007](../analysis/anal-007-speed_guesses.md) part 2).
 - Without the six states whose federal limits lean one way (Georgia, Hawaii, Kansas, Louisiana, Ohio, Wisconsin) the picture is the same.
 
 Every new guess of a speed gets both checks from now on.
+
+**The same test against the measured national speeds (2026-12-26).** The table of §6.2 got measured numbers, so "without" is another number now. Within 5 mph and the share of the true risk, first against hidden federal limits, then against hidden limits on the map:
+
+| | State: within 5 mph | National: within 5 mph | State: risk | National: risk | What answers |
+|---|---:|---:|---:|---:|---|
+| Rural `trunk` | 79, 77 | 72, 74 | 107, 104% | 110, 107% | state |
+| Rural `primary` | 77, 79 | 52, 60 | 105, 109% | 110, 114% | state |
+| Rural `secondary` | 72, 69 | 59, 57 | 106, 116% | 117, 129% | state |
+| Rural `tertiary` | 58, 63 | 64, 61 | 93, 112% | 100, 121% | state, a written exception |
+| Small town `trunk` | 43, 44 | 53, 58 | 112, 105% | 116, 109% | state, a written exception |
+| Small town `primary` | 38, 42 | 32, 39 | 91, 115% | 82, 102% | state, as before |
+| City `primary` | 54, 61 | 45, 54 | 86, 99% | 97, 112% | state, as before |
+
+- **Two classes fail a check and still keep the state's value. This is a written exception.** Small-town `trunk`: the national 50 is within 5 mph on 10 to 14 points more miles. Rural `tertiary`: against federal limits the national 50 is better on both checks. This is a judgment, not the result of the checks. For `trunk` the state's value even loses both checks against both sources when too low and too high can't cancel out. What speaks for it is what the checks don't see: 50 is exactly right on 6 and 7% of the miles and the state's value on 24%, and the average miss is smaller with the state's value (8.8 against 9.6 and 8.9 mph). For `tertiary` it is that states cancel each other out. Both show in the northeast, where 50 is far too high:
+
+  | Share of the true risk, against federal limits and the map | State's value | With it | With 50 mph |
+  |---|---:|---:|---:|
+  | Rural `tertiary`, Massachusetts | 35 | 70, 99% | 233, 330% |
+  | Rural `tertiary`, Connecticut | 35 | 68, 148% | 228, 495% |
+  | Rural `tertiary`, New Hampshire | 35 | 55, 110% | 185, 365% |
+  | Rural `tertiary`, Maryland | 35 | 53, 82% | 178, 274% |
+  | Rural `tertiary`, Pennsylvania | 40 | 72, 89% | 153, 187% |
+  | Rural `tertiary`, Virginia | 45 | 95, 96% | 134, 136% |
+  | Small town `trunk`, Maine | 35 | 72, 99% | 241, 330% |
+  | Small town `trunk`, Massachusetts | 40 | 90, 85% | 190, 179% |
+  | Small town `trunk`, Pennsylvania | 40 | 78, 80% | 164, 168% |
+  | Small town `trunk`, New Hampshire | 40 | 73, 75% | 154, 157% |
+  | Small town `trunk`, Vermont | 45 | 102, 114% | 144, 162% |
+
+  Counted on all limits on record, December 26, 2026. The state's values come from the same limits, so this shows how far off 50 is, not how good they are.
+- **The check counts every state the same,** wherever people ride. So states can cancel each other out, and an average that passes can hide states where a value is far off. A new national value also gets a look state by state.
+- **What happens to saved rides:** a finished ride keeps its values and its sources. A rider's own ride that is only partly scored is worked out again when they open it, so it can get new numbers. A published route changes only when somebody builds and installs a new Library release.
+
+The test is recorded in [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md).
 
 **Only this nationwide test counts as proof.** The made-up rides through Wyoming, Pennsylvania and California in §8.3 use the map as source and as check at once.
 
@@ -17817,15 +17878,15 @@ Every new guess of a speed gets both checks from now on.
 
 **Places to be careful with.** An average over all states can hide one where the value is worse. This was studied while `tertiary` in cities and small towns still took part, and the numbers include it. A rule was written down before the results were seen: a value stays silent where the state's own limits speak clearly against it, on at least 100 hidden miles of one source, with 10 points fewer within 5 mph and a larger average miss. The rule was then tried on quarters: it chose on two quarters of a state and was checked on the other two, in all six splits. Of 185 checks on values it had silenced, 40 were really worse and 58 really better. All of them together were 53% within 5 mph with the state value and 50% without it, with an average miss of 7.3 against 8.3. The rule removes good values by chance, so it isn't used. With all the data it would silence 15 values. When the same data are cut into other quarters it would be 14, and only ten are in both lists. Seven of them are still in use:
 
-| Class | State: its value, and what answers without it |
+| Class | State: its value, what answered without it on the day of the study, and the measured number that answers since `measured-national.v8` |
 |---|---|
-| Rural `trunk` | Alabama: 65, 55 |
-| Rural `secondary` | Massachusetts: 40, 45. New Hampshire: 40, 45 |
-| Rural `tertiary` | California: 45, 40. New Mexico: 50, 40 |
-| Small-town `trunk` | Georgia: 45, 55 |
-| City `primary` | Louisiana: 55, 45 |
+| Rural `trunk` | Alabama: 65, 55, 60 |
+| Small-town `trunk` | Georgia: 45, 55, 50 |
+| Rural `secondary` | Massachusetts: 40, 45, 55. New Hampshire: 40, 45, 55 |
+| Rural `tertiary` | California: 45, 40, 50. New Mexico: 50, 40, 50 |
+| City `primary` | Louisiana: 55, 45, 45 |
 
-**Two more, found after that study.** Its rule doesn't name them, because their average miss is smaller than without them. The numbers are miles within 5 mph, then the share of the true risk. Both values stay.
+**Two more, found after that study.** Its rule doesn't name them, because their average miss is smaller than without them. The numbers are miles within 5 mph, then the share of the true risk. Both values stay. "Without it" means the number of the day of that study, December 24, 2026. Since `measured-national.v8` the national number is the same as the state's in both cases, so today neither value changes anything.
 
 - **Rural `tertiary` in South Carolina: 50, and 40 without it.** The evidence is thin: 132 miles of federal limits, of 11,292 miles, and 730 on the map.
   - The limits stand in groups at 45 and 55, and 50 lies between them. One half of the state teaches 45, the other 55. Tried on the other half, that is 30% against 36% without it (federal limits) and 45% against 49% (map). So it fails this test.
@@ -17859,7 +17920,29 @@ Do not use `highway_area_baseline` for:
 - mixed mappings with low confidence
 - contexts that require municipality or district data we do not have
 
-### The table by class and area (2026-12-24)
+### The measured table (2026-12-26, live from speed policy `measured-national.v8`)
+
+Derek asked on December 25, 2026 for a measured average instead of numbers we chose. For each class and area we take the usual limit of every state (§6.1) and weight it by the people who live there. The average is rounded to the nearest 5 mph. [ANAL-007](../analysis/anal-007-speed_guesses.md) part 3 has the test, and `anal-007/national-by-class.csv` the numbers.
+
+| Class | City | Small town | Country | One number, where the area is unknown |
+|---|---:|---:|---:|---:|
+| `trunk` | 50 | **50** (was 55) | **60** (was 55) | 55 |
+| `primary` | 45 | 45 | **55** (was 50) | 45 |
+| `secondary` | 40 | 40 | **55** (was 45) | 40 |
+| `tertiary` | 35 | 35 | **50** (was 40) | 35 |
+
+- **City `trunk` is the one exception to the rounding.** Its average is 46.5, but 50 is within 5 mph more often.
+- **How good:** the average miss falls from 8.6 to 7.8 mph on 981,558 miles, in the country from 9.5 to 7.4. The risk goes from 96% to 110% of the true one, in the country from 80% to 115%. So the guess errs toward more danger, not less.
+- **Mixed cases:** country `primary` is within 5 mph on 55% instead of 57%, and its average miss falls from 8.9 to 6.5. Country `trunk` is within 5 mph on 70% instead of 49%, and its average miss rises from 7.0 to 7.2.
+- **Where it answers:** only where no level above does. In the country nearly every state has a value of its own, so there it is for places within 100 m of a state line, for Rhode Island, and for `secondary` and `tertiary` in Arkansas. In small towns the same, and for `trunk` also in Alaska, Connecticut and West Virginia. DC is all city, so the changed numbers never answer there.
+- **The five territories** (Puerto Rico, US Virgin Islands, Guam, Northern Mariana Islands, American Samoa) have area outlines and no number of their own. So their main roads get these numbers too. No limit from there was in any of our tests.
+- **Rhode Island is a weak spot.** Its country `tertiary` roads go from 40 to 50 mph. Its neighbors are slow there: in Connecticut and Massachusetts 50 gives 2 to 5 times the true risk (§6.1). Rhode Island itself has too few known limits for a number of its own, so we can't tell how far off 50 is.
+- **What it does to the score** of a road that takes the new number: country `trunk` nothing, because the weight for speed stops rising at 55 mph. Country `primary` 36% more, `secondary` 92% more, `tertiary` 2.1 times. Small-town `trunk` 26% less.
+- **Dirt track:** 10 mph, was 8 (DS-029 §L.4.2).
+- **Not measured:** all smaller streets and the ramps. Their numbers stay.
+- **Outside the US** only the dirt track changes, 8 to 10 mph. There is no area, so the last column answers for main roads.
+
+### The first table by class and area (2026-12-24, until policy `state-limit.v7`)
 
 DS-029 H.1 puts a general table by class and urbanicity after the state rows. Its values are the US defaults in `src/lib/speed-utils.ts`. **A row is used only where it beats the class value.** Four do:
 
@@ -17929,7 +18012,7 @@ Do not allow rural/high-speed `trunk` priors to influence:
 - undivided signalized trunk-like roads
 - trunk rows whose source is really just a statewide “other highways” ceiling
 
-### `trunk` outside cities and towns: the value of the state, then the class value (2026-12-24)
+### `trunk` outside cities and towns: the value of the state, then the national one (2026-12-24, changed 2026-12-26)
 
 `local_area_predicted` and the table by class and area do not apply there. Both are worse than the class value of 55, measured on roads with a federal limit that was hidden from each step:
 
@@ -17938,6 +18021,8 @@ Do not allow rural/high-speed `trunk` priors to influence:
 | Class value, 55 | 67% | 33% | 0% |
 | Nearby roads (109 of them have an answer) | 61% | 1% | 38% |
 | Table by class and area, 60 | 43% | 57% | 0% |
+
+**Since 2026-12-26 the measured 60 answers where the state has no value,** no longer the class value. The 125 roads above are all on the East Coast, where 60 is too high more often than 55. In the whole country 60 is within 5 mph on 70% and 55 on 49% (§6.2), and this step is for the whole country. On the East Coast the states answer first with their own value, so 60 is asked there only within 100 m of a state line and in Rhode Island. The roads nearby are still never asked.
 
 Smaller roads nearby pull the number down. Where the area is unknown it is worse still: 6 of 8 answers are far too low.
 
@@ -17991,7 +18076,7 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-24):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.state-limit.v7`, inside runtime policy `live-crosswalk.v31`. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside runtime policy `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
@@ -21018,7 +21103,7 @@ and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-spe
 | 7 | Predicted | Estimated | amber | Worked out from Reported values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
 | 8 | Zone Baseline | Fallback | red | What a city or town has published for a kind of street. If it names one exact street, it counts as Authoritative Posted for that street |
 | 9 | Territory Baseline | Fallback | red | The usual value in the state or region. For speed it is the usual posted limit, measured, not the state's law |
-| 10 | National Baseline | Fallback | red | For speed one fixed number for the kind of road that we chose, the same in every state, not a measured average. For traffic the average of the official numbers across the country, and a fixed number for small streets |
+| 10 | National Baseline | Fallback | red | For speed the average limit for the kind of road across the country, measured, with its own number for country, town and city on main roads. Freeways, ramps and small streets have one fixed number that we chose. For traffic the average of the official numbers across the country, and a fixed number for small streets |
 
 These are the numbers for speed limits: eleven names, ten ranks. Which of the two sources is 5A is set state by state, once for
 gaps of up to 5 mph and once for bigger ones. The table is in ANAL-004. The engine doesn't use it yet, so OSM Posted is 5A everywhere. Traffic, shoulders and bike
@@ -22078,7 +22163,9 @@ parts of the rule are not implemented:
 - the urbanicity match is **not implemented**. Only broad class is compared
 - two source years or two section records of one road can count as two contributors
 - the target must have its own official lane count. Without one the builder emits
-  `incomplete_basis_missing_lane` and the ladder continues
+  `incomplete_basis_missing_lane` and the ladder continues. The lanes of OpenStreetMap don't count. The page of the level says
+  so: "We need a federal lane count for this road." In 18 saved Greenway results this rung answered on 15 of the 138 miles that
+  had enough contributors ([ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md))
 - that lane count is itself withheld unless an official total was also tied to the same
   interval. So the rung can win only where a total and lanes were both tied but the
   official rung still failed, for example on a conflict
@@ -22961,8 +23048,9 @@ For `highway_area_baseline` speed:
    urbanicity
 3. if no area-context value exists, fall to `highway_baseline`
 
-Since 2026-12-24 step 2 is live where it beats the class value: for `primary`, `secondary` and
-`tertiary` in the country, and for `trunk` in cities. Step 1 has the usual
+Since 2026-12-24 step 2 is live where it differs from the class value: for `primary`, `secondary` and
+`tertiary` in the country, and for `trunk` in cities. Since 2026-12-26 its numbers are measured, and it also answers for `trunk`
+in the country and in small towns (DS-022 §6.2). Step 1 has the usual
 limit by state, class and area from real limits, half federal and half from the map, live since runtime policy
 `live-crosswalk.v31`. Its rows from state law are not in use. DS-022 §6 has both, with the measurements.
 
@@ -23972,7 +24060,10 @@ unchanged for receipt replay and comparison. The versioned
 `ds015-highway-class-proxy-effective-right-lane-aadt.v3` table copies all
 fourteen v1 rows and sets `highway=track` to **5 effective right-lane
 vehicles/day**. `selected-speed-input.ds029-ladder.track.v3` sets a last-resort
-track speed of **8 MPH**. Both values are product model assumptions, not
+track speed of **8 MPH**. Since runtime policy `live-crosswalk.v34` it is **10 MPH**,
+as Derek asked (December 25, 2026): this text never gave a reason for 8, and the low-exposure
+paint below holds up to and including 10. The score stays the same, because every speed of
+15 MPH or less has the same weight. Both values are product model assumptions, not
 measurements or universal claims about track access or safety. The live runtime
 selects `traffic-selection.track-low-exposure.v6` and the v3 speed ladder.
 Higher-precedence observed evidence wins; a selected speed over 10 MPH or
@@ -24007,7 +24098,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v33` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v34` | live |
+| Runtime policy `live-crosswalk.v33`, with the same table and selection policy | historical from `v34` on. The national speeds were numbers we chose (DS-022 §6.2) |
 | Runtime policy `live-crosswalk.v32`, with the same table and selection policy | historical from `v33` on. A shoulder counted only when known to be paved, and from 30 mph (§6.4) |
 | Runtime policy `live-crosswalk.v31`, with the same table and selection policy | historical from `v32` on. No shoulder width reached the score (§6.4) |
 | Runtime policy `live-crosswalk.v30`, with the same table and selection policy | historical from `v31` on. It had no speed values by state (DS-022 §6.1) |
@@ -52017,7 +52109,7 @@ Today a route and the map have two tables. The route’s table wins. It is part 
 | secondary | 35 | 40 |
 | tertiary | 30 | 35 |
 | service | 15 | 20 |
-| track | 8 | 10 |
+| track | 8 | 10 (8 until December 26, 2026) |
 | ramps: motorway, trunk, primary, secondary, tertiary | 45, 35, 30, 25, 25 | 50, 40, 35, 30, 30 |
 
 Other kinds are the same in both. The map takes the route’s table when it draws. The older functions behind the map’s table stay as they are, because older score code reads them too. So no score changes.
@@ -52200,7 +52292,9 @@ A file never changes. Its name holds its checksum, and the list of files belongs
 
 | What changes | What happens |
 | --- | --- |
-| The speed rule | The build compares three names (`scripts/road-speeds/check-files.ts`): the rule in the files, the rule of the lookup, and the rule a new route takes. If they aren’t all the same, or a file is missing or changed, the app isn’t built. So the files are made again in the same change. Without this check the app would ignore the old files, and the map would quietly go back to its old colors |
+| The speed rule | The build compares names (`scripts/road-speeds/check-files.ts`). The rule of the lookup has to be the rule a new route takes. The rule in the files has to be `ROAD_SPEED_FILE_RULE`. If one doesn’t fit, or a file is missing or changed, the app isn’t built. Without this check the app would ignore the old files, and the map would quietly go back to its old colors |
+| … and it changes what the files hold: the federal limit, the state, the kind of area, the limits nearby and which of them count | `ROAD_SPEED_FILE_RULE` moves to the new rule, and the files are made again in the same change |
+| … and it changes only a number the app adds itself: the value of the state, of the area or of the class | The files stay. `measured-national.v8` is such a change: the files of `state-limit.v7` hold everything it needs |
 | The map’s OpenStreetMap copy, or the federal year | The files are made again. Until then a road that was cut since takes a guess from the file, but no federal limit (§4.2) |
 | Only the map | Nothing. A route doesn’t read the files |
 
@@ -52300,6 +52394,7 @@ Holding the lightbulb will let every rider choose what it shows. Traffic can com
 | 6 | A route takes the guess from the files (§6). A version and a review of its own | scores, a little |
 | 7 | The rest of the country | colors and numbers |
 | 8 | A federal limit that changes along the road counts on its own stretch, 1,055 miles (§4) | colors and numbers, on a few roads |
+| 9 | The bike map’s card, and the lightbulb where there is no file, show the route’s number and name. Today they show the map’s own table of §2.1 as “National Baseline”, for example ~35 where a route says ~55, and one tap deeper “Extended” ([ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md)) | numbers and names on cards |
 
 Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The combined US and Canada map must not read a US number alone as km/h.
 
@@ -69119,7 +69214,7 @@ Once Phase 2 is built, it replaces the rule in [ADR-040](adr-040-user-observatio
 
 ## What feeds a score today
 
-Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. Admin Approved, Community Consensus, AI Audited, User Observation and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is one fixed number for the kind of road that we chose, the same in every state. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
+Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. Admin Approved, Community Consensus, AI Audited, User Observation and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is the average limit for the kind of road across the country, by area on main roads (DS-022 §6.2). Freeways, ramps and small streets have one fixed number that we chose. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
 
 Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone. Shoulders come from the federal record and OpenStreetMap, and count since runtime policy `live-crosswalk.v32`.
 
