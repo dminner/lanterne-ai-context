@@ -16447,6 +16447,8 @@ Speed uses the selected speed of each actual viewport road piece. Traffic and Ri
 
 The fragment endpoint requires the signed-in admin role and the configured road-fragment viewport reader. It shows only the published evidence in the current viewport. Production accepts snapshots marked `canonical-viewport`; the earlier `canonical-private` test snapshots stay private. The reader accepts the existing score artifact and exposes just its viewport lines. It does not serve the router’s weights or publish a snapshot.
 
+The New Jersey feed samples public road corridors around the state. It uses the retained road geometry inside the state outline and runs the ordinary matcher and scorer in both directions. The map shows the pieces with a score in both directions. A Traffic line also needs a selected source the filter can name. The reader swaps in the new snapshot as one file, so a pan reads one release at a time. The NJ publication is partial and the map still says when only some roads have data.
+
 Rules:
 
 1. **It filters what riders get. It works nothing out again.** The filter comes last, after the source of the roads, the zoom rules, the road limit and the joining of pieces. It starts no loading and changes no speed, color or dash.
