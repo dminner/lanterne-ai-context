@@ -3841,7 +3841,7 @@ System, Federal Highway Administration.
 # ANAL-005 · How far can a known speed limit be carried along the same road?
 
 **Date:** December 26, 2026. The test ran on December 25, 2026.
-**Status:** Finished. **Conclusion: no change.** One follow-up test is still open (see "Still open").
+**Status:** Finished. **Conclusion: no change.** A follow-up test on December 26, 2026 also led to no change.
 
 This is a record of a test, not a rule. The rule for carrying a limit is in
 [DS-017](../design/ds-017-truth_resolution_and_propagation_spec.md) §7.1, and the steps below it are in
@@ -3857,6 +3857,8 @@ This is a record of a test, not a rule. The rule for carrying a limit is in
 - **On those signs the long carry clearly loses:** within 5 mph on 57%, the next step on 76%.
 - **Under half a mile, a carry from one side is a little better** in the hidden test. On street signs it was not more often
   within 5 mph.
+- **Follow-up:** letting the same road count twice in Predicted is a tie on street signs, better with hidden limits, and worse on the Greenway (18 roads, but the
+  answers differ on only 2). No change.
 
 ## The question
 
@@ -3954,15 +3956,45 @@ the miles, and the next step on 65%. Nearly every miss was too high (from the no
 
 **No change.** This is our conclusion from the test: today's rule stays, and a gap is filled only when both sides have the same limit.
 
-Derek hasn't decided on it separately. On December 26, 2026 Derek said that a comparison with the old number for the kind of road isn't needed.
+Derek hasn't decided on it separately. On December 25, 2026 Derek wrote that the question is less of an issue with the full waterfall. Derek also said that a
+comparison with the old number for the kind of road isn't needed.
 
 The test notes had leaned to a small yes for one case: up to half a mile, on main roads in towns and cities. That would fill about
 390 of 63,180 miles, or 0.6%. On signs it was exactly right more often, but not more often within 5 mph. It was not built.
 
-## Still open
+## The follow-up: should the same road count twice in Predicted?
 
-A follow-up test asks whether a known limit on the same road should have two votes inside Predicted. It is still running. No
-result is given here.
+**Measured, December 26, 2026.** The rule and the bar were written down before the results.
+
+**The question.** Predicted averages up to three known limits nearby and rounds up to the next 5. Should the nearest one that lies on the same road count twice?
+"Same road" means the same class, the same name or number, and joined all the way. The rule was only for towns and cities. The country takes the highest limit nearby, so there it would
+do nothing.
+
+**The bar:** it had to pass all three tests.
+
+| Test | Size | Now | Same road twice | Passes? |
+| --- | --- | --- | --- | --- |
+| Street signs | 346 signs, 153 roads | 84.1 / 3.8 / 12.1 | 85.0 / 2.9 / 12.1 | Yes, but it is a tie |
+| Hidden limits, the 8 states kept apart | 741 roads, 808 miles | 82.2 / 10.7 / 7.0 | 86.7 / 8.4 / 4.9 | Yes, better |
+| Gaps with a sign on the East Coast Greenway | 18 roads, 13 miles | 74.0 / 9.6 / 16.4 | 64.0 / 18.1 / 17.9 | **No, worse** |
+
+- **On signs the change is +0.9 points.** By chance alone it could lie between -1.6 and +3.3. The two answers differ on 56 signs. The new one was closer on 30, today's on 26.
+- **The "no" on the Greenway is weak.** The answers differ on only 2 of the 18 roads, MD 7 and MD 155 in Maryland, 1.7 miles in all.
+- **It would change little:** 137 of 63,180 miles of made-up rides, or 0.2%.
+
+**Worked examples:**
+
+| | Nearby limits | Now | Same road twice | Sign |
+| --- | --- | --- | --- | ---: |
+| It helps: 112th Street Southeast, Washington | 35 on the same road, 30, 25 | 90 / 3 = 30 | 125 / 4 = 31.3, so **35** | [35](https://www.mapillary.com/app/?pKey=318154489679203) |
+| It hurts: MD 7, Maryland | 25 on the same road, 30, 40 | 95 / 3 = 31.7, so 35 | 120 / 4 = **30** | 40 on most of it |
+
+MD 7 is not all one way. On the first 0.2 miles of the 1.3-mile stretch the sign says [25](https://www.mapillary.com/app/?pKey=3035608360001946). There the new answer of 30 is closer than today's 35.
+
+**Conclusion from the test: no change.** The rule failed one of its three tests, and where it can be checked against signs it is a tie. Nothing was built.
+
+**What to keep in mind:** a looser version of the rule had already done well on the hidden limits. So that test was not fresh. The signs were. The same idea for traffic is in
+[ANAL-006](./anal-006-traffic_sources.md).
 
 ## What this can't show
 
@@ -3980,6 +4012,7 @@ result is given here.
 | --- | --- |
 | [by-distance.csv](./anal-005/by-distance.csv) | Test 1: pieces, roads, miles and shares for each distance and each half of the states. Recounted for this document. |
 | [signs.csv](./anal-005/signs.csv) | Test 2: all 585 signs, with the place, the sign, both answers, the distance and a link to the photo. |
+| [same-road-signs.csv](./anal-005/same-road-signs.csv) | The follow-up: the 346 signs with the limits nearby, both answers and the photo. |
 
 In `signs.csv`, `app_says_now` is the next step's answer and `app_level_now` says which step gave it. The rows for the main question
 have `known_on_both_sides`, `class_changes` and `name_or_number_changes` all `False`, and a main road class.
@@ -3994,7 +4027,7 @@ System, US Fed Hwy Admin.
 
 # ANAL-006 · Where our traffic numbers come from, and how good the guesses are
 
-**Date:** December 26, 2026. The tests ran from December 23 to 25, 2026.
+**Date:** December 26, 2026. The tests ran from December 23 to 26, 2026.
 **Status:** Finished tests. Some led to a change that is live, some are only findings. Each part says which.
 
 This is a record of tests, not a rule. The rules for traffic are in
@@ -4008,7 +4041,7 @@ Traffic here is cars a day. "In one lane" means all cars divided by the number o
 | Question | Answer | State |
 | --- | --- | --- |
 | Do states have better traffic files than the one they send to US Fed Hwy Admin? | Seven of the 21 states we could compare do | Finding, not live |
-| Is Predicted (counts nearby) better than the baselines below it? | No. It was off by 2,530 cars, they were off by 1,699 | Predicted is live. Changing that is an open question for Derek |
+| Is Predicted (counts nearby) better than the baselines below it? | Not settled. In a first test it was worse: off by 2,530 cars, they were off by 1,699. A newer test doesn't repeat that clear loss, and Predicted wins when the same road has a count | Predicted is live. No conclusion yet, a confirming test is running |
 | Should a national average follow population? | No. For traffic it was further off | Tested, no change |
 | Is 1,000 cars a day in one lane right for small streets? | In the country it is far too high. In towns and cities nothing lower passed, but it is too low in some cities | Finding, not live |
 | Can we assume two lanes on a two-way road without a lane count? | On quiet roads yes: right on 99% of the miles with up to 5,000 cars a day. On busy town and city roads no | Finding, not live |
@@ -4118,8 +4151,46 @@ same roads. The full method was written down before the results. It is in DS-029
   measures along the route.
 - **No worked example:** the result file keeps only the averages, not the single roads.
 
-**Decision: none yet.** The test was made for information only, so Predicted stays where it is. Moving it below the
-baselines or dropping it would change scores. That is a question for Derek. On the Greenway little depends on it: 24 of 2,698 miles
+### A newer test: does it matter whether the same road has a count?
+
+**Measured, December 26, 2026.** The test above hid the whole road, so Predicted only ever had other roads to go on. In the app a road often has a count farther along. So we hid only a gap of a likely length, and guessed it
+from the 2 to 10 nearest counts within 5 miles on the same kind of road.
+
+- **Size:** 71,892 counted sections in 17 states. Ten states were named to choose a rule and eight to check it, the same split as in [ANAL-005](./anal-005-carrying_a_speed_limit.md). Missouri has no counted sections here.
+- **How to read it:** 42 / 17 / 41 means 42% of the miles within a quarter of the true count, 17% too low by more than that, 41% too high by more.
+
+| | States to choose | Average miss | States to check | Average miss |
+| --- | --- | ---: | --- | ---: |
+| **The same road has a count** (6,405 and 6,019 roads) | | | | |
+| Predicted, as today | 42 / 17 / 41 | **796** | 35 / 19 / 46 | **726** |
+| Territory, else National | 26 / 24 / 51 | 1,093 | 23 / 17 / 59 | 989 |
+| Predicted, the same road counts twice | 43 / 16 / 41 | 755 | 37 / 18 / 45 | 695 |
+| **Only other roads have one** (2,717 and 3,623 roads) | | | | |
+| Predicted, as today | 22 / 20 / 58 | 762 | 21 / 26 / 53 | 541 |
+| Territory, else National | 18 / 22 / 60 | 750 | 17 / 14 / 69 | 705 |
+
+- **With a count on the same road, Predicted beats the tables** in both groups of states. It misses by about 300 and 260 cars less.
+- **Without one it doesn't clearly win.** In the first group it is about even. In the second its average miss is smaller, but it is too low on 26% of the miles, against 14%.
+- **Letting the same road count twice** lowers the miss by 4 to 5%. It narrowly failed its bar: in the second group it is too low on 17.8% of the miles, the tables on 17.1%. That gap is too small to mean anything.
+- **These misses can't be compared with the 2,530 and 1,699 above.** The two tests weigh the roads in different ways.
+- **The way of hiding was changed after a first run.** One count can be listed under two route numbers and give the answer away. Closing that hole moved the numbers only a little. The rule was not changed.
+- **What it can't show:** the gaps are as long as real speed gaps, because there is no list of real traffic gaps. It looks in a straight line around the road, and the app looks along the ride. So the app often has fewer counts.
+- **No worked example:** the saved results keep only the sums.
+
+**The clear loss of the first test does not come back.** We also hid the whole road, as that test did:
+
+| The whole road hidden | States to choose (7,912 roads) | Average miss | States to check (8,229 roads) | Average miss |
+| --- | --- | ---: | --- | ---: |
+| Predicted, from other roads | 26 / 26 / 48 | 1,056 | 23 / 28 / 49 | 748 |
+| Territory, else National | 24 / 27 / 50 | 1,020 | 20 / 17 / 64 | 849 |
+
+In the first group Predicted loses by a little. In the second its average miss is smaller, but it is too low more often: 28% against 17%. We haven't found out why the first test showed a much bigger loss. The
+different way of weighing the roads may be part of it.
+
+**No conclusion yet.** The idea that comes out of it is to use Predicted when the same road has a count, and the tables when it doesn't. It came from these results, so it needs a test on states that were not
+used. **Open:** that test is running.
+
+**Decision: none yet.** Predicted stays where it is. Any change would alter scores. On the Greenway little depends on it: 24 of 2,698 miles
 with an official or predicted number are predicted (from the note, not recounted).
 
 ## 3. Should bigger states have more say?
@@ -4232,6 +4303,7 @@ The percentages were worked out again from the totals. The totals are from the n
 | --- | --- |
 | [state-traffic-files.csv](./anal-006/state-traffic-files.csv) | Part 1: the 22 states, with the result, the miles and the shares. |
 | [new-miles-by-state.csv](./anal-006/new-miles-by-state.csv) | Part 1: what a load would bring in seven states, by kind of road. |
+| [same-road-traffic.csv](./anal-006/same-road-traffic.csv) | Part 2, the newer test: every guess, with and without a count on the same road. |
 | [population-test.csv](./anal-006/population-test.csv) | Part 3: all 298 tests, each with one state left out. |
 | [small-streets.csv](./anal-006/small-streets.csv) | Part 4: every number we tried, by state, area and kind of street. |
 | [two-lanes.csv](./anal-006/two-lanes.csv) | Part 5: how often two lanes is right, by area and cars a day. |
@@ -4895,6 +4967,498 @@ Map data: OpenStreetMap contributors, ODbL, extracts of December 22, 2026. Curve
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-010-lost_crossings_and_wrong_road_matches.md
+
+# ANAL-010 · Crossings we lose and roads we mix up
+
+**Date:** December 26, 2026. The measurements ran on December 25, 2026.
+**Status:** Part of the work is finished, part is still being measured. Open parts are marked "Open". Nothing here is in the app.
+
+This is a record of measurements, not a rule. The rules for crossings are in
+[DS-015](../design/ds-015-safety_scoring_model.md) §9, and the rules for finding the ridden road are in
+[ADR-067](../../03-adrs/adr-067-owner-gap-truth-rules.md).
+
+Before a road can be scored, the app has to know which road the route is on. This document looks at two ways that this goes wrong:
+
+1. The app isn't sure, so it leaves a piece out. The crossings on it go too.
+2. The app is sure, but it picked a street beside the right one.
+
+## Short answer
+
+- **Lost crossings:** on 1,313 miles of the East Coast Greenway the route goes across a motor road in 436 places where the app isn't sure of
+  the ridden road. 95 of them are listed. **341 are missing without a word.** If the ones that can be proven were scored, crossing risk would go up by an estimated 2% to 8%, and the
+  whole score by 0.1% to 0.5%.
+- **Wrong road:** about 7.1 of 7,064 km look clearly matched to the wrong street. That is **0.1%**.
+- One cause is proven: the app doesn't read the sign "one-way, except bikes" on ordinary streets. But the simple fix also makes some
+  places worse.
+
+## 1. Lost crossings
+
+**The question.** Where the app isn't sure which road the rider is on, how many crossings disappear, and how much risk is that?
+
+**How we checked (measured).** We took 13 finished parts of the Greenway and looked at every piece without a sure road. There we counted
+the places where the route line goes across a motor road at a shared point on the map.
+
+| | |
+| --- | ---: |
+| Miles of route | 1,313 |
+| Pieces without a sure road | 1,296 |
+| Their length, miles | 62.5 |
+| Places where the line goes across a motor road | 436 |
+| Listed by the app | 95 |
+| **Not listed** | **341** |
+
+**What the 341 are.** The risk is **estimated** from the average risk of a crossing on the same class of road:
+
+| Group | Places | Risk, if all were scored |
+| --- | ---: | ---: |
+| A large named road. It counts for every rider | 17 | 6.9 |
+| Only paths there. It counts for every rider | 11 | 2.5 |
+| A smaller road. It counts only with 30 mph and 2,000 cars in a lane | 150 | 13.7 |
+| No name, mostly ramps | 50 | 20.2 |
+| The same road also runs along the ride: a turn, or a line that wobbles | 93 | 20.4 |
+| A bridge or tunnel is near | 15 | 5.8 |
+| Nothing on the map on one side | 5 | 0.6 |
+
+- **Sure:** the first two groups, about 9.
+- **Maybe:** the next two, up to 34 more.
+- **Not real or not provable:** the last three. They should be listed, not scored.
+- So between 9 and 43 of risk is missing. The same parts have 844 scored crossings with a risk of 512 today.
+
+**The idea.** The score of a crossing comes from the road that is crossed: its speed, cars and lanes. The ridden road is mostly needed to prove that the rider
+really goes across. That can be proven another way: the line is clearly on one side before and clearly on the other side after, and every way
+the rider could be on goes across too.
+
+**State.** The rule is written down, but not built and not live. **On hold:** a count of what the rule itself would do. It stopped after 4 of the 13 parts: 1 more scored crossing, and about
+34 more listed. That points to the low end of the estimate. Whether to build it is decided after all 13.
+
+No single place is shown as an example, because the note keeps only the counts.
+
+## 2. Wrong road
+
+**The question.** How often does the score use a street beside the one that the route follows?
+
+**How we checked (measured).** We put a point every 5 m on the matched parts of the route. At each we measured the distance to the road we scored, and to the
+nearest other road that runs the same way. It is a clear case when the scored road is more than 25 m away and another one at most 5 m.
+
+**Size:** 67 of 77 parts of the Greenway, 7,064 km in both directions. 9 parts were not scanned and one could not be read.
+
+| The scored road is | Length | And another road is within 5 m |
+| --- | ---: | ---: |
+| more than 25 m away | 19.2 km | **7.1 km** |
+| more than 40 m away | 3.5 km | 2.9 km |
+
+- 21 parts have no clear case. 31 have 50 m or more.
+- 7.1 km is not exact. The two sides of a divided road, and a sidewalk beside the right road, can be false alarms.
+- A place where the line is far from every road is not counted.
+
+**Worked example.** On Netherland Avenue in New York the route follows the avenue, about 1 m from its middle. For 188 m the score used Confederation Place, about
+70 m away. The avenue is one-way for cars, but bikes may ride both ways (`oneway=yes`, `oneway:bicycle=no`). The app reads that exception only on
+paths. So it thought that the rider can't be on the avenue.
+
+**Two causes, from the code:**
+
+1. **The right road is ruled out,** as in the example. This is proven for that place only.
+2. **Nothing checks the distance in the middle of a stretch.** The last matching step looks at the distance only where two roads
+   meet. So a wrong match can stay.
+
+### A trial with the simple fix
+
+**Measured on 5 of 19 parts so far.** We let the app read the exception on ordinary streets and ran those parts again. A stretch is better or worse by its distance to the line
+and by whether bikes may ride there.
+
+| Part | Changed | Better | Worse | Can't judge | Risk before | Risk after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | 718 m | 662 m | 10 m | 45 m | 158.157 | 158.572 |
+| B | 771 m | 252 m | **488 m** | 30 m | 5.888 | 5.890 |
+| C | 95 m | 95 m | 0 | 0 | 1.722 | 1.744 |
+| D | 289 m | 16 m | 0 | 273 m | 107.836 | 107.857 |
+| E | 58 m | 0 | 48 m | 10 m | 165.123 | 165.125 |
+
+- The example above is in part A. There the fix works, and two more warnings for riders come back.
+- In part B it does more harm than good: 307 m are no longer matched to any road.
+- Four listed crossings go away. Checked by hand, two of them rightly and two wrongly.
+
+**Result so far: no change.** One line of code is not enough. **Open:** the other parts, a better fix, and how much risk all wrong matches hold together.
+
+## What this can't show
+
+- **All of it is the Greenway.** Other rides can have more or fewer unsure pieces.
+- **Nobody stood at these places.** We compared a line with a map. The line itself can be off.
+- **The risk of the lost crossings is an estimate,** without left turns.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [wrong-road-distance.csv](./anal-010/wrong-road-distance.csv) | Part 2: metres of route by the distance to the scored road, over all 67 parts. Recounted for this document. |
+
+Everything else is from the notes and was not recounted. The routes are recordings, so the single places, apart from the example, are not in the repo.
+
+Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-011-sidewalks_without_a_score.md
+
+# ANAL-011 · Sidewalks without a score
+
+**Date:** December 26, 2026. The measurements ran on December 25, 2026.
+**Status:** Finished measurements. One question is open for Derek. Each part says what is live.
+
+This is a record of measurements, not a rule. The rules are in
+[ADR-072](../../03-adrs/adr-072-exact-owner-bicycle-access-advisories.md) and in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2.
+
+When a route runs on a sidewalk, the app scores the road beside it. If it can't prove which road that is, or how many cars it has, the
+piece stays grey and the ride gets a partial score with `~`.
+
+## Short answer
+
+- **126 of 188 km on sidewalks had no score** on the East Coast Greenway. The main reason: the route line is more than 2 m from the
+  sidewalk on the map.
+- **21.8 km had a known road but no values.** Part of that was our own mistake: the sidewalk code didn't pass on the road numbers.
+- **A best guess would be close on 55% of the distance,** too high on 40% and too low on 4%. Whether to show it is an open question for
+  Derek.
+- **Roads mapped in two pieces cost little:** 2.0 km. They were never the only gap in a ride. No change.
+
+## 1. Why sidewalks have no score
+
+**How we checked (measured).** We took the newest saved results of 77 parts of the Greenway, both directions, 9,191 km. Then we ran the app's own search for the
+road beside the sidewalk again, on saved map data.
+
+| Reason | km |
+| --- | ---: |
+| The route is more than 2 m from the sidewalk on the map | 61.6 |
+| No road within 15 m | 24.9 |
+| The road is proven, but has no speed and traffic | 21.8 |
+| The road beside it is mapped in two pieces | 4.5 |
+| Good road, but less than 30 m in a row | 4.3 |
+| A second road within 3 m | 3.4 |
+| Everything else | 5.2 |
+| **All** | **125.7** |
+
+## 2. The 21.8 km: a known road without values
+
+**The question.** Is the count missing, or do we lose it?
+
+**How we checked (measured).** We ran short pieces of the real route around each stretch through the app's own code, with saved federal records.
+
+| Reason | km |
+| --- | ---: |
+| The count can't be proven for this road | 6.0 |
+| **We lose it: the sidewalk code didn't pass on the road's number, direction and map points** | **4.8** |
+| The count is proven for only a part of the stretch | 4.7 |
+| The short test didn't find the stretch again | 2.0 |
+| It has a value in the short test. Not explained | 1.5 |
+| Two equal counts disagree | 1.3 |
+| A 5 m sample reaches over the end of the stretch | 1.0 |
+| Too little of the road beside it, or only a predicted count | 0.5 |
+
+**Worked example.** Along US 1 in Florida the road has a real count: 18,100 cars a day on 4 lanes at 55 mph. On the road it was used. On the sidewalk beside it,
+it was not.
+
+**Result.** The first estimate was 5.8 km with a real count: the 4.8 km and the 1.0 km. The fix as built gives **7.3 of the 21.8 km** a real count, and 14.5 km stay grey. All 19.4 km of sidewalk nearby that had a value before
+kept it in the first test. The fix is in pull request 1279. **It is not live on this date.**
+
+## 3. Should the rest get a best guess?
+
+**The question.** 14.5 km stay grey, because no count can be proven for the road beside them. An ordinary road without a count gets a best
+guess with `~`. Should the sidewalk get the same one?
+
+**How we checked (measured).** We hid the real count on 19.0 km of sidewalk that have one, in 8 parts of the Greenway, mostly in Florida. Then we compared the guess with
+the count.
+
+| The guess is | Share of the distance |
+| --- | ---: |
+| Close, within 1.5 times the count | 55% |
+| Too high | 40% |
+| Too low | 4% |
+
+The shares are rounded, so they add up to 99%.
+
+- On average the guess is 5,900 cars a day in one lane instead of 5,100. That is 16% higher.
+- Half of the distance is off by 29% or more.
+- **Worked example, the worst case:** a small road has 325 cars a day in one lane. The guess is 2,360.
+- About 11.7 of the 14.5 km would get a value, about 1 km of that a real count.
+
+**For it:** it is the same rule as on the road itself, and it is mostly wrong on the careful side.
+**Against it:** a count nearby may be the right one, and the guess can be far off. On December 23, 2026 leaving it grey was a choice.
+
+**Decision: open.** The advice is yes, only where no count can be proven, and always with `~`. Derek hasn't decided. How much whole rides would change is not measured.
+
+## 4. Where the road beside a sidewalk is mapped in two pieces
+
+**The question.** A road is often drawn on the map in pieces. Where two pieces meet, the app sees two roads and can't choose. How much does that cost?
+
+**How we checked (measured).** The same 77 parts. We also cut them into 1,724 windows of 10 km and 472 of 32 km, as if each were a ride.
+
+| | |
+| --- | ---: |
+| Places where two pieces leave a gap | 161, at 91 spots, in 11 of 77 parts |
+| Distance without a score | 2.0 km |
+| Windows of 10 km with such a gap | 55 of 1,724 |
+| Windows of 32 km with such a gap | 34 of 472 |
+| **Windows where it was the only gap** | **0** |
+
+The 2.0 km are the places that today's rule would otherwise accept. The 4.5 km in part 1 also hold places that it refuses on purpose.
+
+**A trial.** We tried the obvious fix on 12 made-up routes. The gap shrank from about 17 m to between 1 mm and 1.3 m. **All 12 still had no finished score.** Three changes are needed
+together.
+
+**Result: no change for now.** The fix finishes no ride in this data.
+
+**The same measurement found a bigger thing:** gaps of 1 to 2 mm.
+
+| Kind | Gaps | Only gap in a 10 km window | State |
+| --- | ---: | ---: | --- |
+| Where the route goes from one mapped piece to the next | 893, in 70 of 77 parts | 35 of 1,724 | Open. It is on purpose: the app marks 1 mm on each side of a change that it can't prove |
+| Mostly on sidewalks beside a proven road | 429 | 0 | Nearly all fixed and live since December 25, 2026 (pull request 1266). A few seams between two pieces are left |
+
+## What this can't show
+
+- **The Greenway is not every ride.** It has more paths and fewer town sidewalks than some.
+- **The windows were cut on paper.** They were not run as rides of their own.
+- **The best guess was tested where a count exists.** Sidewalks beside smaller roads may differ.
+
+## Data
+
+All numbers are from the notes and were not recounted, only added up again where a table has a sum. The routes are recordings, so the single
+places are not in the repo.
+
+Traffic counts: Highway Performance Monitoring System, US Fed Hwy Admin. Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md
+
+# ANAL-012 · Speed limit signs on the East Coast Greenway and on 14 long rides
+
+**Date:** December 26, 2026. The signs were read on December 24, 2026.
+**Status:** Finished. **A finding:** none of these signs went into the app.
+
+This is a record of a check, not a rule. The rules for speed are in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md). The check that decides which source goes first in
+each state is a different one, in [ANAL-004](./anal-004-speed_sources_audit.md). The signs here were kept out of it.
+
+## Short answer
+
+- **Greenway:** we found a sign for 728 of 2,001 road miles (36%). For 525 of them the photo is from 2020 or later.
+- **14 long rides:** a photo from 2020 or later shows a sign on 515 of 1,776 road miles (29%).
+- **Neither source wins everywhere.** Where US Fed Hwy Admin and OpenStreetMap were more than 5 mph apart, the signs backed US Fed Hwy Admin on
+  more miles of the Greenway, and both about equally on the long rides.
+- **Two sources that agree are not proof.** On the long rides the sign was more than 5 mph away from both on 10.6 miles where they agreed.
+- **Many roads have no photo.** On the Greenway that is about 757 miles with only a guess or one source.
+
+## How we checked
+
+**Measured.** We took all roads of the Greenway and of the 14 rides from the American Xplorer blog. Each road counts once. Trails are left out. For each road we looked for
+speed limit signs in Mapillary street photos and read them by eye.
+
+- 3,866 sign pictures were read on the Greenway, without seeing our own numbers. 320 of them were read again: no wrong number, but 4 should not have counted, because three were road work signs and one
+  could not be read (from the note, not recounted).
+- 1,132 signs that were 10 mph or more away from every source, or stood on a road with only a guess, were checked in a view of the road. 164 were dropped, because the sign was not clearly for
+  that road (from the note, not recounted).
+- A sign counts for up to about one mile on the same road in the same direction.
+
+## The Greenway
+
+| What we know now | Miles | Share |
+| --- | ---: | ---: |
+| Sign seen, photo from 2020 or later | 524.6 | 26% |
+| Sign seen, older photo | 203.3 | 10% |
+| No sign seen, both sources agree | 230.3 | 12% |
+| No sign seen, one source only | 456.8 | 23% |
+| No sign seen, only a guess | 558.6 | 28% |
+| A person must look | 27.8 | 1% |
+| **All road miles** | **2,001.4** | |
+
+**Where the two sources are more than 5 mph apart: 51.8 miles**
+
+| The sign says | US Fed Hwy Admin is the lower one | US Fed Hwy Admin is the higher one | Both |
+| --- | ---: | ---: | ---: |
+| US Fed Hwy Admin is right | 7.3 | 9.4 | **16.7** |
+| OpenStreetMap is right | 2.9 | 5.6 | **8.5** |
+| Another number | 0.2 | 0.1 | 0.3 |
+| Unclear | 4.0 | 4.7 | 8.7 |
+| No usable photo | 8.3 | 9.3 | 17.6 |
+
+So the signs decide 25.5 of the 51.8 miles.
+
+**Where the sources are not in dispute,** the sign shows the same number as
+
+- US Fed Hwy Admin on 91.8% of 351 miles,
+- OpenStreetMap on 92.6% of 430 miles,
+- both, where they agree with each other, on 96.5% of 208 miles.
+
+**Worked example.** River Road (US 421) in North Carolina. US Fed Hwy Admin says 45, OpenStreetMap says 55.
+[The sign](https://www.mapillary.com/app/?pKey=416205330812677) says 45. That settles 1.3 miles. Another 2.6 miles of the same dispute have no photo, so they stay open.
+
+## The 14 long rides
+
+| Ride | Road miles | Sources agree | One source | Only a guess | More than 5 mph apart | Of these still open | Sign seen |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Up & Down the River 200 | 121.4 | 30.0 | 76.6 | 7.8 | 7.1 | 2.9 | 17.9 |
+| KOMA 4-State | 128.9 | 0.5 | 83.1 | 44.2 | 1.1 | 1.1 | 1.7 |
+| Crush the Commonwealth | 254.3 | 10.9 | 152.6 | 89.8 | 1.0 | 0.8 | 12.8 |
+| Oahu Loop | 121.4 | 76.6 | 15.0 | 8.4 | 21.3 | 2.2 | 108.7 |
+| Hana Hiatus | 113.4 | 28.8 | 62.4 | 1.4 | 20.8 | 1.8 | 90.1 |
+| Tri-State Challenge | 77.6 | 18.3 | 34.5 | 23.5 | 1.3 | 1.3 | 5.8 |
+| Chicago-New Buffalo-Chicago | 55.0 | 13.4 | 26.4 | 14.5 | 0.7 | 0.7 | 11.6 |
+| All Aboard to Rockmart | 5.1 | 0.8 | 2.0 | 2.3 | 0.0 | 0.0 | 0.2 |
+| Florida City to Key West | 126.5 | 113.2 | 11.3 | 0.0 | 2.0 | 0.3 | 121.0 |
+| Zion Natl Park V2 | 122.6 | 81.6 | 17.0 | 20.9 | 3.1 | 1.5 | 39.4 |
+| John's Waterfall | 186.6 | 25.7 | 109.7 | 47.9 | 3.3 | 3.3 | 24.1 |
+| Cape May 600K 2023, day one | 222.9 | 46.6 | 62.7 | 110.1 | 3.5 | 3.5 | 16.6 |
+| The Dam Ride (Hoover Dam) | 108.9 | 21.8 | 45.0 | 34.6 | 7.6 | 7.4 | 17.4 |
+| One Tributary Leads To Another (Maine) | 131.2 | 26.9 | 62.2 | 37.8 | 4.2 | 3.4 | 47.6 |
+| **All 14** | **1,776.0** | **495.0** | **760.6** | **443.2** | **77.1** | **30.1** | **515.0** |
+
+"Sources agree" means within 5 mph of each other. The last column counts photos from 2020 or later only.
+
+- The signs settled 47.0 of the 77.1 miles. Within 5 mph of the sign were OpenStreetMap on 23.3, US Fed Hwy Admin on 22.5 and neither on 1.2.
+- **It depends on the place.** On Oahu the signs mostly backed OpenStreetMap, on Maui mostly US Fed Hwy Admin.
+
+**Worked examples:**
+
+| Road | US Fed Hwy Admin | OpenStreetMap | Sign |
+| --- | ---: | ---: | --- |
+| Mary Ingles Highway, Kentucky, 3.8 miles | 45 | 35 | [35](https://www.mapillary.com/app/?pKey=2516983355112756) |
+| Kula Highway, Maui, 4.6 miles | 25 | 35 | [25](https://www.mapillary.com/app/?pKey=332993058244443) |
+| Kula Highway, Maui, 2.3 miles | 45 | 45 | [35](https://www.mapillary.com/app/?pKey=323647409139209) |
+
+## What came of it
+
+- **No score changed.** The signs are a check, not a source in the app.
+- **The Greenway signs were used as a test.** They show how good the guess from roads nearby is ([ANAL-007](./anal-007-speed_guesses.md)), and how far a known limit can be
+  carried ([ANAL-005](./anal-005-carrying_a_speed_limit.md)).
+- Which source goes first was then decided state by state with new signs ([ANAL-004](./anal-004-speed_sources_audit.md)). A mix of places like this can't
+  answer that.
+
+## What this can't show
+
+- **"No sign seen" does not mean there is no sign.** Outside the disputed roads we only opened signs that Mapillary's computer had found, and it misses some.
+- **Roads with photos are not a fair sample.** They are more often busy or in towns.
+- **A change that nobody photographed can be missed.** On some roads the sign was seen in one direction only.
+- **An older photo is not proof for today.** For the long rides those are counted as open. For the Greenway they have their own row.
+- 756 photo lookups on the Greenway failed. They may hide a few signs (from the note, not recounted).
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [greenway-by-state.csv](./anal-012/greenway-by-state.csv) | Road miles in each state by what we know now. |
+| [greenway-disputed.csv](./anal-012/greenway-disputed.csv) | The 194 stretches where the two sources are more than 5 mph apart, with the sign and the photo. |
+| [blog-rides.csv](./anal-012/blog-rides.csv) | The table of the 14 rides. |
+| [blog-disputed.csv](./anal-012/blog-disputed.csv) | The 295 stretches of the 14 rides where the two sources are more than 5 mph apart. |
+
+All miles were counted again from the full lists. The full lists are too big for the repo and stay outside it.
+
+Photos: Mapillary, CC BY-SA. Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring
+System, US Fed Hwy Admin.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-013-same_road_in_two_rides.md
+
+# ANAL-013 · Does the same road get the same score in two rides?
+
+**Date:** December 26, 2026. The measurements ran from December 23 to 25, 2026.
+**Status:** Part 1 is finished, and one of its causes is fixed. Part 2 is paused after 6 parts of the route.
+
+This is a record of measurements, not a rule. The rules are in
+[DS-043](../design/ds-043-hpms_multifield_route_indexed_evidence_spec.md) §10B for traffic and in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §8.3 for speed.
+
+## Short answer
+
+- **Mostly yes.** Where two parts of the East Coast Greenway share a road, 85% of the shared distance got the same speed, traffic and risk.
+- **The rest:** 3% had another traffic count, 6% had a score in only one of the two, and 5% had no score in both.
+- **The start of the ride matters.** The app measures in steps from the start. A shift of less than half a metre can change which count it accepts.
+- **A short ride finds fewer speed limits nearby.** Then a guessed speed can differ, mostly by 5 mph. After taking off the error of our method,
+  that is about 0.3% to 1.0% of the miles.
+
+## 1. The same road in two neighboring parts
+
+**The question.** The Greenway was scored in parts that overlap at the ends. Do both parts say the same about the shared road?
+
+**How we checked (measured, December 23, 2026, recounted for this document).** We compared the two results every 5 m. **Size:** 56 overlaps, 63.0 km, 37.4 northbound and 25.6
+southbound.
+
+| | km | Share |
+| --- | ---: | ---: |
+| Same speed, traffic and risk | 53.74 | 85.3% |
+| Another traffic value | 1.90 | 3.0% |
+| A score in only one of the two | 4.06 | 6.4% |
+| No score in both | 3.32 | 5.3% |
+
+There was no place where only the speed or another factor was different.
+
+**Worked example.** North Street in Massachusetts, 555 m. One part used 4,017 cars a day, the count of 2024. The other used 3,492, the count of 2020. The road has a corner. In one part a
+measuring point fell into a gap of 1.6 cm beside that corner, so the newer count failed the first test. The older one passed it and was kept.
+
+**Why the traffic differs:** in most cases one part used the count of 2024 and the other the count of 2020.
+
+**Why a score is missing on one side:** the app wasn't sure which road or path the rider is on. The longest case is the Washington, Baltimore & Annapolis Trail, 1,595 m.
+
+### What was done
+
+**Live since December 2026.** A newer count now wins over an older one, also when it passes only a later test. Both must have the same route number. The rule is in DS-043 §10B.2.
+
+**Worked out for all 77 scored parts:** 180.3 km move from a 2020 count to a 2024 count. The total risk goes up by 0.14%. 117.3 of these km were also run again with the real app. All of them
+came out as calculated (from the note, not recounted).
+
+**Not fixed:** the 4.06 km with a score on one side only. No traffic rule touches them. The app also still measures from the start of the ride, so small differences stay possible.
+
+## 2. Short rides find fewer limits nearby
+
+**The question.** Where a road has no limit on file, the app looks at known limits within 5 miles, but only on roads that were loaded with the ride. A short ride loads fewer. How often
+does the same road get another speed?
+
+**How we checked (measured).** We cut recorded parts of the Greenway into rides of 2, 5, 10 and 20 miles. Then we compared each guess with the guess in the whole recording. **Size:** 6 parts, 388 miles. On
+60 of them the speed is a guess.
+
+| Length of the ride | Rides | Miles with another speed | Of these up to 5 mph off | More than 5 mph off | Share of all 388 miles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2 miles | 194 | 7.2 | 5.6 | 1.6 | 1.9% |
+| 5 miles | 77 | 5.7 | 5.2 | 0.5 | 1.5% |
+| 10 miles | 39 | 4.9 | 4.4 | 0.5 | 1.3% |
+| 20 miles | 20 | 4.7 | 4.1 | 0.5 | 1.2% |
+| Whole recording, as a control | 6 | 3.5 | 3.5 | 0 | 0.9% |
+
+- **The last row shows the error of the method.** The whole recording should have no difference to itself. So up to 3.5 miles in each row come from the way of measuring.
+  Without them, 3.7 miles are left for rides of 2 miles (1.0%) and 1.2 miles for rides of 20 miles (0.3%).
+- **No clear direction for rides of 5 miles and more.** The table in the data file has more lower speeds than higher ones, but most of those come from the method: the last row has 3.42 miles lower and 0.08 higher.
+
+**Worked example.** A road in Virginia near 36.877, -77.835 showed `~45` on a ride of 1.8 miles and `~55` on rides of 5 and 7.5 miles. The short ride had only one usable road nearby, and the rule asks for two. So the
+usual limit in the state answered.
+
+**Result: no change, and paused.** The effect is small and mostly 5 mph. By itself it is not worth loading more data for every short ride. That is the view of the notes, not a decision by Derek. The limit is written down in DS-022
+§8.3. **Open:** the other parts of the Greenway.
+
+## What this can't show
+
+- **Part 1 compares the app with itself.** Two equal results can both be wrong.
+- **Three long parts and two short overlaps are not in part 1,** because their points or results were not saved.
+- **Part 2 has only 6 parts,** and most of the difference comes from two of them.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [overlap-differences.csv](./anal-013/overlap-differences.csv) | Part 1: the 14 longest differences, 4.1 of 5.96 km, with both values. |
+| [short-rides.csv](./anal-013/short-rides.csv) | Part 2: the table above with more digits, and how much was lower or higher. |
+
+The saved results belong to recorded rides and are not in the repo.
+
+Traffic counts: Highway Performance Monitoring System, US Fed Hwy Admin, 2020 and 2024. Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -5088,12 +5652,16 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 
 [ANAL-004](../analysis/anal-004-speed_sources_audit.md) is the audit behind the four tiers for speed sources: what fed a route score on December 25, 2026, and which source street signs agree with. It is a record. The tiers are not yet written into DS-022 and DS-029, which hold the rules.
 
-More records of tests, all from December 26, 2026. None of them holds a rule:
+More records of tests, from December 26, 2026. None of them holds a rule:
 
 - [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md): how far a known speed limit can be carried along the same road.
 - [ANAL-006](../analysis/anal-006-traffic_sources.md): traffic sources, and how good the traffic guesses are.
 - [ANAL-007](../analysis/anal-007-speed_guesses.md): speed guesses where no limit is on file.
 - [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md): what street photos and a state's own records can tell us about bike lanes and shoulders.
+- [ANAL-010](../analysis/anal-010-lost_crossings_and_wrong_road_matches.md): crossings that get lost, and roads that get mixed up with the one beside them.
+- [ANAL-011](../analysis/anal-011-sidewalks_without_a_score.md): why sidewalks have no score, and how good a best guess would be.
+- [ANAL-012](../analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md): speed limit signs on the East Coast Greenway and on 14 long rides.
+- [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 

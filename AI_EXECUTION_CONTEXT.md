@@ -86,6 +86,10 @@ Important files:
 - [ANAL-007 · Speed guesses where no limit is on file](../02-architecture/analysis/anal-007-speed_guesses.md)
 - [ANAL-008 · Bike lanes and shoulders in photos and state records](../02-architecture/analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md)
 - [ANAL-009 · Curves](../02-architecture/analysis/anal-009-curves.md)
+- [ANAL-010 · Lost crossings and wrong road matches](../02-architecture/analysis/anal-010-lost_crossings_and_wrong_road_matches.md)
+- [ANAL-011 · Sidewalks without a score](../02-architecture/analysis/anal-011-sidewalks_without_a_score.md)
+- [ANAL-012 · Speed signs on the Greenway and blog rides](../02-architecture/analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md)
+- [ANAL-013 · The same road in two rides](../02-architecture/analysis/anal-013-same_road_in_two_rides.md)
 
 ### 02-architecture/design
 This is where the **design specs** live.
