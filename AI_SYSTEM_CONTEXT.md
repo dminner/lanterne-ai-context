@@ -49244,9 +49244,10 @@ The last sentence gives the rider something to do with the story. The cables rep
 
 ### A drawing from words
 
-[WordPlate](../../../src/journal/WordPlate.tsx) shows a drawing its writer had made from a passage. It stands right after that passage. It turns, enlarges, keeps its side and works by keyboard like every other. These things differ:
+[WordPlate](../../../src/journal/WordPlate.tsx) shows a drawing its writer had made from their words. It stands where they put it. It turns, enlarges, keeps its side and works by keyboard like every other. These things differ:
 
-- The back shows the passage, as it reads now, cut short when it is long. The button says **See the words**. Nothing on it speaks of a photograph.
+- The back shows the exact words it was drawn from. The button says **See the words**. When the post no longer has those words, there is no back and no button. Nothing on it speaks of a photograph.
+- Claude writes its caption by the rules below, and the writer types over it on the page. Words the writer typed are never written over.
 - The caption may be blank. What the drawing shows is never blank, because it is read aloud to people who can’t see it.
 - In the dark it stands on paper. Nobody has checked its edges on black.
 - When the file doesn’t load, readers see nothing there. The story is whole without it.
@@ -50526,32 +50527,48 @@ A flag starts no job and calls no provider. Drawing is a person’s decision, an
 
 **On for Derek’s own journal since December 25, 2026.** Nobody else can use it. Decided in [ADR-080](../../03-adrs/adr-080-illustrations_and_original_photographs.md) and [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md). How it looks is in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). Private rides come later.
 
-1. A passage the writer is in, or points at, has a small **Draw this**. It stands over the gap below the words, so nothing moves.
-2. They may say what they want drawn. Left empty, the drawing comes from the passage.
-3. They see what is left and what this one takes, and say yes.
-4. The drawing comes back, and only they see it. They can go on writing meanwhile, or leave.
-5. Beside **Keep** it says not to keep one that shows a real person’s face. **Keep** needs one line on what it shows. A caption is up to them. Then readers have it, right after the passage. Another one that was there comes off.
-6. **Not this one** asks whether it came out wrong or they just don’t like it. The first isn’t counted, within a day of the drawing and as many times a day as the rule has tries ([DS-087](ds-087-usage_meters_spec.md)). Past that it says why, and the writer can still keep it or let it go. **Draw another version** is a new drawing with its own yes.
-7. A kept one can be taken off, put back, or given other words.
+Derek changed how it works on December 26, 2026, after trying it. Nothing is drawn or counted before a press. The writer is never asked for a caption.
 
-One passage shows one drawing. There is no limit on how many a writer has made.
+### Generate Illustrations
 
-### When the passage changes
+1. The button is at the top of the story, for its writer only.
+2. It asks how many, 1 to 10, never more than are left. A writer may say what should be illustrated. Left empty, the pictures come from what they wrote.
+3. They see what is left and what this takes, and press **Generate 4 illustrations**.
+4. Claude reads the story and picks that many moments. It gets the words, what is already drawn or photographed, and the wish. It answers with a paragraph and a short scene for each.
+5. Up to three are drawn at a time. Each goes into the post right after its paragraph as soon as it is done, with its caption. Readers have it from then on. The writer can keep reading and writing. A line at the bottom says how far it is. **Stop after these** starts no more.
+6. When it is done, the box lists what came. Pressing one goes to it. **Generate more** asks again.
 
-| The passage | Readers | The writer |
-| --- | --- | --- |
-| Has a small fix: two thirds of the words it was drawn from are still there | Still see it | Nothing to do |
-| Is about something else | Don’t see it | Is told, and can say **It still fits** |
-| Is taken out | Don’t see it | Is told. It comes back if the passage does |
-| Is an imported one, with its first words again | See it if it was drawn from those | Otherwise can say it still fits |
+### Draw this
 
-The database decides what readers get (`journal_words_fit`), at every reading. The page asks the same (`stillFits`) so it can tell the writer. The back shows the passage as it reads now. The words a drawing was made from, and what the writer asked for, are only ever given to that writer. When a journal passes to somebody else, drawings that weren’t kept go, and so does what was asked for. Kept ones stay with the story, and its new writer gets the words they were made from, to judge whether they still fit.
+A paragraph the writer is in, or points at, has a small **Draw this**. It stands over the gap below the words, so nothing moves. The box shows the whole paragraph it will draw from, and nothing else. They may say what they want in it. The drawing goes in right after that paragraph.
+
+### A drawing in the post
+
+| The writer wants to | How |
+| --- | --- |
+| Change the caption | Type over it, right where it stands. It saves by itself, like the words of the story. It can be left empty |
+| Change what it says to people who can’t see it | **More**, on the drawing |
+| Move it | Drag it by its handle, with a mouse or a finger. The page scrolls at its edges, and Escape puts it back. With a keyboard, the arrow keys on the handle |
+| Take it out | One press. **Undo** stays for 12 seconds. After that it is under “Not in your post” in the box, where it can be put back or deleted for good |
+| Say it came out wrong | **More**. It goes, and isn’t counted, within a day of the drawing and as many times a day as the rule has tries ([DS-087](ds-087-usage_meters_spec.md)) |
+
+A paragraph can have any number of drawings, and there is no limit on how many a writer has made.
+
+A drawing stands after a paragraph or picture, or at the very top. When what it stood after is taken out, it stays in that spot in the story. Its back shows the exact words it was drawn from, as long as they are still in the post. When they aren’t, it has no back. The words shown are never other words. When it was drawn from words the writer had changed, and that change is taken back, those words aren’t given to anybody else either.
+
+### The caption, and the check
+
+After a drawing is made, Claude looks at it once, beside the paragraph and the scene. It writes the caption and what the drawing shows, by the rules in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). It also throws a drawing away that shows a clear face, letters or a logo, nudity or somebody badly hurt, or something else than was asked. That one isn’t counted, and the page tries that moment once more. A drawing nobody could check isn’t put in or counted. A machine can still miss something, so the writer’s own look remains.
+
+The words a drawing was made from, and what the writer asked for, are only ever given to that writer. Readers get only the quote on its back. When a journal passes to somebody else, drawings that aren’t in the post go, and so does what was asked for. The others stay with the story.
 
 The same drawing asked for twice, even by a page with an old list, is drawn and counted once. One that was let go stays gone.
 
 ### What is sent, and the switches
 
-`journal-draw` is the one way to a company that draws. It checks that the journal is theirs, holds a drawing on the meters, sends our rules with the passage and the wish, saves the file, and only then counts it. The rules come first and the writer’s words go in as marked data, so words that read like an order are still only words. The provider is asked for one picture and never told who, where or which post. The file is `words/<digest>.webp` in the same public folder as other drawings. Its name can’t be guessed and is on no list, like a new drawing from staff.
+`journal-draw` is the one way to the companies that read and draw. It checks that the journal is theirs, holds a drawing on the meters, asks for the drawing, has it looked at, saves the file, and only then counts it. Choosing what to draw takes none of the writer’s drawings. A writer can ask for that 60 times a day.
+
+Anthropic’s `claude-opus-5-6` gets the words of the story, and later the finished drawing with its paragraph. OpenAI, which draws, gets only our rules and the short scene, never the words of the story. Our rules come first and the writer’s words go in as marked data, so words that read like an order are still only words. Neither is told who, where or which post. The file is `words/<digest>.webp` in the same public folder as other drawings. Its name can’t be guessed and is on no list, like a new drawing from staff.
 
 When the company says no, the server’s log gets the number and the code, never any words. Only a no about the words themselves tells the writer that it couldn’t be drawn. A wrong setting of ours says that it didn’t work.
 
@@ -50573,7 +50590,6 @@ Before anybody pays, Derek approves the first sale and its price, and card membe
 ### Not built
 
 - Buying drawings.
-- A check by a machine for faces or letters. The writer looks, and can say it came out wrong.
 - A button for staff to take one down. Until there is one, a kept drawing with a real person’s face can only be taken off by its writer.
 - Clearing away files of drawings that were let go.
 
@@ -50585,7 +50601,7 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 
 ## Files
 
-[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [A box](../../../src/journal/desk/Words.tsx) · [The writer’s own journal](../../../src/journal/desk/Mine.tsx) · [Drawing from words](../../../src/journal/desk/DrawWords.tsx) · [Its server path](../../../supabase/functions/_shared/journal-draw.ts) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · Database, [first](../../../supabase/migrations/20261224000300_journal_desk.sql), [now](../../../supabase/migrations/20261224043000_journal_in_place.sql) and [drawings from words](../../../supabase/migrations/20261225133100_draw_from_words.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
+[Changes](../../../src/journal/revise.ts) · [Edition](../../../src/journal/edition.ts) · [What is published](../../../src/journal/published.ts) · [Desk](../../../src/journal/desk/Desk.tsx) · [A box](../../../src/journal/desk/Words.tsx) · [The writer’s own journal](../../../src/journal/desk/Mine.tsx) · [Drawing from words](../../../src/journal/desk/DrawWords.tsx) · [Its server path](../../../supabase/functions/_shared/journal-draw.ts) · [Staff page](../../../src/components/admin/sections/JournalsSection.tsx) · Database, [first](../../../supabase/migrations/20261224000300_journal_desk.sql), [now](../../../supabase/migrations/20261224043000_journal_in_place.sql) and drawings from words, [first](../../../supabase/migrations/20261225133100_draw_from_words.sql) and [now](../../../supabase/migrations/20261226050000_generate_illustrations.sql) · [Database test](../../../supabase/tests/journal_desk/run-local.sh)
 
 ## Acceptance
 
@@ -50599,7 +50615,9 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 - An edit that loses its place says so, and the place stays off until staff answer.
 - Nobody else can read or list a draft, by any way of asking.
 - With either switch off, nothing is held, sent or shown for a drawing from words.
-- A drawing from words is seen only when it was kept, and only beside a passage that is still about it.
+- Nothing is drawn or counted before a press on the button that says how many.
+- A drawing from words never shows words on its back that it wasn’t drawn from, or that the post no longer has.
+- A caption or a move that isn’t saved says so. Neither is lost or shown as saved.
 - One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
 
 
@@ -50672,6 +50690,7 @@ Derek, December 25, 2026: “we need to meter these things separately so I can s
 | Turning speech into text | `meter_attempts` | Each time |
 | Reading aloud: cards, Field Notes, a rider’s own words | `meter_attempts`, three lines | Each time |
 | Drawing pictures, and working out what a rider types | `meter_attempts`. Drawing from words is on for staff. The other isn’t on. Each line shows from its first call | Each time |
+| Choosing what to draw, and captions | `meter_attempts`: Claude reads the story, and looks at each finished drawing once. It takes none of the writer’s drawings ([DS-086](ds-086-the_writers_desk_spec.md)) | Each time |
 | Each scheduled sweep | `sweep_runs`, by the name of the scheduled task | Derek’s Claude plan |
 
 - **Spotting hazards means telling the kind of note.** That is what makes a hazard show at once. The same call reads the words too, and its cost can’t be cut in two. So it goes to the line that would still need it if the words moved to a sweep.
@@ -52028,7 +52047,7 @@ It's a report like any other. It never changes a safety score, a route check, or
 
 1. Words in the story that sound like a warning are found on the writer's own device (`warnings.ts`). It's a list of things a rider meets on the road, not AI, so it costs nothing and sends nothing. It would sooner miss one than ask about a figure of speech.
 2. Under that passage the writer sees **Where was this?** with **Mark the spot** and **Not a hazard**. A draft isn't asked about until it's published.
-3. **Mark the spot** opens a map near a place the story already has on it. They tap where it was. A ring shows something of that kind Lanterne already knows, or a place we found that may be it. A tap within 100 m of a ring means that thing. They can mark up to 20 spots, for a road with a cattle guard in every valley. A tap from too far out brings the map closer instead, because it could be a mile off.
+3. **Mark the spot** opens a map near a place the story already has on it. The map is its own download, asked for as soon as the box shows. When it can’t be had, as in a tab left open since before a release, the page says so and offers **Reload**. They tap where it was. A ring shows something of that kind Lanterne already knows, or a place we found that may be it. A tap within 100 m of a ring means that thing. They can mark up to 20 spots, for a road with a cattle guard in every valley. A tap from too far out brings the map closer instead, because it could be a mile off.
 4. They can say what it was, and which way they rode if it only matters that way.
 5. **I don't remember** and **Not a hazard** both end it. Neither puts anything on the map. Each warning is asked about once.
 
@@ -67542,13 +67561,17 @@ Derek, December 25, 2026:
 
 > Let's offer the ability for AI to illustrate things beyond photos. If they're paying for it, there shouldn't be a limit to how much illustration they want and it could be a pretty cool way to bring writing to life
 
-So a writer may have a drawing made from a passage of their own, with no photograph.
+So a writer may have a drawing made from their own words, with no photograph. Derek tried it on December 26, 2026, and changed it:
 
-1. **The writer decides.** They ask for it, see what it takes, say yes and look at it. Readers get it only when its writer keeps it. The writer can take it off and put it back.
-2. **Turned over, it shows the words.** It never shows a photograph or says there is one.
-3. **It belongs to those words.** When the passage turns to something else or is taken out, readers no longer see the drawing. Its writer is told. They can say it still fits. It never stands beside words it was not made for.
-4. **It is imagined.** It proves nothing about a place, a road, a hazard or a score. The company that draws is told: no real person’s face, no lettering, no logo and nothing sexual. The rule is that no real person’s face is shown unless it was reviewed and approved. A machine can get it wrong, and nothing but the writer’s own look stops it yet. They are told not to keep one.
-5. **Only the passage and the writer’s wish are sent** to the company that draws. No name, email, location or other part of the post is added.
+> They hit a button at the top that says "Generate Illustrations". A pop-up comes up and asks how many they want to make and any descriptions they want to provide on what should be illustrated (but they don't have to and if they don't we illustrate based on the contents of their journal entry). […] They are captioned and auto-inserted and the author gets to drag them around, delete them, or request more.
+
+> don't make someone title/caption - you set that and let them edit it if they wish
+
+1. **The writer decides.** Nothing is drawn or counted before they press the button that says how many. Then the drawings go into the post by themselves, with captions, and readers have them. The writer can move them, change their words, or delete them with one press.
+2. **Turned over, it shows the words it was drawn from.** Only those words, and only while the post still has them. Otherwise it has no back. It never shows a photograph or says there is one.
+3. **It stays where the writer has it.** Changing or taking out the paragraph doesn’t take the drawing out. That is up to the writer.
+4. **It is imagined.** It proves nothing about a place, a road, a hazard or a score. No real person’s face, no lettering, no logo and nothing sexual. The company that draws is told so. Then a second machine looks at every drawing before it goes in, and throws away the ones that break the rule. It can miss one, so the writer’s own look still matters. The rule stays that no real person’s face is shown unless it was reviewed and approved.
+5. **Each company gets only what it needs.** The one that reads gets the words of the story and the writer’s wish. The one that draws gets only a short description of the scene. Neither gets a name, email, place or link from us.
 
 Private rides (`src/completed`) come later. Nothing is built there.
 
