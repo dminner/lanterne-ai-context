@@ -5663,6 +5663,172 @@ tell which ones are paved.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-018-state_or_national_speed.md
+
+# ANAL-018 · Is the national speed number better than the state's own, state by state?
+
+**Date:** December 26, 2026.
+**Status:** finished. **No change for now.** Each state's own number stays wherever it has one. That is a judgment, not the test's result.
+
+This is a record of a test, not a rule. The rules are in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §6. The two sets of numbers are from
+[ANAL-007](anal-007-speed_guesses.md), parts 2 and 3.
+
+**The national numbers here are not live.** They are the measured ones of ANAL-007, part 3. On this date the app still has 40 mph for country `tertiary` and 55 for town `trunk`, not 50.
+
+## Short answer
+
+- **50 mph wins our two checks in four places:** country `tertiary` roads in North Carolina, and town `trunk` roads in Texas, Michigan and Oklahoma.
+- **We keep the state's number there anyway.** In North Carolina 55 is exactly right on 66% of the miles and 50 on 2%, and the average miss grows from 4.4 to 6.0 mph. In Michigan and Oklahoma it is
+  close: the miss is nearly the same, and 50 comes much closer to the true risk.
+- **Why 50 wins the checks:** many limits are 45 or 55. A number in between is within 5 mph of both, and seldom right.
+- **The first version of this test was wrong.** It said six places, each in 40 of 40 cuts. The 40 cuts were nearly the same cut again and again.
+
+## The question
+
+A main road without a limit, and without enough limits nearby, gets the usual number of its state. The check of DS-022 §6.1 counts every state the same, so states can cancel each other out.
+In Massachusetts 50 mph is far too high for country `tertiary` and town `trunk`. In Georgia it is close on both. So is there an answer for each state?
+
+## How we checked
+
+- **The data (measured):** the 2024 speed limits of US Fed Hwy Admin and the limits on OpenStreetMap, both by state, area and kind of road.
+- **The cases:** the 7 kinds of road that have a number by state, in 50 states and DC. That is 357.
+- **One cut:** half of a state's counties and half of its map squares set the state's number, and the other half checks it. Then the other way round.
+- **The two checks:** more miles within 5 mph, and a risk closer to the true one. National must win both, against the federal limits and against the map.
+- **400 random cuts.** Counties and squares are cut apart from each other, with SHA-256. The script counts the different cuts and stops if there are too few. National has to win 360 of the 400, nine in ten.
+  A cut that leaves too few miles is not a win.
+- **Two ways to look at the risk.** DS-022 §6.1 averages both directions first. Then one half that is too low and one that is too high cancel each other out. The second way looks at how far off each direction is.
+
+## Result
+
+| | Cases |
+| --- | ---: |
+| National wins the two checks | 4 |
+| The state's number stays | 185 |
+| Both have the same number | 118 |
+| The state has no number | 22 |
+| Too few miles in every cut | 28 |
+
+**Every place where National wins at least 360 cuts in one of the two ways, and Nevada's town `trunk`,** which the first version had among its six. Georgia's town `trunk` is one cut short of the list, with 177 and 359:
+
+| | State's number | Won of 400, risk averaged first | Won of 400, each direction by itself | Too few miles |
+| --- | ---: | ---: | ---: | ---: |
+| North Carolina, country `tertiary` | 55 | **400** | **400** | 0 |
+| Texas, town `trunk` | 55 | **398** | **398** | 0 |
+| Michigan, town `trunk` | 55 | **389** | **397** | 3 |
+| Oklahoma, town `trunk` | 55 | **388** | **399** | 0 |
+| Georgia, country `tertiary` | 55 | 357 | **400** | 0 |
+| Kansas, town `trunk` | 55 | 324 | **377** | 22 |
+| Nevada, country `tertiary` | 55 | 295 | **398** | 0 |
+| South Carolina, town `trunk` | 45 | 294 | **381** | 13 |
+| Arkansas, town `trunk` | 45 | 262 | **369** | 28 |
+| Virginia, town `trunk` | 55 | 219 | **386** | 8 |
+| Ohio, country `tertiary` | 55 | 203 | **400** | 0 |
+| Nevada, town `trunk` | 55 | 157 | 158 | 242 |
+
+So the way the risk is averaged decides more than luck does. In Virginia it is 219 or 386 cuts, from the same data.
+
+## Why nothing changes
+
+**We keep the state's number. That's a judgment, not the test's result.**
+
+- **For 50:** it passes the two checks of DS-022 §6.1 in four places, in both ways to look at the risk, and its risk is closer to the true one.
+- **For the state's number:** it's the real limit far more often, the average miss is mostly smaller, and in these four places its risk is never too low, because the score counts 55 and faster the same.
+  That holds for risk, not for mph: in Oklahoma and Texas, 55 is more than 5 mph too low on many miles (Oklahoma 31 and 37%, Texas 22 and 20%, federal and map).
+
+In Michigan and Oklahoma the average miss is nearly even. Exact hits and the average miss aren't checks of DS-022 §6.1. They came in after the results.
+
+The two checks don't see how often a number is exactly right, or how big the average miss is. On all miles of the state, 55 against 50 mph:
+
+| | | Within 5 mph | Exactly right | Average miss, mph | Risk, true = 100% |
+| --- | --- | ---: | ---: | ---: | ---: |
+| North Carolina, country `tertiary` | federal | 69 → 89% | 66 → 2% | 4.4 → 6.0 | 123 → 91% |
+| | map | 70 → 90% | 68 → 2% | 4.1 → 5.9 | 122 → 90% |
+| Texas, town `trunk` | federal | 45 → 47% | 26 → 8% | 9.4 → 10.3 | 131 → 96% |
+| | map | 48 → 54% | 26 → 10% | 8.7 → 9.5 | 128 → 94% |
+| Michigan, town `trunk` | federal | 63 → 74% | 57 → 6% | 6.4 → 7.3 | 134 → 99% |
+| | map | 53 → 69% | 48 → 5% | 8.0 → 8.2 | 143 → 105% |
+| Oklahoma, town `trunk` | federal | 21 → 38% | 17 → 3% | 11.4 → 11.2 | 148 → 109% |
+| | map | 28 → 44% | 19 → 8% | 9.9 → 10.5 | 132 → 98% |
+| Georgia, country `tertiary` | federal | 74 → 89% | 71 → 3% | 3.7 → 5.8 | 119 → 88% |
+| | map | 52 → 85% | 47 → 6% | 6.8 → 6.4 | 141 → 104% |
+| Nevada, town `trunk` | federal | 43 → 45% | 34 → 0% | 10.2 → 11.9 | 131 → 97% |
+| | map | 37 → 45% | 34 → 0% | 10.0 → 11.4 | 134 → 99% |
+
+- **The average miss grows in 10 of 12 comparisons.**
+- **The risk falls below the true one in 9 of 12.** There the road would look a little safer than it is. With the state's number it looks more dangerous than it is.
+- Oklahoma's federal limits and Georgia's map limits are the two exceptions for the average miss.
+
+**Over the whole country,** within 5 mph and then risk, state against 50 mph. This is the test of DS-022 §6.1, which averages the risk first:
+
+| | Federal limits | Limits on the map |
+| --- | --- | --- |
+| Country `tertiary` | 58, 64% and 93, 100% | 63, 61% and 112, 121% |
+| Town `trunk` | 43, 53% and 112, 116% | 44, 58% and 105, 109% |
+
+- **Country `tertiary`: neither number wins both checks in both sources.** Without canceling, the state's risk is closer to the truth in both.
+- **Town `trunk`: when the risk isn't averaged first, the state's number loses both checks, in both sources.** That is so in 141 of 200 cuts when each half is measured against its own risk, and in 199 of 200
+  against the risk of all halves. Averaged first, the state is closer on risk in both sources. What speaks for the state's number: it is exactly right on 24% of the miles, against 6 and 7%, and its average
+  miss is smaller, 8.8 against 9.6 (federal) and 8.9 (map).
+
+**Decision.** The state's number stays in every case, as in the app today. Derek has been told both sides and can change it.
+
+## What was wrong with the first version
+
+It cut each state with CRC-32 and another short word in front for each cut. That checksum is linear. Another word of the same length only swaps the two halves. So the map squares had one cut in
+every case, and the counties one to eight, never 40. A reviewer found it. With 400 real cuts Georgia falls below nine in ten, and in Nevada's towns three of five cuts leave too few miles.
+
+## Did earlier tests have the same mistake?
+
+We looked at the tests behind the speed and traffic guesses for two things: "different" cuts that were the same, and risk where too low and too high cancel out. **Rerun** means the numbers were made
+again for this document. **Read** means we only read the script or the document.
+
+| Test | Cuts | Same cut again? | Risk canceled? | Does the conclusion change? | How we know |
+| --- | --- | --- | --- | --- | --- |
+| State's number, DS-022 §6.1, ANAL-007 part 2 | one, CRC-32 | no, there is only one. 200 real cuts say the same | yes | **`primary` in small towns is weak**, see below. The others hold | rerun |
+| The same against the measured national numbers | the same one | no | yes | for country `tertiary` no, the state's number gets stronger. **For town `trunk` yes:** the state's number then loses both checks. It stays for its exact hits and its average miss | rerun |
+| Measured national numbers, ANAL-007 part 3 | one state left out at a time | no cuts | yes, across states | no. Place by place the risk is off by 32% instead of 38% (federal) and 31% instead of 33% (map). In the country, against the map, it gets worse: 34% instead of 28% | rerun, with the final numbers and without leaving a state out |
+| States where the value may be worse, DS-022 §6.1 | quarters, all six pairs | no, six real pairs from one set of quarters | not used | no | read |
+| South Carolina and Pennsylvania, DS-022 §6.1 | halves and tenths | no | yes, and for South Carolina the text says so | no | read |
+| Highest limit nearby in the country, ANAL-007 part 1 | 12 states | no cuts | yes, across states | no. It is closer in 9 of the 10 states with enough miles, and Nebraska is a tie | read, from saved results by state. They aren't in the repo yet |
+| Carrying a limit, ANAL-005 | 10 states to choose, 8 to check | no | risk not used to decide | no | read |
+| Traffic guesses, ANAL-006 part 2 | by state, chance from real random draws | no | risk not used to decide | no | read |
+| Traffic numbers by state and area, DS-029 H.3 | road groups, SHA-256 | no | no | no | read |
+| Lanes and shoulders, ANAL-008 | none | no cuts | risk not used | no | read, the document only |
+
+**`primary` in small towns.** The app uses the state's number there. It passed because one source was closer to the true risk and the other farther from it. Without canceling it is farther off in both: by 23% instead of 20%
+against federal limits and 29% instead of 18% against the map, in 187 of 200 cuts. Measured against the risk of all halves it is 144 of 200. It is still within 5 mph more often (38 against 32%, 42 against 39%). The average miss is smaller against federal limits (8.9
+against 9.5) and larger against the map (8.6 against 8.3). So it is close to a tie. Nothing changes for now.
+
+**`tertiary` in cities** is the other way round, but only with one of two ways to measure. It stays out: its share of the true risk is 66 and 81%, so these roads would look safer than they are.
+
+## On the East Coast Greenway
+
+This only shows how small the question is. An estimate, partly worked out from older saved runs, of what 50 mph would have done on the 18 saved sections:
+
+| | Miles | Change in the risk of all roads |
+| --- | ---: | ---: |
+| Georgia, one section (sb-4) | 23.2 | -0.22% |
+| North Carolina, one section (nb-3-c0a) | 14.0 | -0.23% |
+
+## What this doesn't show
+
+- The 400 cuts use the same records again and again. Winning them means the result is steady, not that there are 400 proofs.
+- Counties and squares are cut apart, so a road can help set the number through its federal limit and check it through the map. That helps the state a little.
+- The records are roads that have a limit on file. Roads without one may be different.
+- We only tested the kinds of road that have a number by state today.
+
+## Data and scripts
+
+- `anal-018/cells.csv` has all 357 cases.
+- `scripts/research/speed_by_state_or_national.py` makes it from the two files of totals described in `scripts/research/speed_by_state.py`. It needs Python 3.11 or newer.
+- `scripts/research/speed_by_state_again.py` repeats the test of DS-022 §6.1 with 200 real cuts and without canceling. It also makes the numbers for ANAL-007 part 3 in the last table.
+
+Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance Monitoring System, US Fed Hwy Admin, 2024.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -5867,6 +6033,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-011](../analysis/anal-011-sidewalks_without_a_score.md): why sidewalks have no score, and how good a best guess would be.
 - [ANAL-012](../analysis/anal-012-speed_signs_on_the_greenway_and_blog_rides.md): speed limit signs on the East Coast Greenway and on 14 long rides.
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
+- [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
