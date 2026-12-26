@@ -6847,6 +6847,74 @@ the team's working notes and were not recounted. There is no data file.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-024-limits_without_a_unit_or_for_each_direction.md
+
+# ANAL-024 · Limits without a unit, and limits for each direction
+
+**Date:** December 26, 2026.
+**Status:** Built, not live. Measured on eight Greenway sections. The rule is in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §4.0, from runtime policy `live-crosswalk.v38` on.
+
+## Short answer
+
+- **Few roads change:** 0.66 of the 847 miles, and no crossing.
+- **Nearly all of it goes down:** 0.59 miles get a lower speed and 0.07 a higher one. A guess gives way to the limit on the map.
+- **The risk on the road falls by 0.07%,** from 4,896.9 to 4,893.4.
+
+## The question
+
+OpenStreetMap has two kinds of speed limits that a route didn't read, so the road got a guess with “~”:
+
+- **Without a unit:** `35`, and not `35 mph`.
+- **For each direction:** 30 one way and 40 the other.
+
+What changes if a route reads them?
+
+## The rule
+
+- **Without a unit:** in the US it is mph, if it is a step of 5 from 15 to 85. `50` is left out, because it is as often km/h
+  ([DS-092](../design/ds-092-speed_on_every_road_of_the_map_spec.md) §2.2 has the counts). Outside the US nothing changes.
+- **For each direction:** the one for the rider's direction. Where the direction can't be proven, the higher of the two. The map doesn't
+  know which way someone rides, so it shows the higher one too. So does a left turn onto the road, because the rider crosses the cars that
+  come the other way.
+- After that it is a limit like any other. So the order by state counts here as well
+  ([ANAL-019](./anal-019-which_limit_goes_first_by_state.md)).
+
+## How we checked (measured)
+
+- **Rides:** stored recordings of the Greenway, in both directions.
+- **Before and after:** the same recording, the same tool, and only this rule switched. "Before" already has the order by state.
+- **Not in it:** the measured national speeds (`v34`), the missing lights (`v35`) and the counts beside turn lanes (`v37`) came after these
+  runs. So the totals are different by now. The difference between before and after should stay about the same, but that wasn't measured again.
+
+## Section by section
+
+| Section | Miles | Lower, miles | Higher, miles | Risk on the road |
+| --- | ---: | ---: | ---: | ---: |
+| `nb-0-c0a` | 121.4 | 0 | 0 | 1,615.49 → 1,615.49 |
+| `sb-0-c0b` | 123.5 | 0.19 | 0 | 577.87 → 576.49 |
+| `sb-0-c1aa` | 62.3 | 0 | 0.02 | 111.78 → 111.80 |
+| `nb-0-c1a` | 121.9 | 0 | 0 | 828.65 → 828.65 |
+| `nb-5-c2a` | 116.7 | 0.17 | 0 | 356.21 → 355.91 |
+| `nb-5-c2b` | 116.3 | 0.19 | 0 | 552.26 → 550.88 |
+| `sb-5-c1bb` | 62.2 | 0.04 | 0 | 304.36 → 303.63 |
+| `sb-5-c0b` | 122.9 | 0 | 0.05 | 550.24 → 550.54 |
+| **Together** | **847.2** | **0.59** | **0.07** | **4,896.86 → 4,893.39** |
+
+The risk at crossings is the same in all eight, 255.07.
+
+**The biggest changes:** a road in Maine goes from ~55 to 35, and one in Florida from ~55 to 45. The other way, a road in Florida goes
+from ~40 to 45.
+
+## Still open
+
+- The whole Greenway wasn't measured. Rides elsewhere can have more of these roads.
+- No sign was looked up for these roads. How often a number without a unit is right was counted against the federal limits, not
+  against signs.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md
 
 # ANAL-025 · Two lanes when a state gives only cars
@@ -7559,6 +7627,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-020](../analysis/anal-020-turn_lanes_on_divided_highways.md): counts that a turn lane in the median hid on divided highways.
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
+- [ANAL-024](../analysis/anal-024-limits_without_a_unit_or_for_each_direction.md): what changes when a route reads a limit without a unit, and the limit for the rider's direction.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
 - [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
@@ -18653,8 +18722,9 @@ every speed.
 | Both have a limit, and they differ | The order by state above. The one that counts is named as the source, and the other one is saved with it |
 | Two mapped limits that differ on one stretch | The map has no single limit there, so the HPMS one counts |
 | A word (`signals`, `none`) or a list (`35;45`) as the mapped limit | From `v36` on the HPMS limit counts, as with two mapped limits that differ. Without one, the road gets the same `~` estimate as a road without any limit (§8.3). Before `v36` the HPMS limit wasn't used here. In the 16 areas of the map's files this is so on 4 roads, 0.1 mile, and none of it is on the Greenway |
-| A mapped number that we can't read: a `maxspeed` without a unit (`35`) | The map has a number, and the HPMS limit can be lower. So it isn't used in its place. In `v29` such a road stayed as it was before, usually at the usual speed of its class. **From `v30` on it gets the same `~` estimate as a road without any limit** (§8.3). We don't guess the unit. (In Canada a number alone is in km/h, so there it can be read.) This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
-| A limit for each direction (`maxspeed:forward`, `maxspeed:backward`) | The same. We don't read these two tags yet, so such a road keeps an estimated speed, also where the HPMS limit would be right. A `maxspeed` beside them that can be read counts like any other |
+| A `maxspeed` without a unit (`35`) | **From `v38` on (speed policy `selected-speed-input.ds029-ladder.mapped-limits.v10`) it is in mph where the road lies in the US** and the number is a step of 5 from 15 to 85, but not `50`, which is as often km/h. Then it is a limit like any other. The outlines of the states say where the US is, not the source of the map, so it is the same on a ride across the border. Where they aren't loaded, it isn't read. One release of the map for the whole continent (`osm-unified-epoch.v1`, not in use yet) says km/h for every road. In the US that is ignored, also for `50`. A rider's correction is weighed against the limit as it is read here. Outside the US nothing changes: in Canada a number alone is in km/h |
+| A limit for each direction (`maxspeed:forward`, `maxspeed:backward`) | **From `v38` on the one for the rider's direction counts.** `maxspeed` stands in for a direction that has none of its own. The direction comes from the line of the way and the line of the route. Where they don't show it, such as on a stretch where the route turns around, the higher of the two counts. Also for a crossed road, and on the map, where nobody rides yet. Also for a left turn onto the road, because the rider crosses the cars that come the other way. The road ridden after the turn keeps the rider's direction. On a one-way road the limit of the traffic counts |
+| A mapped number that we still can't read: `50` or `32` without a unit, or a direction without a readable limit. If `maxspeed` itself can be read, it counts for both directions, as before | The map has a number, and the HPMS limit can be lower. So it isn't used in its place. From `v30` on the road gets the same `~` estimate as a road without any limit (§8.3). Before that it stayed at the usual speed of its class. This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
 | Tags that name no limit for the road itself: `maxspeed:conditional`, `maxspeed:advisory`, `maxspeed:type`, `source:maxspeed` | They change nothing. The HPMS limit can count, as on a road without them |
 | HPMS value 0, empty, not a number, or `999` (no legal limit, RES-008) | Not a limit. The next step answers |
 | HPMS value below 15, above 85, or not a step of 5 mph | Not a limit either. In the recordings all 49,193 federal limits run from 15 to 70 in steps of 5 |
@@ -19333,7 +19403,7 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. Policy `state-order.v9` (§4.0) keeps them as they are. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. Policies `state-order.v9` and `mapped-limits.v10` (§4.0) keep them as they are. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
@@ -25430,7 +25500,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v37` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | live |
+| Runtime policy `live-crosswalk.v37`, with the same table and selection policy | historical from `v38` on. It didn't read a US limit without a unit, or a limit for each direction (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v36`, with the same table and selection policy | historical from `v37` on. A turn lane between the two sides of a divided highway hid its count (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v35`, with the same table and selection policy | historical from `v36` on. The mapped limit went before the federal one in every state (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v34`, with the same table and selection policy | historical from `v35` on. It missed lights and stop signs where the map cuts a street in two (DS-015 §9.8.3) |
@@ -53498,7 +53569,9 @@ Some roads have `maxspeed=35`, without “mph”. A sign is almost surely behind
 | In a gap of a few meters between two outlines, as on Eastern Avenue in Washington | 32 | They keep the federal limit. No area is known, on a route too |
 | In New Brunswick, as far as the copy for Maine reaches | 110 | As today |
 
-The map reads US numbers as mph already. It takes 10 to 75 as mph and all else as km/h. So from 15 to 75 most stay the same, and these change: `50` and what can’t be a limit in mph (such as `5`, `10`, `12`, `90` or `110`) give way to a guess, and `80` and `85` count as mph. **A route doesn’t read them yet.** That is step 5 in §9, because it changes scores. Around the Greenway and Philadelphia it is about 274 roads and 43 miles, and about 35 of those miles are in St. Stephen.
+The map reads US numbers as mph already. It takes 10 to 75 as mph and all else as km/h. So from 15 to 75 most stay the same, and these change: `50` and what can’t be a limit in mph (such as `5`, `10`, `12`, `90` or `110`) give way to a guess, and `80` and `85` count as mph. **A route reads them the same way** from runtime policy `live-crosswalk.v38` on (DS-022 §4.0, step 5 in §9). The outlines of the states say there which roads are in the US, so a street in St. Stephen isn’t read as mph.
+
+**A limit for each direction.** The map doesn’t know which way someone will ride, so it shows the higher of the two. A route takes the one for the rider’s direction, and the higher one at a left turn onto the road. In Canada the map’s files don’t keep these limits, so there the map goes by `maxspeed` alone, or by a guess.
 
 **How sure is it?** 527 such roads in the US have a federal limit, 188 miles. Read as mph, 78% are within 5 mph of it. With “mph” in the tag it is 90%. For `35` it is 83%, and 3% if read as km/h. `50` is the exception: 41% as mph and 55% as km/h (37 roads, 17 miles, most in Texas and Maine). So nobody can tell what it means, and it is left out.
 
@@ -53833,7 +53906,7 @@ Holding the lightbulb will let every rider choose what it shows. Traffic can com
 | 2 | The files, and the part of the map that reads them (built) | nothing |
 | 3 | Derek sees pictures of the same places before and after (done, the new colors are approved) | nothing |
 | 4 | The files go live with the site, in `public/road-speeds/`, like the published bike paths. The app’s explanations stay as they are. [EXEC-048](../../04-execution/exec-048-data-source-explainer.md) loses a sentence that is no longer true | colors and numbers around the Greenway and Philadelphia |
-| 5 | A route reads a limit without a unit, as in §2.2. A version of its own | scores, on a few roads |
+| 5 | A route reads a limit without a unit, as in §2.2, and a limit for each direction. A version of its own, `live-crosswalk.v38` (built) | scores, on a few roads |
 | 6 | A route takes the guess from the files (§6). A version and a review of its own | scores, a little |
 | 7 | The rest of the country | colors and numbers |
 | 8 | A federal limit that changes along the road counts on its own stretch, 1,055 miles (§4) | colors and numbers, on a few roads |
