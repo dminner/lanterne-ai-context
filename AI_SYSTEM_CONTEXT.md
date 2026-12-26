@@ -15454,6 +15454,7 @@ A row may be used as `highway_area_baseline` only if all pass:
 - **Pool:** every limit the analysis already reads. Nothing more is downloaded.
   - *Map:* `trunk`, `primary`, `secondary` and `tertiary` roads with a limit of their own. That is the route itself and the roads up to about 100 m beside it.
   - *Federal:* HPMS records with a limit that §4.0 accepts. They come in boxes around the route, so they reach further, up to some kilometers. All of them count here. For its traffic a route keeps only the records within about 90 m. Of every other one it keeps the limit, the road type, the number, the name, the year and the middle, and drops the rest as before. The test in §8.4 used the same records, with one small difference: where a place has too many records for one answer, the app asks again in smaller boxes and uses only those. On five replayed sections that left out 12 of the 9,114 limits, all in Philadelphia. A stretch whose counts didn't load (DS-067 §18.10) gives no federal limit, also when one of its two years came.
+- **Known limit: a short ride finds fewer roads.** The search goes five miles, but only through what was loaded with the ride. So the same road can get the state's value (§6.1) on a short ride and the roads nearby on a longer one. Seen live on 25 December 2026 near 36.877, -77.835 in Virginia: `~45` on a ride of 1.8 miles, which had one usable road nearby, and `~55` on rides of 5 and 7.5 miles around the same place.
 - **A federal record speaks for its own type of road.** It isn't matched to a road on the map. Federal type 3 stands for `trunk` and `primary`, 4 for `secondary`, 5 and 6 for `tertiary`. Interstates, expressways, local roads and ramps are left out. Of each federal route only the newest year with a limit counts.
 - **Distance:** in a straight line between the middles of the two roads, at most 5 miles (8,047 m). For a federal record in separate parts it is the middle of the longest one.
 - **One vote for each road.** Pieces with the same name, the same road number or the same federal route count once. A road can have one vote from the map and one from a federal record. The test in §8.4 had such double votes too. With one vote for each road the result is the same (see there). So the card counts limits, not roads: "Mean of 3 posted limits nearby".
@@ -45751,6 +45752,49 @@ others that have none.
 
 **A detour** is not compared while its own line has a lost stretch. The rider reads "Couldn't load road data for the detour", as
 before this change. The part of the route that it replaces is compared only when all of that part has a score, as today.
+
+### 18.11 A piece where two ways of naming the road disagree
+
+The app names the ridden road twice. The owner solve gives every part of the route one road on the map. The connected-road check then looks at
+each part again. If it is sure of its answer there, and that answer leaves out the road from the owner solve, the part is disputed. One known
+delay just after a turn is allowed.
+
+Before this rule, one disputed part refused the whole route. The rider read "The check didn't finish", and trying again gave the same answer.
+Elizabeth Taylor Lane in Maine lost its score to 10 millimeters in one direction and to 9.7 m in the other, and a 12-mile ride in Virginia
+to 20.4 m. It hit only rides where every part had a road, so mostly short ones. With a part missing anyway, a route never reaches this check.
+
+**The rule.** A disputed part costs only itself. The check stays as strict as it was. If disputed parts are the only thing it refuses, the evidence is
+admitted once more, with no road on exactly those parts. They then count as `exact_owner_outside_family`, like every other part without a
+sure road. The rest of the route is scored as usual, and the result is the usual partial one: `~` before the number, the part grey on the map, and the
+share that was scored a little lower. If this same check also finds something else wrong, such as a road from another version of the map, the whole route
+is refused as before.
+
+**The refused road never comes back.** On other parts without a road, the shape of the roads may still prove one. On a route with a disputed part
+that step is left out. Every part had a road before, so it could only bring back a road that the check refused.
+
+**What later steps find.** They work as on every partial result. A road where cycling is not allowed is one example. If every road is sure, such a ride
+gets its colors and no number. If a part is missing, for this reason or any other, the rest gets its number and the road where cycling is not allowed is
+left out of it. That is how partial results worked before this rule, and it stays so.
+
+**The crossings there.** A grey part must not take its crossings with it, or the ride looks safer than it is. So the app also reads the
+route once with every road named, and takes only the crossings and the warnings from it (`disputed-piece-crossings.v1`). Each one that the partial
+result lacks is put back, one time:
+
+| Crossing | What happens |
+|---|---|
+| The rider's line goes across the same road there, and neither of the two named roads is on a bridge, in a tunnel or on another level within 50 m | It counts, with the values it has when every road is named |
+| A left turn between the sure road just before the disputed part and the sure road just after it | It counts, in the same way |
+| Any other crossing that would have a score | It has no score. It is listed as left out in Receipts, counted with the others that are left out, and its warning stays on the map |
+| An event that has no score on any route, such as a turn onto a quiet street | It is listed as on any other route |
+
+Traffic, speed and lanes come from the crossed road, so they are the same whichever road the rider was on. Only the factor for the junction can
+differ: a trail crossing without a known signal counts as signed, a road crossing as unknown, which is 2.5% more. The app uses the road that the owner solve named.
+
+A crossing that counts here has no scored road under it. It is the only kind that may. The saved accounting names these crossings in `disputedRoad`
+(`disputed-road-crossings.v1`), gives them no visit, and adds them to the crossing risk. The released Library readers do not know that record, so
+a Library route with a disputed part keeps the version it has.
+
+A route that the check accepts, or never sees, keeps its result byte for byte. So this rule needs no new policy version.
 
 
 ---
