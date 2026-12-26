@@ -3736,6 +3736,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-093](ds-093-rider_corrections_that_count_spec.md) | Rider corrections that count | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-081](../../03-adrs/adr-081-rider_contributions_and_independent_confirmation.md) | Rule decided 2026-12-25, details proposed, not built |
 | [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | On, for the writer only |
 | [DS-096](ds-096-order_ahead_spec.md) | Order ahead | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
+| [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
 
 ---
 
@@ -5554,7 +5555,7 @@ The cache is what makes Lanterne fast after first analysis. Fetch once, cache, r
 
 **ADR parent:** ADR-029 (Ride-Time Situational Awareness Mode)  
 **Related ADRs:** ADR-027 (Lantern Screen Model), ADR-030 (Ride Mode Display, Power, and Sensor Architecture)  
-**Related specs:** DS-012 (Ride Computer Tile System)
+**Related specs:** DS-012 (Ride Computer Tile System), [DS-097](ds-097-quick_looks_on_a_ride_spec.md) (Quick looks on a ride: what Ride on a phone does since December 25, 2026)
 
 > **Note:** ADR-029 is currently Proposed. This spec is written against its direction and will be confirmed when ADR-029 is accepted.
 
@@ -50136,6 +50137,86 @@ Run it about once a month, and look at the difference before saving it. A list t
 ## Money
 
 These are the stores’ own free links. Nobody pays us. If a link ever pays, it says **Paid link** beside it. Paying never puts a stop on the map, moves it up, or keeps another one off (ADR-083).
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-097-quick_looks_on_a_ride_spec.md
+
+# DS-097 — Quick looks on a ride
+
+**Status** Living specification · 2026-12-25
+
+**Related** [ADR-029 · Ride-time situational awareness](../../03-adrs/adr-029-ride_time_situational_awareness_mode.md), [ADR-087 · A digital multi-tool](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md), [DS-011 · Ride-time interface](ds-011-ride_time_situational_awareness_interface_spec.md), [DS-028 · Hazards](ds-028-hazard_ingestion_normalization_and_presentation_spec.md), [DS-085 · Personal journeys](ds-085-personal_journeys_spec.md) §6 and §10
+
+Lanterne goes along with a bike computer. It doesn't replace one (Derek, December 25, 2026). Following the phone's place all day would empty the battery on the very rides that need it to last. So on a trip the app is made for **quick looks**: take the phone out, press once, listen, put it away.
+
+This is what that asks of every part of a ride:
+
+- **Nothing finds the rider until they press.** One press finds them once. Then the phone's location is off again.
+- **Nothing is recorded** unless the rider presses Start.
+- **The app is open** when it speaks or listens. Nothing here needs a locked phone or a phone in a pocket.
+- **What is already on the phone works with no signal.**
+
+ADR-030 (Proposed) and DS-012 describe Lanterne as a full bike computer. That is still there for riders who turn on Bike computer. It isn't where trips are going.
+
+## 1. What's coming up
+
+One button on Ride, **What's coming up**. It finds the rider, says what is ahead, and lists the same thing in the same order. It takes about twenty seconds to hear. The button says **Stop** while it speaks. The list stays until **Close**.
+
+On a trip, the same button is on the trip's own screen, next to **Open this push**, once that push is on the map. On a ride being recorded it is on the strip as **Coming up**. The answer shows over the strip, the recording goes on, and **Close**, or putting Ride away, goes back to it.
+
+### What it says, in this order
+
+| | What | From |
+| --- | --- | --- |
+| **Watch out** | The next hazard. If it isn't a serious one, the first serious one too. And the first closed road, however far it is. Other hazards count within 40 miles. | The route's hazards, the notes that warn, and the closed roads (DS-028, DS-091) |
+| **What you need** | Water, and how long until more. Food. A toilet. Then how far to tonight's stop, or to the end. A long push opens in parts, and the way past the end of this part is counted too. No water was looked up there, so a dry stretch to the end of the part is *10 miles or more*. | The places Lanterne holds, within a quarter mile of the route (DS-085 §10), and the trip's plan |
+| **The day** | The next climb. How warm it feels, storms or rain, and a strong wind, where the road ahead goes one way. When it gets dark. | The route's own heights, the forecast where the rider is, and the Sun |
+
+*Narrow bridge in 6 miles. Water in 4 miles at Park tap, then no water for 22 miles. Food in 9 miles at Corner Store. 38 miles to Hotel Example. Feels like 52 degrees. Dark at 5:40 PM.*
+
+Things at one place are one sentence: *Water, food and a toilet in 2 miles at Corner Store.*
+
+### What it doesn't know, it says
+
+- Most taps on the map don't say who may use them. The next one is *Maybe water*. It never ends a dry stretch, as in DS-085 §10. Where there is something else too: *Food in 2 miles at Cafe, and maybe water.*
+- A place with no posted hours is *hours unknown*. If another one is posted open farther on, that one is said too. A place posted closed when the rider gets there is left out.
+- *I couldn't look up water or food.* *I couldn't look up the weather.* *Hazards haven't been checked on this route.* *Hazards are still being checked.* They are said, and never left out as if all were fine.
+- The answer waits 8 seconds for a look-up. What comes later goes on the list and isn't said.
+
+### Where the rider is
+
+- The first place within 50 m, or the best one after 12 seconds. A place older than a minute doesn't count. When the map's own location is on, that is used, and nothing else is asked for.
+- **The phone apps run one location watch at a time.** While a ride is recorded, or the map's own location is on, the look listens to that watch. It never starts another, which would end the first.
+- **A phone that says only roughly where it is** (Precise Location off, or no better than a quarter mile) can't say what is next. The app says so, and how to turn it on.
+- **A road ridden out and back** is on the route twice, and what is ahead is very different. The app tells by the way the phone moves, or by the last look on this route and how far a rider can have come since then. Right at the end, with no other clue, it takes the pass that is still ahead. When neither tells, it asks: *Your route goes by here twice. Which way are you going?* Under an answer it worked out by itself is **Going the other way?** On laps, which go the same way, it asks how far in they are.
+- **Off the route** by more than a quarter mile: it says how far, and the rest is from where the route is closest. Over 5 miles, only the day is said.
+
+### What is kept
+
+The last look only: a mark that tells the route from others, how far along it, and when. It is on this device, and the next look writes over it. It isn't a ride and it isn't part of the trip's record (DS-085 §3). No place on the map is kept.
+
+Water, food and toilets that were looked up stay while the route is open. The last forecast does too, and it's used within 25 miles of where it was read.
+
+### Where it lives
+
+| Part | File |
+| --- | --- |
+| What is said, and which pass of the road | `src/lib/ride/coming-up.ts` |
+| Finding the phone once | `src/lib/native/one-fix.ts` |
+| The press | `src/hooks/useComingUp.ts` |
+| The button and the list | `src/components/RideAheadSurface.tsx` |
+
+It speaks in the phone's own voice, so it costs nothing and needs no signal. Two voices never sound together: a note that is playing stops, and a hazard being read aloud is finished first.
+
+## 2. Notes to yourself
+
+Next.
+
+## 3. Stories on the way, and updates while the app is open
+
+After that.
 
 
 ---
