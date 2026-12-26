@@ -15766,7 +15766,9 @@ Known, and not part of this rule: a cycleway in the older saved tiles with a lim
 
 A tap turns the layer on or off. Hold the light bulb to choose **Speed**, **Traffic** or **Risk**. Hold **Speed** or **Traffic** to see and switch its sources. Arrow Down opens either set of choices from the keyboard. Two taps are two ordinary taps.
 
-The small switches use the same numbers as the road card (ADR-093). Speed has ten levels, with separate 5A and 5B switches so OpenStreetMap and a government record can be checked independently. Paths keep their own switch. Traffic has eight levels, and none for AI, because a photo can't count a day's cars. A numbered switch can be present while that level is unused in the viewport. The road colors still mean speed, traffic or risk. They are not source colors.
+The small switches use the source names from the road card (ADR-093). Swipe the row sideways to see more. Speed has ten levels, with separate OpenStreetMap and government record switches at level 5. Paths keep their own switch. Traffic has eight levels, and none for AI, because a photo can't count a day's cars. A switch can be present while that level is unused in the viewport. The road colors still mean speed, traffic or risk. They are not source colors.
+
+Traffic and Risk read the same certified road fragments through the admin viewport endpoint. A production snapshot is made from public road geometry with verified ownership and the current scorer receipts. It carries the traffic source selected for each piece and the risk in each direction when known. Coverage can start with a few roads, and the map reports that limit. Private route runs and GraphHopper route weights stay out of the feed.
 
 Speed uses the selected speed of each actual viewport road piece. Traffic and Risk use the existing road-fragment feed with road-aligned geometry. Traffic gets one value per line and is filtered by the source carried with that value. Earlier snapshots identify official counts and may not identify the rank of an estimate. Those estimates stay unclassified. Missing data does not become another source or a value. The fragment layer steps aside in Draw, leaves route lines on top and does not call the router.
 
@@ -52934,7 +52936,7 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 
 ## 2. The stretch a correction covers
 
-**One piece of road.** OpenStreetMap cuts roads into pieces ("ways"), usually where something about the road changes. A correction belongs to the piece the rider tapped, by its id. A line on the map can join several pieces, and the tap picks the one under the finger. A test shows that. Within 1 m of the spot where two pieces meet, the tap can't tell which one was meant. Then the correction gets no stretch and stays on the rider's own card.
+**One piece of road.** OpenStreetMap cuts roads into pieces ("ways"), usually where something about the road changes. A correction belongs to the piece the rider tapped, by its id. A line on the map can join several pieces, and the tap picks the one under the finger. A test shows that. Within 1 m of the spot where two pieces meet, the tap can't tell which one was meant. Then the correction gets no stretch and stays on the rider's own card, and the speed page says so before it is sent.
 
 **A start and a stop.** Every correction is stored as a stretch with a start and a stop on its piece of road, in meters from the piece's first point, together with how each of the two was found. For speed the app fills them in by itself: the whole piece, or the part below. For bike lanes and shoulders the rider sets them (§1.1).
 
@@ -52954,7 +52956,8 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 
 - *Before sending, where the app has the whole road:* "This covers 1.9 miles of this road." Under 0.2 miles it is in feet. The length comes from the stretch that would be sent, never from a second calculation.
 - *Before sending, where it doesn't,* as on a route without the lightbulb, or on the zoomed-out bike map: "This can cover up to 2 miles of this road." Nothing is loaded for it.
-- *After sending:* "Covers 1.9 miles of this road.", from the stretch that Lanterne took. Without a stretch there is no length.
+- *After sending:* "Covers 1.9 miles of this road.", from the stretch that Lanterne took. Without a stretch there is no length, and the line says that only the rider sees it, and why (§10). The phone keeps both with the receipt. On another device the same rider reads the general line, *It's on our list to check.*
+- *On the rider's own map:* their number colors only the stretch that it covers. It colors the whole piece where the phone doesn't know the stretch: on another device, for a plain report, and while it waits. A bike lane correction still colors the whole piece.
 - *Where it can't be tied to one road, for the other facts, and with the switch off:* "Editing this section only", as before.
 
 **Proof that it's still the same road.** People split, join and turn round pieces in OpenStreetMap, and the id can stay. So a correction keeps the piece's length and its first and last point. Every reader checks, against the road it has loaded itself:
@@ -52967,13 +52970,18 @@ If one fails, **it isn't used at all**, not even where it is higher, because nob
 
 **A known limit.** When a piece is split in OpenStreetMap, one part keeps the id and the other gets a new one. The new one has no history here, so without a limit on record a much lower number can count there at once. On the part that kept the id, numbers from before the split stay in the comparison of §3.
 
-**A simplified line is not the whole road.** The files of the zoomed-out bike map (US, Canada and the shared cache) hold lines made simpler by up to 12 m. The ends fit, but on about 4 roads in 10 the length is off by more than the 3 m or 2% above. So those rows are marked, and no correction takes its stretch from one: the app asks for that one road when the rider sends, as on a route. The lightbulb's roads carry the full line.
+**A simplified line is not the whole road.** The files of the zoomed-out bike map (US, Canada and the shared cache) hold lines made simpler by up to 12 m. The ends fit, but on about 4 roads in 10 the length is off by more than the 3 m or 2% above. So those rows are marked, and no correction takes its stretch from one: the app asks for that one road when the rider sends, as on a route. The lightbulb's roads carry the full line. If the number of a posted limit couldn't be read for the tapped line (DS-092 §4.6), the line takes it from the same road that the card asked for, so the two always go by one limit.
 
 **How it lands**
 
 - *On a route:* on each stretch that the route's own matching gives to that one piece. A stretch where the matching isn't sure which piece it is takes no correction.
 - *On the map:* on the tapped piece and no other.
-- *When a rider corrects a limit from a route:* a route has only the ridden part of a road, and its result says which OpenStreetMap way that is. The app takes the whole piece from the lightbulb's roads if it is there. If not, it asks Lanterne's own road data for that one road when the correction is sent: two small questions at most, with nothing loaded ahead and nothing from OpenStreetMap's servers. Without a signal it waits on the phone with the correction. If the road data has no such road there, or was reached and couldn't say three times in a row, the correction goes as a plain report. A try without a signal in between isn't counted, and doesn't start the count again. After a day without a signal it goes as a plain report too.
+- *When a rider corrects a limit from a route:* a route has only the ridden part of a road, and its result says which OpenStreetMap way that is. The app takes the whole piece from the lightbulb's roads if it is there. If not, it asks Lanterne's own road data for that one road when the correction is sent: two small questions at most, with nothing loaded ahead and nothing from OpenStreetMap's servers. If the road data has no such road there, the correction goes as a plain report right away. If nobody can say, it waits, as below.
+- *While nobody can say which road it is,* the correction waits on the phone and asks again, for up to a day. It waits through a closed app.
+  - The road service was too busy, had an error, or took over 10 seconds: it asks again after 30 seconds, then after twice as long each time, up to an hour. It never asks sooner than the service allows (`Retry-After`). This one pause is kept on the phone, apart from the corrections, and every question about one road looks at it: for a new correction, after Undo, after a time without a signal, in another tab, and when the app opens again. After it one question goes first, and the others wait for its answer. The map's own loading of roads has its own rules and doesn't look at it. The service answers everybody from one small allowance, so quick repeats would cause the next errors.
+  - No signal: the pauses grow to 5 minutes, and it asks at once when the signal or the rider is back.
+  - After a day, the next time that nobody can say, it goes as a plain report, and its rider reads: *Only you see this one. We couldn't measure the road.*
+  - Undo takes it back, and nothing is sent. A newer correction on the same road replaces it, unless the two are about different parts of a long road. It is only ever sent for the account that made it.
 - *When it can't be tied to one road,* for example where the tapped part goes over several, it is still sent, with its place on the route. Only its rider sees it, the card says so before and after, and it is in the admin's list. It counts for nobody.
 - *From a saved route:* today some corrections made there belong to that one saved analysis and name no piece of road (`route_segment`). They can't count for anyone else, and we don't guess the road afterwards. With `claude/route-road-reports-20261225` (#1259) a tap on a route finds the piece. It refuses where the tapped stretch covers several pieces.
 
@@ -53123,6 +53131,8 @@ One thing makes the asking harder, and doesn't make it impossible:
 
 - One connection can ask 60 times in 10 minutes, for up to 1,000 roads each. We keep only a scrambled code and a count for that, for an hour, and never which roads were asked for. The ids of the roads go in the body of the request, not in its address.
 
+**When an ask for the map or the card gets no answer,** the app asks nothing for 30 seconds, then for twice as long each time, up to 10 minutes. The pause is for all roads together, however often one is tapped. When it is over, or any ask gets an answer, the open card and the map ask once more by themselves. It asks sooner when the signal is back, after the rider's own correction or 👍 arrived, and for another account. Until then the phone shows what it kept, and the rider's own stay on their screen.
+
 **Near home nothing is hidden or held back.** Field Notes do that: they hide everything within at least 300 m of a rider's home, and nobody can turn that off (DS-069). Here it is different on purpose, and question 5 asks Derek.
 
 **Only corrections made while the switch is on can count.** Each one is stored with the words that the rider saw. Riders who corrected a road earlier were told "Your card and map only", so theirs never start to count by themselves. Sending it again under the new words makes it count. An app that is still open from before sends no stretch, so its corrections don't count either. After the switch was off, the corrections from its earlier time count again.
@@ -53225,9 +53235,12 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 | The author, when it waits and everybody uses it, because it is higher than the number without it (§3) | *Your number is in use for now, because it's higher than ours. We still check it.* |
 | The author, when it counts and another rider's number, or a settled one, is used there (§4) | *Only you use this number for now. Other riders see 45.* |
 | The author, when an admin set it aside | *Only you see this for now.* |
-| Before it is sent | *Other riders will see the number, but not who sent it. It can change new scores.* |
-| Before it is sent, where we can't tell the road | *We can't tell which road this is. So only you will see it for now, and we'll check it.* |
-| The author, when it went as a plain report | *Only you see this for now. It's on our list to check.* · *Only you see this for now. We couldn't match it to a road, so it's on our list to check.* |
+| Before it is sent. One short line, so the signs stay in reach on a small phone. "May", because one that is much lower gets checked first | *Other riders may see this soon.* |
+| Before it is sent, where we can't tell the road, also right where two pieces meet | *We can't tell which road this is, so only you will see it.* |
+| The author, while the correction waits because nobody could say which road it is | *Not sent yet. We'll try again.* |
+| The author, when nobody could say for a day | *Only you see this one. We couldn't measure the road.* |
+| The author, when it fits no road | *Only you see this for now. We couldn't match it to a road, so it's on our list to check.* |
+| The author, for any other plain report | *Only you see this for now. It's on our list to check.* |
 
 These replace "Score unchanged until verified", which goes away on the day the switch goes on, together with the answer to "How do I fix wrong road information?" in the app's help.
 
