@@ -3551,7 +3551,7 @@ The 2020 limit on photos was still part of the test when it was written. It was 
 ### State by state: the final table (added December 26, 2026)
 
 The table above was open when this audit was written. All 50 states and DC have since been read. The test for a winner did not
-change. **This table is decided, but not live:** OpenStreetMap still goes first everywhere until it is built.
+change. **This is the rule from runtime policy `live-crosswalk.v36` on** (DS-022 §4.0). What it changes on the map and the Greenway is in [ANAL-019](anal-019-which_limit_goes_first_by_state.md).
 
 **US Fed Hwy Admin goes first in only 12 states:**
 
@@ -3766,7 +3766,7 @@ All by Derek, on December 25, 2026.
 | Decision | Reason |
 | --- | --- |
 | OSM goes before HPMS for speed. | The sign check. |
-| Rank 4 becomes 4A and 4B, set state by state, with separate answers for small and big gaps. | States may differ in how well they keep the federal file. |
+| Rank 4 becomes 4A and 4B, set state by state, with separate answers for small and big gaps. The finished table is in DS-022 §4.0, as 5A and 5B. | States may differ in how well they keep the federal file. |
 | Four tiers with the names above. | Names must say how a value was obtained. |
 | The tier names and colors cover speed, traffic, shoulders and bike lanes. Each keeps its own source order. | The source list is shared. |
 | A state or city value is stored only where it beats the national one. | In tests, state values were closer overall and worse on main city roads. |
@@ -3779,7 +3779,7 @@ All by Derek, on December 25, 2026.
 
 | Result | State |
 | --- | --- |
-| US Fed Hwy Admin goes first in 12 states, for the gaps in the final table. | Follows from Derek's rule above. Decided, not live |
+| US Fed Hwy Admin goes first in 12 states, for the gaps in the final table. | Follows from Derek's rule above. Built, from `live-crosswalk.v36` on (ANAL-019) |
 | Kansas, Ohio and Iowa: the state's own file should go before the federal one. | Finding, not live |
 | Missouri: the state's own file is worth using where no other source has a limit. | Finding, not live |
 | Oregon: the state's file brings nothing new. | No change |
@@ -6188,6 +6188,214 @@ Map data: OpenStreetMap contributors, ODbL. Federal limits: Highway Performance 
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md
+
+# ANAL-019 · Which speed limit goes first, state by state: what it changes
+
+**Date:** December 26, 2026.
+**Status:** Measured. The rule is built and not live yet. The table of eight sections in §3 was measured before the change to shoulders (PR 1294)
+and before the measured national speeds (PR 1311). Two sections were measured again with both, right below that table.
+
+This is a record of measurements, not a rule. The rule and the table of the states are in
+[DS-022](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) §4.0. How the signs were read is in
+[ANAL-004](anal-004-speed_sources_audit.md).
+
+## Short answer
+
+- **On eight sections of the East Coast Greenway, 549 miles, the total risk goes up 4%**, from 2,048 to 2,133. Almost all of it is in
+  Virginia, where US Fed Hwy Admin gives higher limits.
+- **15 of those miles get another limit:** 11.4 a higher one and 3.5 a lower one.
+- **Signs confirm the new limit on 3.7 of the 15 miles.** On the other 11.3 we found no sign. No sign was against it.
+- **On the map**, in 16 areas, 519 miles get a higher limit and 235 a lower one.
+
+## 1. The question
+
+OpenStreetMap and US Fed Hwy Admin often give another limit for the same road. Until now OpenStreetMap always went first. The signs say
+that in 12 states the federal limit is right more often, for small gaps, big gaps or both. What changes when the state decides?
+
+## 2. On the map: every road in 16 areas
+
+**How we checked (measured).** We took every road in the 16 areas of the map's speed files (DS-092 §4) that has both limits. For each one
+we compared the old order with the new one. **Size:** 15,705 miles with both limits. They differ on 2,352 miles.
+
+| State | Limit goes up, miles | Limit goes down, miles | Of these more than 5 mph down |
+| --- | ---: | ---: | ---: |
+| Connecticut | 21.5 | 15.6 | 3.4 |
+| Delaware | 2.2 | 6.4 | 6.4 |
+| Maine | 25.3 | 6.5 | 0 |
+| Massachusetts | 361.4 | 164.1 | 44.8 |
+| Virginia | 108.9 | 42.7 | 42.7 |
+| **All** | **519** | **235** | **97** |
+
+Nothing changes in the other areas, because OpenStreetMap stays first there.
+
+**Zoomed out** the bike map has no number until a tap. Of the 8,573 such roads stored in the repository, 3,462 have both limits and 770 of them differ, all in New York, New Jersey and Pennsylvania.
+OpenStreetMap goes first there for these gaps, so today the new order changes none of them (DS-092 §4.6).
+
+## 3. On the East Coast Greenway
+
+**How we found the places (worked out from the inputs).** The new order can only move a limit where both sources have one, they differ,
+and the federal limit goes first in that state. We looked for those roads within 15 m of the 1,274 miles northbound and the 1,222 miles southbound
+that have a saved recording. The two directions share most roads.
+
+| State | Northbound up / down, miles | Southbound up / down, miles |
+| --- | ---: | ---: |
+| Virginia | 5.0 / 0.5 | 7.8 / 0.6 |
+| Delaware | 0 / 0.4 | 0 / 0.4 |
+| Connecticut | 0 / 0.1 | 0 / 0.1 |
+| Massachusetts | 0.8 / 2.1 | 0.5 / 2.1 |
+| Maine | 1.9 / 0.3 | 1.9 / 0.3 |
+| **All** | **7.6 / 3.4** | **10.2 / 3.4** |
+
+The new order can't change the score of any other mile. All its other rules are the same.
+
+**How we checked the score (measured).** We scored eight whole sections twice, before and after the new order, from the same saved recordings.
+They hold nearly all the miles that the inputs said would move, each stretch of road in one direction or both.
+
+| Section | State | Miles | Limit down / up, miles | Risk on the road | Risk at crossings (how many changed) | Risk per mile |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `nb-5-c1bb-r0-r1-r1` | Maine | 7.8 | 0.40 / 1.83 | 12.9 → 13.8 | 0 → 0 (0) | 1.67 → 1.80 |
+| `sb-2-c0bb` | Virginia | 61.7 | 0.32 / 6.42 | 333.1 → 381.3 | 50.4 → 49.4 (1) | 6.62 → 7.44 |
+| `sb-2-c1a` | Virginia | 123.3 | 0.41 / 2.80 | 724.6 → 763.4 | 75.8 → 81.9 (3) | 6.65 → 7.02 |
+| `nb-3-c2ab` | Virginia | 60.5 | 0.28 / 0 | 212.2 → 209.8 | 70.3 → 68.5 (2) | 5.14 → 5.06 |
+| `nb-5-c1ba` | Massachusetts | 62.1 | 1.44 / 0.34 | 55.0 → 54.0 | 19.7 → 19.9 (4) | 1.27 → 1.25 |
+| `nb-5-c1ab` | Massachusetts | 62.1 | 0.67 / 0.04 | 67.3 → 65.1 | 23.5 → 22.4 (4) | 1.57 → 1.51 |
+| `nb-4aa` | Delaware | 48.8 | 0 / 0 | 188.1 | 51.4 | 5.45 |
+| `nb-5-c0b` | Connecticut | 123.0 | 0 / 0 | 130.2 | 33.4 | 1.44 |
+| **All** | | **549.5** | **3.52 / 11.44** | **1,723.3 → 1,805.7** | **324.5 → 326.9 (14)** | **3.97 → 4.14** |
+
+**Two of the sections again, with PR 1294 and PR 1311 in both versions:**
+
+| Section | State | Limit down / up, miles | Risk on the road | Risk at crossings (how many changed) | Risk per mile |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `sb-2-c0bb` | Virginia | 0.32 / 6.42 | 311.1 → 355.2 | 50.4 → 49.4 (1) | 6.24 → 6.99 |
+| `nb-5-c1ba` | Massachusetts | 1.44 / 0.34 | 55.0 → 54.0 | 19.7 → 19.9 (4) | 1.26 → 1.25 |
+
+The same miles get another limit as before. In Virginia the total is lower than in the first table, in both columns, and the state order still
+adds 12% there.
+
+Both tables are from before the missing lights came back (PR 1316, `v35`). With those, the risk at crossings is higher before and after. We didn't
+measure these sections again with them. A limit that changes on a street with such a light can also change the risk of that crossing a little.
+
+- *Why nothing changes in Delaware and Connecticut.* The roads that would change there run beside the route. In Delaware the ride is on the
+  path along Elkton Road. Hopmeadow Street in Connecticut isn't part of the scored ride.
+- *Biggest change on one spot, per mile.* Up: 24.6, where Iron Bridge Road (Virginia) goes from 45 to 55 mph. Down: 17.2, where Richmond
+  Highway (Virginia) goes from 45 to 35.
+- *Two crossings drop to zero:* Water Street, from 0.44 (30 to 25 mph), and Charles River Dam Road, from 0.63 (30 to 20 mph). That is an old
+  rule and not a new one: these crossings count only from 30 mph on ([DS-015](../design/ds-015-safety_scoring_model.md) §9.1). So a limit that
+  drops under 30 takes all of the risk of such a crossing away at once, not a part of it.
+
+## 4. Do the signs agree?
+
+A limit that is too low makes a road look safer than it is. So the lower limits are the ones to look at twice.
+
+**How we checked (measured, December 26, 2026).** For every changed stretch of the eight sections we looked for speed limit signs in
+Mapillary's photos, whatever their age. A sign counts only if it stands on this road, inside the changed stretch, and faces the rider.
+One sign is enough. Where Mapillary's own list had no sign, we looked at the photos themselves. That found two signs that the list had missed.
+The numbers were first written down from numbered pictures, but the reader had seen the two limits earlier that day. So this wasn't a blind
+reading.
+
+**A sign was found:**
+
+| Road | Before → after | Miles | The sign says | Photo |
+| --- | --- | ---: | --- | --- |
+| Ipswich Road, Massachusetts | 30 → 25 | 0.24 | 25, the new one | [March 2018](https://www.mapillary.com/app/?pKey=4263353607034997) |
+| Water Street, Massachusetts | 30 → 25 | 0.33 | 25, the new one | [October 2025](https://www.mapillary.com/app/?pKey=1711939839515122) |
+| Dennett Road, Maine | 40 → 35 | 0.13 | 35, the new one | [December 2018](https://www.mapillary.com/app/?pKey=187221639936282) |
+| Hungary Road, Virginia | 45 → 35 | 0.35 | 35, the new one | [September 2023](https://www.mapillary.com/app/?pKey=728237565753343) |
+| Tidewater Trail, Virginia | 35 → 45 | 2.65 | 45, the new one, on four signs | [October 2021](https://www.mapillary.com/app/?pKey=915145276044580) |
+
+**No sign was found. That is not a yes:**
+
+| Road | Before → after | Miles | What there is |
+| --- | --- | ---: | --- |
+| King Street, Massachusetts | 35 → 25 | 1.20 | No photos |
+| Center Street, Massachusetts | 45 → 35 | 0.13 | Photos at one end only |
+| Lexington Street, Massachusetts | 30 → 25 | 0.11 | Photos at the two ends only |
+| Charles River Dam Road, Massachusetts | 30 → 20 | 0.13 | Signs for the other direction only, see below |
+| Derby Street, Massachusetts | 20 → 25 | 0.33 | Photos near one end only |
+| State Road, Maine | 30 → 35, 40 → 35 and 30 → 25 | 2.14 | No photos |
+| Richmond Highway, Virginia, southbound and northbound | 45 → 35 | 0.32 and 0.29 | The two long pieces have [35 signs](https://www.mapillary.com/app/?pKey=1188138585894520) shortly before and after them in both directions, but none inside |
+| Iron Bridge Road, Virginia | 45 → 55 and 55 → 45 | 2.87 | Photos at side roads only |
+| Massaponax Church Road, Virginia | 35 → 45 | 2.09 | No photos |
+| Benchmark Road, Virginia | 35 → 45 | 1.71 | Photos at one end only |
+
+- *Charles River Dam Road:* for the other direction the sign said [30 in 2018](https://www.mapillary.com/app/?pKey=624796415583847) and [25 in 2023](https://www.mapillary.com/app/?pKey=714764437208080).
+  OpenStreetMap says 30 and US Fed Hwy Admin says 20. So neither one matches the newest sign there.
+- *What happens next.* King Street and Charles River Dam Road get no rule of their own. They go on the list for the weekly sign check, and what
+  that can't settle goes to an admin.
+- Pieces of other roads shorter than 0.06 miles aren't listed.
+- Nothing here changed the table of the states. This is a test of the rule, and five roads are too few to judge a state.
+
+## 5. How strong the proof is, state by state
+
+These numbers come from the same signs that made the table (ANAL-004), counted again on December 26, 2026. Each one is a stretch of road where
+the sign says that only one of the two sources is right. "12 to 5" means that US Fed Hwy Admin was right 12 times and OpenStreetMap 5 times.
+
+**In four states one sign can turn the result.** The rule asks for a chance of at least 90% that the winner is right more often. If one stretch
+had gone the other way, these would fall below it, and OpenStreetMap would go first again:
+
+| State | Gap | Now | Chance now | Chance if one stretch had gone the other way |
+| --- | --- | --- | ---: | ---: |
+| Colorado | More than 5 mph | 17 to 9 | 93.9% | 87.6% |
+| Oregon | More than 5 mph | 18 to 10 | 93.2% | 86.8% |
+| Virginia | More than 5 mph | 18 to 10 | 93.2% | 86.8% |
+| Washington | More than 5 mph | 18 to 10 | 93.2% | 86.8% |
+| Washington | 5 mph or less | 19 to 10 | 95.1% | just under 90% |
+
+One of Virginia's stretches was corrected after the results were known (ANAL-004).
+
+**Is US Fed Hwy Admin as good where it raises a limit as where it lowers one?**
+
+| | All | Where US Fed Hwy Admin is the lower one | Where US Fed Hwy Admin is the higher one |
+| --- | ---: | ---: | ---: |
+| **More than 5 mph apart** | | | |
+| All 51 places | 446 to 933 | 274 to 383 | 172 to 550 |
+| The 11 states with US Fed Hwy Admin first | 182 to 77 | 110 to 39 | 72 to 38 |
+| The other 40 places | 264 to 856 | 164 to 344 | 100 to 512 |
+| Colorado | 17 to 9 | 6 to 5 | 11 to 4 |
+| Connecticut | 16 to 7 | 8 to 3 | 8 to 4 |
+| Delaware | 10 to 3 | 9 to 3 | 1 to 0 |
+| Kentucky | 15 to 5 | 7 to 2 | 8 to 3 |
+| Massachusetts | 19 to 8 | 9 to 2 | 10 to 6 |
+| Montana | 13 to 3 | 13 to 2 | 0 to 1 |
+| New Mexico | 18 to 5 | 13 to 3 | 5 to 2 |
+| Oregon | 18 to 10 | 13 to 6 | 5 to 4 |
+| Utah | 20 to 7 | 11 to 2 | 9 to 5 |
+| Virginia | 18 to 10 | 12 to 5 | 6 to 5 |
+| Washington | 18 to 10 | 9 to 6 | 9 to 4 |
+| **5 mph or less apart** | | | |
+| All 51 places | 457 to 619 | 222 to 277 | 235 to 342 |
+| The 5 states with US Fed Hwy Admin first | 88 to 26 | 32 to 9 | 56 to 17 |
+| The other 46 places | 369 to 593 | 190 to 268 | 179 to 325 |
+| Connecticut | 15 to 0 | 7 to 0 | 8 to 0 |
+| Kentucky | 12 to 1 | 4 to 0 | 8 to 1 |
+| Maine | 22 to 8 | 7 to 1 | 15 to 7 |
+| Massachusetts | 20 to 7 | 7 to 1 | 13 to 6 |
+| Washington | 19 to 10 | 7 to 7 | 12 to 3 |
+
+- In the states where it goes first, it is right more often both ways. With big gaps the lead is smaller where it is the higher one: 72 to 38,
+  against 110 to 39 where it is the lower one.
+- In Virginia, Oregon and Montana the signs don't show that a big raise is right: 6 to 5, 5 to 4 and 0 to 1. In Washington it is the big cuts
+  that are weak, 9 to 6, and in Colorado too, 6 to 5.
+- Three roads go up in the Virginia section `sb-2-c0bb`. Tidewater Trail has signs for the new limit. Massaponax Church Road and Benchmark Road
+  have none. If the new limit is wrong there, they look riskier than they are, not safer. Both go on the list for the weekly sign check.
+- This split wasn't part of the test we agreed on, and we looked at it after we knew the results. Many of its numbers are small. So it changes
+  nothing in the table.
+
+## What this can't show
+
+- Whether the 11.3 miles without a sign got the right limit.
+- Whether each new limit is right. The states were judged from up to about 30 signs for each kind of gap, so on one road the other source can still be right.
+- Records without a traffic count. All the signs were on roads whose federal record has one.
+- Older records. About 1.5 of the 15 miles take the limit of a 2020 record: 0.88 in Virginia and 0.61 in Massachusetts. The states were judged
+  with the 2024 file.
+- States that the Greenway doesn't cross, such as Washington, Colorado or Kentucky. The order can change limits there too.
+- The miles found from the inputs use the nearest road within 15 m. The score picks its road with more proof, so its miles differ a little.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-021-missing_lights_and_stop_signs.md
 
 # ANAL-021 · Why some traffic lights are missing from the list
@@ -6948,6 +7156,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-013](../analysis/anal-013-same_road_in_two_rides.md): whether the same road gets the same score in two rides.
 - [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md): whether the app does what its source pages say, tried out sentence by sentence.
 - [ANAL-018](../analysis/anal-018-state_or_national_speed.md): whether one national speed number is better than the state's own, state by state. No change.
+- [ANAL-019](../analysis/anal-019-which_limit_goes_first_by_state.md): what changes on the map and the Greenway when the state decides between OpenStreetMap and US Fed Hwy Admin, and what the signs on the changed roads say.
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
@@ -17916,9 +18125,10 @@ order that names one exact street is not a baseline. It is Authoritative Posted.
 
 ### 4.0 The mapped limit (`osm_posted`) and the federal one from HPMS (`authoritative_posted`)
 
-**Order (decided by Derek, 2026-12-25).** The mapped limit goes before the federal one until someone has reviewed the
-road. This replaces the decision of 2026-12-24, which put the federal limit first. It was never in use. The reason is the
-check against signs below. The order is:
+**Order (decided by Derek, 2026-12-25).** Where only one source has a limit for the road, that one counts. Where both have one and
+they differ, the state decides which goes first, once for gaps of up to 5 mph and once for bigger ones ("The order by state"
+below). In most states that is the mapped limit. Before this table the mapped limit went first everywhere, also on 2026-12-25. The
+decision of 2026-12-24, the federal limit first, was never in use. The reason is the check against signs below. The order is:
 
 1. A rider's correction of this stretch, while the switch of [DS-093 §11](ds-093-rider_corrections_that_count_spec.md) is on. First
    one that an admin approved, then one that 2 or more other riders agree with, then a single one. A single one that is more
@@ -17927,18 +18137,47 @@ check against signs below. The order is:
    it before the mapped limit. But `reviewed-road-speed.ts` passes an order on only while the ramp has no `maxspeed` tag
    on the map. There is one such order: the exit of US 206 at Red Lion, New Jersey. So today no order goes ahead of a
    mapped limit.
-3. The mapped limit, where the map has one single limit for the road here.
-4. The HPMS limit of the proven record, only where the map has no limit here, or two that differ. A mapped limit that we
-   can't read is not the same as none (table below).
+3. The mapped limit, where the map has one single limit for the road here, unless the state puts HPMS first.
+4. The HPMS limit of the proven record: before the mapped one where the state says so, and else only where the map has no limit
+   here, or two that differ. A mapped number that we can't read is not the same as none (table below).
 5. The steps below, and last the usual speed for the class.
 
-**The rest of ADR-093, decided on 2026-12-25.** Riders' corrections of a speed limit count (DS-093). The state table, the AI check
-and the flag for a new copy of the map are not built, and change no value or score yet.
+**The order by state (decided by Derek, 2026-12-25; from runtime policy `live-crosswalk.v36`, speed policy
+`selected-speed-input.ds029-ladder.state-order.v9`).** The two sources are ranks 5A and 5B. This table says where HPMS is 5A.
+Everywhere else it is the map.
 
-- *The two sources.* They become ranks 5A and 5B. Which one is 5A is set state by state, once for gaps of up to 5 mph and once for
-  bigger ones. The signs for that table have been read, and the order is decided for all 50 states and DC
-  ([ANAL-004](../analysis/anal-004-speed_sources_audit.md)). It is not live: until it is built, the map is 5A everywhere. Where the two are more than
-  5 mph apart, an AI audit is to decide between them.
+| The two differ by | HPMS goes first in |
+| --- | --- |
+| 5 mph or less | Connecticut, Kentucky, Maine, Massachusetts, Washington |
+| more than 5 mph | Colorado, Connecticut, Delaware, Kentucky, Massachusetts, Montana, New Mexico, Oregon, Utah, Virginia, Washington |
+
+- *How it was made.* The whole test is in [ANAL-004](../analysis/anal-004-speed_sources_audit.md). In every state and for each of the two gaps, stretches were drawn at random by length, and signs in street
+  photos were read without looking at the two limits first. The goal was 30 decided stretches for each. "Right" is within 5 mph of
+  the sign for a big gap, and exactly the number on the sign for a small one.
+- *When a source goes first.* Only one source is right on at least 12 stretches, and the chance that it wins more often is 90% or
+  more. This rule was written down after the first check below, whose stretches count too, and before any other sign was read. It
+  gives the map 28 states for big gaps and 17 for small ones. The rest was too close to call: 12 for big gaps and 29 for small ones,
+  Washington, DC, among them. There the map stays first.
+- *What it changes* on the map and the Greenway, with a look at the signs on the changed roads: [ANAL-019](../analysis/anal-019-which_limit_goes_first_by_state.md).
+- *All states together:* on big gaps only the map was right on 933 stretches and only HPMS on 446. On small gaps it was 619 and 457.
+  Every state had about the same number of signs, so these are not shares of the country.
+- *Montana and Delaware.* HPMS is right far more often there, and also more often more than 5 mph too low: on 3 of 18 stretches
+  against none in Montana, and on 3 of 14 against 1 in Delaware. That was judged not enough to undo it.
+- *It decides only between two limits we can read, for the same road, that differ.* A mapped number that we can't read, a record
+  without a limit, two mapped limits that differ, a traffic order, crossings, divided roads and the limits that vote for a road
+  nearby (§8) keep their rules. A mapped limit at a crossing gives way only if every side of the road takes the same HPMS limit.
+- *Which state.* For a score it is the state that sent the record in. The map uses the place of the road. Within 100 m of a state line
+  that isn't known, and then the mapped limit goes first.
+- *Only for records with a traffic count.* All the signs behind the table stand on roads whose HPMS record has a count, and today only those
+  give a limit. So the table is not proven for a record without a count.
+- *What is saved.* The value keeps the state, the size of the gap, both limits, and the source of the one that didn't count. So the
+  card and the admin view can show both.
+- *The table is code:* `posted-limit-order.v1.ts`. A new table is a new version of it, of the speed policy and of the runtime policy.
+
+**The rest of ADR-093, decided on 2026-12-25.** Riders' corrections of a speed limit count (DS-093). The AI check and the flag for a new
+copy of the map are not built, and change no value or score yet.
+
+- *An AI audit* is to decide between the two where they are more than 5 mph apart.
 - *A rider's report* is rank 4, above both. This is live. An edit to the map is one person's word too and goes live without approval. The
   report counts right away if the road has no reported limit, if it is higher than the reported one, or if it is lower by 5 mph or less.
 - *A big drop waits.* This is live. A report more than 5 mph lower than the reported limit is flagged and does not count for others yet. The rider
@@ -17947,7 +18186,7 @@ and the flag for a new copy of the map are not built, and change no value or sco
   Consensus. Both are live. A weekly AI sweep is to try every flag first. It is not built.
 - *A new copy of the map* whose limit is more than 5 mph lower than the copy before gets the same flag and the same steps.
 
-**The check against signs (2026-12-24).** Where the two sources were more than 5 mph apart, signs were read in street
+**The first check against signs (2026-12-24).** It put the map first everywhere. The table above came after it and has more signs. Where the two sources were more than 5 mph apart, signs were read in street
 photos from 2020 or later. Stretches were drawn at random by length, before any photo was looked up. A sign decided 400 of
 them: 40 in each of seven states and 120 in the rest of the country. "Right" means within 5 mph of the sign. The numbers in
 brackets are the 95% range.
@@ -17974,8 +18213,8 @@ What this check can't show:
 
 - Roads without photos may differ. People who map can use the same photos, so the map may be better exactly where a check
   was possible. On 36 stretches that nobody had touched on the map since before the first photo, it was right on 27.
-- It says nothing about places where the two agree, and little about a single state among the other 43. HPMS was ahead in
-  some of them, but on five signs or fewer each.
+- It says nothing about places where the two agree, and little about a single state among the other 43. The table by state
+  above answers that.
 - A photo from 2020 can be older than today's limit.
 - A reviewed road goes above both sources, but no such step exists for a route's score yet. That is work of its own.
 
@@ -17987,7 +18226,7 @@ in where the map has none, or two that differ.
 **One rule for the score and the map.** The choice between the two limits is one small function that knows nothing
 about a route: the HPMS limit and the mapped limit go in; the chosen limit, its source and the reason a value was
 refused come out. The score asks that function for ridden and crossed roads. A map or a list that wants to show HPMS
-limits must ask it too; the map's speed layer shows mapped limits only. One road can still show two speeds, because the
+limits must ask it too, and the map's speed layer does ([DS-092](ds-092-speed_on_every_road_of_the_map_spec.md)). One road can still show two speeds, because the
 function does not say which record belongs to the road: a sidewalk has no proven record yet, a crossing needs the same
 limit on every side, and a turn looks up to 25 m ahead (table below). The source (`hpms` or `osm`) stays readable for
 every speed.
@@ -18007,9 +18246,11 @@ every speed.
 
 | Case | What happens |
 | --- | --- |
-| Both have a limit, equal or not | The mapped one counts, and OpenStreetMap is named as the source |
+| Both have the same limit | OpenStreetMap is named as the source |
+| Both have a limit, and they differ | The order by state above. The one that counts is named as the source, and the other one is saved with it |
 | Two mapped limits that differ on one stretch | The map has no single limit there, so the HPMS one counts |
-| A mapped limit that we can't read: a `maxspeed` without a unit (`35`), a word (`signals`, `none`) or a list (`35;45`) | The map has a limit, so the HPMS one isn't used in its place. In `v29` such a road stayed as it was before, usually at the usual speed of its class. **From `v30` on it gets the same `~` estimate as a road without any limit** (§8.3). We don't guess the unit. (In Canada a number alone is in km/h, so there it can be read.) This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
+| A word (`signals`, `none`) or a list (`35;45`) as the mapped limit | From `v36` on the HPMS limit counts, as with two mapped limits that differ. Without one, the road gets the same `~` estimate as a road without any limit (§8.3). Before `v36` the HPMS limit wasn't used here. In the 16 areas of the map's files this is so on 4 roads, 0.1 mile, and none of it is on the Greenway |
+| A mapped number that we can't read: a `maxspeed` without a unit (`35`) | The map has a number, and the HPMS limit can be lower. So it isn't used in its place. In `v29` such a road stayed as it was before, usually at the usual speed of its class. **From `v30` on it gets the same `~` estimate as a road without any limit** (§8.3). We don't guess the unit. (In Canada a number alone is in km/h, so there it can be read.) This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
 | A limit for each direction (`maxspeed:forward`, `maxspeed:backward`) | The same. We don't read these two tags yet, so such a road keeps an estimated speed, also where the HPMS limit would be right. A `maxspeed` beside them that can be read counts like any other |
 | Tags that name no limit for the road itself: `maxspeed:conditional`, `maxspeed:advisory`, `maxspeed:type`, `source:maxspeed` | They change nothing. The HPMS limit can count, as on a road without them |
 | HPMS value 0, empty, not a number, or `999` (no legal limit, RES-008) | Not a limit. The next step answers |
@@ -18022,8 +18263,8 @@ every speed.
 | The chosen record has no limit, an older one has | The next step answers. The older record was not chosen |
 | A reviewed official limit for one road (a traffic order), with a mapped or an HPMS limit | The reviewed one goes before both. It names the road and the milepost, HPMS a whole section (DS-043 §15B). Today it meets only an HPMS limit (step 2 above) |
 | A mapped limit whose tags say it was read from a sign or a survey | Still a mapped limit. It counts like any other |
-| Two mapped limits, or two reviewed ones, that disagree on one stretch, so that none counts | The usual speed of its class, as before. No guess from other roads (§8): it could be below both |
-| A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one. Otherwise all sides are as before this change: with the usual speed of their class, and without a guess from other roads (§8), which could be far below the limit that was set aside. So no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
+| Two mapped limits, or two reviewed ones, that disagree on one stretch, **and no HPMS limit there** | None counts. The usual speed of its class, as before. No guess from other roads (§8): it could be below both |
+| A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one, also where the state puts it before a mapped limit. Otherwise all sides are as before this change: with the usual speed of their class, and without a guess from other roads (§8), which could be far below the limit that was set aside. So no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
 | A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
 | A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
@@ -18689,7 +18930,7 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. Policy `state-order.v9` (§4.0) keeps them as they are. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
@@ -21719,7 +21960,7 @@ and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-spe
 | 10 | National Baseline | Fallback | red | For speed the average limit for the kind of road across the country, measured, with its own number for country, town and city on main roads. Freeways, ramps and small streets have one fixed number that we chose. For traffic the average of the official numbers across the country, and a fixed number for small streets |
 
 These are the numbers for speed limits: eleven names, ten ranks. Which of the two sources is 5A is set state by state, once for
-gaps of up to 5 mph and once for bigger ones. The table is in ANAL-004. The engine doesn't use it yet, so OSM Posted is 5A everywhere. Traffic, shoulders and bike
+gaps of up to 5 mph and once for bigger ones (the table is in DS-022 §4.0). In most states it is OSM Posted. Traffic, shoulders and bike
 lanes keep their own order inside Reported. Traffic: Authoritative Posted, User Observation. Shoulders and bike lanes: User
 Observation, Authoritative Posted, OSM Posted. A level that can't answer for a
 field is not in its list, and the rest are numbered in order:
@@ -21853,8 +22094,9 @@ affects canonical score truth.
 | 12 | `unknown` | `unknown` | 20 | `low` | explicit missingness reason where possible |
 
 **Speed has an order of its own (2026-12-25).** For speed, `osm_posted` goes before `authoritative_posted`, and
-`osm_inferred` before `authoritative_inferred`. Signs in street photos agreed with OpenStreetMap about twice as often as with
-HPMS (DS-022 §4.0). For a reviewed traffic order, see step 2 there. A
+`osm_inferred` before `authoritative_inferred`, except where both give the road a limit, the two differ, and signs in street photos
+put the federal one first for that state and that size of gap (DS-022 §4.0, from runtime policy `live-crosswalk.v36`). Such a value
+is `authoritative_posted`. The one that doesn't count is saved with the one that does. For a reviewed traffic order, see step 2 there. A
 speed limit from HPMS shows no more confidence than a mapped one: 95, and 85 where it is carried along the road. A traffic
 order keeps 100 and 90. Traffic, shoulder, lanes and all other fields keep the table above.
 
@@ -22204,7 +22446,8 @@ of this document.
 - `geometry_derived`
   - `osm_posted` (OpenStreetMap Posted)
 - `official_imported`
-  - `authoritative_posted`, the limit in a federal record (HPMS)
+  - `authoritative_posted`, the limit in a federal record (HPMS). In some states it goes before `osm_posted` where the two differ
+    (DS-022 §4.0)
 - `observed`
   - `user_observation`
 - `relationship_inferred`
@@ -22583,7 +22826,7 @@ counted. By the rule of the trial, one of 4 feet or more or without a width coun
 
 What photos and a state's own records can tell us is in [ANAL-008](../analysis/anal-008-photos_and_state_records_for_lanes_and_shoulders.md).
 
-**What is live (runtime policy `live-crosswalk.v35`, shoulder policy `selected-shoulder-input.normal-unless-stated.v3`).** Only
+**What is live (from runtime policy `live-crosswalk.v33` on, shoulder policy `selected-shoulder-input.normal-unless-stated.v3`).** Only
 the federal record and the map exist as sources, asked in that order. Derek's order, 25 December 2026, puts four before
 them once they exist: Admin Approved, Community Consensus, AI Audited, User Observation. Each is one more class at the
 front of `sourceClassPrecedence`. The first source that says how wide the shoulder is counts, or that it isn't paved.
@@ -22724,7 +22967,7 @@ table makes implementation and audit faster.
 | --- | --- | --- | --- | --- | --- | --- |
 | Speed | `observed` | `admin_approved`, `user_observation` | yes | yes | exact posted or observed mph | retain exact mph; trace source link; for admin-approved speed, retain the Street View link to the sign |
 | Speed | `geometry_derived` | `osm_posted` (OpenStreetMap Posted) | yes | yes | exact mapped maxspeed mph | retain exact mph plus OpenStreetMap way/tag and OpenStreetMap or lat/lon link |
-| Speed | `official_imported` | `authoritative_posted`; after `osm_posted` (traffic orders: DS-022 §4.0) | yes | yes | exact posted mph | retain exact mph plus agency/feed/statute link |
+| Speed | `official_imported` | `authoritative_posted`; after `osm_posted` in most states (traffic orders and the order by state: DS-022 §4.0) | yes | yes | exact posted mph | retain exact mph plus agency/feed/statute link |
 | Speed | `relationship_inferred` | `osm_inferred` (OpenStreetMap Inferred), `authoritative_inferred`, `observation_inferred` | yes | yes | exact carried or inferred mph | retain exact mph plus propagation/derivation path, continuity reason, decay/distance context |
 | Speed | `predicted` | `local_area_predicted` | yes | yes | exact predicted mph, then rounded up to 5, or the highest limit on a country road (DS-022 §8.4) | retain exact mph, contributors, radius, aggregation math, rounding, fallback reasons |
 | Speed | `baseline` | `regional_prior`, `highway_area_baseline`, `highway_baseline` | yes | yes | exact default mph from the selected row/table | retain exact lookup key, table/version, default mph, source document link, concrete lookup path |
@@ -23298,8 +23541,8 @@ ADR-040 has the decision and the reason. The parts:
 - Territory Baseline has the table of each state, for speed from `speed-by-state.v1.ts` and for traffic from the class table. It opens on the state of this road.
 - `RoadFactShortScreens.css` holds the correction page on short phones. A very long road name ends there after three lines, or four on its side. On its side the choices stand beside the rest, at full height, so every one can be tapped without scrolling. The button that counts cars is never lower than 64 px. Under the first-use hint the source row, the footer and the other buttons get lower instead, and where that isn't enough the choices scroll. On phones up to 700 px high the whole page scrolls as one while the hint is open. The source row always keeps its last line, the state and year: no number stands without its source. `qa/road-card` measures it in a browser, in normal and large text. It is run by hand; GitHub doesn't run it yet. The code of the slide-outs loads with the card, not on opening: a rider can be out of reach of a network.
 - Two places wait for the corrections of riders that count: `thumbsUp` in `road-fact-sources.ts`, and `correctionAction` on the page, for a thumbs up on another rider's correction.
-- OpenStreetMap and US Fed Hwy Admin have the same parts in the same order for speed: `signCheck` in `road-fact-cards.ts`. Its numbers are in `speed-sign-check.ts`, and so is every word about which source goes first (`SOURCE_ORDER`). The table says which source was more accurate. It can't say "goes first" before the rule uses the order by state (§4.0). The reason why OpenStreetMap goes first names a state only where it won there.
-- The state of a road comes from what was saved with its speed, traffic or shoulder, or from the prepared speed file of the map (DS-092). It is never looked up on a tap. Without one, only the figures for all states are shown.
+- OpenStreetMap and US Fed Hwy Admin have the same parts in the same order for speed: `signCheck` in `road-fact-cards.ts`. Its numbers are in `speed-sign-check.ts`, and so is every word about which source goes first (`SOURCE_ORDER`). The bars and the table say what the signs said, and promise no order. A test holds the winners equal to the table of the rule, `posted-limit-order.v1.ts` (DS-022 §4.0). On the map, `orderIn` names the state of the road: where US Fed Hwy Admin goes first, for which gaps, or that OpenStreetMap goes first. A route says it only where its own record has the decision, for the state in that record. A route scored before the order by state, or with no such record, says nothing about an order (`withoutOrder`).
+- The state of a road comes from what was saved with its speed, traffic or shoulder, or from the prepared speed file of the map (DS-092). That file only names a state where the speed needs one, so a small street had none. Where none of them names it, the open speed page looks it up by the place, in the outlines of the states that the score uses too (`useStateHere`). It is one file of the app, 21 KB at most, and it is kept. Within 100 m of a state line, outside the US, and while the file is on its way, only the figures for all states are shown. The look-up starts when the speed page opens, two taps before a level can be open. A level that is open keeps its explanation as it was at the tap, so nothing moves under a finger; the state's own figures are there the next time. A state found by the place is only for the bars and the table.
 - An old saved value from a level that the field no longer lists comes last, without a number.
 - A saved result holds only the source that was used. So the page can't show what the other levels had, or why a higher one gave nothing.
 
@@ -24784,7 +25027,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v35` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v36` | live |
+| Runtime policy `live-crosswalk.v35`, with the same table and selection policy | historical from `v36` on. The mapped limit went before the federal one in every state (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v34`, with the same table and selection policy | historical from `v35` on. It missed lights and stop signs where the map cuts a street in two (DS-015 §9.8.3) |
 | Runtime policy `live-crosswalk.v33`, with the same table and selection policy | historical from `v34` on. The national speeds were numbers we chose (DS-022 §6.2) |
 | Runtime policy `live-crosswalk.v32`, with the same table and selection policy | historical from `v33` on. A shoulder counted only when known to be paved, and from 30 mph (§6.4) |
@@ -24858,7 +25102,8 @@ Rules for the first official-volume table:
   road, because the reason or the area can change along it. They must be of one policy and one class of road, none twice, and
   no more than the selections it names. If a field is
   missing it is rejected, and it is never read as an old record. A v5 partial record holds only
-  the new versions of the two receipts inside it, and a v4 record only the old ones. Under an
+  the new versions of the two receipts inside it, and a v4 record only the old ones. `p7-partial-road-details.v6` is v5
+  plus the speed decision by state (DS-022 §4.0). A v5 record stays readable and holds no such decision. Under an
   older policy the lookup is `legacy_class`, official, carried or nearby. The crossed-road
   receipt keeps the whole selected value and no selector. Its value must be one that some policy gives to
   that class of road. It is never saved, so its version does not change. A road beside a sidewalk or at a crossing has a
@@ -52773,8 +53018,8 @@ DS-022 §4.0 and §8 own the order. This table only says what the map needs for 
 | --- | --- | --- | --- |
 | 1 | A checked limit (`admin_approved`) | no | A way to check. It is not designed yet, and no limit reaches this step |
 | 2 | A reviewed traffic order | no | A line in the file. There is one so far, on a ramp of US 206 in New Jersey |
-| 3 | The limit in OpenStreetMap | yes | nothing |
-| 4 | The federal limit (US Fed Hwy Admin, from its HPMS file), where OpenStreetMap has none | no | the file |
+| 3 | The limit in OpenStreetMap. Where the federal one differs, the order by state can put that first (DS-022 §4.0) | yes | the federal limit |
+| 4 | The federal limit (US Fed Hwy Admin, from its HPMS file), where OpenStreetMap has none, or where the state puts it first | no | the file |
 | 5 | Roads nearby | no | the file |
 | 6 | The state: the usual limit there for this kind of road and area (DS-022 §6.1) | no | the file, or the outlines of the states and areas (§4.5) |
 | 7 | The area: city, town or country | no | the same |
@@ -52805,7 +53050,7 @@ Other kinds are the same in both. The lightbulb and the bike map take the route�
 
 ### 2.2 One rule for a limit without a unit
 
-Some roads have `maxspeed=35`, without “mph”. A sign is almost surely behind that number, and OpenStreetMap comes first. So it counts as a limit wherever it can be one:
+Some roads have `maxspeed=35`, without “mph”. A sign is almost surely behind that number. So it counts as a limit wherever it can be one:
 
 - **In the US** a number alone is mph if it is a multiple of 5 from 15 to 85, but not `50`. Any other number isn’t read, and the road shows its guess with “~”.
 - **In Canada** a number alone is km/h, as OpenStreetMap defines it.
@@ -52979,7 +53224,7 @@ A road that isn’t in a file proves nothing. So the roads where US Fed Hwy Admi
 
 No file knows the limits nearby for most of the country. The two steps after that need only the place, and the app has the outlines for it already (`public/traffic-areas/`, DS-022). So a road without a limit takes the usual limit in its state, and else the usual one for its kind of road in a town or in the country. The place is the middle of the road. The functions, the numbers and the names are the ones of a route (`withPlaceSpeed`).
 
-- **The order stays.** A rider’s correction that counts ([DS-093](ds-093-rider_corrections_that_count_spec.md) §3), then the prepared file, then these last steps. A posted limit is never replaced.
+- **The order stays.** A rider’s correction that counts ([DS-093](ds-093-rider_corrections_that_count_spec.md) §3), then the prepared file, then these last steps. They never replace a posted limit. In the prepared file’s step the state decides between two posted ones (DS-022 §4.0).
 - **Outside the US** nothing changes. The Canadian bike map has its own rows.
 - **The outlines come in blocks,** each once. The roads don’t wait for them, and a block that fails is asked for again after 30 seconds at the earliest. Until then a road shows what it showed before.
 - **An open card** stays open on the bike map too and takes the new speed.
@@ -53028,7 +53273,20 @@ Tried on every road of these files with the app’s own reader: the tap finds th
 
 The color is that of the class and not of the number. So “~30” is orange, because the class also holds 35 and a road must not turn green on a guess. After the tap a real 30 is green. Line and card always have the same color.
 
-With “~” the tier is Estimated, although the source is OpenStreetMap. A correction wins. Nothing else replaces it: not a guess, and not the federal limit of a prepared file. The map’s own limit comes before that one everywhere, and on 260 of 1,633 such roads the federal number was not the one on the map. **The number with “~” is for show only.** It is never put on the row, and a test holds the list of files that may read it: no score, route, receipt or correction.
+With “~” the tier is Estimated, although the source is OpenStreetMap. A correction wins. Nothing else replaces it: not a guess, and not the federal limit of a prepared file, because without the map’s own number nobody can say how far apart the two are.
+
+**After the tap the order of the state counts** (DS-022 §4.0), as on a route and zoomed in. The phone then has both limits and the state, and asks the same function as the score. So in Kentucky a road with 35 on the map and 45 from US Fed Hwy Admin shows 45, and in Pennsylvania 35. The other pieces of the street get the same choice. The tap also reads the length of the whole road, because the prepared file goes by it and a simplified line is often shorter.
+
+**Where the map can still show another number than a route,** in a state where US Fed Hwy Admin goes first:
+
+- Zoomed out, before the tap: the most common number of the class with “~”.
+- Outside the prepared files, so everywhere but around the Greenway and Philadelphia: the map knows no federal limit there, so it shows OpenStreetMap’s, zoomed in too.
+- A road that has changed since the files were made (§4.2), or one near a state line, where the state isn’t known.
+- After a tap on a zoomed-out road whose limit has no unit, or whose other direction has another limit. The tap reads the number and not the tags, so it can end on another number than the zoomed-in map.
+
+Counted December 26, 2026 on all 8,573 zoomed-out US roads without their number that are stored in the repository: 3,462 have both limits, and on 770 the two differ. All 770 are in New York, New Jersey and Pennsylvania, where OpenStreetMap goes first for these gaps. So today it is **no road**, before or after the tap. The tapped number was the zoomed-in one on all 3,462. Zoomed-out files for another state would change that.
+
+**The number with “~” is for show only.** It is never put on the row, and a test holds the list of files that may read it: no score, route, receipt or correction.
 
 **Kilometers.** The Canadian files keep whole miles an hour, so a sign of 30 km/h came back as 31. The bike map now shows the number on the sign, zoomed in and out, in Montréal and in the rest of Canada. The signs there go by fives.
 
@@ -53043,12 +53301,12 @@ A file never changes. Its name holds its checksum, and the list of files belongs
 | What changes | What happens |
 | --- | --- |
 | The speed rule | The build compares names (`scripts/road-speeds/check-files.ts`). The rule of the lookup has to be the rule a new route takes. The rule in the files has to be `ROAD_SPEED_FILE_RULE`. If one doesn’t fit, or a file is missing or changed, the app isn’t built. Without this check the app would ignore the old files, and the map would quietly go back to its old colors |
-| … and it changes what the files hold: the federal limit, the state, the kind of area, the limits nearby and which of them count | `ROAD_SPEED_FILE_RULE` moves to the new rule, and the files are made again in the same change |
-| … and it changes only a number the app adds itself: the value of the state, of the area or of the class | The files stay. `measured-national.v8` is such a change: the files of `state-limit.v7` hold everything it needs |
+| … and it changes what the files hold: the federal limit, the state, the kind of area, the limits nearby and which of them count | `ROAD_SPEED_FILE_RULE` moves to the new rule, and the files are made again in the same change. `state-order.v9` is such a change: a road with only a word or a list on the map takes its federal limit now, and needs no limits nearby. Which limits nearby vote stays the same (DS-022 §8) |
+| … and it changes only a number the app adds itself: the value of the state, of the area or of the class | The files stay. `measured-national.v8` was such a change: the files of `state-limit.v7` held everything it needed |
 | The map’s OpenStreetMap copy, or the federal year | The files are made again. Until then a road that was cut since takes a guess from the file, but no federal limit (§4.2) |
 | Only the map | Nothing. A route doesn’t read the files |
 
-**On the list for the next time the files are made:** ask for records near a road at closer points than every 40 m (§4.4).
+**On the list, not done with the files of `state-order.v9`:** ask for records near a road at closer points than every 40 m (§4.4).
 
 **To make the files again**, with `$D` as the folder of the downloaded data:
 
@@ -53423,7 +53681,7 @@ If one fails, **it isn't used at all**, not even where it is higher, because nob
 
 ## 3. What it is compared with, and when
 
-**With the limit on record that we'd use without riders:** a traffic order for that street, else OpenStreetMap, else US Fed Hwy Admin. When the state table of ADR-093 exists, it decides between the last two. An estimate or a baseline isn't a limit on record, so there the correction is the only one.
+**With the limit on record that we'd use without riders:** a traffic order for that street, else OpenStreetMap, else US Fed Hwy Admin. Where the last two differ, the state decides which one it is (DS-022 §4.0), as for the number we use without riders. An estimate or a baseline isn't a limit on record, so there the correction is the only one.
 
 **And with the highest number that was ever given or on record there.** Without this, 45 could become 40, then 35, then 30 in small steps. It takes in
 
@@ -53451,7 +53709,8 @@ This is for a single rider's correction, level 4. Levels 1 to 3 are settled and 
 
 **When a source is missing, we can't tell.** "Nothing on record" is an answer about one road, not about an area. It needs a clear answer from every source that could have its limit. We can't tell when
 
-- OpenStreetMap has a limit that we can't read,
+- OpenStreetMap has a number that we can't read, such as `35` without a unit,
+- it has only a word or a list, such as `signals`, and US Fed Hwy Admin has no limit there,
 - it has none, and the look-up of US Fed Hwy Admin can't tell either.
 
 **US Fed Hwy Admin has three answers.** `federalAnswer` gives them for a score, and `federalLimitOf` for the map (DS-092 §4.4):
@@ -53643,7 +53902,7 @@ If one is missing, it goes to an admin. A result that disagrees with Community C
 | A saved route | its owner analyzes it again, or the score version changes. That can be never |
 | A ride in the Library | an admin rescores it. In slice 1 that server doesn't read corrections, so none is in there |
 
-**On the bike map** the same corrections show in the same way: on the road's line, on its own part of a long road, and on the card. The roads ahead of a rider on a route show them too. The map asks for those roads only outside the US (DS-018 §9.4).
+**On the bike map** the same corrections show in the same way: on the road's line, on its own part of a long road, and on the card. The roads ahead of a rider on a route show them too. The map asks for those roads only outside the US (DS-018 §9.4). A correction is held against the limit that the state puts first, also on the map. Before a tap on the zoomed-out map, and outside the prepared files, that can be another number than on a route: DS-092 §4.6 says where, and on how many roads.
 
 A new correction takes up to 10 minutes more to come out (§7). Saved routes are not refreshed in bulk, and not on every open. Derek declined both. An admin can't analyze someone's private route.
 
@@ -69989,7 +70248,7 @@ Two of the steps can’t be answered by the map alone:
 
 # ADR-093 — Four tiers for where a value comes from
 
-**Status** Decided by Derek · 2026-12-25. Phase 1, the names and the screens, is built. Of Phase 2, riders' corrections of a speed limit are live since December 26, 2026 (DS-093), with Admin Approved and Community Consensus. The rest is decided in part and not built.
+**Status** Decided by Derek · 2026-12-25. Phase 1, the names and the screens, is built. Of Phase 2, two parts are built: riders' corrections of a speed limit, live since December 26, 2026 (DS-093), with Admin Approved and Community Consensus, and the state table for 5A and 5B (runtime policy `live-crosswalk.v36`). The rest is decided in part and not built.
 
 **Builds on** [ADR-042](adr-042-evidence_resolution_and_truth_propagation_model.md) and [ADR-040](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md)
 
@@ -70016,12 +70275,12 @@ A rider needs two answers: how did you get this number, and how much weight shou
    | Estimated | Amber | 6 Extended · 7 Predicted |
    | Fallback | Red | 8 Zone Baseline · 9 Territory Baseline · 10 National Baseline |
 
-   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. The order is decided in [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md). Until it is built, OSM Posted is 5A everywhere.
+   Which of the two sources is 5A is set state by state, once for gaps of up to 5 mph and once for bigger ones. Signs in street photos decided it. The table is in [DS-022 §4.0](../02-architecture/design/ds-022-speed_prior_and_area_baseline_policy_spec.md): OSM Posted is 5A in most states, Authoritative Posted in 12, for one or both of the two gaps.
 
 2. **A name says how a value was found or checked. It never says that the value is true.** So "verified", "validated" and "certified", in any form, are not used for a source or a value: not on a screen, not on a receipt, not in the docs. Say what happened instead: "Reviewed by an admin", "Matches the street sign".
 3. **Blue is the color for the highest level of something good**, such as safety or accuracy. It is not only for a separated path. Reviewed gets that blue. Blue never means "current", "selected" or "used here". The value in use is purple (`IN_USE_HEX`), and a rider's own report is hot pink.
 4. **A badge always shows the word of its tier.** Color alone never carries the meaning.
-5. **The tiers cover speed, traffic, shoulders and bike lanes. Each field keeps its own order inside them.** OpenStreetMap goes ahead of the official record only for speed. A rider's report goes ahead of both for speed, shoulders and bike lanes. Derek added the last two on December 25, 2026. For traffic the official record stays ahead of it. This is the order of the list. It changes no selection and no score. A level that can't answer for a field is not in its list, and the rest are numbered in order:
+5. **The tiers cover speed, traffic, shoulders and bike lanes. Each field keeps its own order inside them.** OpenStreetMap goes ahead of the official record only for speed, and there not in every state. A rider's report goes ahead of both for speed, shoulders and bike lanes. Derek added the last two on December 25, 2026. For traffic the official record stays ahead of it. This is the order of the list. It changes no selection and no score. A level that can't answer for a field is not in its list, and the rest are numbered in order:
 
    | Level | Speed | Traffic | Shoulder, bike lane |
    | --- | --- | --- | --- |
@@ -70133,12 +70392,11 @@ Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In
 
 Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone. Shoulders come from the federal record and OpenStreetMap, and count since runtime policy `live-crosswalk.v32`.
 
-No score changed with this decision.
+No score changed with this decision. The state table came later the same day and changes scores.
 
 ## Planned, not built
 
 - **AI Audited.** An AI looks at the evidence for a road where OSM Posted and Authoritative Posted are more than 5 mph apart, and at every flag above.
-- **The state table for 5A and 5B.** One row for each state, with the source that goes first for gaps of up to 5 mph and for bigger ones. The signs have been read and the order is decided for all 50 states and DC ([ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md)). It is not live.
 - **Rider reports that count for bike lanes and shoulders** (DS-093 §1.1).
 
 ## What this does not decide

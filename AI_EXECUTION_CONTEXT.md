@@ -93,6 +93,7 @@ Important files:
 - [ANAL-015 · Shoulders, normal until a source says something else](../02-architecture/analysis/anal-015-shoulders_normal_until_said_otherwise.md)
 - [ANAL-017 · Does the app do what it says?](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md)
 - [ANAL-018 · State or national speed](../02-architecture/analysis/anal-018-state_or_national_speed.md)
+- [ANAL-019 · Which speed limit goes first, state by state](../02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md)
 - [ANAL-021 · Missing lights and stop signs](../02-architecture/analysis/anal-021-missing_lights_and_stop_signs.md)
 - [ANAL-023 · How many road requests the map makes](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md)
 
@@ -77035,13 +77036,14 @@ sidewalk. For four days we checked those facts against street signs, official re
 - **Decided by:** Derek, December 25.
 - **Now:** the limit on the map goes first. Where the map has none, the federal limit counts. [PR 1210](https://github.com/dminner/lanterne/pull/1210)
 
-### 2. Some states keep a better federal record · Decided, not built
+### 2. Some states keep a better federal record · Open PR
 
-- **Before and now:** OpenStreetMap goes first in every state.
+- **Before:** OpenStreetMap goes first in every state.
 - **Tested:** the same check for all 50 states and DC, once for gaps of 1 to 5 mph (1,180 signs) and once for bigger ones (1,492 signs).
 - **Result:** US Fed Hwy Admin should go first in 12 states: four for both kinds of gap, seven only for the bigger ones and Maine only for the small ones.
   [Final table](../02-architecture/analysis/anal-004-speed_sources_audit.md#state-by-state-the-final-table-added-december-26-2026)
 - **Decided by:** Derek chose to go state by state. The table follows from the test.
+- **Built:** the state decides, for small and big gaps apart, on a route and on the map. What it changes on the Greenway: [ANAL-019](../02-architecture/analysis/anal-019-which_limit_goes_first_by_state.md). [PR 1327](https://github.com/dminner/lanterne/pull/1327)
 
 ### 3. Roads nearby (Predicted) · Live
 
@@ -77296,7 +77298,7 @@ None of these changes a score. The team decided them, unless the row says someth
   The page that says how much road a correction covers had to come first, and it is merged ([PR 1318](https://github.com/dminner/lanterne/pull/1318)). The new help words wait for the day of the switch
   ([PR 1319](https://github.com/dminner/lanterne/pull/1319), open).
 - **Live already:** a rider can correct a road that they tap on a route, for their own card. [PR 1259](https://github.com/dminner/lanterne/pull/1259)
-- **Not built:** the AI check of speed signs, the state table of change 2, and corrections of bike lanes and shoulders that count for others.
+- **Not built:** the AI check of speed signs, and corrections of bike lanes and shoulders that count for others.
 
 ## Still open
 
@@ -77312,7 +77314,7 @@ None of these changes a score. The team decided them, unless the row says someth
 
 **Waits for work**
 
-- The order of the two speed sources, state by state. (2)
+- The order of the two speed sources, state by state: built, in an open pull request. (2)
 - The open pull requests above: 1274, 1279, 1305, 1314, 1315, 1316, 1319, 1320 and 1322. The faults behind 1320 are live today.
 - A wrong number of lanes on about 130 m of 1,676 miles, where another road joins. Found, not fixed. ([ANAL-017](../02-architecture/analysis/anal-017-does_the_app_do_what_it_says.md))
 - Traffic guesses from nearby counts answer on only 15 of 138 miles that have enough counts nearby, because the road also needs an official number of lanes. (ANAL-017)
