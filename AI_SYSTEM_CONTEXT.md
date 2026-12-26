@@ -17576,6 +17576,9 @@ It gained in one group and lost in the other, and its misses were more often too
 other way round: there most misses were too high. So the rule stays: a gap is filled only when both sides say the
 same. That is the conclusion from the test ([ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md)).
 
+A gap is filled only where the app can prove that it's one connected road (DS-017 §7.1). Otherwise the next level answers. The rule itself has no
+limit in miles. The slide-out says it in the same words.
+
 - The other states were not run.
 - The true limit here is the one on file, which is sometimes wrong itself.
 
