@@ -3727,7 +3727,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Writers edit their stories where they read them | Recorded 2026-12-24 | [DS-086](ds-086-the_writers_desk_spec.md) |
 | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Count use before charging for it | Recorded 2026-12-24 | [DS-087](ds-087-usage_meters_spec.md) |
 | [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
-| [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
+| [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -3809,7 +3809,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-084](ds-084-completed_rides_and_private_memories_spec.md) | Completed rides and private memories | [ADR-088](../../03-adrs/adr-088-a_ride_you_can_come_back_to.md) | Built behind a switch, not live |
 | [DS-085](ds-085-personal_journeys_spec.md) | Personal journeys: attempts, accepted plans and what happened | [ADR-089](../../03-adrs/adr-089-one_personal_journey_per_published_expedition.md) | Living specification |
 | [DS-086](ds-086-the_writers_desk_spec.md) | The writer’s desk | [ADR-090](../../03-adrs/adr-090-writers_edit_their_stories_where_they_read_them.md) | Living specification |
-| [DS-087](ds-087-usage_meters_spec.md) | Usage meters | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
+| [DS-087](ds-087-usage_meters_spec.md) | Usage meters, and what AI work costs | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md), [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | Living specification |
 | [DS-088](ds-088-who_uses_lanterne_spec.md) | Who uses Lanterne: people, feed and one person’s history | [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md) | Living specification |
 
 ---
@@ -48428,9 +48428,9 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 
 **Status** Living specification
 
-**Decisions** [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md), [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
+**Decisions** [ADR-091](../../03-adrs/adr-091-count_use_before_charging_for_it.md), [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md), [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md)
 
-**Code** `supabase/migrations/20261224000400_usage_meters.sql`, `supabase/functions/_shared/usage-meter.ts`, `supabase/functions/_shared/provider-prices.ts`, `src/lib/usage/meters.ts`
+**Code** `supabase/migrations/20261224000400_usage_meters.sql`, `supabase/functions/_shared/usage-meter.ts`, `supabase/functions/_shared/provider-prices.ts`, `src/lib/usage/meters.ts`. For costs: `supabase/migrations/20261225230000_costs.sql`, `src/lib/usage/costs.ts`, `scripts/sweep-use.mjs`
 
 ## What is counted
 
@@ -48474,8 +48474,31 @@ A second version of a picture is a new drawing. It needs its own yes.
 
 - Every call made for a person is written down before it goes out, so one that never comes back is still listed. Our own work and repairs are written down when the call ends.
 - The cost comes from the provider’s own numbers and the price on that day. If any of them is missing, the cost is unknown. The phone’s own length is never used for cost.
-- Riders’ work, our own work and our repairs are listed apart.
+- The book keeps riders’ work, our own work and our repairs apart. The Costs page adds them up.
 - Reading aloud is in the same book, as `listening`. It has no meter, so no one has an allowance of it. [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) says how it is counted.
+
+## What each kind of AI work costs
+
+Derek, December 25, 2026: “we need to meter these things separately so I can see how much each is costing me over time”. Admin, Usage, Costs has one line for each, over twelve months or twelve weeks.
+
+| Line | Counted from | Paid |
+| --- | --- | --- |
+| Spotting hazards | `field_note_auto_review_steps`: the cheap model’s call, when neither the rider nor the free rules had settled the kind of note. A call that only asks which way a note points is not in it | Each time |
+| Checking a note’s words | `field_note_auto_review_steps`: every other paid call | Each time |
+| Turning speech into text | `meter_attempts` | Each time |
+| Reading aloud: cards, Field Notes, a rider’s own words | `meter_attempts`, three lines | Each time |
+| Drawing pictures, and working out what a rider types | `meter_attempts`. Neither is switched on, and each line shows from its first call | Each time |
+| Each scheduled sweep | `sweep_runs`, by the name of the scheduled task | Derek’s Claude plan |
+
+- **Spotting hazards means telling the kind of note.** That is what makes a hazard show at once. The same call reads the words too, and its cost can’t be cut in two. So it goes to the line that would still need it if the words moved to a sweep.
+- **A sweep has no bill.** Its cost is the share of one week of the plan. `scripts/sweep-use.mjs` adds up the tokens in Claude’s own record of the run, with its helpers, and turns them into one number at list price. `costs.ts` has what 1% of a week is worth, and when that was measured. Measure it again when the plan or the models change.
+- **No sweep notes itself yet.** Both may send the live database only what Derek agreed to, so this waits for his yes. Until then their lines say “No run noted yet”.
+- **A sweep runs the script first thing and last thing.** Each time also brings the last 40 days up to date, so a run that broke off is made whole by the next. Only “Noted” means it worked. If it didn’t, the sweep goes on and says so at the end.
+- **Dollars and shares of the plan are never added together.**
+- **A time when nobody was counting shows “–”, never $0.** So does a sweep in a week without a noted run, because a run that wasn’t noted looks the same. When one paid line wasn’t counted, “All of it” shows “–” too.
+- **It names no one,** and no note, route or question. What one person cost is on People.
+- **Something new gets its line before it is switched on:** in `costs_admin` and `costs.ts` for paid work. A new sweep needs only rule 13 of ADR-094.
+- **Not in it:** the agents that build Lanterne, checks someone starts by hand, making a rider’s own voice, maps and hosting.
 
 ## Transcription
 
@@ -48497,7 +48520,7 @@ A second version of a picture is a new drawing. It needs its own yes.
 
 - **Rider:** Account, Profile. What they used, what is left, when it resets, and a history. It appears only when there is something to say.
 - **Before a drawing:** what is left, what this one takes, then the button. When none are left it says what still works.
-- **Staff:** Admin, Usage, Meters. The rules, use, cost, latest jobs, and anything where the two books disagree. Staff can change a rule or give back what a job used. Each change is recorded.
+- **Staff:** Admin, Usage, Meters. The rules, use, latest jobs, and anything where the two books disagree. Staff can change a rule or give back what a job used. Each change is recorded. What we pay is under Costs.
 
 ## Privacy
 
@@ -48505,7 +48528,7 @@ No words, sound, pictures, file names or addresses are stored in these tables. O
 
 ## Checks
 
-`supabase/tests/usage_meters/run-local.sh` runs the rules and the pretend providers on a throwaway database. It covers two requests for the last unit, retries, cancels, timeouts, late answers, refunds, corrections, a downgrade, the month change and agreement between the books.
+`supabase/tests/usage_meters/run-local.sh` runs the rules and the pretend providers on a throwaway database. It covers two requests for the last unit, retries, cancels, timeouts, late answers, refunds, corrections, a downgrade, the month change and agreement between the books. `supabase/tests/costs/run-local.sh` does the same for the Costs page.
 
 ## Not built
 
@@ -48596,7 +48619,7 @@ Recorded actions are deleted after 90 days. Without a lasting date, people would
 ## Last seen and cost
 
 - **Last seen** is the latest of: a sign-in, a recorded action, a new route, a play, or the old record’s last visit. With none of these it says “Never”. Signing up is not a visit.
-- **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted. Neither is checking Field Notes, or working out what someone types to find a route.
+- **Cost** is the last 30 days of drawings, transcription and clips of their own words. A clip made for everyone, a transcription we had to do over, and the making of a voice belong to nobody here. Work done while the meters were down is not counted. Neither is checking Field Notes. What that costs is under Costs ([DS-087](ds-087-usage_meters_spec.md)), and names no one.
 
 ## The feed
 
@@ -48635,7 +48658,7 @@ It answers three questions, in this order.
 - **It never disagrees with the other two screens.** `people_admin` and `feed_admin` take one account, and the page asks them. It has no numbers of its own except the kinds of work, and those add up to the cost in People.
 - **A step with no date says why:** “Not noted” because nothing told us, “Not known” because they joined before we noted it, or “Yes, date not known” because a later step proves it. It never says “Not yet”. They may have done it signed out, or a blocker or a phone may have stopped the message.
 - **Of Me puts kept dates in the history. Here they are in the steps,** because the history goes back only 90 days and a first time can be older.
-- **It says what the cost covers.** Checking the Field Notes a person writes and working out what they type to find a route also cost us, and are not in it. The first won’t be added: [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) plans to read a note’s words in a sweep, which has no price for each note. Telling what kind of note it is would stay paid. What a check costs today is kept with the author in `field_note_auto_review_runs`.
+- **It says what the cost covers.** Checking the Field Notes a person writes also costs us, and is not in it. It won’t be added: [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) plans to read a note’s words in a sweep, which has no price for each note. Telling what kind of note it is would stay paid. What a check costs today is kept with the author in `field_note_auto_review_runs`.
 - **A try is one call we made to a company,** and one that failed can still cost. So tries can be more than the pictures someone got.
 - **It works for staff too,** without asking for staff first.
 - **The address holds the account’s id, never an email.** Page views drop the id, and count it as “other”.
@@ -65349,11 +65372,11 @@ No score changed with this decision.
 
 # ADR-094 — AI checks run in scheduled sweeps
 
-**Status** Decided by Derek · 2026-12-25: AI checks run in batches, on a schedule, on his Claude plan. Everything marked "Proposed" below is not decided yet. Two sweeps are on a schedule. The rest are not built.
+**Status** Decided by Derek · 2026-12-25: AI checks run in batches, on a schedule, on his Claude plan. Hazards are still spotted in real time. Each kind of AI work is counted by itself. Everything marked "Proposed" below is not decided yet. Two sweeps are on a schedule. The rest are not built.
 
 **Builds on** [ADR-078](adr-078-service_hours_and_changes_in_access.md), [ADR-091](adr-091-count_use_before_charging_for_it.md)
 
-**Used by** [DS-075 · Service hours](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md), [DS-088 · Who uses Lanterne](../02-architecture/design/ds-088-who_uses_lanterne_spec.md), [DS-091 · Closed roads](../02-architecture/design/ds-091-closed_roads_spec.md)
+**Used by** [DS-075 · Service hours](../02-architecture/design/ds-075-service_hours_and_changes_in_access_spec.md), [DS-087 · Usage meters](../02-architecture/design/ds-087-usage_meters_spec.md), [DS-088 · Who uses Lanterne](../02-architecture/design/ds-088-who_uses_lanterne_spec.md), [DS-091 · Closed roads](../02-architecture/design/ds-091-closed_roads_spec.md)
 
 ## Context
 
@@ -65365,18 +65388,26 @@ An AI can check each one the moment it comes in, through a paid service that cha
 
 > that batch vs real time should be a ADR for the way all these new AI sweeps function
 
+The same day Derek was asked whether to keep spotting hazards in real time:
+
+> Yes but we need to meter these things separately so I can see how much each is costing me over time
+
 ## Decision
 
 **An AI check runs in a scheduled sweep on Derek's Claude plan, not through the paid service in real time.**
+
+**Hazards are the exception. They are spotted in real time,** so other riders see one at once.
+
+**Each kind of AI work is counted by itself,** in real time or in a sweep, and Admin shows what each one costs over time. [DS-087](../02-architecture/design/ds-087-usage_meters_spec.md) says how. Proposed: something new that uses AI gets its own line before it is switched on.
 
 "Anything that suggests finality" is read here as words that say something ended or will end: closed for good, gone, until March, reopens in spring. They go wrong quietly, so a sweep looks at them again.
 
 ## When real time is still right
 
-Proposed. Derek did not name these two exceptions.
+Only the first one is decided, and only for hazards. The second is proposed, and so are the last two rows of the table.
 
+- **A rider could get hurt while the check waits.** For hazards this also follows Derek's words of November 23, 2026: "Hazard go public immediately".
 - **A person asked for something and is waiting for it.** That is a service, not a check.
-- **A rider could get hurt while the check waits.** This follows his words of November 23, 2026: "Hazard go public immediately".
 
 | Work | How it should run | Today |
 | --- | --- | --- |
@@ -65387,11 +65418,11 @@ Proposed. Derek did not name these two exceptions.
 | Hours, seasons and reopenings in the city guide | Sweep | Not built. A few with a known date are in the Friday sweep |
 | What kind of note is it? That is what makes a hazard show | Real time | Free rules first, then the paid service when they aren't sure |
 | Turning speech into text, and reading words aloud | Real time | Real time, paid |
-| Finding a route from what a rider types | Real time | Real time, paid |
+| Finding a route from what a rider types | Real time | Not switched on. The phone works it out by itself |
 
 ## How every sweep works
 
-Proposed. Most of these rules come from the two sweeps we have. Those two don't follow all of them yet: the three-month one has no limit and no stop for a low plan, the Friday one has no limit for dated notes, and neither writes down which AI read a page.
+Proposed. Most of these rules come from the two sweeps we have. They don't follow all of them yet. The three-month one has no limit and no stop for a low plan, and it doesn't write down which AI read a page. Neither one follows rule 13: each may send the live database only what Derek agreed to, so this needs his yes first.
 
 1. **It runs in Derek's own Claude app.** Lanterne's servers never hold his sign-in, and nothing a rider does can start a sweep.
 2. **A plain script makes the list.** It finds what is new or due. If that is nothing, the sweep stops and tells nobody.
@@ -65405,6 +65436,7 @@ Proposed. Most of these rules come from the two sweeps we have. Those two don't 
 10. **Derek sees what is weak, risky or still unclear.** The rest goes out by itself.
 11. **Each sweep needs its own yes from Derek.** The yes says what the sweep may change and what it must ask about.
 12. **It stops when the plan runs low.** Derek's own work comes first. The sweep picks up next time, and never moves to paid use by itself. "Usage credits" in the Claude settings must stay off for that. With them on, work past the limit [goes on and is billed](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans).
+13. **It writes down what it used of the plan,** first thing and last thing, with `scripts/sweep-use.mjs`. Without it, Costs has nothing to show for a sweep.
 
 **Other people's words.** The three-month sweep already reads what route authors wrote. For any sweep like that, the Claude setting that lets Anthropic train on what goes through the plan must be off. [With it on, Anthropic keeps the words for five years. With it off, 30 days](https://code.claude.com/docs/en/data-usage). Runs in the Claude app also stay on Derek's Mac until someone deletes them.
 
@@ -65420,7 +65452,7 @@ Proposed.
 
 Proposed. It would be the first sweep to read notes that riders sent us. Until these four are done, the paid check stays on with its daily limit.
 
-1. **Ask Anthropic.** Scheduled tasks [come with the plan](https://code.claude.com/docs/en/routines). But plan limits are [meant for ordinary use by one person](https://code.claude.com/docs/en/legal-and-compliance). The same page doesn't allow an app to send its users' requests through a personal plan, and says a product should use a paid key. Derek checking notes for his own app is somewhere in between, and the pages don't settle it. If the answer is no, Derek decides what to do. The [paid batch service](https://platform.claude.com/docs/en/build-with-claude/batch-processing) costs half as much as real time.
+1. **Ask Anthropic.** Scheduled tasks [come with the plan](https://code.claude.com/docs/en/routines). But plan limits are [meant for ordinary use by one person](https://code.claude.com/docs/en/legal-and-compliance). The same page doesn't allow an app to send its users' requests through a personal plan, and says a product should use a paid key. Derek checking notes for his own app is somewhere in between, and the pages don't settle it. If the answer is no, Derek decides what to do. The [paid batch service](https://platform.claude.com/docs/en/build-with-claude/batch-processing) costs half as much as real time. Derek's plan also includes [a monthly allowance for the paid service](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers), meant for running one's own apps. Derek has to claim it.
 2. **Split the check.** Today one paid check settles the words, the kind and sometimes the direction. The kind has to stay in real time, so a hazard that the free rules miss doesn't wait. The direction can go with the words, because other riders don't see it until the note is public.
 3. **Let a later answer publish.** Today words go public only when the rider sends the note or a person says yes in Admin. A sweep's answer would come after that and publish nothing.
 4. **Compare.** The sweep and the paid check read the same notes for a while. When they agree well enough for Derek, the paid check of the words goes off.
@@ -65429,7 +65461,7 @@ Proposed. It would be the first sweep to read notes that riders sent us. Until t
 
 - **Speed.** An answer in seconds becomes one in hours or days.
 - **Sure timing.** The sweeps we have need Derek's Mac awake and the Claude app open. A missed run is [made up once, within seven days](https://code.claude.com/docs/en/desktop-scheduled-tasks).
-- **A price for each check.** A plan has no bill for each call. A sweep records how many things it checked.
+- **A price for each check.** A plan has no bill for each call. Admin can show the share of a week that each sweep used, once the sweep writes it down.
 
 The paid batch service was the other choice for everything. It is cheaper than real time, but every check still has a price. If the sweeps outgrow the plan, Derek decides whether to use it.
 
