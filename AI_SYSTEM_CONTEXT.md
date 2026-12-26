@@ -53049,6 +53049,8 @@ Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The
 6. The words "verified", "validated" and "certified" are not used for any of this on a screen, on a receipt or in the docs. Saved data keeps its internal state names, such as `verified`.
 7. **Bike lanes and shoulders follow the same rule** (Derek, the same day: "yes, same rule for bike lanes and shoulders"). There the order is 1 Admin Approved, 2 Community Consensus, 3 AI Audited, 4 User Observation, 5 the government record, 6 OpenStreetMap. A 👍 from 2 or more other riders makes a correction Community Consensus there too.
 
+8. **What Lanterne already shows is no correction** (Derek, 2026-12-26, about a road that he sent four times and ended with "None": that "looks like someone playing around"). A rider who picks the value that Lanterne has here corrects nothing. If they had sent another one, that one is taken back, as with *Use Lanterne data*. So "None" is a correction where Lanterne shows a bike lane or a shoulder. It also stays one where Lanterne has an estimate, or knows nothing: there the rider's word is news. "What Lanterne has" is never the rider's own number, also not once it counts for others. On a route that was scored with their number, the card can't say what Lanterne has without it, and then it says nothing about it. One rule in the code says it for all four facts, `isWhatLanterneShowed`.
+
 What follows from here on is ours.
 
 **Traffic keeps its order**, with the rider behind US Fed Hwy Admin (ADR-093). No rider's traffic number feeds a score, and this spec doesn't change that.
@@ -53267,6 +53269,17 @@ In every row a later correction with another number, and any place where riders 
 
 **Who reads the weekly list before slice 3?** An admin. Slice 1 has a list of all corrections with the limit at the tap, the biggest drop first. It shows what waits, what an admin decided and why, and who made each one. Nothing settles by itself before slice 3, except by Consensus. So the card must not name a day.
 
+**The photo behind an approval** (Derek, 2026-12-26: "should make this easier or a definite field"). Approving has its own field for a link to Google Maps or Mapillary, with a button beside it that opens Street View at that road. With a link the note can stay empty. Lanterne keeps the link and opens it. It never loads, reads or copies the picture. The link stands in the first line of the reason, as `Photo: https://…`, and the list shows it as **Photo**. The next database step gives it a column of its own.
+
+**The old review list**, under the one above, changes nothing for other riders, so it shows only what an admin can still settle there:
+- A speed limit has no Approve and Reject while the switch is on. It is decided in the list of corrections that count.
+- A traffic report isn't there to decide. Nobody can tell from a photo or a desk how many cars pass (Derek: "there should never be an admin review on these").
+- A report that ends with what Lanterne showed the rider isn't there either (§1, point 8).
+
+The last two are left out of "Pending". "All states" still shows them, as "Nothing to decide". No row is changed or deleted.
+
+**What was approved there isn't lost.** When a rider sends such a limit again so that it counts, the new list shows the earlier approval with its reason and photo, and **Approve again** settles it with one tap. This holds only while the value is the one that was approved.
+
 **Taking it back.** The author can remove a correction at any time, also one of two on the same piece. It then stops counting. Its 👍 stop with it, also after it reached Consensus (question 3). A second rider's own correction to the same number stays, as theirs. Deleting the account does the same and removes everything about the rider. The bare number stays at its place, with no rider, so that a lower one doesn't start to count (§3). **It can be seen:** when it is the highest number there, a receipt can say *a number riders gave here (65)*, and the public answer has the 65. The same goes for a number that was changed or removed after it was public. Question 9.
 
 **A value that an admin approved is a record of its own.** It stays when the author changes or removes their correction, or leaves. Only an admin can end it. AI Audited works the same way in slice 3.
@@ -53297,7 +53310,7 @@ One thing makes the asking harder, and doesn't make it impossible:
 
 **Near home nothing is hidden or held back.** Field Notes do that: they hide everything within at least 300 m of a rider's home, and nobody can turn that off (DS-069). Here it is different on purpose, and question 5 asks Derek.
 
-**Only corrections made while the switch is on can count.** Each one is stored with the words that the rider saw. Riders who corrected a road earlier were told "Your card and map only", so theirs never start to count by themselves. Sending it again under the new words makes it count. An app that is still open from before sends no stretch, so its corrections don't count either. After the switch was off, the corrections from its earlier time count again.
+**Only corrections made while the switch is on can count.** Each one is stored with the words that the rider saw. Riders who corrected a road earlier were told "Your card and map only", so theirs never start to count by themselves. Sending it again under the new words makes it count. **My corrections** has a button for that, *Let others use 3 speed limits*, with *Other riders may see this soon* beside it. It sends each of the rider's own limits from before once more, with the same number and the same place, in the normal way. An app that is still open from before sends no stretch, so its corrections don't count either. After the switch was off, the corrections from its earlier time count again.
 
 ## 8. Spoken corrections (slice 2)
 
