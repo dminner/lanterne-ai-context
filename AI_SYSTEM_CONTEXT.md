@@ -51596,7 +51596,25 @@ It speaks in the phone's own voice, so it costs nothing and needs no signal. Two
 
 ## 2. Notes to yourself
 
-Next.
+Riders have thoughts on a ride, and some stop to type them into a notes app (Derek, December 25, 2026). The Walkie Talkie does that by voice. **Talk** is next to What's coming up. The rider says what is on their mind, and reads it later as text.
+
+- **It is only for the rider.** What they say is saved as a private note, with the time and the place. It isn't sent for review, and nobody else can read it in Lanterne, Admin included. The same service as before turns the recording into text. In My notes it says *Private*. (Admin’s review list shows that a note was sorted, its kind, why and when, as for every note. It never shows the words of one like this.)
+- **One thing is different: a hazard.** When a note warns of one, its kind and place go to other riders right away, and the note goes to the review, as before. The words, name and recording don't show, and nothing shows near the rider's home. When the answer that says what kind a note is gets lost, the app asks again. It never takes a note for a private one without being told.
+- **It saves itself.** Once the rider has agreed, a note goes 5 seconds after they stop talking. Then the screen shows the words it heard, and goes back to Ride. *Review first* stops that.
+- **Its place.** If the map's own location is on and good to 200 m, it is that. If not, the phone is found once while they talk or write, as for What's coming up. A place that is rough or old doesn't count. A rider who presses Save before the phone is found waits for it, and a closed screen doesn't stop the look. With no place, the note waits on the phone and asks for the pin. It is saved to where the map happens to be only when the rider presses *Save at the pin*.
+- **With no signal** it stays on the phone, for the account the phone is signed in to. It goes when there is signal and the app is open. Up to 40 notes can wait. The rider can open each one, try it now or delete it. A note the rider wanted to look at first never goes by itself.
+- **My notes** in Field Notes has them all, newest first, with the words, the time and the place. The Walkie Talkie has a button for it.
+- **Nothing speaks while they talk.** However the Walkie Talkie was opened, What's coming up and any note being played stop, also when the phone was still being found. A hazard warning may end during the countdown. From the countdown to the end of the recording, no hazard warning or note starts by itself. A warning still ahead is said right after.
+- A note that reached My notes but can't be finished, such as a recording with no words to be made out, is tried again for two days from then. After that it stays in My notes as it is. One the rider deleted there is let go at once.
+
+Turning speech into words is free for riders. The server takes 30 notes a day from one rider. The rest wait on the phone, which asks once an hour then. A recording is sent up only once.
+
+| Part | File |
+| --- | --- |
+| The screen | `src/components/field-note-review/FieldNoteComposer.tsx` |
+| What goes where | `src/lib/field-note-review/submit-client.ts` |
+| Where the note is made | `src/lib/field-note-review/note-place.ts` |
+| Notes that wait | `src/lib/field-note-review/note-outbox.ts`, `src/hooks/useNoteOutbox.ts` |
 
 ## 3. Stories on the way, and updates while the app is open
 
