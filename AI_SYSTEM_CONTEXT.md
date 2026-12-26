@@ -49075,7 +49075,18 @@ The card of any stop on the map has the same button, once a route is open. It ad
 - A line that already has stops keeps them and gets these too. When the rider put a stop on one line and took it off the other, what they did last counts, so each stop is kept with the time it was put on or taken off.
 - A stop the new line no longer passes within a quarter mile is left out. One that was farther off already gets 100 m more than it had.
 
-**Where they are kept.** On this device, under the rider and the exact line (`lanterne.route-stops.v1`, `src/lib/route-stops/added-stops.ts`), up to 100 a route. Nothing is sent. Stops added while signed out stay with the signed-out screen.
+**Where they are kept.** On the device and on the rider's account, so a stop added on a laptop is on the phone too, and still there with no signal (Derek, 25 Dec 2026).
+
+- **The device** keeps them under the rider and the exact line (`lanterne.route-stops.v1`, `src/lib/route-stops/added-stops.ts`), up to 100 a route. Every screen reads this copy and never waits for the account.
+- **The account** keeps one private row for each time past a place, on or off (`rider_route_stops`, reached only through `route_stops_sync`). A row holds the public place, where the line passes it and when it changed. It never says why a place was picked, and it holds nothing from Strava.
+- **What the rider did last wins**, on any device, whichever news arrives first. A device's own time always goes past the latest it has read, so a clock that is behind cannot undo anything.
+- **When they are the same again.** A change is sent at once. The app also looks when it opens, comes back to the front or gets its signal back, and twice a minute while it is on screen. It does not keep looking on a ride, to save the battery. The phone gets the stops of every route, not only the open one, so it has them before the signal goes. A device that has none yet starts with the newest 500 changes, and gets older ones when their route is opened. After that it reads everything it missed, however long it was away.
+- **With no signal**, a change stays on the device and is sent later (`src/lib/route-stops/stops-on-account.ts`).
+- **An edit makes a line at every step.** Stops that only came along are sent once the rider stays on that line for five seconds, or puts the app away. A stop they add or take off is sent whatever line it is on.
+- **Room.** A device keeps the 100 lines shown or changed last, or fewer when they are very full. It never lets go of the ones on screen, of the last route it showed, which the app opens with, or of a stop the account has not got, unless the route was only a step of an edit. A second tab goes by its own screen. The others come back when their route is opened with signal. A device with no room shows a stop anyway, and keeps it once there is room. The account keeps a rider's newest 10,000 rows.
+- Stops added while signed out stay with the signed-out screen, on that device.
+
+The phone still needs the route itself. It keeps the last one that was open, so a rider opens the route on the phone once while there is signal.
 
 ## Whose data it is
 
@@ -49095,11 +49106,10 @@ The card of any stop on the map has the same button, once a route is open. It ad
 
 ## Next
 
-1. The same stops on the rider's other devices, saved with the route. Today they stay on the device they were added on.
-2. The next-turn line in Ride mode reads the route's own turns, so it does not count down to an added stop yet.
-3. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
-4. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
-5. The same plan in Ride mode: a nudge when it is time to eat or drink.
+1. The next-turn line in Ride mode reads the route's own turns, so it does not count down to an added stop yet.
+2. A sweat test: weigh before and after a ride, and use the rider's own rate. The planner takes one already (`kind: 'measured'`).
+3. After a ride, ask what they really ate and drank, and learn from it. This needs a place to keep it, so an ADR comes first.
+4. The same plan in Ride mode: a nudge when it is time to eat or drink.
 
 
 ---
