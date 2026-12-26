@@ -8198,6 +8198,16 @@ Curvature is included because it is both benchmark-backed and measurable from ma
 
 For launch, use geometry-derived radius because advisory-speed truth is not nationally reliable.
 
+**Where the factors come from (added 2026-12-25).** NCHRP Research Report 1064, Table 162, page 255, credited to iRAP 2013. They are for
+crashes between a motor vehicle and a bicycle along the road, and the report multiplies the whole road number by them, as this model
+does. The reason it gives: cars leave the road more often in curves and can strike a rider. The size is taken over from iRAP and is not
+tested there on bicycle crashes: the report's own US models have no curve factor. See S122, S178 and S192 in
+[RES-013](../../research/res-013-score_evidence_register.md). The factors have a source, but on 25 December 2026 our curve finder
+failed Derek's check. Derek marked the label wrong on all 36 marked curves.
+Asked about four of them, the answer was that they are real but rated too high. Why the other 32 are wrong was not asked.
+So curves stay off. This note changes
+no factor and no rule.
+
 Measurement rule:
 
 - Classify by the worst curvature class sustained for at least 50 meters of contiguous slice-aligned geometry.
