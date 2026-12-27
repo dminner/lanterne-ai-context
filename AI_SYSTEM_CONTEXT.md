@@ -8114,8 +8114,9 @@ We picked the two where an earlier trial filled the most miles, so most rides ch
 # ANAL-033 · Which speed limit should small streets get when the map has none?
 
 **Date:** December 26, 2026.
-**Status:** Study. Nothing in the app changes with this page. Derek decided on December 26, 2026 to use the numbers for long `unclassified` roads. They come with a
-change of their own, together with the one for small towns in Texas, and only for 14 states ([section 3](#a-stricter-condition-added-afterwards)).
+**Status**. The first decision covered 20 states. The final decision covers the 14 that meet the [stricter condition](#a-stricter-condition-added-afterwards), plus residential streets in small Texas towns. Runtime v45 applies those estimates under DS-022 §6.4.
+
+Two checks against other records help explain the limits of this choice. On Virginia's 782 federal miles the share within 5 mph rises from 43% to 84% with 40 mph. Virginia remains outside the 14. On 307 miles in Ohio's own file the share within 5 mph falls from 17% to 7% with 55 mph. Ohio remains in the 14.
 
 **A speed limit isn't how fast people drive.** Those are two kinds of data. This page is only about limits.
 
@@ -8604,7 +8605,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-028](../analysis/anal-028-a_states_count_over_a_long_stretch.md): whether North Carolina's own traffic counts are nearer to its counting stations than the federal ones. They only fill gaps.
 - [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
 - [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md): how far an official traffic count may go on along the same road. The rule is in DS-029 §N.9.
-- [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. 14 states get a number for long `unclassified` roads, and small towns in Texas get 30, in a change of its own.
+- [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -12402,6 +12403,10 @@ Directionality:
 - no A-F grade is canonical
 - "Risk Score" may be a rider-facing label for Route Risk Per Mile
 - do not create a second normalized risk-score field unless a later explicit contract authorizes it
+
+### Limits on small roads
+
+Runtime v45 adds Territory estimates for long country roads in 14 states and for residential streets in small Texas towns. DS-022 §6.4 defines eligibility. The speed risk calculation itself stays the same.
 
 ## 1. Architectural Decision
 
@@ -20457,6 +20462,15 @@ One kind of street failed in New York: on 8% of the `unclassified` miles the map
 
 ---
 
+## 6.4 Limits on small roads from ANAL-033
+
+From runtime policy `live-crosswalk.v45` and speed policy `long-roads.v12`, a road without a better limit can use a state estimate for its kind of small road. The city's number comes first. A mapped limit we cannot read still prevents this estimate. Use the Territory level (`regional_prior`) and show the estimate mark.
+
+* Small-town Texas residential streets get 30 mph, at any length. That is the most common mapped limit for those streets.
+* A rural `unclassified` road qualifies when the whole joined road is longer than one mile and its surface is paved or unrecorded. Use the middle limit by miles, rounded to 5 mph. The estimates in mph are 35 in PA, 40 in TX, 45 in AL, IN, NY, OK, SC and WI, and 55 in IL, MI, MN, NC, NE and OH. The other states retain 30. In particular the first study's numbers for GA, LA, NV, VA, VT and WY do not apply.
+* The list comes from the December 22 map and the 2020 adjusted urban outlines. A listed map way must match by ID and full length, within 3 metres or 2%, whichever is greater. A new unpaved tag excludes it. Keep the listing separate from the rider's distance on the road. A short piece can belong to a long road.
+* Use the same evidence alongside the route and at turns and crossings. A listed square that fails to load holds the result with `long_country_road_file_unavailable`. A square outside the list needs no file. Store the matched IDs with the source snapshot and the state, area and class with the estimate.
+
 ## 7. Higher-order road guardrails
 
 This section is the main protection against overstatement.
@@ -20557,7 +20571,7 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.city-limit.v11`, from runtime policy `live-crosswalk.v43` on. In it a city's number comes right before the state's (§6.3). Before that they were as in `measured-national.v8`, live since `live-crosswalk.v34`: policies `state-order.v9` and `mapped-limits.v10` (§4.0) kept them as they were. Until `v34` it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 began with speed policy `selected-speed-input.ds029-ladder.city-limit.v11`, from runtime policy `live-crosswalk.v43` on. In it a city's number comes right before the state's (§6.3). Before that they were as in `measured-national.v8`, live since `live-crosswalk.v34`: policies `state-order.v9` and `mapped-limits.v10` (§4.0) kept them as they were. Until `v34` it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. Through v44 the road beside a sidewalk or cycleway uses its class fallback. From v45, §6.4 can supply a missing small-road limit there before the class fallback. No other estimate is introduced on roads alongside the ride.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
@@ -26752,8 +26766,10 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v44` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v44` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v45` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v45` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v44` | historical from `v45` on, before estimates for long country roads in 14 states and residential streets in small Texas towns (DS-022 §6.4) |
 | Runtime policy `live-crosswalk.v43` | historical from `v44` on, before 20 mph residential estimates in nine more cities (DS-022 §6.3) |
 | Runtime policy `live-crosswalk.v42`, with the same table and selection policy | historical from `v43` on. No city had a number of its own (DS-022 §6.3) |
 | Table `traffic-lane-volume-by-class.v1`, built from `traffic-table-procedure.v1` | historical from `v42` on. All its rows go on in v2 |
@@ -55183,6 +55199,10 @@ Counted December 26, 2026 on all 8,573 zoomed-out US roads without their number 
 On the 8,578 such roads whose number is known from another file, the color is right on 7,481 before a tap. Before this change it was right on 2,514.
 
 **Later:** the numbers themselves come when these files are made again. The line that leaves them out is in `buildUsCyclistWideRows` in `scripts/us-explore/us-cyclist-source-adapter.ts`.
+
+### Small roads on the map
+
+With the layer on, ask once for each listed one-degree square needed by the visible roads. Keep the original row while the file is missing and retry a failed request after the same rest as an outline. Compare the way ID and full length, including for a simplified line. When the list arrives, refine only a class fallback or an unanswered road. Keep any posted limit or stronger estimate. DS-022 §6.4 is shared by the light bulb, the bike map and a new ride. The prepared nearby-limit files keep their input format.
 
 ## 5. When the rule or the data changes
 
