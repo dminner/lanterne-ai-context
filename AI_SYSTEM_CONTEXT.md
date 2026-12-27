@@ -4057,6 +4057,9 @@ their own file. Is that one better?
 road. 21 states gave a result, over 17,693 miles where both have a number. A state counts as better if clearly more of its counts are newer
 or it clearly has more roads.
 
+**Corrected on December 26, 2026:** "better" here only means newer or more roads. For North Carolina we then asked which number is nearer to what was counted on
+the road. There the federal one stays first, and the state's only fills gaps ([ANAL-028](./anal-028-a_states_count_over_a_long_stretch.md)). The other states haven't had that test.
+
 | Result | States |
 | --- | --- |
 | **State file better** | North Carolina, Illinois, Pennsylvania, Florida, New Mexico, Ohio, Missouri |
@@ -6920,8 +6923,8 @@ from ~40 to 45.
 # ANAL-025 · Two lanes when a state gives only cars
 
 **Date:** December 26, 2026.
-**Status:** Finished test. The rule built on it is a draft in
-[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2.8. Nothing is live.
+**Status:** Finished test. The rule built on it is in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2.8, in use for North Carolina from `live-crosswalk.v41` on.
 
 This is a record of a test, not a rule. It goes on from part 5 of [ANAL-006](./anal-006-traffic_sources.md), with one more state
 (Kentucky) and with the answers grouped the way the rule needs them.
@@ -7413,6 +7416,197 @@ In 10 minutes even one car is about 95 a day, which is 10 times less than 1,000.
 - [limits.csv](./anal-027/limits.csv): every limit in every group, for the three spreads.
 - [long_counts.csv](./anal-027/long_counts.csv): the counts of one length each.
 - [honest_counts.py](./anal-027/honest_counts.py): the program. It reads North Carolina's count stations, Florida's traffic file, US Fed Hwy Admin's 2024 file, its city areas, and the hidden counts that the last test of ANAL-006 saved.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-028-a_states_count_over_a_long_stretch.md
+
+# ANAL-028 · A state's count over a long stretch
+
+**Date:** December 26, 2026.
+**Status:** Finished test for North Carolina. The rule built on it is in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §6.2.8, in use from `live-crosswalk.v41` on.
+
+It corrects part 1 of [ANAL-006](./anal-006-traffic_sources.md) for one state. That part asked which count is newer. This one asks which is
+nearer to what was counted on the road.
+
+## Short answer
+
+- **Where US Fed Hwy Admin has a number, it stays.** A newer number from the state doesn't take its place.
+- **Why: the state gives one number for a long stretch of road.** The federal file has shorter pieces. On NC 53 the state says 1,600 cars a day for 21
+  miles. Its own counting stations there had about 1,000 on most of it in 2025, and about 3,000 near Elizabethtown. The federal file says 999 and 3,227.
+- **Where US Fed Hwy Admin has none, the state's number is a clear gain** over our number for the kind of road, up to 10 miles.
+- **Over 1 mile it is a best guess,** so it shows a `~`.
+- **Over 10 miles we don't use it.** There it says far too few cars a little more often than our own estimate does.
+- **Other states:** nothing here carries over. Each state takes this test first, or its counts only fill gaps.
+
+## The question
+
+North Carolina's file has 33,990 stretches of two-way road with a count of both directions. Our first rule put the state's number ahead of the federal one where the state had counted
+later. On the first 125 miles of the Greenway in this test, that raised the score from 7.59 to 8.03 a mile. Is the state's number right to use there?
+
+## How we checked (measured)
+
+- **Same road.** Both files use the state's own route numbers and mile markers. In that section, 56.6 of the 57.5 changed miles with a federal number agree
+  in both. The other 0.9 have a federal number from 2020. There only the route number was compared, and it agrees. So it was no wrong match.
+- **Stations.** The state publishes 48,884 counting stations with a number for each year. 48,399 of them lie within 25 m of a stretch in the state's file with the
+  same route number and have a count since 2015. We compared both files with the station at that spot. Federal numbers are those of 2024.
+
+**Share of stations where the file is within 25%, counted in 2025, on roads with a federal number**
+
+| Length of the state's stretch | Stations | US Fed Hwy Admin 2024 | North Carolina 2025 |
+| --- | ---: | ---: | ---: |
+| up to 1 mile | 9,131 | 93% | 97% |
+| 1 to 3 miles | 4,975 | 94% | 90% |
+| 3 to 8 miles | 2,938 | 95% | 83% |
+| over 8 miles | 544 | 94% | 64% |
+
+**The same on roads without a federal number,** each station with its newest count. The last column is the best single number for each class of road, chosen from
+these same stations. So it is the best that a number by class could do.
+
+| Length of the state's stretch | Stations | North Carolina 2025 | One number for the class |
+| --- | ---: | ---: | ---: |
+| up to 1 mile | 6,089 | 97% | 16% |
+| 1 to 3 miles | 9,897 | 86% | 19% |
+| 3 to 8 miles | 5,878 | 66% | 25% |
+| over 8 miles | 606 | 45% | 23% |
+
+## How independent this is
+
+**Not very.** The state makes its numbers from these same stations, and the federal numbers mostly come from them too. So 97% on short stretches shows that the
+number fits its own station. It doesn't show that the number is right. What the tables do show is the difference between short and long stretches.
+
+**A fairer check, and the one we trust more: only stretches with two or more stations, without the one that fits best.** The number probably comes from that one.
+
+| Length of the state's stretch | With a federal number: federal / state | Without one: state / one number for the class |
+| --- | ---: | ---: |
+| up to 1 mile | 95% / 80% | 67% / 11% |
+| 1 to 3 miles | 96% / 77% | 54% / 18% |
+| 3 to 8 miles | 95% / 71% | 45% / 23% |
+| over 8 miles | 94% / 54% | 29% / 23% |
+
+- **Why we trust it more:** in the first two tables a station is partly compared with itself. Here the number has to fit a place it probably didn't come from, and that
+  is what a rider's spot on the road is.
+- **Its weak side:** it is harder on the state than an ordinary spot is. The state puts a second station where the traffic changes, and the best one is taken away.
+- So on a road only the state has, the true share for 1 to 3 miles is probably between 54% and 86%, and for 3 to 8 miles between 45% and 66%.
+- **Another year.** Against the count of 2023, or of 2022 where there is none, the federal number is within 25% at 95% to 96% of the stations, at every length. The
+  state's is at 91%, 86%, 78% and 62%. This favors the federal number, which is nearer in time.
+
+## How long may a stretch be?
+
+The review of this change asked: from which length on is the state's number no better than what the app says without it? The longest stretch is 74 miles, on NC 12.
+
+**The rule, written down before the test was run.** Roads without a federal number. Only stretches with two or more stations, without the station that fits best. The length is
+the longer of the two: between the mile markers, or along the drawn line. Five bands: up to 1 mile, 1 to 3, 3 to 5, 5 to 10, and over 10 miles.
+
+The state's number is compared with three others at the same stations:
+
+- **A. The app's own estimate** for the kind of road and the area, from the table that is live. The state's class of the road stands for the class on OpenStreetMap.
+- **B. The best number for each class and area,** chosen from these same stations. No table by class can do better, so this is harder to beat than A.
+- **C. Similar roads nearby:** the average federal number at stations on roads of the same class within 5 miles, where there is one.
+
+A band passes when all of these hold:
+
+1. The state's number is within 25% at more stations than A, B and C are.
+2. Its typical miss is smaller than that of A, B and C. The typical miss is the middle one of all, as a factor: half as many and twice as many cars are both 2.
+3. It says less than half of the counted cars at no more stations than A does. Too low is the unsafe side.
+4. The band has 50 stations or more.
+
+**In a band that doesn't pass, the state's count gives no answer, and the app goes on as if it weren't there.** We knew the table above when we wrote this, but not these bands, B by
+area, C or the misses.
+
+**What came out**
+
+| Length of the stretch | Stations | Within 25%: state / A / B / C | Typical miss: state / A / B / C | Less than half: state / A | Passes |
+| --- | ---: | --- | --- | --- | --- |
+| up to 1 mile | 399 | 66% / 19% / 19% / 25% | 1.18 / 2.30 / 2.20 / 1.85 | 1% / 20% | yes |
+| 1 to 3 miles | 2,173 | 54% / 12% / 24% / 17% | 1.25 / 3.08 / 2.00 / 2.36 | 0% / 9% | yes |
+| 3 to 5 miles | 1,760 | 48% / 12% / 27% / 26% | 1.31 / 3.33 / 1.83 / 1.86 | 0% / 7% | yes |
+| 5 to 10 miles | 1,299 | 38% / 15% / 27% / 19% | 1.41 / 2.87 / 1.83 / 2.02 | 1% / 6% | yes |
+| over 10 miles | 177 | 27% / 9% / 25% / 0% | 1.64 / 4.00 / 1.82 / 4.07 | 7% / 6% | **no** |
+
+- **Over 10 miles it fails on the third point,** and only just: 7% against 6%. It is also hardly nearer than B. The rule was written first, so we keep to it.
+- C had a road nearby at 97, 277, 201, 101 and 7 of the stations. At those stations the state was within 25% at 69%, 60%, 56%, 37% and 43%. So it beats C in the first four bands on the same stations too.
+- **At all 22,470 stations** without a federal number, the state is within 25% at 97%, 86%, 70%, 55% and 43%, and A at 12%, 10%, 11%, 15% and 11%. That is the easier check, because the
+  best fitting station is in it.
+- **A is not exactly what a rider gets.** The class is the state's, not the map's, and two lanes stand for every road. B shows that a better table wouldn't change the answer up to 10 miles.
+
+## What we do with it
+
+1. **The state's count only fills gaps.** On short stretches it fits its station a little better than the federal one, 97% against 93%. That isn't worth a second rule.
+   An older federal number stays too. A count from 2019 or 2020 is within 25% of the one from 2025 at 81% to 85% of the stations.
+2. **Over 1 mile it shows a `~`.** The state's number, the lanes and the source stay the same. By the fairer check only 54% of the stations are close from 1 to 3 miles,
+   and that is a best guess. The coordinating session set the limit after seeing the tables: first 3 miles, then 1 mile after the fairer check.
+   The length is the longer of the mile markers and the drawn line. On US 17 one stretch has 0.08 miles by its markers and 2.89 on the map.
+3. **Over 10 miles it isn't used.** That leaves out 153 stretches. The longest is 74 miles, on NC 12.
+4. **How much road.** The state alone has a number on 32,395 miles: 3,120 on stretches up to 1 mile, 14,217 from 1 to 3 miles, 8,718 from 3 to 5, 5,499 from 5 to 10, and 840
+   over 10 miles. So 31,554 miles can take it, 28,434 of them with a `~`.
+
+## What it does on the Greenway
+
+Ten sections of the East Coast Greenway in North Carolina, both directions (two run on into Virginia), replayed offline with the switch off and on. Recorded answers, the same code, no request to any
+service.
+
+| | Miles | Old cars per lane | With the state's count |
+|---|---|---|---|
+| Scored | 886.3 | | |
+| Takes the state's count | 119.4 | an estimate everywhere | |
+| of them: from the class of the road | 45.6 | 1,000 most often | lower on 39.6, higher on 4.6 |
+| of them: from the class and the area | 50.5 | 522 or 2,357 most often | lower on 25.7, higher on 24.8 |
+| of them: from similar roads nearby | 23.3 | 200 to 1,150 | lower on 8.6, higher on 13.8 |
+
+- **No federal count was replaced.** No speed, shoulder, bike lane or name changed, and no mile was added or left out.
+- 113.0 of the 119.4 miles show a `~`. On 103.9 miles two lanes are assumed, and on 15.5 they come from OpenStreetMap.
+- The score of all ten together goes from 5.42 to 5.45 a mile. The most it moves in one section is 2.07 to 2.77 (up) and 7.57 to 7.07 (down).
+- 35 crossings changed: 27 have another score, 5 now count and 3 no longer do. Each is at a road that the ride itself uses, with the state's count there. Three of them
+  take it from a spot of a metre or two between two federal counts, where an estimate stood before.
+
+**After the first review the rule changed,** and the table above is from before it. On these ten sections the changes touch about 0.4 of the 119.4 miles: 0.07 miles from
+stretches over 10 miles, and 0.31 miles on roads with an odd number of lanes. Two of the sections, 60 scored miles, were replayed again with the final rule. The state's
+count is used on 19.8 of them, the scores go from 2.07 to 2.77 and from 5.65 to 6.19 a mile, and no speed, shoulder, bike lane or name changed.
+
+**Is it the rider's road?** A script compared every count that was used with the road under the ride: the state's road number with the number on the map, or the name at the
+state's counting stations with the name on the map. Where one of them is missing, the state's line has to be within 20 m of the ride all along.
+
+| | Miles | Same number | Same name | Only by the line | Wrong road |
+|---|---|---|---|---|---|
+| Two sections, final rule | 19.8 | 18.8 | 0.8 | 0.2 | **0** |
+| All ten sections, before the review | 119.4 | 89.7 | 29.1 | 0.7 | **0** |
+
+Of the last 0.7 miles, 0.2 have another name on the map than at the stations. The longest is 274 m where Turnbull Road starts and the map still says Cedar Creek Road.
+The state's line is 1 m from the ride there. The same script found 13.3 wrong miles in a draft that also used federal counts without lanes. That part was taken out.
+
+**The biggest changes, looked at one by one.** Every one is the same road, with the ride at most 17 m from the state's line. Cars are for both directions. Most roads are ridden
+north and south, so their miles count twice.
+
+| Road | Miles | Old cars per lane | State's cars, per lane | Risk | What the state's own stations say |
+|---|---|---|---|---|---|
+| Powhatan Road | 7.4 | 1,485 and 522 | 7,500, 3,750 | 55 to 129 | 2,300 at one end (2024) and 12,500 at the other (2025) |
+| Blueberry Road | 11.7 | 522 | 1,600, 800 | 68 to 84 | 1,600, 1,600 and 1,700 |
+| Glen Laurel Road | 5.0 | 2,357 | 5,700, 2,850 | 35 to 40 | 5,700 |
+| Elliot Farm Road | 5.1 | 2,357 | 850, 425 | 70 to 29 | 850 (2024) |
+| Parker Road | 4.4 | 1,000 | 600, 300 | 36 to 25 | 550 and 600 |
+| Boyette Road | 4.3 | 1,000 | 500, 250 | 18 to 13 | 500 |
+| Will Lucas Road | 6.1 | 1,000 | 1,700, 850 | 50 to 45 | 1,500 and 2,000 |
+| Main Street, Wilson's Mills | 1.6 | 1,000 | 1,100, 550 | 6.9 to 5.0 | 1,100 (2024) |
+| Elliott Bridge Road | 2.8 | 1,050, 1,100 and 2,357 | 2,600, 1,300 | 28 to 27 | 2,500 (2024) and 2,700 |
+| John Hall Road | 4.4 | 1,000 | 950, 475 | 4.6 to 3.3 | 1,000 (2024) |
+
+**One is doubtful in size: Powhatan Road.** It is a busy road at one end and a quiet one at the other, and the state gives one number for all 5 miles. At the busy end
+the old estimate was far too low, at the quiet end it was about right. The new number is a best guess, and it shows a `~`. It is also why one section goes from 2.07 to 2.77. The station nearest to each part would settle it.
+
+## What this doesn't show
+
+- Nothing was counted by us. All numbers are the state's or the federal ones.
+- A station is at one spot. How the traffic is between two stations isn't known.
+- Up to 1 mile the number has no `~`, and the fairer check says that it can still be well off: 67% are close there.
+- A better way for the long stretches would be the count of the station nearest to the road. That is a next step, not part of this.
+
+## Sources
+
+"NCDOT 2025 AADT and Traffic Segments" and the state's counting stations, North Carolina Department of Transportation, downloaded December 25, 2026. Federal numbers: Highway
+Performance Monitoring System, US Fed Hwy Admin, 2024. The state takes no liability for errors.
 
 
 ---
@@ -8243,9 +8437,10 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-024](../analysis/anal-024-limits_without_a_unit_or_for_each_direction.md): what changes when a route reads a limit without a unit, and the limit for the rider's direction.
-- [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
+- [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule is in DS-029 §6.2.8.
 - [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
+- [ANAL-028](../analysis/anal-028-a_states_count_over_a_long_stretch.md): whether North Carolina's own traffic counts are nearer to its counting stations than the federal ones. They only fill gaps.
 - [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
 - [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md): how far an official traffic count may go on along the same road. The rule is in DS-029 §N.9.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. 14 states get a number for long `unclassified` roads, and small towns in Texas get 30, in a change of its own.
@@ -23583,6 +23778,8 @@ order, and no carried count, because no road of theirs is followed. Before `v7`,
 `traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
 estimate. A rollback goes back to those two.
 
+A state's own counts only fill in inside `authoritative_posted` where there is no federal one (§6.2.8) (from `live-crosswalk.v41` on).
+
 Implementation note:
 
 - the traffic truth object may still carry internal confidence labels such as `official_per_lane` or `class_proxy`
@@ -23811,10 +24008,10 @@ as "no count here".
   My Routes or Recent (DS-067 §18.5).
 - **Published and Library routes** are not touched. Their compiler already refuses a route with a failed count request.
 
-#### 6.2.8 Draft: a state's own counts, and two lanes when nobody gives them
+#### 6.2.8 A state's own counts, and two lanes when nobody gives them
 
-**Status: draft, not live.** No builder may use any of this yet. Until it goes live, §6.2.1 to §6.2.4 hold as written, also "No lane count
-is invented". The numbers are in [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md).
+**Status: in use for North Carolina from runtime policy `live-crosswalk.v41` on.** The switch is `STATE_COUNTS_LIVE` in `src/lib/state-counts/state-counts-live.ts`.
+For every other state §6.2.1 to §6.2.4 hold as written, also "No lane count is invented". Kentucky comes next. The numbers are in [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md).
 
 **The main limit.** This rule is for roads without a federal record and without lanes from anyone. So in North Carolina and Kentucky none
 of them could be tested. All shares below come from other roads, which do have a federal record.
@@ -23824,16 +24021,39 @@ of them could be tested. All shares below come from other roads, which do have a
 **Order between the two official files**
 
 1. US Fed Hwy Admin, where it has a number for the road.
-2. The state's own file, where US Fed Hwy Admin has none.
-3. The state goes first only if it says when the cars were counted, and that is later than the federal count. The two are never averaged.
+2. The state's own file, only where US Fed Hwy Admin has none. The two are never averaged.
+3. Then Extended and the rungs below it. That is Derek's order: State DOT stands before Extended. So a state's own count also goes before a federal
+   count that was carried along the road (§N.9).
+
+A state's own count isn't carried along the road itself. The test in [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md) only had federal counts. It
+also ends the way of a federal one, as any other official number does (§N.9, stop 4).
+
+**A newer count of the state doesn't go first.** The draft of this rule said so until December 26, 2026, and it was wrong. North Carolina gives one number
+for a long stretch, and the federal file has shorter pieces. At the state's own counting stations the federal number of 2024 is within 25% at 93% to 95% of them,
+at every length. The state's of 2025 is at 97% up to 1 mile, 83% from 3 to 8 miles and 64% over 8 miles ([ANAL-028](../analysis/anal-028-a_states_count_over_a_long_stretch.md)).
+
+**Each state shows it for itself.** No order is taken over from the comparison in ANAL-006, which only asked which number was newer. Before a state's counts go
+ahead of the federal ones, they take the test with that state's stations. Without it, they only fill gaps. That holds for Kentucky too.
+
+**One number for more than a mile is a best guess.** There the card shows a `~`. The source stays the state, and one level deeper it says "One number for 5.7 miles of this road".
+Of the 31,554 miles that it can fill, 28,434 get the `~`. ANAL-028 says why the limit is so low.
+It is still `authoritative_posted` in the saved result: only the screens mark it, from the length saved with the count.
 
 **Where the lanes come from.** The first one that answers:
 
 1. The state's own lanes for that count.
-2. The `lanes` tag in OpenStreetMap, on a two-way road without a second roadway beside it.
+2. The `lanes` tag in OpenStreetMap, on a two-way road without a second roadway beside it, less its turn lanes (below).
 3. Two, on such a road when neither of them says anything. This is an assumption and is always saved as one.
 
 This order is only for a state's own counts. A federal count keeps the rule of DS-043 §18.1: without its lanes it is not complete.
+
+**Turn lanes are not through lanes.** That is the rule of DS-043 §18.1 for every count. The map's `lanes` includes them, so they are taken off:
+
+- the lane in the middle (`lanes:both_ways`), and each lane whose arrows only turn (`turn:lanes:forward`, `turn:lanes:backward`)
+- one more where an odd number from 3 up is left. That is most often a turn lane that nobody tagged. So `lanes=3` counts as 2 and `lanes=5` as 4
+
+On 1,868 mapped two-way roads near ten sections of the Greenway in North Carolina, 340 have `lanes=3`, and on 258 of them the arrows or the middle lane show that it is a turn
+lane. Of the 213 with `lanes=4`, 87 have two through lanes left. Where a third lane is real, the number for one lane comes out too high, which is the careful side.
 
 **What two assumed lanes are worth**
 
@@ -23865,15 +24085,51 @@ This order is only for a state's own counts. A federal count keeps the rule of D
 Towns differ by state: from 2,000 to 5,000 cars it is 86.6% in Ohio and 82.4% in Missouri. That is why each state has to pass for itself.
 When two is wrong, the road nearly always has more lanes. Our number for one lane is then too high, which is the careful side.
 
-**Example.** Tulls Creek Road in North Carolina, in the country: 3,300 cars a day in the state's file, no lanes from the state or the map.
-3,300 / 2 = 1,650 in one lane, `authoritative_posted`, "2 lanes assumed" one level deeper.
+**Example.** Blueberry Road in North Carolina, in the country: 1,600 cars a day in the state's file, no lanes from the state or the map.
+1,600 / 2 = 800 in one lane, `authoritative_posted`, "2 lanes assumed" one level deeper. That number stands for 5.7 miles, so the card shows ~800.
+
+**How it is built (December 26, 2026)**
+
+- **The files.** The app has North Carolina's counts as its own files, `public/state-counts/nc-2025.v1`: 33,990 counts on two-way roads, in 270
+  squares of 0.25 degrees, 8.6 MB packed. A ride asks only for the squares it passes. Each file has a checksum in the app. If one can't be
+  read, the analysis fails, as for the area files (§6.2.5). The library compiler reads them from the live site with the same checks. A ride whose file
+  can't be read is held with the reason `state_count_file_unavailable` and keeps the score it had. It is never scored without the count. `scripts/state-counts/build_state_counts.py` makes them.
+- **The road.** A count belongs to a road by the same match as a federal one (DS-043 §10B): the state's line and the road's own line must agree
+  for at least 30 m, and it must be the road the rider is on. One-way roads, divided roads, ramps and roundabouts are left out.
+- **The lanes** are those of that road on the map, read road by road. So one count can be divided by 2 on one road and by 4 on the next. Within a few metres of
+  the spot where the lanes change, neither road is certain and the estimate stays.
+- **Two state counts that differ** on the same stretch: the one with more cars counts. If it has over 5,000 and the road has no mapped lanes, the state gives no
+  answer there. The lower one never takes its place.
+- **A federal count without lanes can't be used.** But where it is for the same road and higher than the state's number, the state gives no answer either, and the next rung
+  does. In North Carolina about 3.5 miles have such a count, and on 1.1 of them it is the higher one. Using it with the map's lanes was tried and taken out: at first it
+  took counts of other roads, and it changed the shoulder too.
+- **State DOT stands before Extended.** That is Derek's order. So the state's count for a road goes before a federal count carried along that road from further on, also in a
+  short gap between two federal counts. The state's count never starts such a carry, and it isn't used to predict other roads.
+- **Not over 10 miles.** A stretch that is longer than that, by its mile markers or by its drawn line, is left out as if the state had no count (ANAL-028). These are 153 of
+  the 33,990, on about 840 miles that have no federal number. One of them is 74 miles long.
+- **A stretch whose federal counts didn't load** stays left out (§6.2.7). The state's count doesn't fill that in, because nobody knows if a federal count is there.
+- **In Analyze** the row "Traffic input basis" counts a state's number for more than a mile as "Inferred", with the other best guesses.
+- **What is saved.** `authoritative_posted`, dataset `ncdot-aadt`, year 2025, the state's route number and miles, and a version that says the file,
+  the year of the count, the length of its stretch and the lanes: `nc-2025.v1;counted:2023;miles:5.718;lanes:assumed-2`.
+
+**What it doesn't do yet**
+
+- **Only the rider's own road.** Roads that are crossed, and roads beside a sidewalk or a cycleway, keep the federal counts alone.
+- **Roads over 5,000 cars without lanes on the map are left out.** The state has a count there, and the app doesn't use it: without a safe number
+  of lanes it can't say how many cars pass in one lane. On such a road the next rung of §6.2.1 answers, as
+  today. The `~` value in the table above isn't built.
+
+**Credit.** North Carolina asks for full attribution and takes no liability for errors (read December 25, 2026). The source is "NCDOT 2025 AADT
+and Traffic Segments", North Carolina Department of Transportation, updated December 16, 2026, downloaded December 25, 2026:
+<https://services.arcgis.com/NuWFvHYDMVmmxMeM/arcgis/rest/services/NCDOT_2025_AADTandTrafficSegments_gdb/FeatureServer/0>. The app names it on the
+road card, in the guide to the sources and beside the credit of OpenStreetMap.
 
 **Still open**
 
-- **For Derek, when the app step comes:** up to 5,000 cars, a count over two assumed lanes shows without a `~`. Today's §6.2.4 says "No lane
+- **For Derek:** up to 5,000 cars, a count over two assumed lanes shows without a `~`. Today's §6.2.4 says "No lane
   count is invented". Is "2 lanes assumed" one level deeper enough, or should these get a `~` too?
 - From 5,000 to 10,000, the parts that pass and still get the `~` are about 108 miles in the two states together, 89 of them in the country.
-- The names for the second official source, for assumed lanes and for the `~` value, in the saved result and in the policy version.
+- The name for the `~` value in the saved result.
 
 ### 6.3 Bike Lane / Facility
 
@@ -26149,7 +26405,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v40` | live on the rider's own roads. It adds the carried counts of §N.9 and changes no table |
+| Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v41` | live on the rider's own roads. It adds the carried counts of §N.9 and changes no table |
+| Runtime policy `live-crosswalk.v40`, with the same table and selection policy | historical from `v41` on. Roads that only a state had counted got a carried count or an estimate (§6.2.8) |
 | Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | live beside a sidewalk or cycleway and on crossed roads. Historical on the rider's own roads from `v40` on: no count went on along the road |
 | Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | historical from `v39` on. A guess had no lanes without a federal lane count (§7.2) |
 | Runtime policy `live-crosswalk.v37`, with the same table and selection policy | historical from `v38` on. It didn't read a US limit without a unit, or a limit for each direction (DS-022 §4.0) |
@@ -26618,7 +26875,8 @@ official number that the app has tied to it. A record that lies there but can't 
 Small streets were not tested and get nothing.
 
 **What is carried.** Only an official count with its lanes (`authoritative_posted`): the cars a day and the lanes together. Never a carried
-or a predicted number. A carried count never takes the place of an official one, whoever published it.
+or a predicted number. A carried count never takes the place of an official one, whoever published it. A state's own count (§6.2.8) stands before a
+carried one. It isn't carried itself, because the test had none.
 
 **Lanes.** They always come with the count, from its own official record. A count without federal lanes isn't carried, and it never gets the lanes of
 the map or a usual number. It also ends the search, as in stop 4. Then the next level answers: a guess from the counts nearby, which may take its
@@ -34448,6 +34706,25 @@ Nine of the 95 sections have such a line within 65 m of the route. The four in t
 
 **Saved results.** Older receipts stay readable. A saved route keeps its counts until it is analyzed again, and published Library routes don't change.
 
+### 10B.6 A state's own counts
+
+**Status: in use for North Carolina from `live-crosswalk.v41` on** (DS-029 §6.2.8, `STATE_COUNTS_LIVE`).
+
+The state gives a line and the cars, and no lanes. Its counts go through the same steps as the federal ones, with three differences:
+
+1. Each count becomes one record for every number of through lanes that a road near it can give: "osm-2", "osm-4" or "assumed-2". Turn lanes are taken off the map's
+   `lanes` first (§18.1, DS-029 §6.2.8). Where the count can't be divided the record says "none". It is never used, and only keeps a lower count from
+   taking the road. The match marks a
+   piece of road with a record (`stateCountSourceRecordId`) only where that very road is two-way, not divided, no ramp and no roundabout, and
+   has the lanes that the record was made for. So a total is never put over the lanes of another road.
+2. It is used where the marked road is the rider's own road, for at least 30 m. Between two such pieces it runs on over at most 50 m where the match
+   can't name one road, such as a junction, and only on a road that the count was already proven for.
+3. It takes no part in any rule about the federal counts. Those are settled first, as if the state had none. Then the state's count fills in where no
+   federal count is complete. It never takes the place of one, also not of an older one (ANAL-028). So one that isn't used changes nothing. A federal count
+   without lanes isn't used here either. Where it is proven for the same road and is higher than the state's, the state gives no answer.
+
+The code is in `state-count-rows.ts`, `traffic-road-geometry-binding.ts` and `state-count-uses.ts`.
+
 ## 11. Field Governance Model
 
 Each HPMS field or field family must be classified with one of these governance statuses:
@@ -34679,7 +34956,8 @@ A total and a lane count form a traffic basis only when they describe the same t
 - Nothing on the scoring path halves a two-way total. The display figures in section 16 are separate. Halving it and then dividing by the two-way lane count would report half the real traffic per lane.
 - The `lanes` tag on one carriageway of a divided road counts one direction. It is not a lane basis for a two-way total, and it is not evidence that a two-way lane count is wrong. Pairing it with a two-way total would report about double the real traffic per lane.
 - A one-way record carries a one-way total and one-way lanes. It describes the carriageway its line follows, not the opposite one. Enforcement today depends on the reader. The geometry reader compares the count's line with the owner. The New Jersey reader matches route identity and ignores direction, so it cannot tell the two carriageways apart.
-- Turn lanes, parking lanes and shoulders are not through lanes.
+- Turn lanes, parking lanes and shoulders are not through lanes. A federal record already leaves them out. The map's `lanes` doesn't, so where that is used
+  (§10B.6) they are taken off by `throughLanesOfTwoWay`.
 
 **Known limit: a two-lane count on a road that has widened.** The line of a two-way, two-lane count can run onto a stretch the map shows as divided, with two or more lanes each way. The total is then divided by too few lanes, so the figure per lane is too high. This affects 80 m of the four long recorded Greenway sections. With current OpenStreetMap geometry, the matching step also accepts a two-lane count over 5.3 km of US 17. Its effect on scoring has not been confirmed.
 
