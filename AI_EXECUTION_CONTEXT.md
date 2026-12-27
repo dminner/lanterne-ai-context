@@ -77111,7 +77111,7 @@ sidewalk. For four days we checked those facts against street signs, official re
   [ANAL-006, part 6](../02-architecture/analysis/anal-006-traffic_sources.md#6-what-the-new-averages-did-to-the-east-coast-greenway)
 - **Known weak spot:** `trunk` roads on the Greenway are still guessed too low.
 - **Decided by:** Derek, December 23.
-- **Now:** on main roads, a "~" number by state, kind of road and area. Five kinds of small road keep their fixed number, from small streets to dirt tracks. [PR 1117](https://github.com/dminner/lanterne/pull/1117), switched on with [PR 1126](https://github.com/dminner/lanterne/pull/1126)
+- **Now:** on main roads, a "~" number by state, kind of road and area. Five kinds of small road keep their fixed number, from small streets to dirt tracks. Since scoring version v42 residential streets and small roads in the country have 250 instead of 1,000. [PR 1117](https://github.com/dminner/lanterne/pull/1117), switched on with [PR 1126](https://github.com/dminner/lanterne/pull/1126)
 
 ### 9. The newer official number wins · Live
 
@@ -77144,7 +77144,7 @@ sidewalk. For four days we checked those facts against street signs, official re
 | Should Predicted wait for a count on the same road? | 50,000 hidden sections in ten states | No. It didn't miss by less, and it was too low a little more often. Today's order stays. [ANAL-006, part 2](../02-architecture/analysis/anal-006-traffic_sources.md#2-predicted-against-the-baselines-below-it) | The team | Tested, no change |
 | Should bigger states have more say in the average? | 298 tests, one state left out each time | No. By population the miss grows in all three kinds of area, in the country from 640 to 801 cars. [ANAL-006, part 3](../02-architecture/analysis/anal-006-traffic_sources.md#3-should-bigger-states-have-more-say) | Derek's idea, the team's test | Tested, no change |
 | Do states have better traffic files of their own? | 21 states, 17,693 miles | Seven do. Five of them would bring 108,465 new miles. North Carolina's now fills gaps, never in place of a federal count, because the federal ones fit its stations better. [ANAL-006, part 1](../02-architecture/analysis/anal-006-traffic_sources.md#1-a-states-own-traffic-file-against-us-fed-hwy-admin), [ANAL-028](../02-architecture/analysis/anal-028-a_states_count_over_a_long_stretch.md) | Derek, December 26 | North Carolina: in the release `v42` |
-| Is 1,000 cars a day in one lane right for small streets? | 59,417 country miles in five states | Far too high in the country, where 200 fits. In towns and cities nothing lower passed. [ANAL-006, part 4](../02-architecture/analysis/anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right) | Not decided | Found, not used |
+| Is 1,000 cars a day in one lane right for small streets? | 59,417 country miles in five states | Far too high in the country, where 200 fits. In towns and cities nothing lower passed. [ANAL-006, part 4](../02-architecture/analysis/anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right) | 250 in the country, 1,000 elsewhere (Derek, December 26, 2026) | In scoring version v42 |
 | Can we assume two lanes if nobody says how many? | 114,779 miles in seven states | Right on 97.0%, but not on busy town and city roads. [ANAL-006, part 5](../02-architecture/analysis/anal-006-traffic_sources.md#5-two-lanes-when-nobody-says-how-many) | Not decided | Found, not used |
 
 ## Bike lanes
@@ -77307,9 +77307,8 @@ None of these changes a score. The team decided them, unless the row says someth
 
 - Should the missing shoulders in the Florida Keys count, where Florida lists no bike lane? (15)
 - Should a sidewalk get a "~" guess where no official number can be proven? The team says yes. (Sidewalks)
-- Should small country streets go from 1,000 to 200 cars, and may we assume two lanes on quiet roads? (12)
+- May we assume two lanes on quiet roads? (12)
 - Traffic files of more states. North Carolina's fills in from `v41` on, where US Fed Hwy Admin has no count. Kentucky is next. ([ANAL-028](../02-architecture/analysis/anal-028-a_states_count_over_a_long_stretch.md)) (12)
-- The day riders' corrections are switched on. (25)
 - Does the road card get a calmer look? On December 26 Derek called today's card cluttered and too black, with boxes everywhere. A version without boxes, in light and dark, is drawn, not built.
 - Should the shared limit of our road server go from 60 to 120 requests a minute? **Not decided.** The team's advice is to count again now that PR 1314 is live. ([ANAL-023](../02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md))
 

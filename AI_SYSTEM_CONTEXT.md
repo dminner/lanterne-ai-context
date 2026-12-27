@@ -4044,7 +4044,7 @@ Traffic here is cars a day. "In one lane" means all cars divided by the number o
 | Do states have better traffic files than the one they send to US Fed Hwy Admin? | Seven of the 21 states we could compare do | Finding, not live |
 | Is Predicted (counts nearby) better than the baselines below it? | Yes, when the same road has a count: off by 1,097 cars, they are off by 1,309. With only other roads to go on it is about even: 1,192 against 1,213. If the whole road has no count, the baselines are a little better, 1,356 against 1,419, most of all on trunk and primary roads | Predicted is live. Tested, no change |
 | Should a national average follow population? | No. For traffic it was further off | Tested, no change |
-| Is 1,000 cars a day in one lane right for small streets? | In the country it is far too high. In towns and cities nothing lower passed, but it is too low in some cities | Finding, not live |
+| Is 1,000 cars a day in one lane right for small streets? | In the country it is far too high, so it is 250 there now. In towns and cities nothing lower passed, but it is too low in some cities | Decided December 26, 2026. In scoring version v42 |
 | Can we assume two lanes on a two-way road without a lane count? | On quiet roads yes: right on 99% of the miles with up to 5,000 cars a day. On busy town and city roads no | Finding, not live |
 | What did the 2024 averages do to the East Coast Greenway? | 23.0% less risk | Live since December 2026 |
 
@@ -4309,36 +4309,61 @@ elsewhere, so it was not taken up. For speed limits the same idea did work ([ANA
 
 ## 4. Small streets: is 1,000 cars right?
 
-**The question.** For `residential` and `unclassified` roads we use a fixed 1,000 cars a day in one lane. Does it fit?
+**The question.** For `residential` and `unclassified` roads without a count we used a fixed 1,000 cars a day in one lane. Does it fit?
 
-**How we checked (measured against the states' numbers).** We used small streets in five states that have a state number and no federal
-one. Each state was the test once. A new number had to pass three conditions in every state: it hides at most
-10% of the risk, roads that are much busier than the guess are at most 10%, by length and speed, and its average miss is smaller than that of 1,000.
+**Decision, December 26, 2026.** In the country these streets get **250**. In towns and cities they keep 1,000, and so do streets
+where nobody knows the area. Derek's reason: 200 lands a bit low and 1,000 is far too high, so take a number close to 200. 250
+is about one car every 6 minutes in each lane. Every better source still answers first, and the number is still an estimate, shown with "~". It comes
+with scoring version v42. The rule is in [DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §L.4.4.
 
-**In the country, 200 passes in all five states, for both kinds of street.** 1,000 hides no risk there,
-but it gives 34% to 43% too much.
+**Where the numbers come from (measured against the states' numbers).** Some states count streets that they don't send to US Fed Hwy Admin.
+We took the small streets in five states that have a state number and no federal one: 59,417 miles in the country. "Country" is what the app
+calls it: outside the urban areas of US Fed Hwy Admin. We took the
+states' files as they were on December 25, 2026, and the federal file of 2024. North Carolina, Ohio, Missouri and New Mexico write 2025 on their numbers, Illinois 2017 to 2025. That is the year of the
+number, and not always of the count. Cars in one lane are the state's number divided by the lanes. Almost all of these streets have two.
 
-| Test state | Miles | Total risk with 1,000, `residential` / `unclassified` | With 200 | Miles much busier than the guess: with 1,000, with 200 |
-| --- | ---: | --- | --- | --- |
-| North Carolina | 16,537 | 34% / 35% too high | 6% / 6% too low | 103, then 750 |
-| Missouri | 3,776 | 35% / 39% too high | 6% / 3% too low | 29, then 120 |
-| Ohio | 12,144 | 40% / 42% too high | 2% / 1% too low | 24, then 141 |
-| New Mexico | 1,421 | 41% / 40% too high | 1% / 2% too low | 10, then 18 |
-| Illinois | 25,539 | 42% / 43% too high | 1% / 0% too low | 4, then 42 |
-| All | 59,417 | | | 170, then 1,070 |
+| State | Miles | Average in one lane | Half of the miles have at most | Miles above 1,000 |
+| --- | ---: | ---: | ---: | ---: |
+| North Carolina | 16,537 | 288 | 200 | 511 |
+| Missouri | 3,776 | 178 | 70 | 93 |
+| Ohio | 12,144 | 159 | 104 | 97 |
+| New Mexico | 1,421 | 119 | 29 | 16 |
+| Illinois | 25,539 | 91 | 62 | 24 |
+| All | 59,417 | 166 | 98 | 741 |
 
-- "Much busier" means that the road's real traffic factor is at least a third higher than the guess's.
-- **The price:** about 900 more miles would look too quiet, most of them in North Carolina.
+**How we tested a number.** Each state was the test once, for each kind of street alone. A new number had to pass three conditions in every state:
+
+1. It hides at most 10% of the risk.
+2. Roads that are much busier than the guess are at most 10%, by length and speed. "Much busier" means that the road's real traffic factor is at least a
+   third higher than the guess's.
+3. Its average miss is smaller than that of 1,000.
+
+We tried the average of the other four states, which is 133 to 194, and 200, 300 and 500, and one number made from the risk of the others.
+
+**In the country they all pass, in all five states and for both kinds of street.** 1,000 hides no risk there, but it gives 34% to 43% too much.
+
+| Test state | Total risk with 1,000, `residential` / `unclassified` | With 250 | Miles much busier than the guess: with 1,000, with 250 |
+| --- | --- | --- | --- |
+| North Carolina | 34% / 35% too high | 6% / 6% too low | 103, then 750 |
+| Missouri | 35% / 39% too high | 6% / 3% too low | 29, then 120 |
+| Ohio | 40% / 42% too high | 2% / 1% too low | 24, then 141 |
+| New Mexico | 41% / 40% too high | 1% / 2% too low | 10, then 18 |
+| Illinois | 42% / 43% too high | 1% / 0% too low | 4, then 42 |
+| All | | | 170, then 1,070 |
+
+- **Why 250 needs no test of its own.** The traffic factor is 0.35 for every number up to 500. So 200, 250 and 500 give the same score to the last digit, and 250
+  passes exactly as 200 did. The choice between them only changes the number on the screen.
+- **What it does to a score.** The factor goes from 0.50 to 0.35, so the road risk of such a street is 30% lower.
+- **The price.** About 900 more miles look too quiet, 1,070 instead of 170. Most of them, 647, are in North Carolina.
 - **Worked example of that price.** Garner Chapel Road in North Carolina, 9.3 miles, `unclassified`, 55 mph. The state counts up to 2,700 cars
-  a day there. With two lanes that is 1,350 in one lane. 1,000 is close, 200 is not (from the note, not recounted).
+  a day there. With two lanes that is 1,350 in one lane. 1,000 is close, 250 is not (from the note, not recounted).
 - **In towns and cities nothing lower passed,** so 1,000 stays. But it is not right everywhere. Much busier roads are 22% in Missouri's cities and 18% in
   North Carolina's. In Missouri's cities 1,000 also hides 14% (`residential`) and 30% (`unclassified`) of the risk.
-- Every number of 500 or less gives the same score, because the traffic factor has a floor there. So 200 or 500 only changes the
-  number on the screen.
 - **What it can't show:** these are streets a state chose to count. We expect the others to be quieter, but can't prove it. Five
   states are not the country.
-
-**Decision: none yet.** It is a finding. The app still uses 1,000.
+- **A rider's own count.** The app throws a count away when it is more than 20 times higher or lower than our estimate ([ANAL-027](./anal-027-when_a_riders_count_is_an_error.md)).
+  For "far too many cars" it still compares with 1,000 on these streets, so that begins above 20,000 cars a day in one direction, as before. With 250 it would begin
+  above 5,000, and 7 of the 59,417 miles have more than that in one lane. For "far too few" it uses 250.
 
 ## 5. Two lanes when nobody says how many
 
@@ -4401,7 +4426,8 @@ The percentages were worked out again from the totals. The totals are from the n
 | [predicted-order.csv](./anal-006/predicted-order.csv) | Part 2, the last test: Predicted and the baselines in all three cases, also by area, kind of road and state. |
 | [first-test-rebuilt.csv](./anal-006/first-test-rebuilt.csv) | Part 2: the first test built again, one change at a time. |
 | [population-test.csv](./anal-006/population-test.csv) | Part 3: all 298 tests, each with one state left out. |
-| [small-streets.csv](./anal-006/small-streets.csv) | Part 4: every number we tried, by state, area and kind of street. |
+| [small-streets.csv](./anal-006/small-streets.csv) | Part 4: every number we tried, by state, area and kind of street. `mean` is the average of the other four states. |
+| [small-country-streets-by-state.csv](./anal-006/small-country-streets-by-state.csv) | Part 4: what the five states counted on small country streets, and how many miles are above 250, 500, 1,000 and 5,000. |
 | [two-lanes.csv](./anal-006/two-lanes.csv) | Part 5: how often two lanes is right, by area and cars a day. |
 
 The first test of part 2 is in `scripts/research/traffic-table-procedure.v1/final.json`, under "nearby rule, for information only". Part 3 starts from
@@ -7312,6 +7338,14 @@ in [DS-093](../design/ds-093-rider_corrections_that_count_spec.md) §1.2.
 | Our estimate on small streets, North Carolina | 0.04%, about 1 in 2,700 |
 
 **Worked example.** We guess 1,000 cars a day in one lane for a small street. A rider counts 1 car in 5 minutes. That is about 210 cars a day, 5 times fewer. We use it. Another rider types 60 cars a minute there, because they took the box for cars an hour. That is about 57,000 a day, 57 times more. It isn't used.
+
+**Since scoring version v42** our guess for a small street in the country is 250, not 1,000 ([ANAL-006, part 4](./anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right)). This test ran with 1,000. On those streets we therefore compare with two numbers:
+
+- **Far too many cars: still with 1,000.** A count is an error above 20,000 cars a day in one direction, as in this test. Our 250 is the weak number there, not the rider, and too many cars is
+  the careful side. With 250 the limit would be 5,000, and in the five states of that study 7 of 59,417 miles have more than that in one lane.
+- **Far too few cars: with 250.** A short count is an error below 12.5 cars a day, not below 50.
+
+So no honest count is thrown away there that wasn't in this test.
 
 ## The question
 
@@ -19554,7 +19588,7 @@ every speed.
 | A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
 | A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
-| A left turn onto a road whose count extends to the corner (from `v40`) | The turn uses the traffic of the road entered. The count can reach farther than 25 m (DS-029 §N.9). It does not block a mapped limit on the first official record within 25 m on that same proven road. A road only crossed gets no extended count. |
+| A left turn onto a road whose count extends to the corner (from `v40`) | When the road entered supplies the traffic, a carried count on it can reach the turn. If the junction identifies a road crossed, use that road on the identified side, which can be the road the rider leaves. The count can reach farther than 25 m (DS-029 §N.9). It does not block a mapped limit on the first official record within 25 m on that same proven road. A road only crossed gets no extended count. |
 | A turn onto a road with a mapped limit at the corner | The corner keeps it, and the traffic it has |
 | A turn onto a road with only an estimated speed at the corner (§8), whose record begins within 25 m, same proven road all the way | The crossing takes the limit, the traffic and the number of lanes of the first record that has a limit from either source. The 25 m are the rule for turns in [ADR-042](../../03-adrs/adr-042-evidence_resolution_and_truth_propagation_model.md) (Traffic exception). They take the place of an estimated or carried traffic figure and of the estimated speed. A record without a limit, its own or an equal one's, is passed over, and behind such a record only a federal limit is taken. A corner that has an official count of its own keeps what it has |
 | The same turn, and no record within 25 m has a limit | As before this change |
@@ -23244,7 +23278,7 @@ and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-spe
 | 7 | Predicted | Estimated | amber | Worked out from Reported values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
 | 8 | Zone Baseline | Fallback | red | What a city or town has published for a kind of street. If it names one exact street, it counts as Authoritative Posted for that street |
 | 9 | Territory Baseline | Fallback | red | The usual value in the state or region. For speed it is the usual posted limit, measured, not the state's law |
-| 10 | National Baseline | Fallback | red | For speed the average limit for the kind of road across the country, measured, with its own number for country, town and city on main roads. Freeways, ramps and small streets have one fixed number that we chose. For traffic the average of the official numbers across the country, and a fixed number for small streets |
+| 10 | National Baseline | Fallback | red | For speed the average limit for the kind of road across the country, measured, with its own number for country, town and city on main roads. Freeways, ramps and small streets have one fixed number that we chose. For traffic the average of the official numbers across the country, and a fixed number for small streets, with one of its own for `residential` and `unclassified` in the country (§L.4.4) |
 
 These are the numbers for speed limits: eleven names, ten ranks. Which of the two sources is 5A is set state by state, once for
 gaps of up to 5 mph and once for bigger ones (the table is in DS-022 §4.0). In most states it is OSM Posted. Traffic, shoulders and bike
@@ -23772,9 +23806,10 @@ Two states are kept apart below. **Live** is what the production engine does.
   - `highway_baseline`
 - `unknown`
 
-Live policy: `traffic-selection.official-volume-ladder.v9` on the rider's own roads (runtime policy `live-crosswalk.v40`). It is
-`v8` with the carried counts of §N.9, and `v8` is `v7` with the lanes of §7.2 ("Without a federal lane count"). Roads beside a sidewalk or cycleway and crossed roads keep `v8`: the same table and the same
-order, and no carried count, because no road of theirs is followed. Before `v7`, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
+Live policies: `traffic-selection.official-volume-ladder.v11` on the rider's own roads, and `v10` on roads beside a sidewalk or cycleway and on
+crossed roads (runtime policy `live-crosswalk.v42`). Each is an earlier one with the number for small country streets of §L.4.4: `v11` is `v9`, and `v10` is `v8`.
+`v9` is `v8` with the carried counts of §N.9, and `v8` is `v7` with the lanes of §7.2 ("Without a federal lane count"). So all roads have the same table and
+the same order, and only the rider's own road carries a count, because no other road is followed. Before `v7`, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
 `traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
 estimate. A rollback goes back to those two.
 
@@ -23805,11 +23840,11 @@ Association note (Amendment 2026-12-23):
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
-| `authoritative_inferred` | An official count further along the same road, under §N.9. An inferred value never anchors another. | `total_aadt_with_lane_basis` | live on the rider's own roads from `official-volume-ladder.v9`, main roads only |
+| `authoritative_inferred` | An official count further along the same road, under §N.9. An inferred value never anchors another. | `total_aadt_with_lane_basis` | live on the rider's own roads in `official-volume-ladder.v9` and `v11`, main roads only |
 | `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
 | `regional_prior` | State × road class × area type. State × road class alone was planned as a fallback and is not enabled. | `effective_right_lane_aadt` | state × class × area: live, passed (H.3.11). 275 cells in 30 states. State × class: inactive, it did not pass development (H.3.5) |
 | `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | live, passed (H.3.11). `motorway`, `trunk`, `primary`, `secondary` and `tertiary` |
-| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live. New values for 10 classes, passed (H.3.11). Five classes keep the legacy value (H.3.6) |
+| `highway_baseline` | National value for the exact supported `highway` tag. | `effective_right_lane_aadt` | live. New values for 10 classes, passed (H.3.11). Five classes keep the legacy value (H.3.6), and two of them have a chosen one for the country (§L.4.4) |
 | `unknown` | No defensible basis. The reason is kept. | none | live |
 
 A rung leaves the inactive state only when this table, its table identity (§L.4.3)
@@ -23887,6 +23922,7 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 | No count, state known, area type unknown | `highway_baseline`. The lookup by state and class alone is inactive |
 | No count, state unknown, area type known | `highway_area_baseline` |
 | No count, state and area type unknown, class known | `highway_baseline` |
+| No count, a `residential` or `unclassified` road in the country | `highway_baseline`, 250. In a town or city, or where the area type is unknown, 1,000 (§L.4.4) |
 | No count, class unknown | `unknown`, reason kept |
 | Certified separated path, no traffic value | not a gap. Continuous-road risk is zero without one |
 
@@ -23902,7 +23938,8 @@ to the ledger before P03, like `road_context`. That layer must:
 - return unknown within its stated boundary tolerance, and where sources disagree
 - split intervals at a boundary, so that no interval spans two areas
 
-The layer is `traffic_area`. How it meets those rules:
+The layer is `traffic_area`. It covers the road classes that have a value for some area: `motorway`, `trunk`, `primary`, `secondary`, `tertiary`,
+and since `live-crosswalk.v42` also `residential` and `unclassified` (§L.4.4). How it meets those rules:
 
 - **Files.** The outlines tested in H.3.11, version `traffic-area-2020-adjusted.v1`, in 449 files of two by two
   degrees under `public/traffic-areas/`. Together 1.0 MB compressed, the largest 24 KB.
@@ -23933,7 +23970,8 @@ The layer is `traffic_area`. How it meets those rules:
   owner opens it from My Routes or Recent. A saved detour is not (DS-067 §18.5). Until the new result is there the saved one
   is shown with a note, also if the new analysis fails. New results do not have the reason, and readers keep accepting it.
 - **Outside every state** there is no answer and the class value is used, because the values are for the United States.
-  That holds right up to the border, where the state itself is `unknown`. Here the app is stricter than the tested lookup,
+  That holds near the border too, where the state itself is `unknown`, but not to the metre. The outlines are simplified, so in places a strip of up to
+  about 75 m inside Canada counts as the US, and a small street there can get the 250 of §L.4.4. Here the app is stricter than the tested lookup,
   which says `rural`, or the type of an urban area that reaches over the border. The simplified outlines also leave
   narrow gaps between some states, and a road in such a gap gets the class value too. Of the 9,757,095 measured sections
   186 lose their area this way, 22 of 1.67 million miles. A road can also cross such a gap between two samples of the route.
@@ -23972,7 +24010,8 @@ The layer is `traffic_area`. How it meets those rules:
 - The source is a few taps deeper, in one line: "Typical for primary roads in Florida urban areas", "Typical for primary
   roads in US urban areas", "Typical for primary roads in the US". The last one adds the reason when an area value exists
   and was not used. Beside a cycleway several stretches of the road can share one estimate. Where only their reasons differ, the
-  line gives no reason. A legacy value reads "Assumed for residential streets", because no count supports it.
+  line gives no reason. A chosen value reads "Assumed for residential streets", or "Assumed for residential streets in rural areas" for the one of the
+  country (§L.4.4).
 
 HPMS records rural, small urban and urbanized areas. The Census and HPMS define no
 national suburban class. `suburban` is therefore not a traffic area type unless a
@@ -24631,7 +24670,8 @@ trafficFactor = ds015TrafficFactorFromAADTPerLane(perLane)
 For traffic, `highway_baseline` is the last rung with a value. It is used only when
 no stronger active rung can be defended. The live values are the national per-lane
 values taken from official volumes under Appendix H.3, for the 10 classes that passed
-(H.3.11). The five classes of H.3.6 keep their value from the legacy table in §L.4.
+(H.3.11). The five classes of H.3.6 keep their value from the legacy table in §L.4. Two of them have
+another one in the country (§L.4.4).
 Both are read from one table with its own identity (§L.4.3). The legacy table is never
 edited in place.
 
@@ -26217,7 +26257,7 @@ traffic" generically: one carries total AADT plus a lane basis, the other carrie
 a per-lane value.
 
 **Third source form (2026-12-23).** `empirical_class_estimate` marks a
-per-lane value taken from official volumes under Appendix H.3. Policies `official-volume-ladder.v7` and `v8` write it. It exists so that a reader can tell an evidence-based class value from the legacy
+per-lane value taken from official volumes under Appendix H.3. Policies `official-volume-ladder.v7` to `v11` write it. It exists so that a reader can tell an evidence-based class value from the legacy
 `highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
 every existing receipt.
 
@@ -26404,10 +26444,13 @@ not a claim of observed traffic or a zero-risk path.
 | Policies `traffic-selection.v1` to `track-designation.v5`, except v3 | historical, kept for receipts |
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
-| Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v41` | live on the rider's own roads. It adds the carried counts of §N.9 and changes no table |
+| Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v42` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v42` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Table `traffic-lane-volume-by-class.v1`, built from `traffic-table-procedure.v1` | historical from `v42` on. All its rows go on in v2 |
+| Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v41` | historical from `v42` on. It added the carried counts of §N.9. Small country streets had the number for towns (§L.4.4) |
 | Runtime policy `live-crosswalk.v40`, with the same table and selection policy | historical from `v41` on. Roads that only a state had counted got a carried count or an estimate (§6.2.8) |
-| Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | live beside a sidewalk or cycleway and on crossed roads. Historical on the rider's own roads from `v40` on: no count went on along the road |
+| Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | historical on the rider's own roads from `v40` on: no count went on along the road. Beside a sidewalk or cycleway and on crossed roads from `v42` on (§L.4.4) |
 | Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | historical from `v39` on. A guess had no lanes without a federal lane count (§7.2) |
 | Runtime policy `live-crosswalk.v37`, with the same table and selection policy | historical from `v38` on. It didn't read a US limit without a unit, or a limit for each direction (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v36`, with the same table and selection policy | historical from `v37` on. A turn lane between the two sides of a divided highway hid its count (DS-043 §10B.4) |
@@ -26444,10 +26487,12 @@ Rules for the first official-volume table:
 | `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
 | `official-volume-ladder.v8` | the same | the same | the same as `v7`. A guess from nearby counts can name where its lanes come from (§7.2) |
 | `official-volume-ladder.v9` | the same | the same | the same as `v8`. Its carried count names the counts it comes from (§N.9), where every policy before it names one record |
+| `official-volume-ladder.v10` | `traffic-lane-volume-by-class.v2` | the same, and `highway_class_proxy` for the two chosen rows of §L.4.4 | the same as `v8` |
+| `official-volume-ladder.v11` | `traffic-lane-volume-by-class.v2` | the same as `v10` | the same as `v9` |
 
 - **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
   `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
-- **v7 has four active class lookups:** `state_class_area`, `class_area`, `class` and `legacy_class`,
+- **v7 to v11 have four active class lookups:** `state_class_area`, `class_area`, `class` and `legacy_class`,
   plus the official, carried and nearby rungs. `state_class` did not pass development (H.3.5). It has no rows in the table,
   and a receipt that names it is invalid. Each class value records which lookup produced it, because the selection
   class alone does not say so: `class` and `legacy_class` are both `highway_baseline`.
@@ -26495,7 +26540,7 @@ Rules for the first official-volume table:
   count proven for it or a class estimate (ADR-072). Both receipts refuse a carried or predicted value.
 - **Rollback** changes the selector policy and its table back to v6 and v3. It does not change
   the writer, so new results under those policies use the new schema version, fully filled in.
-  Results saved under v7 stay readable.
+  Results saved under v7 or v10 stay readable.
 - **With the ladder off** speeds, traffic values, scores and map colors are the same as before the merge. The saved detail of a new
   result is not: it has the new schema version and the selector. The ledger's revision number is made from that detail, so
   it changes, and with it the key under which the app keeps an opened road card in memory. No score or shown value depends on either.
@@ -26524,6 +26569,30 @@ Rules for the first official-volume table:
   Results saved without a table row are explained with it. The older score trace, which the engine still builds
   and saves next to the live result, also keeps these values, so its traffic figures and totals stay on the old values. Only the developer receipt view, which is off by default, shows that trace.
 
+#### L.4.4 Small country streets (Derek, December 26, 2026)
+
+| `highway` | Country | Town, city, or area type unknown |
+| --- | ---: | ---: |
+| `residential` | 250 | 1,000 |
+| `unclassified` | 250 | 1,000 |
+
+- **Country** is the area type `rural` of §6.2.5. A road near a boundary (`ambiguous`), without an area type, or outside the United States keeps 1,000, except in a thin strip along the border
+  (§6.2.5). So less
+  knowledge never gives the lower number.
+- It is the last rung, `highway_baseline`, with the lookup `legacy_class` and the source form `highway_class_proxy`. A count and nearby counts still
+  answer first. A count isn't carried along a small street (§N.9), so the 250 begins where the count ends. The number is an estimate with `~`.
+- The two rows are `residential|rural` and `unclassified|rural` in the table `traffic-lane-volume-by-class.v2`. A saved value names its row. Their number of
+  observations is 0, because the number was chosen and not computed.
+- It holds for the rider's own road, for a road beside a sidewalk, and for a crossed road, which takes the area of the point where the route crosses (§6.2.5).
+- **A rider's count** (DS-093 §1.2) is an error when it is more than 20 times higher or lower than our number. On these streets "far too many cars" is still judged
+  by 1,000, so above 20,000 cars a day in one direction, and "far too few" by 250. The 250 is a weak guess, and more cars is the careful side ([ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md)).
+- `living_street`, `service` and `track` keep their one number.
+- **Riders' counts aren't in a score yet.** The change that brings them in (DS-093 §1.2) must test that a rider's count beats the 250 on a small country street.
+- Whether a road carries counts and whether it gets the 250 are two separate facts of a policy. Beside and across the route a road gets the 250 and carries nothing.
+  When a left turn uses the road the rider enters, that road can supply a carried count. If the junction instead identifies a through road that the rider crosses, the turn uses that road on the identified side. It can be the road the rider leaves.
+- **Why 250.** The states count 166 cars a day in one lane on average on 59,417 miles of such streets, and 1,000 made them 34% to 43% too risky. Every number up to
+  500 gives the same score. The whole study, its price and the decision are in [ANAL-006, part 4](../analysis/anal-006-traffic_sources.md#4-small-streets-is-1000-cars-right).
+
 ### L.5 Highway Baseline identity (separately typed)
 
 - **selection class:** `highway_baseline`
@@ -26531,7 +26600,7 @@ Rules for the first official-volume table:
 - **provenance family:** `baseline`
 - **provider identity:** `lanterne_highway_baseline_model.v1`
 - **provider kind:** `model`
-- **producer / model identity:** the table the policy names, `traffic-lane-volume-by-class.v1` today (§L.4.3)
+- **producer / model identity:** the table the policy names, `traffic-lane-volume-by-class.v2` today (§L.4.3)
 
 Highway Baseline is the **selection class and truth form**. "Highway Baseline" is
 **not** a provider label, and `highway_baseline` must **not** be used as a
@@ -26682,7 +26751,7 @@ the traffic provider identities. When it was written the carry was inactive. The
 was then implemented in the narrower form described in §N.0. It never produced a value in
 production, for the three reasons given there.
 
-**Since December 26, 2026 the carry that is live is the one of §N.9**, `traffic-carried-count.v1`, in `official-volume-ladder.v9`. §N.0 to
+**Since December 26, 2026 the carry that is live is the one of §N.9**, `traffic-carried-count.v1`, in `official-volume-ladder.v9` and `v11`. §N.0 to
 §N.6 describe the older one, `traffic-authoritative-inferred-corridor-carry.v1`. They hold for `v7` and before, and are kept so that a
 result saved under those can still be read. §N.7 and §N.8 hold for both.
 
@@ -26855,7 +26924,7 @@ anchor and records the anchor candidate IDs (§N.7). It never mints a provider.
 
 - `providerId`: `lanterne_highway_baseline_model.v1`
 - `providerKind`: `model`
-- producer / model identity: the table in use, `traffic-lane-volume-by-class.v1` today (§L.4.3)
+- producer / model identity: the table in use, `traffic-lane-volume-by-class.v2` today (§L.4.3)
 
 A finite candidate without a valid explicit provider identity is ineligible and
 creates an integrity blocker; a stronger-class candidate missing provider identity
@@ -26864,7 +26933,7 @@ certified route, where the blocker is kept and the ladder continues (Appendix L.
 
 ### N.9 The live carry (decided by Derek, 2026-12-26)
 
-Policy id `traffic-carried-count.v1`, in selector policy `traffic-selection.official-volume-ladder.v9`. The test is
+Policy id `traffic-carried-count.v1`, in the selector policies `traffic-selection.official-volume-ladder.v9` and `v11`. The test is
 [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md).
 
 **The rule in Derek's words:** "Traffic readings are taken sporadically so a carry-logic has to be applied. We allow the traffic reading to
@@ -55056,6 +55125,7 @@ Everything in §2 to §7 holds here too, also where stretches overlap. Where §3
 | --- | --- |
 | An official number that is surely this road's | that number |
 | No official number | our own estimate. A count of 10 minutes or longer is then never too low, because on a quiet street our guess is what's wrong |
+| No official number, and our 250 for a small country street (DS-029 §L.4.4) | for "far too few" the 250. For "far too many" 1,000, the number for towns: there too our guess is what's weak, and more cars is the careful side ([ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md)) |
 | The official numbers didn't load, or nobody can say if one is this road's | nothing. Our estimate can be far off on a busy road |
 | No number at all | nothing |
 
