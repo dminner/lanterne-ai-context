@@ -8772,6 +8772,63 @@ A server that says nothing is given up 4.0 seconds after the ride is matched, in
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-036-one_road_one_color.md
+
+# ANAL-036 · One road, one color
+
+December 26, 2026 · DS-022 §§8–9 · DS-092 §2 · DS-029 §4.1
+
+## What changed
+
+Use the same estimate on connected pieces of one name or number, class and area. Keep real changes in posted limits. Borrow a class for **one touching way only**. Extend an OpenStreetMap limit from one end of a short gap on a main road in town. The estimate still has a tilde. The source of an extended limit is the posted way, with its distance along the road.
+
+The three examples were reserved for checking the display. No example, personal correction or route score set a parameter. The one-sided rule came from the December 25 carry study. We require a known area and state, at most 1,000 m of missing ways, and every missing way's midpoint within half a mile. The center test does not mean every point is within half a mile. Two agreeing ends can cover one mile on the map. The established two-ended test on a certified ride keeps its own continuity rules.
+
+## Hidden limits
+
+Use the existing recorded windows of simulated rides on real roads. Split by window state as in the carry study. Choose covers AL CO KS MO NC NY OR TX WA WY. Check covers GA IA MI MN NM OH PA VA. The old mask removed the target ways and nearby duplicate evidence before finding other roads. The stricter run also removes same-name and same-number contributors to Predicted. Use the app tables where the masked run has no prediction. Never let the hidden value vote.
+
+Of 83,636 observations, 71,952 have positive lengths and a complete hidden stretch to within the half-meter rounding error per observation and per stretch. Leave out stretches with repeated or split way identities. A run of one way uses its middle observation for the prediction. Join in the order recorded on the road. The archive records continuity and distance at each end, rather than the whole surrounding graph. Require a direct touching OpenStreetMap limit with no recorded break. Unknown continuity blocks an extension. The combined comparison credits an agreeing eligible pair to the ride both times. The map comparison tests that pair against the previous bare map.
+
+Each line is weighted by distance. Low and high mean more than 5 mph off. Risk is the ratio of summed speed weights at the estimated and hidden limits with traffic held constant, as in [ANAL-005](anal-005-carrying_a_speed_limit.md) and [ANAL-007](anal-007-speed_guesses.md). Colors are changes per 100 miles between successive observations of the same named stretch inside a mask. These figures say nothing about transitions outside the masks. Each cell reads before → after.
+
+| Check group | Miles | Within 5 mph, % | Low, % | High, % | Risk, % | Color changes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shared prediction | 321.28 | 76.52 → 76.03 | 6.96 → 6.89 | 16.52 → 17.08 | 105.75 → 106.35 | 13.70 → 0.93 |
+| One end against Predicted | 86.64 | 84.54 → 91.44 | 1.73 → 4.11 | 13.72 → 4.44 | 118.33 → 102.25 | 15.00 → 0 |
+| One end against stricter Predicted | 84.55 | 81.58 → 91.23 | 4.10 → 4.21 | 14.32 → 4.55 | 116.38 → 102.31 | 13.01 → 0 |
+| Matching ends on the map | 223.98 | 89.47 → 98.99 | 6.33 → 0.49 | 4.21 → 0.52 | 97.85 → 100.12 | 12.95 → 0 |
+| Combined ride comparison | 4,311.92 | 81.25 → 81.35 | 9.43 → 9.47 | 9.32 → 9.17 | 99.01 → 98.95 | 6.22 → 5.01 |
+
+| Choose group | Miles | Within 5 mph, % | Low, % | High, % | Risk, % | Color changes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shared prediction | 562.91 | 73.16 → 73.72 | 9.51 → 11.14 | 17.33 → 15.14 | 109.19 → 106.10 | 10.66 → 0.53 |
+| One end against Predicted | 153.05 | 91.63 → 94.95 | 2.18 → 2.51 | 6.19 → 2.54 | 107.76 → 100.60 | 17.64 → 0 |
+| Matching ends on the map | 285.37 | 92.22 → 98.96 | 2.18 → 0.03 | 5.60 → 1.01 | 106.80 → 101.38 | 12.26 → 0 |
+| Combined ride comparison | 5,301.68 | 79.19 → 79.34 | 8.23 → 8.41 | 12.58 → 12.25 | 102.17 → 101.84 | 6.13 → 4.53 |
+
+**Decision.** One end beats Predicted in both groups on the requested within-5 test and brings the risk ratio closer to 100%. Put it first in that narrow case. Low misses increase on the ordinary check. The earlier study's separate sign comparison on a broader half-mile rule was 84% versus 87% within 5. Do not generalize this to every road or to measured vehicle speeds. The gain from sharing a prediction is fewer color changes. Its check accuracy fell by half a point.
+
+## Unclassified beside a main road
+
+Only three eligible ways (0.65 miles) appeared in Choose and none in Check. Within 5 fell from 93.51% to 7.74% on those three. For a separate test use the same 18 states, with the December 22 OpenStreetMap files. Hide the mapped limit of each named unclassified way that directly meets a main road of the same name. Compare the two class lookups with the same area, long-road check and no nearby votes. Count color changes at the joining ends per 100 miles of target road. The neighboring road keeps its posted limit where available. This is an isolated class test. The sample overrepresents roads with signs in OpenStreetMap. It is separate from the ride totals.
+
+| Group | Ways | Miles | Within 5 mph, % | Low, % | High, % | Risk, % | Color changes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Choose | 1,055 | 711.08 | 31.90 → 47.90 | 65.39 → 5.67 | 2.71 → 46.42 | 26.44 → 149.74 | 79.18 → 92.54 |
+| Check | 711 | 467.33 | 24.19 → 67.21 | 74.05 → 5.04 | 1.76 → 27.75 | 19.01 → 113.53 | 101.00 → 65.91 |
+
+Borrowing the adjacent class sharply reduces low guesses, with a large increase in high guesses. Choose also had more color changes at those junctions. Keep the one-piece limit. Never use the borrowed class to extend a posted limit, change traffic, change the road's tags or lend the class onward.
+
+## Repeating the checks
+
+- Bundle scripts/research/connected-speed.ts with esbuild for Node, with the @ alias pointing to src. Supply the carry study's rows2 directory, then repeat with --strict. Scores are within 5, low, high, risk, changes per 100 miles and exact. The four columns of scores are before, sharing, sharing with class inheritance, and all three.
+- Run scripts/research/adjacent-class.py with an empty output directory and the 18 state PBFs. Bundle adjacent-class.ts the same way and pass that directory. It uses the repository's area outlines and long-road files. No live service is needed.
+- Map check with December 22 public geometry and the prepared speed files. Masemore Road in Maryland has five pieces, ~30 and ~40 mph before and ~30 throughout after. Jersey Street near Panton Road in Vermont has four pieces, ~30, ~40, ~40, ~30 before and ~40 throughout after. The 889 m unposted piece of Farm Street in Massachusetts changes from Predicted ~30 to Extended ~30. Its neighbor still has its own 30 mph limit.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -13625,6 +13682,8 @@ Launch operational rule:
 This prevents the model from inventing road exposure on separated corridors while still acknowledging the crossings that can matter.
 
 ## 9. Crossing-Event Risk
+
+Runtime v49 uses a connected road's speed estimate for a gap on a ridden or crossed road (DS-022 §8, ANAL-036). The speed weights and risk formula are unchanged.
 
 Runtime v48 changes the inputs at a turn onto a road. On the same proven road, the first official count within 25 meters can replace a guess at the corner. A federal limit can replace a mapped one when it has priority in that state. [DS-022 §4.0](ds-022-speed_prior_and_area_baseline_policy_spec.md) describes the selection and exceptions. The crossing formula and weights stay the same.
 
@@ -20108,7 +20167,7 @@ every speed.
   stretch and no further. If it has none, the limit of an equal record counts (table below).
 - There is no new matching. A record that only lies near the road, or whose traffic was refused, gives no limit.
 - The step that carries a limit along the same road may start from an HPMS limit (`authoritative_inferred`), as from a
-  mapped one (`osm_inferred`). The two never compete for one stretch: a limit is carried only between the nearest limits on
+  mapped one (`osm_inferred`). On a certified route, that step uses the nearest limits on
   both sides, and only where these two say the same. One of each gives `osm_inferred`.
 - An HPMS limit of the road itself goes before a mapped limit that would be carried from the stretches around it.
 - **Ridden and crossed roads use the same rule.** For a crossed road the proof is the one for that road, not for the
@@ -21188,6 +21247,15 @@ limit in miles. The slide-out says it in the same words.
 
 - The other states were not run.
 - The true limit here is the one on file, which is sometimes wrong itself.
+
+### Connected roads from v49
+
+Use the same connected-way pass on the map, in the scoring service, on the ridden way and when assessing a road crossed at a turn. The existing direct choice and the ride's certified two-sided rule go first. Preserve the speed selected from a direct record at the turn. Only a gap with an unambiguous way can use the new step. The map sees the ways loaded for the view and the scorer sees the ways in its material. Results can differ if one is missing evidence.
+
+- Require a shared endpoint, a single name or route reference throughout, the same class and the same known state and area type. Break at a fork, unread limit, uncertain match or conflicting limit. Do not replace a posted limit. Use the actual way's endpoints and distance. Ignore input order.
+- For a gap on trunk, primary, secondary or tertiary, two matching mapped limits on distinct ways can cover up to one mile. A single mapped limit can cover a gap up to 1,000 m in a town or city if each missing way's middle is within half a mile. These are Extended, before Predicted. Save each limit, way and distance in `lanterne_carried_speed_limit`, version `connected.v1`. Either end can stand alone. The two ends are ordered deterministically and say nothing about travel direction.
+- One unclassified way can take the speed class of a directly touching main road of the same name. Do this only when the class is unambiguous. It cannot pass that class on, extend a limit using it or change another road property.
+- Use a distance-weighted median of the local predictions along the gap, higher on an even split. Keep the chosen prediction's actual contributors. A shared answer must come from a real prediction. Where none exists the class lookup still applies. The selected sources, color changes and limitations are in [ANAL-036](../analysis/anal-036-one_road_one_color.md).
 
 ## 9. Provenance requirements
 
@@ -24012,7 +24080,7 @@ and a receipt text. The audit behind this is [ANAL-004](../analysis/anal-004-spe
 | 4 | User Observation | Reported | green | A rider corrected this record here |
 | 5A | OSM Posted | Reported | green | OpenStreetMap gives the value for this road |
 | 5B | Authoritative Posted | Reported | green | An official record gives it for this road, or a city order that names this exact street |
-| 6 | Extended | Estimated | amber | Carried along the same road from a Reported or Reviewed value. It keeps that parent. For speed only where the limits on both sides are the same |
+| 6 | Extended | Estimated | amber | Carried along the same road from a Reported or Reviewed value. It keeps that parent. For speed, matching limits on both sides or one nearby mapped limit on a main road in town under DS-022 §8 |
 | 7 | Predicted | Estimated | amber | Worked out from Reported values on roads nearby: two or three for speed, two to ten for traffic, within 5 miles |
 | 8 | Zone Baseline | Fallback | red | What a city or town has published for a kind of street. If it names one exact street, it counts as Authoritative Posted for that street |
 | 9 | Territory Baseline | Fallback | red | The usual value in the state or region. For speed it is the usual posted limit, measured, not the state's law |
@@ -27184,8 +27252,10 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v48` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v48` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v49` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v49` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v49` | Speed policy `connected.v13` shares a prediction on a connected road and admits bounded extensions from a mapped limit (DS-022 §8) |
+| Runtime policy `live-crosswalk.v48` | historical from v49, before the connected speed pass |
 | Runtime policy `live-crosswalk.v47` | historical from `v48` on, before the first official count within 25 m of a turn onto that same road (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v46` | historical from `v47` on, before New Jersey town streets and divided roads with one mapped lane on each side (ANAL-032) |
 | Runtime policy `live-crosswalk.v45` | historical from `v46` on, before the 2024 federal road numbers of Maryland, Delaware, Tennessee and Hawaii (DS-043 §10B.4) |
@@ -55366,6 +55436,7 @@ DS-022 §4.0 and §8 own the order. This table only says what the map needs for 
 | 2 | A reviewed traffic order | no | A line in the file. There is one so far, on a ramp of US 206 in New Jersey |
 | 3 | The limit in OpenStreetMap. Where the federal one differs, the order by state can put that first (DS-022 §4.0) | yes | the federal limit |
 | 4 | The federal limit (US Fed Hwy Admin, from its HPMS file), where OpenStreetMap has none, or where the state puts it first | no | the file |
+| 4a | Extended from a mapped limit | no | matching connected road pieces under DS-022 §8 |
 | 5 | Roads nearby | no | the file |
 | 6 | The state: the usual limit there for this kind of road and area (DS-022 §6.1) | no | the file, or the outlines of the states and areas (§4.5) |
 | 7 | The area: city, town or country | no | the same |
@@ -55373,9 +55444,9 @@ DS-022 §4.0 and §8 own the order. This table only says what the map needs for 
 
 `lookUpRoadSpeed` in `src/lib/road-speed/` takes these steps for one road. Every step is the function a route’s score asks, so the map has no rule of its own. The answer has the speed, the step, whether it is a guess, and each step before it with the reason why it didn’t count.
 
-A route has one more step: a limit carried along the same road. The map can’t have it, because it depends on the ride.
+With the prepared answers and area outlines in hand, run the connected-road step of DS-022 §8 before the map joins lines or filters sources. A posted limit, including one without a readable number, ends the prediction. A directly touching unclassified piece can borrow the class for speed only. Extended names the posted way and distance. A hidden Extended line has no tap target. A route also retains its certified two-sided rule.
 
-**Small streets** get no guess from nearby or from the area, on a route as on the map (DS-022 §8).
+**Small streets** outside the one-piece exception get no guess from nearby or from the area, on a route as on the map (DS-022 §8).
 
 **Where two federal limits for one road disagree at the same spot,** neither counts and there is no guess. The road keeps the speed the map shows today. A route does the same (DS-022 §4.0). In the prepared area this is 9 miles of main road.
 
