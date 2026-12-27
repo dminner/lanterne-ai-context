@@ -9468,6 +9468,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-097](../../03-adrs/adr-097-thanking_people_who_improve_the_map.md) | Thanking people who improve the map | Recorded 2026-12-26, points proposed | Self-contained |
 | [ADR-098](../../03-adrs/adr-098-the_next_rider_can_place_the_hazard.md) | The next rider can place the hazard | Recorded 2026-12-26, location rules proposed | Self-contained |
 | [ADR-099](../../03-adrs/adr-099-how_crowded_a_path_feels.md) | How crowded a path feels | Decided 2026-12-27 | Self-contained |
+| [ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) | Bluetooth radar during the ride, Ride with GPS afterward | Decided 2026-12-27 | Builds on ADR-030, ADR-032 and ADR-033 |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -73765,4 +73766,49 @@ People have studied perceived trail crowding before. [Larimer County’s Devil�
 - Keep path crowding separate from the motor traffic counter in DS-093 and the busy-road hazard in DS-069. No timer, headcount, cars-per-day estimate, automatic hazard alert or change to the Safety Score. A report never establishes cycling access.
 - Keep private reports private. Apply the existing sharing and home privacy rules before using observations in a shared view. Show no rider identity, exact personal timestamp, audio or raw track in a public summary.
 - Before showing typical conditions, decide how to group nearby observations, handle repeat reports and conflicting levels, and account for age, seasonal changes and too few independent riders. Check whether people mostly speak up on crowded days. If the evidence cannot support a comparison, leave it open.
+
+
+---
+
+## Source File: docs/03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md
+
+# ADR-101 — Bluetooth radar during the ride, Ride with GPS afterward
+
+**Status** Decided by Derek · 2026-12-27. The recording and matching approach is decided. The pilot and checks below are proposed. Nothing ships with this decision.
+
+**Companion DS** No new spec yet. [DS-013 §7](../02-architecture/design/ds-013-comparative_traffic_context_schema_spec.md) reserves a place for radar observations. [DS-017](../02-architecture/design/ds-017-truth_resolution_and_propagation_spec.md) governs how evidence can affect analysis.
+
+**Related** [ADR-030 · Power and sensors](adr-030-ride_mode_power_and_sensor_architecture.md), [ADR-032 · Traffic context](adr-032-comparative_traffic_context_and_segment_cohorts.md), [ADR-033 · Road segments](adr-033-canonical_segment_identity.md)
+
+## Decision
+
+**The phone records when. The bike computer records where.** After the ride, Lanterne matches the phone’s radar log to the rider’s recorded Ride with GPS (RWGPS) activity by time. We want to know how often riders were passed on each stretch of road.
+
+On a 600 km ride the bike computer is already recording GPS. A second track costs phone battery. Waking GPS just for turns still spends power and makes a detour hard to place. This recorder never requests phone location, even periodically. A rider can separately choose to use phone navigation.
+
+## One ride
+
+1. **Set up once.** The rider enables [activity sync](https://support.ridewithgps.com/hc/en-us/articles/4419008470299-Connected-Services-Garmin-Connect-Strava-Relive-Wahoo-Hammerhead-COROS-and-more) from their bike computer’s service to RWGPS and authorizes Lanterne to read their trips. That gives us one integration across Garmin, Wahoo, Hammerhead and COROS. No Strava dependency or routine file upload.
+2. **Ride.** The rider starts the recorder and locks the phone. The radar keeps sending live alerts directly to the bike computer over ANT+. Lanterne uses only Bluetooth Low Energy (BLE) during capture. The phone saves timestamped target updates locally as they arrive, even without cell service. A phone failure must leave the computer’s warnings alone.
+3. **Finish.** Save the ride on the computer as usual. Keep the radar log pending until the recorded [trip](https://ridewithgps.com/api/v1/doc/endpoints/trips) arrives. A signed [trip notification](https://ridewithgps.com/api/v1/doc/getting_started/webhooks) can trigger a check. Recheck on the next app open if sync was late or the phone was offline. Either half can arrive first.
+
+## How to place a pass
+
+- Match only within the same rider’s account by overlapping time. If two rides fit, let the rider choose. Never substitute the planned route or assume both record buttons were pressed together.
+- Log UTC receipt time, elapsed time from a monotonic clock, and gaps in radar coverage. Compare against recorded [track points](https://ridewithgps.com/api/v1/doc/reference/track_points) (`t` in Unix seconds, `x` longitude, `y` latitude). Allow for receipt delay, clock offset and drift. Correct an offset only with independent timing evidence. Leave uncertain times unmatched.
+- Follow each target across updates. Estimate one pass time from a credible approach to the rider. A dozen updates can describe one pass. A target lost in a bend may never have passed.
+- Interpolate only between nearby, trustworthy fixes bracketing that time. Use the track the rider actually took and its direction. Skip pauses, gaps, privacy cuts and ambiguous turns. If the timing uncertainty spans two roads, leave the pass unplaced.
+- Reprocessing the same ride must replace its result. Handle edits and deletions, and avoid counting a pass again if a historical ride file also contains radar data.
+
+## What a count means
+
+If the rider took a two-mile detour and the radar logged six likely passes with full coverage, that’s three passes per mile on the detour. The planned road gets no observation. Keep counts, covered distance and time, direction, source and confidence by segment. **Zero requires verified coverage.** A disconnected radar, a missing track or an unresolved pass cannot establish a quiet road.
+
+These are sampled passes. They cannot establish annual traffic volume, vehicle type, passing clearance or a speed limit. Keep them out of canonical traffic inputs and the Safety Score. Any future shared use needs separate rider consent, permission under the [RWGPS terms](https://ridewithgps.com/api/v1/doc/getting_started/terms) and a review of coverage and sampling bias.
+
+## First proof
+
+Test the Varia RTL515 and RCT715 separately with a native phone recorder. Confirm the radar interface permits recording and retaining target data before testing. Verify simultaneous alerts, screen-locked recording, reconnects and recovery after interruption. Compare battery use against the same setup with recording off over a long ride. Battery savings and device compatibility remain unverified.
+
+Check passes against a manual tally or video. Include a detour, a stop, a known dropout, a clock change and a delayed or repeated sync. Verify each supported service preserves timed points. Keep matching private to the rider, stop access on revocation and define deletion and retention limits before a pilot.
 
