@@ -8730,6 +8730,48 @@ These are controlled tests. The Greenway examples cannot tell us how often the c
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-035-corrections_lost_while_matching.md
+
+# ANAL-035 · Uploads that lose riders' corrections while the ride is matched
+
+**Date:** December 26, 2026. **Status:** Finished. The rule is in [DS-093](../design/ds-093-rider_corrections_that_count_spec.md) §10.
+
+## Short answer
+
+An upload gave the server 4 seconds for riders' corrections, and the same program was busy matching the ride in that time. In saved rides that took longer than 4 seconds for **36 of 94**. The 4 seconds now start when only the corrections are left to wait for.
+
+## How often
+
+We measured the busy stretch in 254 saved replays of 94 rides, on a busy Mac. A phone can be slower. For a ride with several replays we took the middle one.
+
+| Ride | Rides | Middle | Over 4 seconds |
+| --- | --- | --- | --- |
+| Under 40 km | 31 | 0.2 s | 0 |
+| 40 to 80 km | 13 | 2.4 s | 3 |
+| 80 to 200 km | 43 | 5.0 s | 28 |
+| 200 to 400 km | 5 | 4.6 s | 3 |
+| Over 400 km | 2 | 11.7 s | 2 |
+
+These rides could lose their corrections. We did not count live uploads.
+
+## In real browsers
+
+A local page, the real reader, a made-up busy stretch, and a stand-in for the server that answers in 80 ms.
+
+| Busy for | Chromium before | WebKit before | Both after |
+| --- | --- | --- | --- |
+| 3 s, 900 roads | read | read | read |
+| 3 s, 6,000 roads | read | lost | read |
+| 6 s, 900 roads | lost | read | read |
+| 6 s, 6,000 roads | lost | lost | read |
+
+A server that says nothing is given up 4.0 seconds after the ride is matched, in both browsers.
+
+**Chromium sends the ask only once the program is free.** With a busy stretch of 6 seconds it reached the server after 6.0 seconds. In WebKit it got there at once. So in Chromium the server gets its 4 seconds, but the ask gains nothing from going out early. Answers after 1.5 and 3 seconds were read there.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -8951,6 +8993,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-032](../analysis/anal-032-counts_the_app_did_not_use.md): the official counts of 2024 that the app had and didn't use, and the two kinds that it uses from `v47` on.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
 - [ANAL-034](../analysis/anal-034-left_turns_and_the_first_count.md) compares 40 Greenway left turns under v47 and v48. The first official count can replace a guess within 25 meters on the same road.
+- [ANAL-035](../analysis/anal-035-corrections_lost_while_matching.md) explains how 36 of 94 saved rides could have lost corrections during matching and how DS-093 §10 changes the wait.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -23958,7 +24001,7 @@ field is not in its list, and the rest are numbered in order:
 | --- | --- | --- | --- |
 | Admin Approved | 1 | 1 | 1 |
 | Community Consensus | 2 | 2 | 2 |
-| AI Audited | 3 | 3 | 3 |
+| AI Audited | 3 | not listed | 3 |
 | User Observation | 4 | 5 | 4 |
 | OSM Posted | 5A | not listed | 6 |
 | Authoritative Posted | 5B | 4 | 5 |
@@ -23968,8 +24011,8 @@ field is not in its list, and the rest are numbered in order:
 | Territory Baseline | 9 | 8 | not listed |
 | National Baseline | 10 | 9 | not listed |
 
-Admin Approved and AI Audited keep their numbers for traffic, but have no way in there: nobody can judge a count from a photo or a desk
-(DS-093 §1.2).
+For traffic, Admin Approved keeps its number and number 3 stays free, so that a number means the same for every field. Neither has a way
+in there: nobody can judge a count from a photo or a desk (DS-093 §1.2).
 
 If an old saved value has a source that is not in the list, that one is shown as well, without a number. `sourceGuideRows` in
 `src/lib/presentation/source-guide.ts` gives every screen its rows, numbers and words. Derek approved those words on December 25,
@@ -56203,7 +56246,7 @@ A new correction takes up to 10 minutes more to come out (§7). Saved routes are
 
 **So a saved route tells its owner.** When it is opened, the app asks by id whether the corrections in it still hold with the same or a better level. If one doesn't, a short line stands by the score: *A rider's correction used here no longer counts. Analyze again to update the score.* The score stays until they do. Without a signal nothing is shown.
 
-**If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score.
+**If the corrections can't be read**, the analysis goes on without them and the receipt says *Rider corrections couldn't be read.* It never stops a score. The analysis asks for them early and matches the ride in the meantime. It gives the server at most 4 seconds, counted from when only the corrections are left to wait for. An answer that came while it was still matching always counts, however long that took (ANAL-035).
 
 **A ride in the Library** is scored by our own server. It asks the same question as an upload, with the same public key, and takes the same levels by the same rule. The same road gives the same speed, source and risk in both. The corrections are those of that day, never a saved answer. If they can't be read there, nobody would see that they are missing. So the server asks again twice after a failure, and then holds the ride with the reason `scoring_required_rider_corrections_unavailable`. The ride keeps its old score, and an admin can select it again. A switch that is off is an answer, and holds nothing. The database counts these asks like everybody's (§7). A ride has 30 to 270 roads a mile, most in towns, so without the question for a whole ride one connection's asks can run out. When the server asked too often, it waits for the next 10 minutes and then asks only for the roads that are left, at most 11 minutes in all.
 
