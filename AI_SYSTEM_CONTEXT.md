@@ -6873,6 +6873,153 @@ The saved runs are not in the repo.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-022-score_against_real_bike_crashes.md
+
+# ANAL-022 · Does the score find the places where riders get hurt?
+
+**Date:** December 26, 2026.
+**Status:** Philadelphia, its four suburban counties and 291 RUSA routes are finished. Country roads are still open. No change to the score.
+
+This is a record of measurements, not a rule. The rules of the score are in
+[DS-015](../design/ds-015-safety_scoring_model.md).
+
+## Short answer
+
+- **We can't show that our score finds real harm better than the PeopleForBikes stress rating.** In Philadelphia the two tie. In the suburbs theirs finds a few more crashes on the same number of miles.
+  By the rule we wrote down first, the idea that our score finds harm better is not supported.
+- **Crashes on faster roads are more often severe.** In the suburbs, 8% of bike crashes on streets of 25 mph or less were severe, and 14% above 40 mph. This is clear over 20 years, not in the last ten alone.
+- **Traffic is our strongest part for where crashes happen.** Traffic alone finds the places a little better than our whole score.
+- **Per rider, our score may point the right way in Philadelphia.** In the third of riding on the streets we rate worst, a mile had about 1.6 times the crashes of a mile in the best third.
+- **For long rides their rating says little.** It calls at least 81% of the road miles on 291 RUSA routes "high stress".
+- **Country roads are not tested.** Only 28 crashes in ten years were there (53 in twenty).
+
+## The two ratings
+
+**PeopleForBikes** rates a street low or high stress, from speed limit, lanes and bike lanes. It has no traffic counts. It is made for city trips of up to 1.67 miles (2,680 m in their public code).
+Where the map has no limit on a residential street, we used 25 mph. That is their value for Philadelphia. We used it in the suburbs and on the RUSA routes too, without their values for those places.
+
+**Ours** multiplies traffic, bike lane and speed. Shoulders, curves and crossings were left out of both. A main road used its federal traffic figure, which can be a count or a state's estimate. A small street used the usual value for its kind,
+because the federal figure there is mostly one repeated number per county, not a count (1,015 cars a day in Philadelphia, 429 to 557 in the suburbs).
+
+## 1. Philadelphia
+
+**The question.** PeopleForBikes calls 29% of the street miles high stress. Take the worst 29% by our score. Which holds more crashes?
+
+**How we checked (measured).** 1,121 bike crashes reported to police from 2020 to 2024, 116 of them severe. Severe means a rider was killed or badly hurt. The rules were written down before the crash file was opened.
+
+| Rating | Severe crashes on the worst 29% | All bike crashes |
+| --- | ---: | ---: |
+| PeopleForBikes | 66% | 60% |
+| Ours | 62% | 58% |
+| Ours, with the repeated number on small streets | 67% | 61% |
+| Traffic alone | 66% | 63% |
+| Kind of road alone | 69% | 63% |
+| Speed alone | 43% | 41% |
+
+**Result: a tie.** The difference in severe crashes is 4 points, and the range runs from 11 worse to 2 better.
+
+**Where our score does poorly here:**
+
+- **Kind of road alone beats it,** by 7 points for severe crashes (range 1 to 14) and 5 for all (range 2 to 8).
+- **It doesn't sort the "high" streets.** Inside them, crashes per 100 miles a year go 18, 21 and 14 from our best third to our worst.
+- **On main roads alone it does slightly worse than a coin flip:** 46%, range 43% to 49%.
+- **On the worst 5% of miles** ours holds 7% of all crashes, and theirs 10%.
+
+## 2. Four suburban counties
+
+Bucks, Chester, Delaware and Montgomery: 14,323 miles of street and 3,811 bike crashes from 2006 to 2025, 372 of them severe.
+
+**Where crashes happen (2016 to 2025).** PeopleForBikes calls 29% of the miles high. They hold 64% of the crashes. The worst 29% by our score hold 60%, so ours is 4 points behind (range 3 to 6).
+For severe crashes it is 67% against 62%, 5 points behind (range 2 to 8). Traffic alone finds 64%.
+This rests on the 25 mph we assumed for residential streets with no limit on the map, 65% of the miles. With a higher default, their rating would call nearly every street high.
+
+**How bad a crash is (all years).** This needs no count of riders.
+
+| Fastest road at the crash | Crashes | Severe | Rider killed |
+| --- | ---: | ---: | ---: |
+| 25 mph or less | 1,419 | 8.2% | 0.6% (8) |
+| 26 to 35 mph | 1,253 | 8.6% | 1.0% (12) |
+| 36 to 40 mph | 621 | 11.8% | 2.3% (14) |
+| Above 40 mph | 518 | 14.3% | 2.9% (15) |
+
+We added the deaths and these speed groups after seeing the first results. In the last ten years alone it was 6 deaths at 25 mph or less against 7 above 40, too few to be sure.
+
+- **Pick one severe and one other crash.** The severe one is on the faster road 56% of the time (range 53% to 59%). A coin flip is 50%. For our whole score it is 54%, for PeopleForBikes 52%, for traffic 50%.
+- **Speed alone does better than our whole score here,** by 2 points (range 1 to 4). Among crashes on roads of 40 mph or more our score doesn't pick out the severe ones: 48%, range 44% to 53%.
+- **The last ten years alone are too close to call:** 53%, range 49% to 57%.
+- **More crashes count as severe since 2016:** 12% against 7% before. The way police record a serious injury may have changed. With each period compared only with itself, speed still gives 56%. Since 2016 it was 11% severe at 25 mph or less and 14% above 40, and those ranges overlap.
+
+**Worked example.** Our score counts 45 mph as 8.5 times worse than 25 mph. Here a crash above 40 mph was 1.7 times as often severe, and about 5 times as often deadly (range 2 to 14).
+So the direction is right. Whether 8.5 is the right size can't be read from 15 deaths.
+
+**Roads of 40 mph or more.** PeopleForBikes calls practically all of these 1,995 miles high, so it can't tell them apart. Our score does put the crashes on the worse ones a little more often (62%, coin flip 50%).
+But inside the same square kilometer it drops to 51%. So most of that is busier, more built-up places, not better sorting of risk.
+
+## 3. Per rider
+
+**How we checked (measured).** Bike counts at 836 places in Philadelphia and the four counties. Each count also stood for the same street within 250 m. Crashes from 2016 to 2025.
+Two counts of about 10,000 bikes on a January day were left out, because the same road had 5 to 20 a month before.
+
+Bike crashes per million miles ridden, in Philadelphia:
+
+| Rating | Best third | Middle | Worst third | Worst against best |
+| --- | ---: | ---: | ---: | --- |
+| Ours | 4.3 | 5.1 | 7.0 | 1.6 times (range 1.2 to 2.2) |
+| Traffic alone | 4.2 | 5.6 | 6.7 | 1.6 times (range 1.2 to 2.1) |
+
+PeopleForBikes has only two groups: 4.5 on low and 6.0 on high, 1.3 times (range 1.1 to 1.7).
+
+- **Crashes rise slower than riders do.** With that allowed for, one step up in our score goes with 1.15 times the crashes, range 0.99 to 1.29, so it could be nothing.
+  Traffic alone gives 1.27 (range 1.18 to 1.37) and the kind of road 1.49 (range 1.31 to 1.68).
+- **With only the counted block** it is 1.5 times, range 0.97 to 2.2, so it could be no difference.
+- **The suburbs show nothing:** 49 crashes at counted places are too few.
+- **Traffic alone and the kind of road do as well or better** than our whole score here too.
+
+## 4. RUSA routes
+
+**The question.** Derek asked whether every road on a brevet comes out high stress, and what a rating is good for then.
+
+**How we checked (measured).** 291 routes in Iowa, Kansas, Maryland, Montana, Pennsylvania and Vermont, with a point every 50 m. 22,138 road miles inside those states. Paths are not counted.
+
+- **81% of the road miles are high stress.** Counting each stretch of road once, it is 79%.
+- **The middle route has 83%.** 272 of the 291 are at least half high, and 15 are high from start to finish.
+- **Most of the rest is a guess.** 95% of the "low" miles have no speed limit on the map. For unclassified roads their code then assumes 25 mph. For residential streets it uses the town's or the state's own default, which we did not have, so we used 25 mph there too.
+  If those defaults were all above 25, 93% of the road miles would be high, not 81%. About 3,600 of the low miles with no limit are outside towns, as far as the federal records show.
+- **Our score spreads by 8 times inside "high"**, from 1.3 to 10.2 without the lowest and highest tenth. That is our formula at work. It is not proof that the order is right.
+
+## What this can't show
+
+- **Country roads.** 28 crashes in ten years, 2 of them severe.
+- **Falls and near misses.** Only crashes with a motor vehicle that were reported to police are in the files.
+- **Cause.** More crashes on a street can mean more danger or more riders. Only part 3 can tell them apart.
+- **The past.** Today's map was laid over crashes from up to 20 years ago.
+- **All of RUSA.** The six states were partly picked because their map files are small.
+
+## What this means
+
+- **No change to the score.** The part most in question is speed on fast roads. We have crashes there, but few deaths and almost no rider counts, so this test can't set its size.
+- **What we may say:** their rating is for short city trips, and ours is made to compare roads on long rides. How well ours does that is not tested here.
+- **What we may not say:** that our score finds more crashes than theirs, or that it can say how likely a crash is.
+- **Next:** the same test with crashes from all of Pennsylvania, so that country roads count.
+
+Two separate AI readers checked the method and the numbers. They found, among other things, that 321 miles of divided main road were missing and that two bike counts were impossible. Both are fixed in the figures above.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [ratings.csv](./anal-022/ratings.csv) | Parts 1 to 3: each rating, each measure, with its range. |
+| [severity-by-speed.csv](./anal-022/severity-by-speed.csv) | Part 2: crashes, severe crashes and deaths by speed limit. |
+| [routes-by-state.csv](./anal-022/routes-by-state.csv) | Part 4: road miles and the share that is high stress, by state. |
+
+Ranges are 95%, from drawing 1 km squares again, 400 times (1,000 for part 1 and for deaths). The two range columns in severity-by-speed.csv come from a formula instead (Wilson). The crash files are not in the repo.
+
+Crashes: PennDOT, by way of the City of Philadelphia and the Delaware Valley Regional Planning Commission (DVRPC). Bike counts: DVRPC. Stress rules: PeopleForBikes, from their public code.
+Traffic figures: Highway Performance Monitoring System, US Fed Hwy Admin, 2024. Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-023-how_many_road_requests_the_map_makes.md
 
 # ANAL-023 · How many road requests does the map make?
@@ -9114,6 +9261,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-019](../analysis/anal-019-which_limit_goes_first_by_state.md): what changes on the map and the Greenway when the state decides between OpenStreetMap and US Fed Hwy Admin, and what the signs on the changed roads say.
 - [ANAL-020](../analysis/anal-020-turn_lanes_on_divided_highways.md): counts that a turn lane in the median hid on divided highways.
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
+- [ANAL-022](../analysis/anal-022-score_against_real_bike_crashes.md): whether the score finds the places where riders get hurt, beside the PeopleForBikes stress rating. No change; country roads are still open.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-024](../analysis/anal-024-limits_without_a_unit_or_for_each_direction.md): what changes when a route reads a limit without a unit, and the limit for the rider's direction.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule is in DS-029 §6.2.8.
