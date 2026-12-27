@@ -8931,6 +8931,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md) | One pace for every screen | Decided 2026-12-26 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) |
 | [ADR-097](../../03-adrs/adr-097-thanking_people_who_improve_the_map.md) | Thanking people who improve the map | Recorded 2026-12-26, points proposed | Self-contained |
 | [ADR-098](../../03-adrs/adr-098-the_next_rider_can_place_the_hazard.md) | The next rider can place the hazard | Recorded 2026-12-26, location rules proposed | Self-contained |
+| [ADR-099](../../03-adrs/adr-099-how_crowded_a_path_feels.md) | How crowded a path feels | Decided 2026-12-27 | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -73123,4 +73124,60 @@ The 18 mph belongs to the reporting rider. Mention it only when measured at capt
 A single tap is easy to collect and easy to mistime. Test on a controlled course with known positions, including two nearby holes, different speeds, late taps, delayed voice recognition and poor GPS. Compare the original and refined positions with the measured locations. Check whether the alert finishes before the rider reaches the hazard.
 
 Use those results to choose the minimum number of independent riders, acceptable spread and timing limits. Until those limits are supported, keep the original approximate warning. If safe input is unavailable, give the eligible warning alone. If the warning itself cannot be timed reliably, follow the existing visual fallback.
+
+
+---
+
+## Source File: docs/03-adrs/adr-099-how_crowded_a_path_feels.md
+
+# ADR-099 — How crowded a path feels
+
+**Status** Decided by Derek · 2026-12-27. The four levels and the two ways to report them are decided. How to combine reports over time remains open. This record does not ship the feature.
+
+**Companion DS** No companion DS required for this decision.
+
+**Related** [Walkie Talkie and Field Notes](../features/voice-walkie-talkie-spec.md), [DS-069 · Field Notes](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md), [ADR-040 · Rider observations](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [DS-093 §1.2 · Motor traffic counts](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md)
+
+## Decision
+
+On a dedicated footway, bike path or shared-use path, let a rider report **how freely they could ride among other people**. One choice describes one stretch at the time they rode it. This replaces the proposal to tap once per person.
+
+| Level | What the rider experienced | Walkie Talkie example |
+| --- | --- | --- |
+| **Quiet** | I mostly had the path to myself. | “Path is quiet.” |
+| **Light** | Other people were around. I had plenty of room to pass. | “Light traffic on the path.” |
+| **Busy** | I often had to work around others or wait for a gap. | “Path is busy.” |
+| **Crowded** | I regularly had to slow down or stop for others. | “Path is packed.” |
+
+Quiet requires someone to say so. A stretch without reports has an unknown level.
+
+## Why this matters
+
+Derek described the difference between a secluded path on the way to Wisconsin and the crowds along Lake Michigan in Chicago. Both can be free of cars. A rider deciding when to leave wants to know whether there will be room to pass walkers, runners and other cyclists.
+
+A count misses how people share the available width. A family walking side by side on a narrow stretch can change the ride more than a larger group with space to pass. The same stretch can feel different on a weekday morning and a summer Saturday.
+
+The Federal Highway Administration studied Chicago’s Lakefront Trail near North Avenue. At 20 feet, it was the widest section in its 15-path study. Under the conditions measured, the model gave it an F for bicycle level of service. The researchers also asked trail users about passing and room to maneuver. See the [FHWA guide, perception survey, table 7 and Lakefront Trail profile](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-05-138.pdf#page=22). The grade describes the study site at that time. The four choices above are Lanterne’s own.
+
+## One report, two ways to make it
+
+**On screen.** Let the rider select the path stretch and choose a level while stopped or after the ride. Make Quiet as easy to report as Crowded. Never infer a level from speed alone. The rider might have slowed for a headwind or stopped for coffee.
+
+**By voice.** Pull down the lantern, say “Path is packed” and send. Save the same **Crowded** observation as the on-screen choice. No command prefix or additional menu is needed for a clear report. Use the ordinary Walkie Talkie controls, review and privacy rules. The rider starts the recording deliberately.
+
+Use the location and time at the start of the recording for a current observation. If the rider reports later, use the place and time they actually rode that stretch when known. Keep missing details unknown. If the rider says “traffic is heavy” beside a road or the recording could mean “packed gravel,” leave it unresolved until the rider clarifies. Never guess which path, road or condition they meant.
+
+## What the next rider can learn
+
+Keep the level, the stretch and the time observed together. Use the path’s local time of day, day of week and season when known. A late upload should never turn a Saturday morning ride into a Sunday evening report.
+
+A recent report tells a rider how it felt when someone passed through. A history of independent reports could eventually answer a planning question. *Would I have more room on this stretch at 6 a.m. or 10 a.m. on Saturday?* Preserve variation, age and gaps in the evidence. One crowded afternoon cannot label the whole trail, predict next Saturday or establish live conditions.
+
+People have studied perceived trail crowding before. [Larimer County’s Devil’s Backbone study, tables 41–44](https://www.larimer.gov/sites/default/files/uploads/2023/2020-dbos-visitorusestudy_fullreport_updatedjune2023.pdf#page=43) breaks down reports by weekday versus weekend, time of day and trail. Lanterne’s opportunity is to collect comparable rider reports repeatedly along individual stretches and make them useful at the time someone expects to arrive.
+
+## Boundaries and open questions
+
+- Keep path crowding separate from the motor traffic counter in DS-093 and the busy-road hazard in DS-069. No timer, headcount, cars-per-day estimate, automatic hazard alert or change to the Safety Score. A report never establishes cycling access.
+- Keep private reports private. Apply the existing sharing and home privacy rules before using observations in a shared view. Show no rider identity, exact personal timestamp, audio or raw track in a public summary.
+- Before showing typical conditions, decide how to group nearby observations, handle repeat reports and conflicting levels, and account for age, seasonal changes and too few independent riders. Check whether people mostly speak up on crowded days. If the evidence cannot support a comparison, leave it open.
 
