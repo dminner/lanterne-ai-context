@@ -18119,6 +18119,33 @@ The fragment endpoint requires the signed-in admin role and the configured road-
 
 The New Jersey feed samples public road corridors around the state. It uses the retained road geometry inside the state outline and runs the ordinary matcher and scorer in both directions. The map shows the pieces with a score in both directions. A Traffic line also needs a selected source the filter can name. The reader swaps in the new snapshot as one file, so a pan reads one release at a time. The NJ publication is partial and the map still says when only some roads have data.
 
+The December 26 traffic sample adds only 20 short stretches outside New Jersey. An admin can open Traffic in a shared view. The link carries no count, source, role or filter override. The signed-in viewport reader must return a qualified, empty view with the matching formula before the app adds these stretches. Traffic names the centered line when one named piece is painted within 12 m of the center. Its number is the selected daily right-lane traffic. A hidden source loses its label. Risk and routing get no values.
+
+The sample uses the public East Coast Greenway replay, live-crosswalk v48. The display line follows the public OpenStreetMap way. Keep only the overlap of a high-confidence resolved owner, an included road, and a selected traffic interval. Match the public line within 7 m at nine points per interval and check its length. Use a shared total with its lane basis or the same estimate in both directions. Clip to a maximum of 184 m. The two Territory and three National stretches have both directions. North Carolina DOT reports each of these counts for more than a mile. Show ~ for those five values under DS-029 and retain the official source. The two lanes are assumed. Source names and the coordinates used to test each piece are below.
+
+| Road | Way | Center | Source | Per day in right lane | Total / lanes or estimate |
+| --- | --- | --- | --- | ---: | --- |
+| Will Lucas Road | 16590657 | 35.254788, -78.847885 | ncdot-aadt | 850 | 1700 / 2 · NC:2025:36008:assumed-2 · 3.063 mi |
+| Josey Williams Road | 16583274 | 35.267403, -78.795537 | ncdot-aadt | 700 | 1400 / 2 · NC:2025:35943:assumed-2 · 2.385 mi |
+| Parker Road | 15122789 | 35.428456, -78.442746 | ncdot-aadt | 300 | 600 / 2 · NC:2025:27338:assumed-2 · 2.221 mi |
+| Boyette Road | 15123280 | 35.450256, -78.399545 | ncdot-aadt | 250 | 500 / 2 · NC:2025:27618:assumed-2 · 2.150 mi |
+| Wire Road | 294421010 | 35.268878, -78.816552 | ncdot-aadt | 500 | 1000 / 2 · NC:2025:35964:assumed-2 · 3.622 mi |
+| Middle Road | 11475047 | 43.931695, -69.800288 | lanterne_carried_traffic_count | 1955.5 | 3911 / 2 |
+| East Blue Heron Boulevard | 90552259 | 26.783196, -80.044239 | lanterne_carried_traffic_count | 4300 | 17200 / 4 |
+| Parkway Drive | 135628343 | 28.157538, -80.645634 | lanterne_carried_traffic_count | 5050 | 10100 / 2 |
+| Old Dixie Highway | 194255944 | 27.464733, -80.329555 | lanterne_carried_traffic_count | 1050 | 2100 / 2 |
+| Atlantic Highway | 972704479 | 44.099836, -69.419116 | lanterne_carried_traffic_count | 5910 | 11820 / 2 |
+| Dixie Highway | 979832304 | 25.280012, -80.442791 | local_area_predicted | 11900 | 23800 / 2 |
+| Leeman Highway | 1197174070 | 43.91174, -69.810104 | local_area_predicted | 5100 | 20400 / 4 |
+| North Wickham Road | 66522052 | 28.204209, -80.672 | local_area_predicted | 9925 | 39700 / 4 |
+| Main Street | 11477546 | 43.911775, -69.807453 | local_area_predicted | 5100 | 20400 / 4 |
+| SR A1A | 137682690 | 26.844011, -80.060606 | local_area_predicted | 5000 | 10000 / 2 |
+| Rockledge Drive | 48277463 | 28.272649, -80.688325 | regional_prior | 3433 | Both directions agree |
+| Old Overseas Highway | 132683185 | 24.999106, -80.537096 | regional_prior | 1857 | Both directions agree |
+| Lincolnville Road | 11489260 | 44.356471, -69.121708 | highway_baseline | 250 | Both directions agree |
+| Back Belmont Road | 131826384 | 44.379339, -69.102446 | highway_baseline | 250 | Both directions agree |
+| Old Stage Road | 343908965 | 43.971493, -69.747777 | highway_baseline | 250 | Both directions agree |
+
 Rules:
 
 1. **It filters what riders get. It works nothing out again.** The filter comes last, after the source of the roads, the zoom rules, the road limit and the joining of pieces. It starts no loading and changes no speed, color or dash.
