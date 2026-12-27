@@ -63308,6 +63308,42 @@ records the floors measured on Tims and Capitol.
 
 ---
 
+## Source File: docs/04-execution/exec-067-map-view-return.md
+
+# EXEC-067 · Come back to exactly where I was
+
+December 26, 2026. Inventory before extending the light bulb fix. A live tab should stay where the rider left it. After a reload or Back, read only this browser entry for the same account. A new visit or an explicit shared view starts with its own choices. A rider's new input wins over a late restore.
+
+| State | Where it lives today | Keep on return? |
+| --- | --- | --- |
+| Loaded route, analysis and route identity | Session recovery, route authority and current route fingerprint in Index | Keep their own recovery. Never put route data, scores or results in the view. |
+| Map center and zoom | RouteMap, Index and useMapReturn after step 1 | Yes for the matching route, including a map without a route. |
+| Bulb, overlay, source row, disabled sources and speed colors | SpeedSourceControl, useAdminSpeedSources and useMapReturn | Yes after step 1, subject to current access. |
+| Open lantern and quick layer menus | Index, MapControls and HoldRevealControl | Keep visible choices. Drop incomplete presses, timers and transient hints. |
+| Open bottom panel, its height and explicit dismissal | Index, bottom-mode-continuity and useBottomModeReturn | Keep the actual foreground and its level, including a bare map. Stop shrinking panels on focus. |
+| Road card, level, fact and explanation height | Map card store, viewport controller or route line, RoadInfoSurface and RoadFactSourceDetails | Keep the tap, road ID, fact and level. Reopen from current matching map data. Never cache facts, substitute another road or replay a report. |
+| Route menu, library, settings and acquisition | RouteFunctionSurface, TopActionDrawer and CompactVaultBrowser | Keep browsing positions and levels. Omit imports, file pickers, edits, deletion, shares and confirmation. |
+| Analyze section and height | AnalyzeFunctionSurface and current analysis phase | Keep available reading sections. No audit command, review run or new analysis. |
+| Plan setting and height | PlanFunctionSurface | Keep the view. Leave calculations, inputs and saved preferences with Plan. |
+| Cues, timing tab and level | CueFunctionSurface | Keep the view on the same route. |
+| Ride | Index and recording controller | Keep the panel only. Never start or change a recording or GPS request. |
+| Stops, hazards and layers tabs and levels | Index and StopsLayersDrawer | Keep tab and height. |
+| Stops categories, area and radius | Index, PoiToggles and route layer radii | Keep selections and bounds. Fetch results through the current map, never cache a result list here. |
+| Hazard visibility, types, radius and mute | Index, explore hazards settings and existing preferences | Keep current switches and bounds. Recompute live hazards. |
+| Bike facilities, filters and restricted paths | Index and useBikeFacilityFilters | Keep switches. Respect current filter choices. |
+| Field notes, weather and layer peeks | Index, WorkspaceLearningSurface and loaded route weather host | Keep safe views and level when available. Do not recreate a note or start dictation. |
+| Account, profile and preferences | AccountFunctionSurface and Index | Keep same-account reading pages only. Exclude fields, sign-in and account actions. |
+| Admin tools, development and inspector | Index and AdminToolsBottomSurface | Recheck access for the admin menu. Drop transient inspection, tests and privileged commands. |
+| Search, pins, temporary cards and prompts | Map search, orchestrator and map card store | Leave live UI alone. Drop draft queries, temporary selections, prompts and confirmations on reload. |
+| Vertical and horizontal scroll | Each scroll container in the active map UI | Keep offsets within the same visible view. Ignore absent content and stop restoring on new input. |
+| Basemap, scale, units, theme and durable preferences | Index and account preferences | Keep basemap and scale with this view. Leave durable preferences with their owners. |
+| Corrections, reports, forms, reviews, Walkie and permissions | Individual task and permission flows | Never restore a pending command, confirmation, recording or draft as submitted. |
+
+The session resilience contract remains in force. View recovery is optional and must never gate route recovery. See DS-018 for layer hydration and ADR-060 and DS-065 for the boundary between viewport selection and route selection.
+
+
+---
+
 ## Source File: docs/04-execution/01_system_manuals/sys-001-expedition_system.md
 
 # System Manual — Expedition System
