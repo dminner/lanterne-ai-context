@@ -8109,6 +8109,130 @@ We picked the two where an earlier trial filled the most miles, so most rides ch
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-031-four_states_file_road_numbers_their_own_way.md
+
+# ANAL-031 · Four states file road numbers their own way
+
+**Date:** December 26, 2026.
+**Status:** Finished test. The rule is in [DS-043](../design/ds-043-hpms_multifield_route_indexed_evidence_spec.md) §10B.4, rule 6. It goes live with scoring version `v46`.
+
+This is a record of a test, not a rule.
+
+## Short answer
+
+- **The problem:** on a divided highway we use a federal count only if the record says which road it is on. In the 2024 file, Maryland, Delaware, Tennessee and Hawaii filed the kind of road (interstate, US route, state route) in the wrong field. So their counts were not used there.
+- **The fix:** read these records where the record's own id or name says the same kind and the same number.
+- **What it gives:** about 630 more miles of divided highway get their 2024 count: Maryland 340, Delaware 130, Tennessee 127, Hawaii 30. No stretch lost a count or got another one, and undivided roads didn't change.
+- **These miles are not all new numbers.** The gain compares 2024 files only. The live app also uses 2020 counts. Part of the gain is a newer count in place of one from 2020, and part is a count in place of an estimate. Section 4 splits the two on the Greenway.
+- **The speed limit and the shoulder come with the count,** because they stand in the same record.
+- **Known gap:** Tennessee's US routes stay as they were.
+
+## 1. What the files say
+
+| State | What the 2024 file has for a plain signed road | Example |
+| --- | --- | --- |
+| Maryland | signing and qualifier swapped: signing 1, qualifier 2, 3 or 4 | US 40 is `12000US00040--1-----`, signing 1, qualifier 3 |
+| Tennessee | the same | SR 109 is `83S010900P00000`, signing 1, qualifier 4 |
+| Delaware | the signing in both fields | US 13 is named `US13N`, signing 3, qualifier 3. Qualifier 3 means "business" |
+| Hawaii | qualifier 9, "truck", for state routes | HI 61 has the id `61`, signing 4, qualifier 9 |
+
+- **Every other state** was checked for the same pattern. None has it.
+- **Delaware's business routes can be told apart.** US 13 Business is named `US13BN` and has no number.
+- **Tennessee's US routes can't be read.** Their number is the state's own hidden route number: US 70 is filed as 24. All 867 numbers that we could compare with the map differ. For state routes, 428 of 430 are the same.
+- **The live road server sends the same values.** On one test ride in each state, all 535 records of 2024 had the same number, signing, qualifier, name and count as the raw file.
+
+## 2. How we checked
+
+The rule for dropping a state was written down before the numbers. A state is out if:
+
+1. the live server sends other values than the file;
+2. two or more of 100 random records land on the wrong road, and no narrower condition repairs it;
+3. more than 0.5% of today's covered length loses its count or gets another one;
+4. on more than 10% of the new stretches the federal limit is 20 mph or more away from the map's.
+
+One more test was planned: whether the new counts are far from the 2020 ones. There is no 2020 file here for whole states, so it was done only on the Greenway (section 4).
+
+- **Stretches:** 450 random stretches of numbered divided highway per state, up to 1 km long, drawn by length, and 200 of undivided roads.
+- **Code:** the app's own, with and without the change.
+
+## 3. Results
+
+| State | Length with a 2024 count, before | After | Miles in the state (worked out from the share) |
+| --- | ---: | ---: | ---: |
+| Maryland | 47.6% | **81.1%** | 340 of 1,014 |
+| Delaware | 40.9% | **81.1%** | 130 of 324 |
+| Hawaii | 31.5% | **54.2%** | 30 of 133 |
+| Tennessee | 43.5% | **51.4%** | 127 of 1,594 |
+
+- **Lost or changed counts:** none.
+- **Undivided roads:** no change on 800 stretches.
+- **The right road:** of 100 random records per state, none is on a wrong road. In Maryland three have a business or alternate road within 150 m. A look at each showed that the count belongs to the ridden road.
+
+### Speed limits
+
+The federal limit beside the limit on the map, as a share of the new stretches:
+
+| | Maryland | Delaware | Hawaii | Tennessee |
+| --- | ---: | ---: | ---: | ---: |
+| The same | 78% | 63% | 69% | 49% |
+| The map has none | 4% | 13% | 16% | 41% |
+| The federal record has none | 8% | 17% | 0% | 3% |
+| Federal lower by up to 5 mph | 4% | 3% | 1% | 3% |
+| Federal lower by more than 5 | 1% | 2% | 12% | 1% |
+| Federal higher by up to 5 | 4% | 0% | 0% | 2% |
+| Federal higher by more than 5 | 2% | 1% | 2% | 0% |
+
+- **Which one counts** is set by state (DS-022 §4.0). In Maryland, Hawaii and Tennessee the map goes first, so a road gets another limit only where the map has none. In Delaware the federal limit goes first where the two differ by more than 5 mph.
+- **Delaware's lower limits were checked,** because a lower limit makes a road look safer. In another 900 random stretches they are on 8.2 of the 579 km that newly get a count, at 35 places on 12 pieces of road. We looked for a speed sign in street photos before each place:
+
+| | Places |
+| --- | ---: |
+| The sign agrees with the federal limit | 12 |
+| The sign doesn't agree | 3 |
+| No readable sign before the place | 20 |
+
+- **Known limit, the three that don't agree:** DE 1 near Fenwick Island (38.5034, -75.0548) has a sign for 55. At two places on US 40 (near -75.7407 and -75.7386) the sign still says 50, and the lower limit begins 80 to 260 m later.
+
+### Shoulders
+
+| | Maryland | Delaware | Hawaii | Tennessee |
+| --- | ---: | ---: | ---: | ---: |
+| New stretches where the record says nothing about a shoulder | 72% | 66% | 1% | 76% |
+| Part of all divided road that newly gets shoulder credit | 8.1% | 12.4% | 18.2% | 1.5% |
+
+The credit follows the rule that was there before (DS-015 §8.5). Most of these shoulders are wide in Maryland, Delaware and Tennessee.
+
+## 4. On the Greenway
+
+Four sections in Maryland and Delaware, 221 miles, each run before and after on the same recorded data. This run uses the live rules, so it also sees the 2020 counts.
+
+| Section | Miles | A 2024 count for a 2020 one | A count for an estimate | Road risk before | After |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `nb-4aa`, northbound, Maryland and Delaware | 49.1 | 0.83 | 0.06 | 188.1 | 189.1 |
+| `nb-3-c3`, northbound, Maryland | 48.4 | 0.00 | 0.00 | 560.7 | 560.7 |
+| `sb-2-c0ab`, southbound, Maryland | 62.2 | 0.41 | 0.03 | 181.9 | 182.0 |
+| `nb-3-c2bb`, northbound, Maryland | 60.9 | 0.03 | 0.00 | 127.1 | 127.1 |
+| **Together** | **220.6** | **1.26** | **0.09** | **1,057.8** | **1,058.9** |
+
+- **Almost all of the gain here is a newer count.** 1.26 of 1.35 miles had a 2020 count before. All of these new counts are between half and twice the old one.
+- **Most of them are higher:** 1.28 miles go up, 0.08 go down.
+- **Shoulder credit:** 0.08 miles go from unknown to wide, because the shoulder stands in the same record. That makes them score as safer.
+- **Speed limits:** less than 0.01 miles got another one.
+- **The length that gets a score is the same,** and no count was lost.
+- **For whole states the split is not measured.** The Greenway keeps to small roads and trails, so its split can't stand for a state. Tennessee and Hawaii are not on it. But a large part of the miles in section 3 may be newer counts too.
+
+## 5. Limits
+
+- **Only the 2024 files.** Another year may be filed another way. `scripts/hpms/check_route_number_filing.py` reads a new file and says for each state whether it looks as expected. A test fails if the app asks for a year that nobody looked at.
+- **A second road with the same number** (business, truck, alternate) lies within 500 m of 4 of 100 records in Maryland and 2 of 100 in Delaware. None of them had taken the count.
+- **The miles for a state** are the share of the random stretches times the length of its numbered divided highways on the map. They are not counted road by road.
+- **Not measured:** how much of the gain outside the Greenway replaces a 2020 count.
+
+Data: US Fed Hwy Admin, HPMS 2024; OpenStreetMap contributors, December 22, 2026 (ODbL); Mapillary photos for the signs.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-033-speed_limit_on_small_streets_without_one.md
 
 # ANAL-033 · Which speed limit should small streets get when the map has none?
@@ -8605,6 +8729,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-028](../analysis/anal-028-a_states_count_over_a_long_stretch.md): whether North Carolina's own traffic counts are nearer to its counting stations than the federal ones. They only fill gaps.
 - [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
 - [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md): how far an official traffic count may go on along the same road. The rule is in DS-029 §N.9.
+- [ANAL-031](../analysis/anal-031-four_states_file_road_numbers_their_own_way.md): why the 2024 federal counts of Maryland, Delaware, Tennessee and Hawaii were not used on divided highways, and what reading them changes.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
@@ -26767,8 +26892,9 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v45` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v45` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v46` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v46` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v45` | historical from `v46` on, before the 2024 federal road numbers of Maryland, Delaware, Tennessee and Hawaii (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v44` | historical from `v45` on, before estimates for long country roads in 14 states and residential streets in small Texas towns (DS-022 §6.4) |
 | Runtime policy `live-crosswalk.v43` | historical from `v44` on, before 20 mph residential estimates in nine more cities (DS-022 §6.3) |
 | Runtime policy `live-crosswalk.v42`, with the same table and selection policy | historical from `v43` on. No city had a number of its own (DS-022 §6.3) |
@@ -34918,7 +35044,7 @@ The route number decides only between counts that have each already passed a tie
 
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v10` and `official-traffic-owner-association.v15`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. Association v14 adds the rule there for totals without a lane count. Binding v10 and association v15 change only how rule 4 there treats a turn lane, and what a count that comes back that way may replace. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v11` and `official-traffic-owner-association.v16`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. Association v14 adds the rule there for totals without a lane count. Binding v10 and association v15 change only how rule 4 there treats a turn lane, and what a count that comes back that way may replace. Binding v11 and association v16 change only rule 6: the 2024 files of four more states are read. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -34964,7 +35090,16 @@ Agencies publish one line and one two-way total for a divided highway. The map h
    - **State ids as a second source.** Texas, South Carolina and Georgia ids are also read, as before. Either source may name the sign, because one can give the US route and the other the state route on the same road. An id in those three states that reads as a ramp, a frontage road, a spur or a county road refuses the record, whatever the federal number says. When the id holds the same number as the federal field, the id alone decides: the federal number drops letters, and South Carolina files its county road S-40-48 as state route 48.
    - **Why Texas needs its ids** (kept on Derek's word, 2026-12-24). Texas leaves the federal number blank on every divided highway that is not an Interstate, in the 2024 file. Its ids still name the road, as `US0060-KG` does. A rule with the federal number alone would lose the Texas counts that are live today.
    - **Where the qualifier alone cannot be trusted.** California and Mississippi give their plain signed roads code 10, "none of the above". Arkansas gives codes 10 and 1 to plain and business roads alike: US 71 Business in Fayetteville is `72x71x17BxA` with code 10. In these three states the id must agree. Codes 1 and 10 name the plain road only when the id is the plain road's own, with the same number, as in `SHS_001._P`, `48_0045P1` and `72x71x17xA`. Any other code needs an id that is not the plain road's. Elsewhere code 10 names no road.
-   - **Delaware 2024 is not read.** Its file repeats the signing code as the qualifier, so US 13 itself is coded as a business route. Its 2020 records are read.
+   - **Four states filed the kind of road in the wrong field of the 2024 file** ([ANAL-031](../analysis/anal-031-four_states_file_road_numbers_their_own_way.md)). Such a record names a plain road only when its own id or name says the same kind and the same number:
+
+     | State | What the file has for a plain US or state route | What must agree |
+     | --- | --- | --- |
+     | Maryland | signing 1, and the kind (2, 3 or 4) as the qualifier | the id: `12000US00040--1-----` is US 40 |
+     | Tennessee | the same | the id: `83S010900P00000` is SR 109. **US routes are not read:** their number is the state's hidden route number |
+     | Delaware | the kind in both fields | the name: `US13N` is US 13. US 13 Business is `US13BN` and names no road |
+     | Hawaii | signing 4, qualifier 9 (truck) | the id is the number |
+
+     This holds for the 2024 files only. Every other record of these states is read as before, and a Delaware 2024 record that doesn't agree names no road. `scripts/hpms/check_route_number_filing.py` says how each state filed a new year. Run it before the app asks for that year.
 
 Direction of travel does not choose the count, because the total covers both directions. The same rule serves the outbound leg, the return leg and a rider mapped against the flow. It runs after every tier in 10B.2, never changes a usable count one of them kept, and divides an interval only where none of them kept a total.
 
@@ -34999,16 +35134,14 @@ It is judged one road at a time. A lane mapped in two pieces stays an accepted l
 
 Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a ramp mapped between the sides or a turn lane there that fails the test above, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
 
-This rule began as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Rule 6 took its present form in v9 and v13, with runtime policy `live-crosswalk.v27`. Its exact limits live in those policy objects.
+This rule began as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Rule 6 took its form in v9 and v13, with runtime policy `live-crosswalk.v27`, and reads the 2024 files of four more states since binding v11 and association v16, with `live-crosswalk.v46`. Its exact limits live in those policy objects.
 
 Where the federal fields come from: HPMS items 17 to 20. The [HPMS Field Manual](https://www.fhwa.dot.gov/Policyinformation/hpms/fieldmanual/page04.cfm) requires them on the National Highway System, Interstates and arterials, and not on collectors or local roads. When a road carries several signs, the agency reports one of them. The number drops letters, so `I 35W`, `US 9W` and `OR 99W` are reported as 35, 9 and 99. The letter is read from the route name, which our own service sends as `federalRouteName`; its `routeName` stays empty for older readers. In Nevada, Virginia, West Virginia and Wisconsin a compass letter after the number is the direction of travel (`US93N`, `US-11N`, `119N`, `STH 093N`) and is ignored. About a dozen states file few or no names. There a lettered road reads as the plain number, and only the geometry proof keeps its count off the plain road. A response without the fields behaves exactly as it did under v8.
 
 What the 2024 files hold, read from the public service on 2026-12-24 for the 50 states, DC and Puerto Rico (two-way records on divided highways of classes 2 to 4, by miles): 67,924 of 123,234 miles are signed as an Interstate, US or state route, and 66,953 of those also have the number. The rule can read about 66,300 of them. What it cannot read:
 
 - **Texas and Massachusetts** leave the number and the signing blank. Only the Texas ids are read.
-- **Maryland and Tennessee** mark nearly every road as not signed.
-- **Delaware** has the qualifier problem above.
-- **Hawaii** codes 98 of its 136 miles as truck routes. They match no sign. Hawaii keeps its own rule in tier 5.
+- **Tennessee's US routes** carry the state's hidden route number. The other roads of Tennessee, and Maryland, Delaware and Hawaii, are read since `live-crosswalk.v46` (rule 6). Until then these four states were not. Hawaii also keeps its own rule in tier 5.
 
 Records from the 2020 file can still name the road in Massachusetts, Maryland, Tennessee and Delaware. That file lists each stretch three times and only one copy carries the fields; the other two copies name no road. Some states put internal numbers on roads marked not signed, which is why the signing must be read with the number.
 
