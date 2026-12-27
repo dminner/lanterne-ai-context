@@ -8930,6 +8930,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md) | One pace for every screen | Decided 2026-12-26 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) |
 | [ADR-097](../../03-adrs/adr-097-thanking_people_who_improve_the_map.md) | Thanking people who improve the map | Recorded 2026-12-26, points proposed | Self-contained |
+| [ADR-098](../../03-adrs/adr-098-the_next_rider_can_place_the_hazard.md) | The next rider can place the hazard | Recorded 2026-12-26, location rules proposed | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -73073,4 +73074,53 @@ This would be a narrow exception to PROD-006 for private cosmetic rewards. Its b
 Paying for every edit gives people a reason to change a correct map. Counting thanks alone favors busy roads. A personal map can show a contribution on a quiet country road even if nobody sends a wave.
 
 Start by testing the receipt, the wave and the map. Look for people returning to make a second useful contribution, and check whether duplicate or disputed reports rise. Before awarding points, decide which contributions qualify, how many points unlock each item and how to handle withdrawn reports. Before showing a town’s progress, define which roads count and how to protect contributors in sparsely mapped places.
+
+
+---
+
+## Source File: docs/03-adrs/adr-098-the_next_rider_can_place_the_hazard.md
+
+# ADR-098 — The next rider can place the hazard
+
+**Status** Recorded · 2026-12-26. Derek chose the interaction. The rules below for combining observations are proposed. This decision does not turn on public playback or change the app.
+
+**Companion DS** No companion DS required for this decision.
+
+**Related** [ADR-028 · Field Note confirmation](adr-028-field_note_confirmation_model.md), [ADR-040 · Rider observations](adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md), [ADR-097 · Thanking contributors](adr-097-thanking_people_who_improve_the_map.md), [DS-069 · Field Notes](../02-architecture/design/ds-069-field_notes_schema_confirmation_and_route_projection_spec.md), [Walkie Talkie §§5, 11–12](../features/voice-walkie-talkie-spec.md), [Voice and alerts](../04-execution/01_system_manuals/sys-010-voice_and_alerts.md)
+
+## The decision
+
+**The first rider tells us what to watch for. The next rider can tell us where it is.** When someone hears a warning and sees the hazard, let them mark the spot as they pass it. Several independent observations can narrow the stretch of road where later riders should expect the hazard.
+
+Start with a pothole. It stays put, has a direction of approach and occupies a small part of the road. A loose dog can move. A stretch of gravel can run for half a mile. Neither should become a single precise pin by this rule.
+
+## Tuesday and Saturday
+
+**Tuesday.** A rider pulls down the lantern, says “Hole!” and sends it. If the Walkie Talkie resolves that short call as a pothole, it follows the usual Field Note checks for a surface hazard. Keep the location, time and direction at the start of recording. The rider may already have steered around the hole by then. Sending the clip later must not move the report.
+
+**Saturday.** Another rider approaches on the same road in the same direction. It’s their first time hearing a rider-submitted warning. Derek’s December 26 sketch captures why the first warning needs a little more explanation.
+
+> pothole reported ahead, but it was reported at 18mph so it might be a little off. Tap screen right when you pass it.
+
+Treat the sketch as an example of the interaction. The warning comes first. Explain the possible error and the optional action once per listener, at the first eligible warning with enough time to finish well before the hazard. Skip the explanation if it might crowd a turn, another alert or the hazard itself. Keep later warnings short.
+
+The 18 mph belongs to the reporting rider. Mention it only when measured at capture and permitted for sharing. Otherwise just say the location is approximate. Speed can explain uncertainty. It cannot tell us how long the rider waited to speak, whether they were early or late, or how far to move the pin.
+
+**As the rider passes.** One deliberate tap on the active warning, or “Here” through an enabled voice control, marks the spot. Riders can ignore the invitation. Those who respond never have to find a pin, open a menu or confirm twice. Never ask them to look down or reach for a phone in motion. If the tap would require either, omit the invitation to tap. In deliberate-pull mode, “Here” requires a fresh pull. Offer voice only when the rider can activate it safely and their settings allow it. Speaking the warning never opens the microphone.
+
+**On a later ride.** If independent marks agree and the rider’s progress supports that precision, the rider might hear “Pothole reported about 200 feet ahead.” That is an example. Existing alert timing and priority rules still apply. If the location remains uncertain, keep the warning approximate. Always leave enough warning for the earliest plausible spot.
+
+## When the pin can move
+
+- **Keep the original.** Save a new observation at the instant of the tap or the start of “Here,” even if processing or upload finishes later. Retain the original report separately. Derive a location for warnings that can be recomputed when evidence changes.
+- **Match the right hole.** Bind the action to one eligible report and this pass along the route. Check the road, direction, time, position accuracy and route progress. An out-and-back can pass the same place twice. If two holes could match, the position is stale or the rider might be on a parallel path, leave the pin alone. A GPS trace by itself says nothing about what a rider saw.
+- **Count independent riders.** Exclude the author from independent agreement. Count one observation per other rider for that hazard, even across repeat passes and upload retries. Compare marks along the road. When independent marks cluster together, move the warning pin to the supported stretch and narrow the uncertainty around it. Widely separated groups may be different holes. Never split the difference and put a warning between them. Keep uncertainty visible if observations conflict.
+- **Keep the meanings separate.** “Here” contributes a location. It does not silently cast a “Still there” vote, reset the note’s age or change a route score. The existing after-passage question about whether a hazard remains is separate. Silence never means “Gone.” A more precise pin remains rider-reported and follows the original visibility, dispute, expiry and removal rules.
+- **Thank the contributor off the bike.** Recognize a useful location on the contributor’s private map under ADR-097, regardless of the input method. Give no bonus for tapping in motion. A thank-you adds no evidence. Keep identities, raw tracks and private notes out of the warning. Apply home privacy and sharing rules to each observation and to the resulting pin.
+
+## What to settle before building
+
+A single tap is easy to collect and easy to mistime. Test on a controlled course with known positions, including two nearby holes, different speeds, late taps, delayed voice recognition and poor GPS. Compare the original and refined positions with the measured locations. Check whether the alert finishes before the rider reaches the hazard.
+
+Use those results to choose the minimum number of independent riders, acceptable spread and timing limits. Until those limits are supported, keep the original approximate warning. If safe input is unavailable, give the eligible warning alone. If the warning itself cannot be timed reliably, follow the existing visual fallback.
 
