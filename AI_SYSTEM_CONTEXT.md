@@ -21250,7 +21250,7 @@ limit in miles. The slide-out says it in the same words.
 
 ### Connected roads from v49
 
-Use the same connected-way pass on the map, in the scoring service, on the ridden way and when assessing a road crossed at a turn. The existing direct choice and the ride's certified two-sided rule go first. Preserve the speed selected from a direct record at the turn. Only a gap with an unambiguous way can use the new step. The map sees the ways loaded for the view and the scorer sees the ways in its material. Results can differ if one is missing evidence.
+Use the same connected-way pass on the map, in the scoring service, on the ridden way and when assessing a road crossed at a turn. The existing direct choice and the ride's certified two-sided rule go first. Preserve the speed selected from a direct record at the turn. Only a gap with an unambiguous way can use the new step. The US map prepares this step on whole ways before selecting a view (DS-092 §4.7). Changing zoom must not remove a neighbor from that decision. The scorer sees the ways in its own material. Results can still differ where their evidence differs.
 
 - Require a shared endpoint, a single name or route reference throughout, the same class and the same known state and area type. Break at a fork, unread limit, uncertain match or conflicting limit. Do not replace a posted limit. Use the actual way's endpoints and distance. Ignore input order.
 - For a gap on trunk, primary, secondary or tertiary, two matching mapped limits on distinct ways can cover up to one mile. A single mapped limit can cover a gap up to 1,000 m in a town or city if each missing way's middle is within half a mile. These are Extended, before Predicted. Save each limit, way and distance in `lanterne_carried_speed_limit`, version `connected.v1`. Either end can stand alone. The two ends are ordered deterministically and say nothing about travel direction.
@@ -55444,7 +55444,7 @@ DS-022 §4.0 and §8 own the order. This table only says what the map needs for 
 
 `lookUpRoadSpeed` in `src/lib/road-speed/` takes these steps for one road. Every step is the function a route’s score asks, so the map has no rule of its own. The answer has the speed, the step, whether it is a guess, and each step before it with the reason why it didn’t count.
 
-With the prepared answers and area outlines in hand, run the connected-road step of DS-022 §8 before the map joins lines or filters sources. A posted limit, including one without a readable number, ends the prediction. A directly touching unclassified piece can borrow the class for speed only. Extended names the posted way and distance. A hidden Extended line has no tap target. A route also retains its certified two-sided rule.
+Prepare the connected-road step with the speed files and area outlines before selecting a view (§4.7). Apply its answer before the map joins lines or filters sources. A posted limit, including one without a readable number, ends the prediction. A directly touching unclassified piece can borrow the class for speed only. Extended names the posted way and distance. A hidden Extended line has no tap target. A route also retains its certified two-sided rule.
 
 **Small streets** outside the one-piece exception get no guess from nearby or from the area, on a route as on the map (DS-022 §8).
 
@@ -55716,6 +55716,18 @@ On the 8,578 such roads whose number is known from another file, the color is ri
 ### Small roads on the map
 
 With the layer on, ask once for each listed one-degree square needed by the visible roads. Keep the original row while the file is missing and retry a failed request after the same rest as an outline. Compare the way ID and full length, including for a simplified line. When the list arrives, refine only a class fallback or an unanswered road. Keep any posted limit or stronger estimate. DS-022 §6.4 is shared by the light bulb, the bike map and a new ride. The prepared nearby-limit files keep their input format.
+
+### 4.7 A street keeps its speed when a neighbor leaves the screen
+
+A close view and a wider view of the same whole way must agree after loading, even if the close view opens first. The screen used to decide which pieces could share a prediction, lend a road class or supply a posted limit. In a close view the card for Farm Street in Massachusetts said Predicted instead of Extended. The northern piece of Masemore Road in Maryland rose from ~30 to ~40. An end of Jersey Street in Vermont fell from ~40 to ~30.
+
+Use the same connected-way rule as before on the public OpenStreetMap extracts of the 50 states and DC, before choosing what to draw. Match real end nodes. Use the same federal limits, local votes and area outlines as the map. Only the state of the midpoint can publish an answer. Keep the source details, including distances to posted limits, the way behind a shared prediction and whether an unclassified piece borrowed its class. Nothing here adds federal coverage or chooses a speed for a saved ride.
+
+An answer needs the same way ID, road name and reference, class, state, area, endpoints, full length (§4.2) and, where supplied, end node IDs. Skip incomplete and simplified pieces, paths, direct limits, unread limits and corrections. For each extension, keep the other pieces between its limits. A different or unread sign on any visible piece, a changed piece or a conflicting sign at either end rules out the stored extension. Apply rider corrections after this lookup. Missing or unmatched data leaves the ordinary per-way answer in place. The map never joins a partial set to guess the answer.
+
+The December 22 release has 123,979 answers. A 44,780-byte list names 885 files, at most 500 ways and 64,631 bytes each. Start at the first node of a whole way, in squares of two degrees that split in four as needed. Request only squares for eligible roads, with the checks and retry of §4.2. Keep at most 48 connection files. Each active line retains its own answer even if a wide view displaces its file. Drawing, filtering and tapping still use only the map's own visible roads.
+
+**Rebuild.** Use `scripts/road-speeds/make-connections.sh` with the directory of dated Geofabrik US extracts and SHA256SUMS, the same YYYY-MM-DD as the speed files, a new work directory and a new output directory. Needs osmium-tool. Use the resulting `road-connections/` in public and `connection-release.ts` in src/lib/road-speed. Regenerate with any change to the connected rule, speed files, map date or outlines. The production build checks the file hashes, rule and speed list digest. The zoom tests use unchanged public ways from the same date (© OpenStreetMap contributors, ODbL).
 
 ## 5. When the rule or the data changes
 
