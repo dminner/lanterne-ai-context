@@ -9166,6 +9166,98 @@ Crashes: PennDOT, statewide files 2006 to 2025. Stress rules: PeopleForBikes, fr
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-039-how_deadly_at_each_speed.md
+
+# ANAL-039 · How deadly is a bike crash at each speed limit?
+
+**Date:** December 27, 2026.
+**Status:** A first look. No change to the score.
+
+This is a record of measurements, not a rule. The rules of the score are in [DS-015](../design/ds-015-safety_scoring_model.md). It goes on from [ANAL-022](./anal-022-score_against_real_bike_crashes.md) and [ANAL-038](./anal-038-country_road_crashes.md). The crash files are listed in [RES-014](../../research/res-014-crash_data_sources.md).
+
+## Short answer
+
+- **In North Carolina and Michigan, a recorded bike crash on a 50 or 55 mph road kills about 20 times as often as one at 25 mph or less.** Our score weighs those speeds 12 and 16.3 times.
+- **For serious injuries the climb is much smaller:** 4 to 7 times, with deaths counted in.
+- **So our speed numbers fit deaths, not all harm.** That is about how bad a crash is. It says nothing about how often crashes happen.
+- **An earlier look pointed the other way.** Around Philadelphia, a flatter speed weight picked more of the places with crashes. That look mostly shows where people ride.
+- **Nothing here is a fair test yet.** We looked at the numbers without writing down a rule first.
+
+## 1. Deaths by speed limit
+
+North Carolina: 17,708 riders hit, 2007 to 2025. Michigan: 18,620 bike crashes, 2011 to 2021. Both by the speed limit in the state's record. 836 and 398 of them have no usable limit and are left out.
+The last column is our own weight. "Times" compares with 25 mph or less.
+
+| Speed limit | North Carolina, killed | Times | Michigan, killed | Times | Our weight |
+| --- | --- | --- | --- | --- | --- |
+| 25 mph or less | 0.51% (19 of 3,693) | 1 | 0.40% (31 of 7,832) | 1 | 1 at 25 |
+| 30 to 35 | 1.22% (87 of 7,130) | 2.4 (1.4 to 3.9) | 1.33% (62 of 4,676) | 3.3 (2.2 to 5.1) | 2.1 to 3.6 |
+| 40 to 45 | 3.73% (152 of 4,073) | 7.3 (4.5 to 11.7) | 1.84% (73 of 3,969) | 4.6 (3.1 to 7.1) | 5.7 to 8.5 |
+| 50 to 55 | 10.22% (197 of 1,927) | 19.9 (12.4 to 31.7) | 7.33% (123 of 1,678) | 18.5 (12.5 to 27.4) | 12 to 16.3 |
+
+Above 55 mph there are only 49 and 67, too few to say.
+
+**Worked example.** Of 1,000 recorded crashes at 25 mph or less in North Carolina, about 5 kill the rider. At 50 to 55 mph it is about 102.
+
+**Does it hold up?**
+
+- **By daylight only,** the top group is 14 times in North Carolina (8 to 24) and 18 times in Michigan (11 to 29). So darkness explains part of it in one state, and little in the other.
+- **In North Carolina's towns and cities only,** it is 29 times (17 to 51). In the country it is 18, but only 2 riders died there at 25 mph or less, so that number is very loose (4 to 72).
+- **Michigan, only where a sign was posted:** 17 times (11 to 26).
+
+## 2. Killed or badly hurt
+
+| Speed limit | North Carolina | Times | Michigan | Times |
+| --- | ---: | --- | ---: | --- |
+| 25 mph or less | 3.5% | 1 | 6.7% | 1 |
+| 30 to 35 | 5.8% | 1.7 (1.4 to 2.0) | 10.3% | 1.5 (1.4 to 1.7) |
+| 40 to 45 | 12.5% | 3.6 (3.0 to 4.4) | 12.0% | 1.8 (1.6 to 2.0) |
+| 50 to 55 | 24.9% | 7.2 (6.0 to 8.7) | 24.6% | 3.7 (3.3 to 4.1) |
+
+If the score should stand for deaths, today's speed numbers fit. If it should stand for deaths and serious injuries alike, they are too steep. That is a choice, not a measurement.
+
+Pennsylvania's country roads show a smaller climb for deaths: 2.4% to 8.7% ([ANAL-038](./anal-038-country_road_crashes.md)). There the highest limit at the crash was used, and even slow country roads were deadlier.
+
+## 3. The first look at tuning
+
+Can we work back from crashes to better weights? We tried it on the crashes from ANAL-022 and ANAL-038, which we had already seen.
+
+- **Letting the numbers choose freely doesn't work.** It says faster roads are safer. The likely reason: few people ride there, so few get hit.
+- **Counting riders helps, but not enough.** On the counted streets, crashes rise with traffic, slower than traffic itself: twice the traffic goes with about 1.4 times the crashes. Speed and bike lanes show nothing clear.
+- **A flatter speed weight seems to find more crash places.** We marked the same miles as PeopleForBikes does and changed only the speed weight. Each cell shows the share of all bike crashes on those miles, then of the severe ones:
+
+| Speed weight, 55 against 25 mph | Philadelphia | Four suburban counties | Country roads |
+| --- | --- | --- | --- |
+| 16 times (today) | 58%, 63% | 60%, 62% | 63%, 65% |
+| 4 times | 59%, 64% | 63%, 65% | 65%, 66% |
+| 2 times | 61%, 67% | 64%, 65% | 67%, 68% |
+| None | 61%, 68% | 64%, 65% | 67%, 66% |
+| *PeopleForBikes* | *59%, 64%* | *64%, 67%* | *69%, 69%* |
+
+- **The same change seems to make it worse at telling deadly crashes from the others.** The number is how often the deadly crash is on the road rated worse. A coin flip is 50%. In Philadelphia it is 62.5% with today's weight and 59.2% with none, in the suburbs 65.4% and 56.9%, in the country 57.4% and 54.6%.
+
+- **We didn't work out ranges for these differences.** The ones for severe and deadly crashes could be chance. The deadly ones rest on 78 riders in Philadelphia, 49 in the suburbs and 91 in the country.
+
+So the two goals seem to pull apart. Finding where crashes happen wants a flat speed weight. Knowing how bad they are wants a steep one.
+
+## What this doesn't show
+
+- **Not the chance of being hit.** Nobody counted the riders on these roads.
+- **Small crashes go unreported,** maybe more on some roads than on others. That can move every share here.
+- **A speed limit isn't how fast the car was going.** Fast roads also have more trucks, fewer lights and longer ways to a hospital.
+- **Michigan's injury is the worst one in the crash.** Now and then that may not be the rider.
+
+## What it leads to
+
+- **Keep the speed numbers** for now.
+- **Test the parts apart.** How often riders are hit (traffic, bike lanes) needs places that count riders, such as New York City. How bad it is (speed) needs many crashes with a limit.
+- **Write the rule first,** then check it in states nobody has opened.
+
+The numbers are in [deaths-by-speed-limit.csv](./anal-039/deaths-by-speed-limit.csv).
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
