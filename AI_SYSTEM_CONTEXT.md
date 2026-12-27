@@ -9258,6 +9258,113 @@ The numbers are in [deaths-by-speed-limit.csv](./anal-039/deaths-by-speed-limit.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-040-what_the_crash_test_tells_us.md
+
+# ANAL-040 · What should the speed weight stand for?
+
+**December 27, 2026 · Crash test, part five · Analysis only.** The live score stays as it is.
+
+At 55 mph Lanterne gives speed **16.3 times** the weight it gives at 25 mph. Is that the right jump? It depends on what we want to count.
+
+| What we count after a reported bike crash | North Carolina, 55 vs. 25 mph | Michigan, 55 vs. 25 mph |
+| --- | ---: | ---: |
+| Deaths | 16.7 times | 14.7 times |
+| Deaths and serious injuries counted equally | 6.1 times | 2.9 times |
+| All injury levels weighted by federal cost | 5.0 times | 3.8 times |
+
+These are estimates from the fitted curves at the two posted limits. They tell us how bad a reported crash tends to be. They can't tell us the chance of getting hit on a ride.
+
+**Derek's choice is which row the speed weight should follow.** The first supports keeping today's curve. The other two give us a reason to test a flatter one. The states disagree on just how flat, especially for serious injuries. Keep the weights fixed until we choose an outcome and check a proposal in fresh states.
+
+## How we tested speed
+
+We used [the current speed weights](../design/ds-015-safety_scoring_model.md#83-speed-severity-weight) and let the data change how steeply they rise. We compared crashes in similar light. A power of 1 keeps today's weights. A power of 0.5 takes their square root, turning 16.3 into about 4. A power of 0 gives every speed the same weight.
+
+| Outcome | North Carolina power (95% range) | Michigan power (95% range) | Did each state's curve fit the other better than today's? |
+| --- | --- | --- | --- |
+| Death | 1.01 (0.85–1.18) | 0.96 (0.80–1.15) | No, in neither state |
+| Death or serious injury | 0.65 (0.57–0.73) | 0.38 (0.33–0.43) | Yes, both ways |
+| Federal cost | 0.58 (0.50–0.65) | 0.48 (0.42–0.53) | Yes, both ways |
+
+We wrote down two requirements for proposing a different curve. Both states' ranges had to leave out 1 on the same side, and the new curve had to fit better both ways. Only the last two rows passed both tests. We had already seen the totals by speed in [ANAL-039](./anal-039-how_deadly_at_each_speed.md), so the death result was no surprise.
+
+**With light, town or country, and traffic per lane held alike**, the powers for deaths were 1.10 (0.87–1.33) and 0.90 (0.74–1.10). For deaths or serious injuries they were 0.69 and 0.37. For federal cost they were 0.63 and 0.44. The same pattern held on this smaller set of roads.
+
+**Whose injuries?** North Carolina records each rider. Michigan gives the worst injury in the crash, which can be someone else's. The posted limit does not tell us the speed at impact. Police may miss more small crashes on some roads than on others.
+
+## What traffic tells us once a crash happens
+
+We compared reports with similar speed limits, light and setting, using federal traffic figures within 25 m. We left out repeated local estimates. Some remaining figures may be state estimates or may belong to a crossing road. A value of 1 means no difference.
+
+| With twice the traffic per lane | North Carolina, 11,059 reports | Michigan, 15,297 reports |
+| --- | --- | --- |
+| Deaths per report | 1.00 (0.90–1.13) | 0.93 (0.85–1.04) |
+| Deaths or serious injuries per report | 0.94 (0.89–1.003) | 0.93 (0.89–0.97) |
+| Federal cost per report | 1.00 (0.92–1.09) | 0.95 (0.90–0.997) |
+
+There was no clear rise in deaths. Michigan had a smaller share of severe crashes on busier roads. That does **not** mean a rider is safer there. The number of crashes per rider could still rise.
+
+## Which road had the worse crash?
+
+Take one fatal crash and one other crash. How often does the rating put the fatal crash on the worse road? A tie gets half a point, so 50% is a coin flip. Then repeat for death or serious injury against everything else.
+
+We compared the road part of our score (traffic, bike facility and speed) with the PeopleForBikes street stress rules used in [ANAL-022](./anal-022-score_against_real_bike_crashes.md). We left out crossings, shoulders and curves. PeopleForBikes measures stress. This test asks how well that rating sorts injuries.
+
+| State and outcome | Our road score | PeopleForBikes | Our lead in points (95% range) | Speed alone |
+| --- | ---: | ---: | --- | ---: |
+| North Carolina, 465 fatal | 62.0% | 52.1% | 9.9 (7.2–12.5) | 66.3% |
+| Michigan, 293 fatal | 59.5% | 53.1% | 6.4 (3.4–9.1) | 67.0% |
+| North Carolina, 1,571 fatal or serious | 57.7% | 51.0% | 6.8 (5.0–8.5) | 62.2% |
+| Michigan, 1,927 fatal or serious | 52.3% | 50.3% | 1.9 (0.6–3.2) | 55.9% |
+
+**Our road score passed the statewide test for both outcomes.** The range for our lead stayed above zero in both states. We calculated each lead before rounding the percentages. **Speed alone did better still** in all four comparisons. Even the best result missed about one pair in three, counting ties by halves. The test says nothing about which rating finds more crash locations or which route is safer per mile ridden.
+
+Fitting injury levels and ranking roads gave different answers. Putting the other state's flatter speed curve into the road score reduced its ability to pick the severe crash, from 57.7% to 53.3% in North Carolina and from 52.3% to 50.8% in Michigan. Flattening speed gives traffic more say in the ranking.
+
+| Our lead over PeopleForBikes in points | Fatal | Fatal or serious |
+| --- | --- | --- |
+| North Carolina, country | 6.7 (1.3–12.1) | 4.4 (1.2–7.7) |
+| Michigan, country | 4.3 (−0.3–8.6) | 1.4 (−1.4–4.3) |
+| North Carolina, town | 11.5 (7.3–15.5) | 8.6 (5.7–11.3) |
+| Michigan, town | 6.3 (2.8–9.5) | 1.7 (0.3–2.9) |
+
+On country roads alone, both Michigan ranges cross zero. With only 75 fatal reports there, a second set of draws moved the lower end from 0.3 points behind to 0.3 ahead. We can't claim a country-road win across states. [Pennsylvania](./anal-038-country_road_crashes.md) was also too close to call. We could not place 5,406 North Carolina reports and 355 Michigan reports in either area with confidence. They still count statewide.
+
+## New York City traffic
+
+We placed 56,907 reports of a rider hurt or killed on city streets from 2013 through 2025. We compared streets of the same kind, allowing for bike lanes and the surrounding square kilometer. Of 779 street pieces with usable traffic counts, 560 in 169 squares helped measure the difference.
+
+| What doubled | Crashes per street mile (95% range) | Power |
+| --- | --- | --- |
+| Cars a day | 1.23 times (1.09–1.38) | 0.29 (0.12–0.47) |
+| Cars per lane per day | 1.13 times (1.002–1.28) | 0.18 (0.003–0.36) |
+
+Both rises were smaller than [Philadelphia's earlier estimate](./anal-039-how_deadly_at_each_speed.md#3-the-first-look-at-tuning) of about 1.4 times per doubling, a power near 0.5. The per-lane result could vanish when we used only streets with a mapped lane count. New York gives no good reason to change the traffic weights. Philadelphia had rider counts. A square kilometer in New York can still contain both a popular bike route and a street almost nobody rides.
+
+We did not fit speed in New York. Too few streets have high limits. The [breakdown by car count and road type](./anal-040/ny-outcomes.csv) shows just 3.3 fatal crash shares on counted streets after sharing each report across nearby pieces.
+
+## New York City bike lanes
+
+We compared three full years before a lane went in with three after, skipping the installation year. We compared that change with the change on similar streets in the same borough over the same years. For example, the protected group rose from 179 to 205 injury crash shares, about 15%. Similar streets rose about 4%. Dividing the two after-to-before ratios gives 1.11.
+
+| Change on the street | Pieces | Before → after, crash shares | Change relative to comparison streets (95% range) |
+| --- | ---: | ---: | --- |
+| First protected lane | 693 | 178.9 → 205.2 | 1.11 (0.87–1.41) |
+| First painted lane | 2,189 | 348.2 → 410.4 | 1.07 (0.93–1.22) |
+| First shared markings | 782 | 125.6 → 145.6 | 1.01 (0.83–1.24) |
+| Painted lane upgraded to protected | 655 | 328.7 → 347.4 | 0.98 (0.83–1.16) |
+
+**All four ranges include no change.** We also looked for a head start where six full earlier years were available. The relative changes **before** installation were 1.10, 1.07, 0.96 and 0.99 in the same order. All four ranges included 1.
+
+**A rise in reports does not show a lane caused harm.** New lanes can attract more riders. [NYC DOT's four East River bridge counters](https://www.nyc.gov/html/dot/downloads/pdf/east-river-bridge-counts-24hrs-1980-2025.pdf) recorded about 33% more weekday bike trips in 2025 than in 2014. We don't know the change on these particular streets. We can't use this test to set a bike lane discount.
+
+## What we checked
+
+A separate reviewer repeated the original and corrected speed fits, checked the road matches and rankings, and recalculated the New York comparisons with separate code. The [methods and eight tables](./anal-040/methods.md) give the sources, exclusions, assumptions and full results. The five states saved for the last check stayed closed. The rules of the score remain in [DS-015](../design/ds-015-safety_scoring_model.md).
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -9486,6 +9593,8 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-035](../analysis/anal-035-corrections_lost_while_matching.md) explains how 36 of 94 saved rides could have lost corrections during matching and how DS-093 §10 changes the wait.
 - [ANAL-037](../analysis/anal-037-cheaper_readers_for_drawings.md): which Claude model should pick, check and caption drawings, and what one drawing costs.
 - [ANAL-038](../analysis/anal-038-country_road_crashes.md): the crash test of ANAL-022 on Pennsylvania's country roads, with 20 years of bike crashes. No change to the score.
+- [ANAL-039](../analysis/anal-039-how_deadly_at_each_speed.md) gives the first look at deaths by speed limit in North Carolina and Michigan.
+- [ANAL-040](../analysis/anal-040-what_the_crash_test_tells_us.md) tests speed, traffic and the road score in those states and compares New York City streets before and after bike lanes. No change to the score.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
