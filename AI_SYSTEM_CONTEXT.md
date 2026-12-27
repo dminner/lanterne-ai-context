@@ -4459,7 +4459,7 @@ This is a record of tests, not a rule. The rules are in
 | --- | --- | --- | --- |
 | Predicted | Two or three known limits nearby | Within 5 mph on 76.6% of 5,364 miles | Live (rule `v30`) |
 | Territory Baseline | The usual limit in the state | Better than National Baseline on country roads and some others | Live for those (rule `v31`) |
-| Zone Baseline | The city's own number for small streets, in eight cities | The same as 81% to 99% of the map's limits on such streets there | Built, not live yet. About 128 miles get a lower number: 51 from 30 to 25 mph, 75 from 25 to 20, 3 from 30 to 20 |
+| Zone Baseline | The city's own number for eligible small streets in 17 cities | Agreement uses OpenStreetMap plus federal records for Boise and Nampa | About 128.8 street miles change in the first eight cities (v43) and 807.6 more in the next nine (v44) |
 | National Baseline, before | One fixed number for the kind of road, with four rows by area | Off by 8.6 mph on average | Until rule `v33` |
 | National Baseline, measured | An average of the states, by population | Off by 7.8 mph on average | Live from rule `v34` on |
 | Ramps | One fixed number for each kind of ramp | Within 5 mph of the middle limit in the country | Live, checked, no change |
@@ -4682,7 +4682,7 @@ went through the same test afterwards. "Matches the map" is the share of those m
 | Saint Paul | 20 | `residential` | 553 | 98% | 100% | 22.2, from 25 | 0 |
 | Albuquerque | 25 | `residential` | 236 | 87% | 95% | 0 | 1,407 |
 | Atlanta, once its page is read | 25 | `residential` | 75 | 76% | 92% | 0 | 1,114 |
-| Salt Lake City, once its page is read | 20 | `residential` | 341 | 97% | 99% | 14.6, from 25 | 0 |
+| Salt Lake City, council minutes | 20 | `residential` | 341 | 97% | 99% | 14.6, from 25 | 0 |
 
 **Out**
 
@@ -4737,6 +4737,16 @@ went through the same test afterwards. "Matches the map" is the share of those m
 
 **Result:** the cities under "In" may become rows of the table, each only for the streets named here. All numbers are in
 [cities.csv](./anal-007/cities.csv).
+
+### Nine more cities, residential streets only (v44)
+
+The same test admitted 20 mph for residential streets in Boise, Boulder, Fayetteville (Arkansas), Hoboken, Key West,
+Nampa, Saint Louis Park, Salt Lake City and Tacoma. The [city sources](./anal-007/city-speed-laws.md) distinguish
+a code section from a summary. This is an estimate of a missing limit. A mapped or government limit still comes first.
+The first Salt Lake City measurement is kept in the table above. The wider survey found 97.0% exact on 341.3 miles.
+Nampa and Boise matched on 94.1% and 94.8% of measured residential miles. On small through streets just 7.8% and
+27.8% matched, so those streets stay out. The nine cities together cover about 807.6 street miles with a changed estimate.
+These are street miles, independent of how often people ride them.
 
 ## What this can't show
 
@@ -19559,7 +19569,7 @@ because saved routes hold them.
 | `regional_prior` otherwise | Territory Baseline, with the name of the state | Fallback |
 | `highway_area_baseline`, `highway_baseline` | National Baseline | Fallback |
 
-A Zone Baseline is what a city or town has published for a kind of street. The eight cities that have one are in §6.3. An order that names one exact street is not a baseline. It is Authoritative Posted.
+A Zone Baseline is what a city or town has published for a kind of street. The 17 cities that have one are in §6.3. An order that names one exact street is not a baseline. It is Authoritative Posted.
 
 ### 4.0 The mapped limit (`osm_posted`) and the federal one from HPMS (`authoritative_posted`)
 
@@ -20274,9 +20284,9 @@ Other classes keep their class value. For `residential` and `unclassified` the t
 
 A city's own number for a kind of street answers before the state's. It is saved as a `regional_prior` with its own dataset, `lanterne_speed_by_city`, and riders see it as Zone Baseline.
 
-**The cities are one table, `SPEED_BY_CITY`.** No other code names a city. Each row has the kinds of street that passed the test of §6.3.1, and nothing else. "Matches the map" is the share of the miles with a limit on the map where that limit is the city's number ([ANAL-007](../analysis/anal-007-speed_guesses.md), part 7).
+**The cities are one table, `SPEED_BY_CITY`.** No other code names a city. Each row has the kinds of street that passed the test of §6.3.1, and nothing else. "Matches known limits" is the share of miles with a known limit matching the city number. The sources are OpenStreetMap and, for Boise and Nampa, also US Fed Hwy Admin ([ANAL-007](../analysis/anal-007-speed_guesses.md), part 7).
 
-| City | `residential` | Matches the map | `unclassified` | Matches the map | In force since |
+| City | `residential` | Matches known limits | `unclassified` | Matches known limits | In force since |
 |---|---:|---:|---:|---:|---|
 | Philadelphia | 25 | 92% | 25 | 95% | October 19, 2018 |
 | New York | 25 | 81% | failed | 78% | November 7, 2014 |
@@ -20286,6 +20296,17 @@ A city's own number for a kind of street answers before the state's. It is saved
 | Minneapolis | 20 | 98% | the rule isn't about it | | 2020 |
 | Saint Paul | 20 | 98% | the rule isn't about it | | the page has no date |
 | Albuquerque | 25 | 87% | the rule isn't about it | | the page has no date |
+| Boise | 20 | 95% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Boulder | 20 | 96% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Fayetteville | 20 | 91% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Hoboken | 20 | 96% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Key West | 20 | 98% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Nampa | 20 | 94% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Saint Louis Park | 20 | 100% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Salt Lake City | 20 | 97% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+| Tacoma | 20 | 94% | no | — | [source and date](../analysis/anal-007/city-speed-laws.md) |
+
+The last nine rows start at `live-crosswalk.v44` with speed policy `city-limit.v11.1`. The earlier `city-limit.v11` still uses only the first eight. Only residential streets passed in those cities.
 
 Without a city, `residential` gets 25 and `unclassified` 30. The links are in §6.3.2.
 
@@ -20349,6 +20370,8 @@ would today's guess match better? Each kind of street is tested by itself, in mi
 **Order of release:** Philadelphia, then the US, then Canada. Each group has its own pull request with before and after.
 
 The count in `cities.csv` is the number of distinct street names with a limit. Exclude unnamed ways even if they have an ID. The original counts mixed names with IDs. Four failed cities have a blank count because the street extracts were unavailable for the recount (Austin, Chicago, Las Vegas and Nashville). All the adopted rows still have at least 20 names.
+
+For the second group the street names were counted again without the way ID fallback. Boise and Nampa use map and federal limits. The other seven rows use the map limits. Every row clears the same 20-name minimum.
 
 ### 6.3.2 The cities looked up (December 26, 2026)
 
@@ -20430,7 +20453,7 @@ All have a rule of their own. Their numbers didn't match the limits on the map w
 
 One kind of street failed in New York: on 8% of the `unclassified` miles the map says 35.
 
-**Waiting:** Atlanta (25) and Salt Lake City (20) pass on `residential`. Both join when a person has read the city's page. Both fail on `unclassified`.
+**Waiting** for a source in Atlanta. Salt Lake City joined for residential streets using the council minutes listed in ANAL-007.
 
 ---
 
@@ -26729,8 +26752,9 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v43` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v43` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v44` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v44` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v43` | historical from `v44` on, before 20 mph residential estimates in nine more cities (DS-022 §6.3) |
 | Runtime policy `live-crosswalk.v42`, with the same table and selection policy | historical from `v43` on. No city had a number of its own (DS-022 §6.3) |
 | Table `traffic-lane-volume-by-class.v1`, built from `traffic-table-procedure.v1` | historical from `v42` on. All its rows go on in v2 |
 | Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v41` | historical from `v42` on. It added the carried counts of §N.9. Small country streets had the number for towns (§L.4.4) |
