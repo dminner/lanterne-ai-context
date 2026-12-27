@@ -6878,7 +6878,7 @@ The saved runs are not in the repo.
 # ANAL-022 · Does the score find the places where riders get hurt?
 
 **Date:** December 26, 2026.
-**Status:** Philadelphia, its four suburban counties and 291 RUSA routes are finished. Country roads are still open. No change to the score.
+**Status:** Philadelphia, its four suburban counties and 291 RUSA routes are finished. Country roads are in [ANAL-038](./anal-038-country_road_crashes.md). No change to the score.
 
 This is a record of measurements, not a rule. The rules of the score are in
 [DS-015](../design/ds-015-safety_scoring_model.md).
@@ -6891,7 +6891,7 @@ This is a record of measurements, not a rule. The rules of the score are in
 - **Traffic is our strongest part for where crashes happen.** Traffic alone finds the places a little better than our whole score.
 - **Per rider, our score may point the right way in Philadelphia.** In the third of riding on the streets we rate worst, a mile had about 1.6 times the crashes of a mile in the best third.
 - **For long rides their rating says little.** It calls at least 81% of the road miles on 291 RUSA routes "high stress".
-- **Country roads are not tested.** Only 28 crashes in ten years were there (53 in twenty).
+- **Country roads are not tested here.** Only 28 crashes in ten years were there (53 in twenty).
 
 ## The two ratings
 
@@ -7000,7 +7000,7 @@ PeopleForBikes has only two groups: 4.5 on low and 6.0 on high, 1.3 times (range
 - **No change to the score.** The part most in question is speed on fast roads. We have crashes there, but few deaths and almost no rider counts, so this test can't set its size.
 - **What we may say:** their rating is for short city trips, and ours is made to compare roads on long rides. How well ours does that is not tested here.
 - **What we may not say:** that our score finds more crashes than theirs, or that it can say how likely a crash is.
-- **Next:** the same test with crashes from all of Pennsylvania, so that country roads count.
+- **Next:** the same test with crashes from all of Pennsylvania, so that country roads count. Done: [ANAL-038](./anal-038-country_road_crashes.md).
 
 Two separate AI readers checked the method and the numbers. They found, among other things, that 321 miles of divided main road were missing and that two bike counts were impossible. Both are fixed in the figures above.
 
@@ -9049,6 +9049,123 @@ Put the programs in one folder. Unpack `supabase/functions`, `src/journal` and `
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-038-country_road_crashes.md
+
+# ANAL-038 · Does the score work on country roads?
+
+**Date:** December 27, 2026.
+**Status:** Finished for Pennsylvania. No change to the score.
+
+This is a record of measurements, not a rule. The rules of the score are in [DS-015](../design/ds-015-safety_scoring_model.md).
+It goes on from [ANAL-022](./anal-022-score_against_real_bike_crashes.md), which had too few country crashes. The two ratings are explained there.
+
+## Short answer
+
+- **We can't show that our score works better in the country than the PeopleForBikes stress rating.** We wrote down three tests before opening the files. None is met.
+- **A country crash is much more often deadly.** The rider was killed in 5.2% of the bike crashes police recorded on country roads, and in 1.2% elsewhere. That is about 4 times as often.
+- **Once there is a crash, our score says a little about deaths, not about severe injuries.** The deadly crash is on the road we rate worse 58% of the time (range 51% to 64%). Theirs gives 54%, too close to ours to say which is better.
+- **Their rating puts every country main road in one group. Ours splits them, but not well.** The worst third has 1.8 times the crashes per mile of the best. The middle third has no more than the best.
+- **Traffic alone splits them better,** by 4.5 times. Part of that is because busy roads are nearer to towns, where more people ride.
+
+## What we tested
+
+**Crashes (measured).** Every crash with a bicycle that police in Pennsylvania reported from 2006 to 2025: 24,733. We could place 24,001 on a road. 1,766 of them touch a country road, with 407 severe crashes and 91 riders killed.
+Severe means a rider was killed or badly hurt. A crash is rated by the worst road within 20 m.
+
+**Roads.** Country means outside every town and city outline of US Fed Hwy Admin. That is 78,315 miles, and 25,732 of them are main roads (`tertiary` and up in OpenStreetMap). Another 11,498 miles have no federal record nearby, so we can't say. They are left out.
+
+**Our score** here is traffic, bike lane and speed. Shoulders, switchbacks and crossings are left out. Where a small country road has no count or limit, we use the app's own guesses: 250 cars a day per lane, and 25, 30 or 35 mph.
+On main roads, 76% of the miles have a traffic count, but only 41% have a speed limit from the map or US Fed Hwy Admin. The rest is estimated.
+
+## 1. How bad a crash is
+
+This needs no count of riders. Take one severe and one other crash. How often is the severe one on the road rated worse? A coin flip is 50%.
+
+| Rating | Severe (407) | Killed (91) |
+| --- | --- | --- |
+| Ours | 50% (47 to 53) | 58% (51 to 64) |
+| PeopleForBikes | 49% (47 to 51) | 54% (50 to 58) |
+| Speed alone | 53% (50 to 56) | 59% (53 to 65) |
+| Traffic alone | 46% (43 to 50) | 55% (48 to 61) |
+
+- **For severe crashes our score is a coin flip,** and so is theirs. This was the main test. Speed alone does better than our score, by 3 points (range 1 to 4). But it just misses its own test, because its range starts at 49.5%.
+- **On main roads only, speed passes:** 55%, range 52% to 59%. This was a side test.
+- **For deaths, ours and speed are better than a coin flip. Theirs is too, but only just.** We can't tell ours from theirs: the difference is 3 points, range 2 behind to 8 ahead.
+- **Traffic's 46% comes from our rule.** With only the nearest road instead of the worst one within 20 m, it is a coin flip.
+
+**Deaths by speed limit,** from the limit police wrote down:
+
+| Highest limit at the crash | Country crashes | Severe | Rider killed |
+| --- | ---: | ---: | --- |
+| 25 mph or less | 297 | 19.5% | 2.4% (7), range 1.1 to 4.8 |
+| 26 to 35 mph | 434 | 24.4% | 4.8% (21), range 3.2 to 7.3 |
+| 36 to 45 mph | 701 | 21.7% | 5.1% (36), range 3.7 to 7.0 |
+| Above 45 mph | 310 | 28.4% | 8.7% (27), range 6.1 to 12.4 |
+
+- **It isn't a steady climb.** The two groups in the middle are about the same.
+- **Darkness is part of it, but not all.** On roads above 45 mph, 15% of the crashes were in the dark without street lights, against 4% on the slowest. With that, crossings, state roads and the period held the same, each 10 mph more goes with 1.4 times the odds of death (range 1.1 to 1.8).
+- **Unlit darkness itself goes with 2.6 times the odds of death** (range 1.6 to 4.1).
+- **Severe shares can't be compared over the years.** They were 17% in 2006 to 2015 and 30% in 2016 to 2025, with a jump in 2016. The way police record a serious injury may have changed. That isn't the whole story, because the share of riders killed rose too, from 3.8% to 6.8%.
+
+**Worked example.** Of 1,000 recorded country crashes at 25 mph or less, about 24 would kill the rider. Above 45 mph it would be about 87.
+
+**Country against the rest.** 91 of 1,766 against 258 of 22,235 is 4.4 times (range 3.4 to 5.8). With speed, darkness, crossings, state roads and the period held the same, the odds fall from 4.5 to 2.8 times (range 2.1 to 3.8).
+Small crashes in the country may be reported less often. That would make the difference look bigger than it is.
+
+## 2. Where crashes happen
+
+**There are no counts of riders on country roads.** So a road with more crashes can be more dangerous, or just have more people riding on it.
+
+**Main roads.** PeopleForBikes calls all but about 1 of the 25,732 miles high stress. Crashes per 100 miles a year inside "high", sorted by three ratings:
+
+| Rating | Best third | Middle | Worst third | Worst against best |
+| --- | ---: | ---: | ---: | --- |
+| Ours | 0.17 | 0.15 | 0.31 | 1.8 times (range 1.5 to 2.1) |
+| Traffic alone | 0.09 | 0.14 | 0.41 | 4.5 times (range 3.8 to 5.3) |
+| Speed alone | 0.25 | 0.19 | 0.20 | 0.8 times (range 0.7 to 0.9) |
+
+- **Ours fails the rule we wrote down,** because crashes should rise from the best third to the worst, and the middle doesn't. The rule was for all country roads they call high, not only main roads. There the worst third is also 1.8 times the best, and the middle is lower than the best (0.8 times, range 0.7 to 1.0).
+- **Its worst third stands out, though.** It stays at 1.8 times when nearness to a town, the number of small streets nearby and the crashes on them are held the same (range 1.5 to 2.0). We can't say if that is danger or more riders.
+- **Traffic drops from 4.5 to 2.6 times** with the same things held (range 2.1 to 3.0).
+- **Faster roads have fewer recorded crashes per mile.** With the same things held, the difference is gone (1.1 times, range 0.9 to 1.2). The likely reason is that few people ride there. It doesn't mean that speed is safe.
+
+**All country roads.** PeopleForBikes calls 35% of the miles high, and they hold 69% of the crashes. The worst 35% by ours hold 63%, 6 points behind (range 5 to 7). Traffic alone finds 67%.
+Two other ways to compare were planned as well. One is a tie (67% each). Inside the same 5 km square ours is 1 point ahead (65% against 64%, range of the difference 1 to 2).
+This mostly tests the kind of road. 44% of the country miles are small streets where we guess 25 mph. Of the crashes that were only on such streets, police wrote down a higher limit in 44%.
+Theirs rests on a guess of ours as well. With 30 mph instead of 25 on streets without a limit, they would call 78% of the miles high.
+
+## What this can't show
+
+- **Danger per rider.** Nobody counted riders on these roads.
+- **Falls and near misses.** Only crashes with a motor vehicle that police reported are in the files.
+- **The past.** Today's map and traffic were laid over crashes from up to 20 years ago.
+- **Other states.** This is Pennsylvania only.
+- **The rider's age and the driver's speed.** We didn't look at them.
+
+## What this means
+
+- **No change to the score, and no new balance of speed and traffic.** Speed goes with deaths, and traffic goes with where crashes are recorded. Without counts of riders, neither gives a number for the formula.
+- **What we may say:** in Pennsylvania, a recorded country crash is about 4 times as often deadly. Their rating treats all country main roads alike, and ours doesn't.
+- **What we may not say:** that our score finds harm better than theirs, or that it was proven on country roads.
+- **What would settle it:** counts of riders on country roads.
+
+The rules were written down before the files were opened. The checks with the nearest road, darkness and nearness to towns were added afterwards. A separate AI reader checked the method and recomputed the main numbers.
+It found that our first split by speed depended on the order of the file. That is fixed above. It also made those later checks, and their figures are its own.
+
+## Data
+
+| File | What it holds |
+| --- | --- |
+| [ratings.csv](./anal-038/ratings.csv) | Each rating, each measure, with its range. In the "given a crash" rows, `crashes_counted` is the number of severe crashes or deaths. |
+| [severity-by-speed.csv](./anal-038/severity-by-speed.csv) | Crashes, severe crashes and deaths by speed limit, in the country and elsewhere. |
+
+Ranges are 95%, from drawing 5 km squares again, 1,000 times (300 for part 2). The later checks used 200 to 400, and 1,000 for the 4.4 times. The ranges in the table by speed limit come from a formula instead (Wilson). The crash files are not in the repo.
+
+Crashes: PennDOT, statewide files 2006 to 2025. Stress rules: PeopleForBikes, from their public code. Traffic figures: Highway Performance Monitoring System, US Fed Hwy Admin, 2024. Map data: OpenStreetMap contributors, ODbL.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -9261,7 +9378,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-019](../analysis/anal-019-which_limit_goes_first_by_state.md): what changes on the map and the Greenway when the state decides between OpenStreetMap and US Fed Hwy Admin, and what the signs on the changed roads say.
 - [ANAL-020](../analysis/anal-020-turn_lanes_on_divided_highways.md): counts that a turn lane in the median hid on divided highways.
 - [ANAL-021](../analysis/anal-021-missing_lights_and_stop_signs.md): why some traffic lights were missing from the list, and what they add to the risk.
-- [ANAL-022](../analysis/anal-022-score_against_real_bike_crashes.md): whether the score finds the places where riders get hurt, beside the PeopleForBikes stress rating. No change; country roads are still open.
+- [ANAL-022](../analysis/anal-022-score_against_real_bike_crashes.md): whether the score finds the places where riders get hurt, beside the PeopleForBikes stress rating. No change; country roads are in ANAL-038.
 - [ANAL-023](../analysis/anal-023-how_many_road_requests_the_map_makes.md): how many road requests the map makes, and the shared limit of the road server. The limit is not decided.
 - [ANAL-024](../analysis/anal-024-limits_without_a_unit_or_for_each_direction.md): what changes when a route reads a limit without a unit, and the limit for the rider's direction.
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule is in DS-029 §6.2.8.
@@ -9276,6 +9393,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-034](../analysis/anal-034-left_turns_and_the_first_count.md) compares 40 Greenway left turns under v47 and v48. The first official count can replace a guess within 25 meters on the same road.
 - [ANAL-035](../analysis/anal-035-corrections_lost_while_matching.md) explains how 36 of 94 saved rides could have lost corrections during matching and how DS-093 §10 changes the wait.
 - [ANAL-037](../analysis/anal-037-cheaper_readers_for_drawings.md): which Claude model should pick, check and caption drawings, and what one drawing costs.
+- [ANAL-038](../analysis/anal-038-country_road_crashes.md): the crash test of ANAL-022 on Pennsylvania's country roads, with 20 years of bike crashes. No change to the score.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
