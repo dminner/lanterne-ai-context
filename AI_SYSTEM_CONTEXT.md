@@ -8233,6 +8233,158 @@ Data: US Fed Hwy Admin, HPMS 2024; OpenStreetMap contributors, December 22, 2026
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-032-counts_the_app_did_not_use.md
+
+# ANAL-032 · Official counts of 2024 that the app had and didn't use
+
+**Date:** December 26, 2026.
+**Status:** Finished test. The rules are in [DS-043](../design/ds-043-hpms_multifield_route_indexed_evidence_spec.md) §10B.2 and §10B.4.
+
+## Short answer
+
+On one long route from Maine to Florida, 113 of 2,112 road miles had an official count of 2024 right beside the ride that the app didn't use.
+It showed a guess on 69 of them and a count of 2020 on 42. Now it uses two kinds of them:
+
+- **Town streets in New Jersey.** The app looked for the record's number on a road sign. A town street has no such number, so none could ever pass.
+- **Roads with one lane on each side of a median,** like US 1 on the way to the Florida Keys. The app asked for four lanes.
+
+Each rule was tested at 100 new random places. **None of the 200 had a wrong count.**
+
+**Worked example.** US 1 south of Florida City has one lane each way. The official count is 26,000 cars a day in both directions together, on 2
+lanes, so 13,000 a lane.
+
+**This change adds little risk by itself.** The guess of [ANAL-029](./anal-029-guessing_traffic_without_a_lane_count.md) and the count carried along the
+road of [ANAL-030](./anal-030-carrying_a_traffic_count.md) already give 12,000 to 13,000 a lane there. The ride along US 1 goes up by 0.8% on top of those two. Most of
+all, a guess becomes a count.
+
+## Why the counts weren't used
+
+Every 20 metres on 38 recorded rides we asked: does a 2024 count of this same road lie within 10 metres, running the same way, while the app shows something else?
+
+| Why | Miles | Was a guess | Was 2020 |
+| --- | ---: | ---: | ---: |
+| The record's piece is shorter than 30 m | 30.5 | 1.1 | 29.4 |
+| **Town street in New Jersey** | 20.1 | 20.1 | 0 |
+| **Two mapped sides, 2 lanes in all** | 19.1 | 17.5 | 1.6 |
+| Two mapped sides, no road number | 13.7 | 12.0 | 1.7 |
+| The record's line isn't surely on one road | 7.7 | 7.0 | 0.7 |
+| The record's line fits only part of the stretch | 6.7 | 2.1 | 4.6 |
+| Two mapped sides, another part of the proof failed | 6.2 | 3.0 | 3.3 |
+| Two mapped sides, 3 lanes in all | 2.2 | 2.1 | 0.1 |
+| Four other reasons | 7.1 | 3.9 | 1.0 |
+
+The number shown was more than 20% below the record on 37 miles, close on 55, and more than 25% above it on 19. So the misses made roads look safer more
+often than riskier. These rides were recorded before the changes of ANAL-029 and ANAL-030. All columns are in [unused-counts.csv](./anal-032/unused-counts.csv).
+
+**Not done:**
+
+- **Short record pieces** are the largest group, but the count of 2020 that is shown there is close on 21 of 30 miles. Joining the pieces of one record is work for later.
+- **Three lanes** stay out: the record doesn't say which side has two.
+- **Two sides without a road number** stay out: the number is what proves that both sides are one road.
+
+## The rules and the bar, written down before looking
+
+**A place is wrong** if the count belongs to another road, or only to the opposite side, or if its lanes are those of one side only, so that the cars per
+lane come out double. A road that is split only for an island or a junction is fine.
+
+**What drops a rule:** one wrong place in the final 100. Or, on three rides before and after, a stretch that loses or changes a 2024 count, or any other
+change without a reason. A rule that fails isn't repaired a second time.
+
+The app's own code ran over short made-up rides on the map, with the federal file of 2024 and the map of December 22, 2026.
+
+## New Jersey
+
+The id has a place for the town: `09011546__` is county 09, town 01, street 1546. About 2,650 miles of the state's records are town streets. They now go through
+the same location test as the records of every other state. Where the map gives the road a county, state or US number, a town record is still refused.
+
+| | Places | Wrong |
+| --- | ---: | ---: |
+| First round | 228 | 0 |
+| Final, anywhere in the state | 50 | 0 |
+| Final, within 30 m of a corner | 25 | 0 |
+| Final, a numbered road within 60 m | 25 | 0 |
+
+**The check that isn't the location test itself:** we read the street names along the record's whole line, away from the place. At 92 of the 100 the name of the road
+ridden is among them. The other 8, all 25 corners and every weak match were judged by drawing. The seed for the last group gave only 18 places, so 7 come from the next one.
+All places are in [new-jersey-places.csv](./anal-032/new-jersey-places.csv).
+
+## One lane on each side
+
+**The first round changed the rule.** In Vermont, New Hampshire and Maine the map often shows two lanes on each side where the record says two in all. The record
+could then hold the lanes of one side only. So the map must show exactly one lane on both sides. Then record and map say the same.
+
+**The final round** took 100 places in 17 states: Minnesota and Florida 14 each, Vermont 13, Wisconsin 9, New Hampshire and Maine 8 each, Kentucky 7, Colorado 5, West Virginia 4,
+Connecticut, New York, Pennsylvania and Ohio 3 each, Virginia and North Carolina 2 each, Rhode Island and Washington 1 each. Georgia, Massachusetts and Michigan were tried and
+had none. All are in [two-sides-places.csv](./anal-032/two-sides-places.csv). None was wrong. All were judged by drawing, and we looked at every other record within 45 metres.
+
+- 10 of the 14 places in Florida are on US 1.
+- In Virginia and Wisconsin the other side of a road can have a record of its own. The one that is used still counts both directions.
+- At one place in Vermont the piece that is ridden has two lanes on the map, a few metres from a piece with one. The count is right there. The lanes are read where the
+  record lies, so this can happen within about 3 m of where a piece ends.
+
+## Three rides, before and after
+
+### US 1 in Florida, checked by the piece
+
+One recorded ride of 126 miles through the Keys to Florida City. 9.23 miles get their count, and no stretch loses or changes one it had.
+
+| Risk | Without the three changes | With ANAL-029 and ANAL-030 | And with this one |
+| --- | ---: | ---: | ---: |
+| On the 9.23 miles | 204 | 592 | 606 |
+| The whole ride | 1,752 | 2,359 | 2,377 |
+
+The large step is the first one. A first run on the older code showed all of it as if it came from this change, which counted it twice.
+
+| Road | Miles | Count, both directions | Year | Cars per lane: older code | With the other two | Now | Speed | Risk per mile: older | With the other two | Now |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Overseas Highway, Big Pine Key to Bahia Honda | 0.14 | 14,200 | 2024 | 4,165 | 7,100 | 7,100 | 45 | 11.8 | 20.1 | 20.1 |
+| The same, a scrap | 0.03 | 10,300 | 2020 | 4,165 | 5,150 | 5,150 | 55 | 22.6 | 28.0 | 28.0 |
+| Overseas Highway, west of Long Key | 0.40 | 13,000 | 2024 | 4,113 | 6,500 | 6,500 | 55 | 22.3 | 35.3 | 35.3 |
+| Overseas Highway, Key Largo | 0.01 | 28,000 | 2024 | 4,091 | 12,350 | 14,000 | 45 | 11.6 | 34.9 | 39.0 |
+| Overseas Highway, north end of Key Largo | 0.28 | 24,500 | 2024 | 4,119 | 12,158 | 12,250 | 45 | 11.7 | 34.4 | 34.2 |
+| Dixie Highway, Key Largo to the county line | 1.81 | 24,500 | 2024 | 4,165 | 12,064 | 12,250 | 55 | 22.6 | 65.5 | 66.2 |
+| Dixie Highway, county line to Card Sound Road | 6.54 | 26,000 | 2024 | 4,165 | 12,580 | 13,000 | 55 | 22.6 | 67.9 | 69.8 |
+| The same, two scraps | 0.02 | 20,500 | 2020 | 4,165 | 12,985 | 10,250 | 55 | 22.6 | 69.9 | 55.7 |
+
+All 35 pieces, with the federal record beside each, are in [us-1-florida.csv](./anal-032/us-1-florida.csv).
+
+**Is the count divided once over both directions and all lanes?** Yes.
+
+- The records say "both directions" and 2 lanes. The map shows one lane on each side. So 26,000 over 2 lanes is 13,000 a lane.
+- **The record keeps the same number where the road gets more lanes.** Between the county line and Card Sound Road it is 26,000 on 2, then 3, then 4, then 3, then 2 lanes, at three
+  passing stretches. A number for one side would not go with 4 lanes there.
+- **Where US 1 splits into two one-way streets the records say so,** and the numbers halve: 15,000 for one direction beside 30,000 for both, and 21,000 beside 40,000.
+- Neighbours fit: 33,500, 29,204 and 28,000 further south in Key Largo, then 24,500, then 26,000.
+- Florida's own counting stations, 2025: 23,500 where the federal record has 24,500, 26,500 where it has 26,000, 12,700 where it has 13,000, and 27,000 where it has 28,000.
+- No piece is above 14,000 a lane. One lane can carry about 20,000 a day, and more would have counted as a mistake.
+
+**Two things to know.** On 0.09 miles a known shoulder comes with the record. On 0.02 miles the count of 2020 now answers, because the sections of 2024 don't quite touch there, and
+before it was the newer number carried from next to it.
+
+### The other rides
+
+- **A ride through New Mexico and Texas**, 62.6 scored miles: nothing changes.
+- **A Greenway section with New Jersey's towns**, 90 scored miles: 10.8 miles get another number. On 10.2 of them a guess becomes an official count, and on 0.5
+  a carried one. The number goes up on 7.5 miles and down on 3.3. Risk on those miles goes from 10.6 to 15.1. The whole ride goes from 170.1 to 171.3,
+  up 0.7%: the roads go up from 119.7 to 124.2, and the crossings down from 50.4 to 47.2.
+- The crossings go down because some no longer count. On Avenue A the guess was 2,357 cars a day per lane and the count is 1,844, and a crossing there needs 2,000.
+  On Grand Street the same record also brings a speed limit of 25 mph, where only a guessed speed made the crossing count.
+
+## What it can't show
+
+- 100 places without a mistake still allow a true rate of up to 3 in 100.
+- A drawing shows the right road and side. It can't show that the count itself is right.
+- Where the map has no lanes, or old ones, a road with one lane on each side still gets no count.
+
+## Files
+
+- [unused-counts.csv](./anal-032/unused-counts.csv): the reasons, with what the app showed and what the record says.
+- [us-1-florida.csv](./anal-032/us-1-florida.csv): every piece of US 1 that gets a count.
+- [new-jersey-places.csv](./anal-032/new-jersey-places.csv) and [two-sides-places.csv](./anal-032/two-sides-places.csv): the 200 final places.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-033-speed_limit_on_small_streets_without_one.md
 
 # ANAL-033 · Which speed limit should small streets get when the map has none?
@@ -8730,6 +8882,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
 - [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md): how far an official traffic count may go on along the same road. The rule is in DS-029 §N.9.
 - [ANAL-031](../analysis/anal-031-four_states_file_road_numbers_their_own_way.md): why the 2024 federal counts of Maryland, Delaware, Tennessee and Hawaii were not used on divided highways, and what reading them changes.
+- [ANAL-032](../analysis/anal-032-counts_the_app_did_not_use.md): the official counts of 2024 that the app had and didn't use, and the two kinds that it uses from `v47` on.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
@@ -26892,8 +27045,9 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v46` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v46` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v47` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v47` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v46` | historical from `v47` on, before New Jersey town streets and divided roads with one mapped lane on each side (ANAL-032) |
 | Runtime policy `live-crosswalk.v45` | historical from `v46` on, before the 2024 federal road numbers of Maryland, Delaware, Tennessee and Hawaii (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v44` | historical from `v45` on, before estimates for long country roads in 14 states and residential streets in small Texas towns (DS-022 §6.4) |
 | Runtime policy `live-crosswalk.v43` | historical from `v44` on, before 20 mph residential estimates in nine more cities (DS-022 §6.3) |
@@ -35007,12 +35161,12 @@ An interval first needs a resolved owner. If ownership is unresolved, no officia
 
 **Reader 1: decoded agency route identity.** The agency's own id decodes, under a declared feed schema, to the same signed route the owner way carries.
 
-- It applies to New Jersey mainline ids and Texas Park Roads. No New Jersey row falls back to geometry.
+- It applies to New Jersey mainline ids and Texas Park Roads. No New Jersey row that it reads falls back to geometry. The ids of town streets go to reader 2 (see "Town streets in New Jersey" below).
 - A match is dropped as projection noise when, along the count's continuous stretch, it overlaps the owner's signed road by 1 m or less and overlaps a differently signed owner by more than 1 m. The lane count from the same row is dropped with it. A short match with no competing owner stands.
 
 **Reader 2: unique road geometry.** A certificate issued in the same run shows that the count's own line follows one mapped road, and that road is the owner.
 
-- It applies to `HPMS_FULL` feeds outside New Jersey and Texas, to Texas mainline ids (`US`, `SH`, `FM`, `RM` or `IH`, four digits, an optional letter, then `-KG`, `-LG` or `-RG`), and to the Hawaii supplement `HDOT_HPMS_HI_2024`.
+- It applies to `HPMS_FULL` feeds outside New Jersey and Texas, to New Jersey's town streets, to Texas mainline ids (`US`, `SH`, `FM`, `RM` or `IH`, four digits, an optional letter, then `-KG`, `-LG` or `-RG`), and to the Hawaii supplement `HDOT_HPMS_HI_2024`.
 - The owner must be a single OSM way, and the certificate must cover the interval without a gap in samples of 5 m or less. Either every sample touching the interval names the owner, or at least one sample has its midpoint inside the interval and all such samples name the owner.
 - The overlap with the owner must be more than 1 m.
 
@@ -35042,9 +35196,16 @@ The older count stays in the receipt as superseded (DS-055 section 6.8). Tiers 4
 
 The route number decides only between counts that have each already passed a tier on this road. It never ties a count to a road by itself: a newer count with the right number that passes no tier is refused like any other. It is needed because the line of a count can end just around a corner and pass tier 3 there. On Tyler Avenue in Annapolis, Maryland, the 2024 count of Hilltop Lane does that for about 2 m. Without this condition it would replace Tyler Avenue's own 2020 count, which passes tier 1.
 
+**Town streets in New Jersey** (association v17, runtime policy `live-crosswalk.v47`). New Jersey's id has a place for the town: county, town, then the street's own number, as in `09011546__` (county 09, town 01, street 1546). Town `00` means a county or state road. The number of a town street is on no sign, so reader 1 could never match it, and every one of these counts was refused: about 2,650 miles in the 2024 file. Each part of the county, town and street ID must be nonzero. The owner must have no reference text. Conflicting or unreadable references do not qualify.
+
+- An id with a town goes to reader 2, like a count of any other state: the count's line must follow the one road that is ridden, by tier 1, 2 or 3.
+- Where the map gives the road a county, state or US number, a town record stays refused. That road has its own record under that number.
+- Every other New Jersey id stays with reader 1: county, state and US roads, and ids that aren't complete.
+- Test: 100 random places over the whole state, 50 anywhere, 25 at corners and 25 beside a road with a number. None was on a wrong road ([ANAL-032](../analysis/anal-032-counts_the_app_did_not_use.md)).
+
 These are leads only. None of them ties a count to a road by itself: a matching route number outside a declared reader, a shared corridor or inventory id, an agency route name, functional class, a nearby position, or a value that looks plausible.
 
-Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v11` and `official-traffic-owner-association.v16`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. Association v14 adds the rule there for totals without a lane count. Binding v10 and association v15 change only how rule 4 there treats a turn lane, and what a count that comes back that way may replace. Binding v11 and association v16 change only rule 6: the 2024 files of four more states are read. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
+Exact limits are the policy objects in code. The current versions are `traffic-road-geometry-binding.v12` and `official-traffic-owner-association.v17`. Association v12 added the source-year rule above to v11. Binding v9 and association v13 change only rule 6 of section 10B.4. Association v14 adds the rule there for totals without a lane count. Binding v10 and association v15 change only how rule 4 there treats a turn lane, and what a count that comes back that way may replace. Binding v11 and association v16 change only rule 6: the 2024 files of four more states are read. Binding v12 and association v17 let rule 1 take a record of two lanes, and send New Jersey’s town streets to reader 2. None of them changes a limit. Since v8 and v11 they measure the distance to a road on one scale, so cutting a road or giving it extra points no longer moves it. This also corrects the distance to long diagonal pieces. At 32 degrees north the correction is about 0.4 m halfway along 10 km, and it grows with latitude. In the direct, route-aligned and bend tests a road exactly at the limit is within it. The rules are otherwise those of the versions named in section 10B.4, and the pair rule keeps its own limits. Changing a limit needs a new version, and receipts from earlier versions stay readable. A new association version does not by itself mark a saved result as outdated. A saved route keeps its counts until it is analyzed again.
 
 ### 10B.3 Why a count is not used (live)
 
@@ -35081,7 +35242,7 @@ Known limits:
 
 Agencies publish one line and one two-way total for a divided highway. The map holds one one-way way per direction. The total may own either carriageway when all of the following are proven. Otherwise the count stays rejected and the ladder continues.
 
-1. **The record is two-way and complete.** Facility type 2, at least four through lanes, and the total and lane count come from the same row.
+1. **The record is two-way and complete.** Facility type 2, at least four through lanes or exactly two (see "Two lanes in all" below), and the total and lane count come from the same row.
 2. **The map shows one highway.** Two one-way ways carry traffic in opposite directions, share one mainline road class (motorway, trunk, primary, secondary or tertiary; never a link or service road) and one signed route (system, number and branch), and lie within the policy's width limits. Each side is one continuous carriageway under that sign: two ways join only where one one-way road ends and one begins, with the same class and without a sharp turn. A second same-direction carriageway that could also be the owner defeats the proof.
 3. **The owner is one of the two sides.** The sealed owner must be a member of the proven pair, and the track must be close to a side or between the two.
 4. **The count's line belongs to that highway along its whole length.** It stays between the two sides, within a small tolerance, from one end of the record to the other. At every place along it both sides are mapped, and no other motor road runs between them, whatever its class or tags. Such a road could be the highway's real side, and then a crossing would not show. One kind of road can't be: a lane that turns from one side into the other, where both sides go on past it. It is left out of this rule (see "Turn lanes between the sides" below). A line that leaves the highway, or shifts far toward the other side even while staying between the two, belongs to another road. So does a line that other roads, alone or one after another, follow closely for half the record or more. Any of these failures refuses the whole record on that highway.
@@ -35120,6 +35281,15 @@ The total without lanes stays in the receipt as `retained_owner_match`, beside t
 
 It is judged one road at a time. A lane mapped in two pieces stays an accepted loss. A ramp, a slip lane that starts and ends on the same side, and a lane that ends on a frontage road all still refuse the record. Nothing that was refused by items 1 to 3, 5 or 6 is accepted now. No record that was accepted by itself is refused. The value on a road can still change, because a recovered count meets the others by the rules that were there before, with the one limit below: a newer count replaces an older one that this same rule had accepted, and two counts of the same year that overlap and differ cancel out, which leaves an estimate there. A count that an earlier test accepted stays. The rest of item 4 is unchanged: the count's line must still stay between the two sides from end to end, and a turn lane never receives the count itself. Both tests ask one function in the code. The numbers are in [ANAL-020](../analysis/anal-020-turn_lanes_on_divided_highways.md). (Binding v10, association v15, runtime policy `live-crosswalk.v37`.)
 
+**Two lanes in all.** Through binding v11 a record needed four lanes. Binding v12 adds an exception. So a road with one lane on each side of a median had no count, as US 1 in the Florida Keys has for about 10 miles. Now a record of exactly two lanes counts too, if the map shows one lane (`lanes=1`) on both sides at that place. Record and map then say the same.
+
+- **Two lanes mapped on a side, or no lanes: no count.** The record may then have counted the lanes of one side only, and the cars per lane would come out double. The first round of tests found many such places in Vermont, New Hampshire and Maine.
+- **Three lanes stay out.** The record doesn't say which side has two.
+- Rules 2 to 6 are the same as for a larger road. So a frontage road, a line beside the highway or another road number still refuses the record.
+- A road that is split for a short piece only, at an island or a junction, may get its count this way. That is right: the record is for the whole road.
+- The lanes are read on the pieces of the map that lie at that place. Within about 3 m of where one piece ends, the next one may show two lanes.
+- Test: 100 random places in 17 states. None had a count of another road, of one side only, or of one side's lanes ([ANAL-032](../analysis/anal-032-counts_the_app_did_not_use.md)).
+
 **A recovered count never lowers an older one.** A recovered count is one that is tied to its place only because a turn lane was ignored. States draw a road's line again from year to year, and a change in traffic at a junction can then move by hundreds of metres. So:
 
 - A recovered count is not used where a count of an earlier year for the same place lists more cars. "For the same place" means that it covers the place and carries the same road number, or that rules 1 to 6 tie it there too.
@@ -35132,7 +35302,7 @@ It is judged one road at a time. A lane mapped in two pieces stays an accepted l
 
 **Worked example.** US 17 north of Charleston. Both files list the drop at mile 48.72, but that point lies 434 m farther back in the 2024 file. Between the two places the 2020 file lists 38,400 cars a day and the 2024 file 12,100. The 12,100 came back only because a turn lane was ignored, so the 38,400 stays there. ANAL-020 has the numbers.
 
-Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a ramp mapped between the sides or a turn lane there that fails the test above, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with fewer than four lanes and one-way street pairs a block apart are outside this rule.
+Accepted losses: a record that spans a place where the map splits or merges the highway's own way, a ramp mapped between the sides or a turn lane there that fails the test above, other roads mapped close beside the count's line for half the record in total, a change of sign, an unmapped side, or a stretch where the road becomes a single carriageway keeps today's fallback for that highway. A shared route number, a corridor id or a nearby two-way total is not a substitute for a missing proof. One-way records, records with one or three lanes, records of two lanes without one mapped lane on each side, and one-way street pairs a block apart are outside this rule.
 
 This rule began as `traffic-road-geometry-binding.v7` and `official-traffic-owner-association.v10`. Rule 6 took its form in v9 and v13, with runtime policy `live-crosswalk.v27`, and reads the 2024 files of four more states since binding v11 and association v16, with `live-crosswalk.v46`. Its exact limits live in those policy objects.
 
