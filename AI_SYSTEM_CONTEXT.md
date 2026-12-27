@@ -3740,12 +3740,16 @@ Stretches with a different limit each way are left out of this table.
 - **The older residential signs are weaker evidence.** Of the 136 from October 2018 through 2019, we opened three, and they say 30 or 35.
   Mapillary's software read the other 133 as 25, and nobody opened them. We did open its readings of other
   numbers on small streets, and most were wrong: 4 of 22 held. So the 133 were partly picked for saying 25.
+- **Small through streets (`unclassified`) pass too** (added December 26, 2026). All 11 stretches with a sign from October 19, 2018 on say 25.
+  The software read 10 of them, and we opened one. On OpenStreetMap 10.5 of their 50 miles in the city have a limit, and 95% of those say 25.
+  The national value is 30. The signs are weaker than the count sounds: nine of the 11 stretches are in the Navy Yard, all photographed on one day.
+  [ANAL-007](./anal-007-speed_guesses.md) part 6 has the count for the whole city.
 - **On collector streets the change took time.** From October 2018 through 2019, 62 of 91 stretches say 25 (68%). From 2020 on
   it is 50 of 61 (82%). Only 13 of the 152 say 35, the national value.
 - **The rule does not cover arterials.** State-owned roads must be taken out before it is used on collector streets.
 
 **What a receipt must not say.** Under state law a 25 mph residential limit counts only where it is posted. So on a street
-without a known sign the receipt says "Philadelphia's standard for this kind of street", not "the limit here".
+without a known sign the receipt says "Philadelphia's city speed limit for this kind of street", not "the limit here".
 
 **Sources**
 
@@ -4455,6 +4459,7 @@ This is a record of tests, not a rule. The rules are in
 | --- | --- | --- | --- |
 | Predicted | Two or three known limits nearby | Within 5 mph on 76.6% of 5,364 miles | Live (rule `v30`) |
 | Territory Baseline | The usual limit in the state | Better than National Baseline on country roads and some others | Live for those (rule `v31`) |
+| Zone Baseline | The city's own number for small streets, in eight cities | The same as 81% to 99% of the map's limits on such streets there | Built, not live yet. About 128 miles get a lower number: 51 from 30 to 25 mph, 75 from 25 to 20, 3 from 30 to 20 |
 | National Baseline, before | One fixed number for the kind of road, with four rows by area | Off by 8.6 mph on average | Until rule `v33` |
 | National Baseline, measured | An average of the states, by population | Off by 7.8 mph on average | Live from rule `v34` on |
 | Ramps | One fixed number for each kind of ramp | Within 5 mph of the middle limit in the country | Live, checked, no change |
@@ -4623,6 +4628,116 @@ ramps have no limit, and the others may not be typical.
 A `track` without a limit counts as 8 mph. That is a number we chose. It was not measured. Derek suggested 10 on December 25, 2026. The
 score stays the same, because every speed of 15 mph or less has the same weight. **Changed to 10** with rule `live-crosswalk.v34`.
 
+## 6. Zone Baseline in the whole of Philadelphia
+
+Counted on December 26, 2026, with the app's own lookup, on the OpenStreetMap copy and the federal limits of the prepared map files.
+The rule is DS-022 §6.3. The sign test behind it is in [ANAL-004](./anal-004-speed_sources_audit.md).
+
+| Kind of street | Miles in the city | Have a known limit | Get Zone Baseline | What changes |
+| --- | ---: | ---: | ---: | --- |
+| `residential` | 1,863.7 | 91.5 | 1,759.2 | Keeps 25 mph. Only the source name is new |
+| `unclassified`, small through streets | 50.0 | 10.7 | **39.3** | **30 becomes 25 mph** |
+| Together | 1,913.7 | 102.2 | 1,798.5 | |
+
+- **So 2 in 100 of the Zone miles get another number.** 7.1 of the 39.3 miles are marked private or closed on the map.
+- **Left out:** 13.0 miles of `residential` within 100 m of the city line, collector streets (`tertiary`), bigger roads, ramps, `living_street`
+  and `service`. A street that is drawn as two lines counts twice.
+- **0.3 miles are state roads on the map** and still get the city's number, although its rule is about city streets. All are `unclassified`.
+
+**How often is 25 right on the streets that go from 30 to 25?**
+
+| Evidence | Says 25 | Weak spot |
+| --- | ---: | --- |
+| Photographed signs on those very streets, since October 19, 2018 | 9 of 9 stretches, 5.1 miles | Eight are in the Navy Yard, photographed on one day. A machine read them, and nobody opened them |
+| Limits on the map for other `unclassified` streets, outside the Navy Yard | 95% of 9.7 miles | Not the same streets |
+
+- **Outside the Navy Yard there is one sign,** on Washington Avenue. It says 25, and we opened it. The Navy Yard has 13.1 of the 39.3 miles.
+- **So the signs alone don't prove 25 for the rest of the city.** The city's own rule and the limits on the map carry it. The map says 30 on 1%
+  of those 9.7 miles.
+- **On `residential` streets without a known limit** 210 of 212 stretches with a sign say 25. All 92 with a photo since 2020 do, and we opened those.
+
+**Worked example.** Townsend Road, `unclassified`, has stretches without a limit on the map or in the federal file. The app guessed 30. Now it says 25,
+Zone Baseline, and links to the city's announcement.
+
+**Result: no change to the rule.** It touches few miles, and nothing we have says that 30 was closer.
+
+## 7. Zone Baseline in more cities (December 26, 2026)
+
+**The question:** does a city's own number match the limits we already know there? The bar was written down first (DS-022 §6.3.1). Philadelphia
+went through the same test afterwards. "Matches the map" is the share of those miles where the map has exactly the city's number. "Known" here means a limit in our OpenStreetMap copy. The federal file was not used.
+
+**In**
+
+| City | mph | Street | Known miles | Matches the map | Within 5 mph | Miles that get another number | Miles that only get the city as source |
+| --- | ---: | --- | ---: | ---: | ---: | --- | ---: |
+| Philadelphia | 25 | `residential` | 90 | 92% | 96% | 0 | 1,759 |
+| | 25 | `unclassified` | 10.5 | 95% | 100% | 39.3, from 30 | 0 |
+| New York | 25 | `residential` | 1,076 | 81% | 98% | 0 | 3,042 |
+| Boston | 25 | `residential` | 576 | 93% | 100% | 0 | 6 |
+| | 25 | `unclassified` | 18 | 91% | 95% | 11.3, from 30 | 0 |
+| Seattle | 20 | `residential` | 1,184 | 99% | 100% | 2.6, from 25 | 0 |
+| | 20 | `unclassified` | 45 | 89% | 99% | 2.9, from 30 | 0 |
+| Portland, Oregon | 20 | `residential` | 1,385 | 99% | 100% | 47.1, from 25 | 0 |
+| Minneapolis | 20 | `residential` | 664 | 98% | 100% | 3.1, from 25 | 0 |
+| Saint Paul | 20 | `residential` | 553 | 98% | 100% | 22.2, from 25 | 0 |
+| Albuquerque | 25 | `residential` | 236 | 87% | 95% | 0 | 1,407 |
+| Atlanta, once its page is read | 25 | `residential` | 75 | 76% | 92% | 0 | 1,114 |
+| Salt Lake City, once its page is read | 20 | `residential` | 341 | 97% | 99% | 14.6, from 25 | 0 |
+
+**Out**
+
+| City | mph | Street | Known miles | Matches the map | Within 5 mph | Why |
+| --- | ---: | --- | ---: | ---: | ---: | --- |
+| Washington | 20 | `residential` | 99 | 41% | 93% | The map says 25 on 47% |
+| | 20 | `unclassified` | 9 | 31% | 78% | Too few miles, and it seldom matches |
+| Denver | 20 | `residential` | 197 | 8% | 100% | The map says 25 on 90% |
+| | 20 | `unclassified` | 18 | 6% | 79% | The same, and too low on 15% |
+| New York | 25 | `unclassified` | 78 | 78% | 84% | 35 mph on 8% |
+| Las Vegas | 25 | `residential` | 77 | 69% | 73% | 15 mph or less on many |
+| | 25 | `unclassified` | 7 | 33% | 69% | Too few miles |
+| Nashville | 25 | `residential` | 77 | 75% | 89.5% | Too low by more than 5 mph on 8.5% |
+| Austin | 25 | `residential` | 394 | 61% | 98% | 30 mph on 36% |
+| Atlanta | 25 | `unclassified` | 1 | 63% | 63% | Too few miles |
+| Salt Lake City | 20 | `unclassified` | 84 | 56% | 77% | 30 mph on 17%, and more on others |
+| Chicago | 30 | both | 97 and 4 | 6% and 1% | 45% and 39% | The map says 20 or 25 |
+
+- **Few miles get another number:** about 89 in Boston, Seattle, Portland, Minneapolis and Saint Paul together, 104 with Salt Lake City, and 39 in
+  Philadelphia. These are miles of street, not miles that people ride. Of the 128 in the eight cities about 22 are private or closed on the map. In New York and Albuquerque the number stays and only the source changes, from the whole country to the city.
+- **Where the rule is 20, the map already knows almost every street.** So Zone has little left to do there.
+- **Washington and Denver may be right on paper and still fail.** Their rule is 20, but the map mostly says 25. We can't tell whether the map is old or
+  the signs still say 25. Leaving out streets last edited before the rule began changes nothing, but an edit can be about anything.
+  Today's guess, 25, stays.
+
+**Is the city's number too low on the streets that change?** Two more counts, December 26, 2026, with the same script.
+
+| City | mph | Street | Known miles with a higher limit | Miles that change | A street of the same name has a limit within 800 m | It is the city's number | It is higher |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| Philadelphia | 25 | `unclassified` | 0.6% | 39.6 | 2.6 | 2.2 | 0.0 |
+| Boston | 25 | `unclassified` | 0.0% | 11.3 | 0.9 | 0.9 | 0.0 |
+| Seattle | 20 | `residential` | 0.9% | 2.6 | 1.4 | 1.2 | 0.1 |
+| | 20 | `unclassified` | 2.3% | 2.9 | 1.8 | 1.3 | 0.0 |
+| Portland, Oregon | 20 | `residential` | 0.8% | 47.1 | 21.8 | 21.3 | 0.4 |
+| Minneapolis | 20 | `residential` | 2.5% | 3.1 | 2.0 | 2.0 | 0.0 |
+| Saint Paul | 20 | `residential` | 1.6% | 22.2 | 9.4 | 9.3 | 0.0 |
+| Together | | | | 128.8 | 39.9 | 38.2 | 0.5 |
+
+- **The bar counts a limit as "too low" only from more than 5 mph on.** The first column has every higher limit, also 25 in a city of 20.
+- **The streets that change, by their own name:** on 38.2 of 39.9 miles the nearest piece of the same street says the city's number. On 0.5 it says
+  more, such as NE Tomahawk Island Drive in Portland with 25. The other 89 miles have no such neighbor, most of them in Philadelphia and Portland.
+- Without the federal file Philadelphia has 39.6 such miles, with it 39.3.
+
+**What this can't show**
+
+- **The map isn't independent proof.** Someone may have copied the city's rule onto it, above all where nearly every street has a limit.
+- **Streets with a limit may differ from those without one.**
+- **No signs were used.** Our sign files have none on small streets in New York, Boston or Washington. We didn't look for the other cities.
+- **The two columns of miles for the cities in use were counted again with the app's own lookup,** which also reads the federal file on the East
+  Coast. In New York that file has a limit on 251 miles, and it wins. For Atlanta and Salt Lake City the miles are an upper limit,
+  and also for Seattle, Portland, Minneapolis, Saint Paul and Albuquerque: our federal files don't reach that far.
+
+**Result:** the cities under "In" may become rows of the table, each only for the streets named here. All numbers are in
+[cities.csv](./anal-007/cities.csv).
+
 ## What this can't show
 
 - **Hidden limits are not the real case.** Roads with a limit on file are bigger than average. Roads without one may differ.
@@ -4636,6 +4751,8 @@ score stays the same, because every speed of 15 mph or less has the same weight.
 | File | What it holds |
 | --- | --- |
 | [national-by-class.csv](./anal-007/national-by-class.csv) | Part 3: today's and the measured number for each kind of road and area, with both results. |
+| [cities.csv](./anal-007/cities.csv) | Part 7: every city and kind of street that was tested, made by `scripts/research/test_city_speeds.py`. |
+| [City speed laws](./anal-007/city-speed-laws.md) and [city-speed-laws.csv](./anal-007/city-speed-laws.csv) | Part 7: the law of each city we use or left out, with its section, link and deciding words. |
 | [usual-limit-by-state.csv](./anal-007/usual-limit-by-state.csv) | Parts 2 and 3: the usual limit in each state that the average is made of. |
 
 The usual limits come from `scripts/research/speed_by_state.py`. For parts 1, 2 and 4 the tables above are copied from DS-022.
@@ -13140,7 +13257,9 @@ Non-eligible crossings may still be counted, displayed, and traced as non-score-
 
 **A guessed speed never takes a crossing out** (Derek, 2026-12-25): where a road's speed is an estimate from roads nearby, its
 state, or its class and area (DS-022 §8) and is under 30 mph, the 30 mph part of these conditions counts as met, and the
-crossing is scored at the guessed speed.
+crossing is scored at the guessed speed. A city's number (DS-022 §6.3) counts as a guess on `unclassified` streets and not on `residential`
+ones. That follows the usual numbers it takes the place of: 30 mph for `unclassified`, which meets the condition, and 25 for `residential`,
+which doesn't. A city's number is 20 or 25, so it neither adds nor removes a crossing.
 
 The last condition governs a driveway or other access road. The path condition above it does not admit
 one by itself. Until there is an accepted test for "materially part of the routed line", §9.8 leaves
@@ -19436,11 +19555,11 @@ because saved routes hold them.
 | `authoritative_posted` | US Fed Hwy Admin for a federal limit. Otherwise the body the record names, such as New Jersey DOT, or Government road record | Reported |
 | `osm_inferred`, `authoritative_inferred`, `observation_inferred` | Extended | Estimated |
 | `local_area_predicted` | Predicted | Estimated |
-| `regional_prior` | Territory Baseline, with the name of the state | Fallback |
+| `regional_prior` with the dataset `lanterne_speed_by_city` | Zone Baseline, with the name of the city | Fallback |
+| `regional_prior` otherwise | Territory Baseline, with the name of the state | Fallback |
 | `highway_area_baseline`, `highway_baseline` | National Baseline | Fallback |
 
-A Zone Baseline, what a city or town has published for a kind of street, has a name but no source and no internal step yet. An
-order that names one exact street is not a baseline. It is Authoritative Posted.
+A Zone Baseline is what a city or town has published for a kind of street. The eight cities that have one are in §6.3. An order that names one exact street is not a baseline. It is Authoritative Posted.
 
 ### 4.0 The mapped limit (`osm_posted`) and the federal one from HPMS (`authoritative_posted`)
 
@@ -19459,7 +19578,7 @@ decision of 2026-12-24, the federal limit first, was never in use. The reason is
 3. The mapped limit, where the map has one single limit for the road here, unless the state puts HPMS first.
 4. The HPMS limit of the proven record: before the mapped one where the state says so, and else only where the map has no limit
    here, or two that differ. A mapped number that we can't read is not the same as none (table below).
-5. The steps below, and last the usual speed for the class.
+5. The steps below, and last the usual limit for the class.
 
 **The order by state (decided by Derek, 2026-12-25; from runtime policy `live-crosswalk.v36`, speed policy
 `selected-speed-input.ds029-ladder.state-order.v9`).** The two sources are ranks 5A and 5B. This table says where HPMS is 5A.
@@ -19571,7 +19690,7 @@ every speed.
 | A word (`signals`, `none`) or a list (`35;45`) as the mapped limit | From `v36` on the HPMS limit counts, as with two mapped limits that differ. Without one, the road gets the same `~` estimate as a road without any limit (§8.3). Before `v36` the HPMS limit wasn't used here. In the 16 areas of the map's files this is so on 4 roads, 0.1 mile, and none of it is on the Greenway |
 | A `maxspeed` without a unit (`35`) | **From `v38` on (speed policy `selected-speed-input.ds029-ladder.mapped-limits.v10`) it is in mph where the road lies in the US** and the number is a step of 5 from 15 to 85, but not `50`, which is as often km/h. Then it is a limit like any other. The outlines of the states say where the US is, not the source of the map, so it is the same on a ride across the border. Where they aren't loaded, it isn't read. One release of the map for the whole continent (`osm-unified-epoch.v1`, not in use yet) says km/h for every road. In the US that is ignored, also for `50`. A rider's correction is weighed against the limit as it is read here. Outside the US nothing changes: in Canada a number alone is in km/h |
 | A limit for each direction (`maxspeed:forward`, `maxspeed:backward`) | **From `v38` on the one for the rider's direction counts.** `maxspeed` stands in for a direction that has none of its own. The direction comes from the line of the way and the line of the route. Where they don't show it, such as on a stretch where the route turns around, the higher of the two counts. Also for a crossed road, and on the map, where nobody rides yet. Also for a left turn onto the road, because the rider crosses the cars that come the other way. The road ridden after the turn keeps the rider's direction. On a one-way road the limit of the traffic counts |
-| A mapped number that we still can't read: `50` or `32` without a unit, or a direction without a readable limit. If `maxspeed` itself can be read, it counts for both directions, as before | The map has a number, and the HPMS limit can be lower. So it isn't used in its place. From `v30` on the road gets the same `~` estimate as a road without any limit (§8.3). Before that it stayed at the usual speed of its class. This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
+| A mapped number that we still can't read: `50` or `32` without a unit, or a direction without a readable limit. If `maxspeed` itself can be read, it counts for both directions, as before | The map has a number, and the HPMS limit can be lower. So it isn't used in its place. From `v30` on the road gets the same `~` estimate as a road without any limit (§8.3), but never a city's number (§6.3). Before that it stayed at the usual limit of its class. This is so for ridden and crossed roads and for left turns, for the limit of an equal record, and for one carried along the road |
 | Tags that name no limit for the road itself: `maxspeed:conditional`, `maxspeed:advisory`, `maxspeed:type`, `source:maxspeed` | They change nothing. The HPMS limit can count, as on a road without them |
 | HPMS value 0, empty, not a number, or `999` (no legal limit, RES-008) | Not a limit. The next step answers |
 | HPMS value below 15, above 85, or not a step of 5 mph | Not a limit either. In the recordings all 49,193 federal limits run from 15 to 70 in steps of 5 |
@@ -19579,13 +19698,13 @@ every speed.
 | The record covers only part of a road without a mapped limit | The HPMS limit holds for that part. The rest goes on with the next step |
 | Two federal records on one stretch | The traffic rules choose one (newer year first, DS-029 §6.2.1), and its limit is the one that can count. Between two of the same year with the same traffic, the record ID decides, as it already does for the traffic |
 | The chosen record has no limit, and an equal one has | The limit of the equal record can count, and the receipt names that record. Traffic, lanes and everything else stay with the chosen one. **Equal** means: the same state file, year and road number, the same traffic and lanes, both along the whole of this stretch, and both proven for this road by the same test. The traffic rules pass such a record over only because one is enough. On the 78 sections this is so on about 23 km (14 miles, 0.7%) of the 3,172 km with a federal count, more than half of it in Maine |
-| Equal records with different limits | If the chosen record has a limit, that one can count. If it has none and the others differ, none of theirs counts. A carried limit of the same road can still answer, otherwise the usual speed of its class. No guess from other roads (§8): it could be below all of them. (`v30` did guess here.) At a crossing, all sides are then as in the row about several sides. Where the map has a limit for the road, none of this matters, also not for a second way of the same road at that crossing. DS-043 §15B asks that neither counts in the first case either. That is not built. Both cases together are less than 300 m |
+| Equal records with different limits | If the chosen record has a limit, that one can count. If it has none and the others differ, none of theirs counts. A carried limit of the same road can still answer, otherwise the usual limit of its class. No guess from other roads (§8): it could be below all of them. (`v30` did guess here.) At a crossing, all sides are then as in the row about several sides. Where the map has a limit for the road, none of this matters, also not for a second way of the same road at that crossing. DS-043 §15B asks that neither counts in the first case either. That is not built. Both cases together are less than 300 m |
 | The chosen record has no limit, an older one has | The next step answers. The older record was not chosen |
 | A reviewed official limit for one road (a traffic order), with a mapped or an HPMS limit | The reviewed one goes before both. It names the road and the milepost, HPMS a whole section (DS-043 §15B). Today it meets only an HPMS limit (step 2 above) |
 | A mapped limit whose tags say it was read from a sign or a survey | Still a mapped limit. It counts like any other |
-| Two mapped limits, or two reviewed ones, that disagree on one stretch, **and no HPMS limit there** | None counts. The usual speed of its class, as before. No guess from other roads (§8): it could be below both |
-| A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one, also where the state puts it before a mapped limit. Otherwise all sides are as before this change: with the usual speed of their class, and without a guess from other roads (§8), which could be far below the limit that was set aside. So no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
-| A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
+| Two mapped limits, or two reviewed ones, that disagree on one stretch, **and no HPMS limit there** | None counts. The usual limit of its class, as before. No guess from other roads (§8): it could be below both |
+| A crossed road with several sides | The HPMS limit counts at a crossing only where every side takes the same one, also where the state puts it before a mapped limit. Otherwise all sides are as before this change: with the usual limit of their class, and without a guess from other roads (§8), which could be far below the limit that was set aside. So no crossing loses its score. This is so where the record ends at the crossing, and where the map has a limit for one side only, also one that we can't read |
+| A crossing that counted only because of the usual limit | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
 | A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
 | A left turn onto a road whose count extends to the corner (from `v40`) | When the road entered supplies the traffic, a carried count on it can reach the turn. If the junction identifies a road crossed, use that road on the identified side, which can be the road the rider leaves. The count can reach farther than 25 m (DS-029 §N.9). It does not block a mapped limit on the first official record within 25 m on that same proven road. A road only crossed gets no extended count. |
@@ -19607,7 +19726,7 @@ and 85 where it is carried along the road (DS-029 §4.1). A traffic order keeps 
 - **Coverage** (HPMS 2024, share of miles that have a traffic figure and also a limit, without ramps): principal
   arterials 84%, minor arterials 36%, major collectors 23%, minor collectors 27%, local roads 15%. By state from 100%
   (Maine, Kentucky, Iowa) to 7% in California; Pennsylvania has 4% on arterials and collectors.
-- **Where the map has no limit** (78 East Coast sections): the usual speed was within 5 mph of the HPMS limit on 345 of 671
+- **Where the map has no limit** (78 East Coast sections): the usual limit was within 5 mph of the HPMS limit on 345 of 671
   ridden miles. It was 10 or more too high on 107 and 10 or more too low on 219.
 - **Where both exist** (5,297 road pieces in the recordings): within 5 mph on 92%, further apart on 414. On the 78
   sections a rider has both on 825 road miles. They are equal on 687, up to 5 mph apart on 44 and further apart on 94.
@@ -20047,7 +20166,7 @@ The test is recorded in [ANAL-017](../analysis/anal-017-does_the_app_do_what_it_
 - **Which signs count:** new ones only, not the ones above. Only miles where no roads nearby answer, because nothing else uses the state's value.
 - **How many:** at least 25 miles for one class and kind of area, on at least 30 stretches in at least three states, and no state with more than half of the miles. With fewer miles nothing is decided, and reading goes on.
 - **It goes out if one of these is true:** within 5 mph is at least 10 points lower with the state's value than without it, or its share of the true risk is at least 15 points farther from 100%.
-- **Then** the table or the usual speed of the class answers again for that class and kind of area, in all states. No new value is made from the signs. Otherwise it stays.
+- **Then** the table or the usual limit of the class answers again for that class and kind of area, in all states. No new value is made from the signs. Otherwise it stays.
 - **What the signs above would have said:** city `primary` meets the first condition (11 points), with 22.3 of 25 miles. Rural `primary` has 3.9 such miles and got better on them. On all its 27.8 miles, also those where roads nearby answer, it would have gone out (102% to 126%).
 - **Where such roads are:** beside the recorded routes 782 miles would ask the state, each road counted once: rural `tertiary` 389, `secondary` 184, `trunk` 152 and `primary` 48, but only 5 of city `primary`. So the signs for that one have to come from somewhere else.
 
@@ -20151,6 +20270,170 @@ Other classes keep their class value. For `residential` and `unclassified` the t
 
 ---
 
+## 6.3 The number of a city (2026-12-26, live from speed policy `city-limit.v11`, runtime policy `live-crosswalk.v43`)
+
+A city's own number for a kind of street answers before the state's. It is saved as a `regional_prior` with its own dataset, `lanterne_speed_by_city`, and riders see it as Zone Baseline.
+
+**The cities are one table, `SPEED_BY_CITY`.** No other code names a city. Each row has the kinds of street that passed the test of §6.3.1, and nothing else. "Matches the map" is the share of the miles with a limit on the map where that limit is the city's number ([ANAL-007](../analysis/anal-007-speed_guesses.md), part 7).
+
+| City | `residential` | Matches the map | `unclassified` | Matches the map | In force since |
+|---|---:|---:|---:|---:|---|
+| Philadelphia | 25 | 92% | 25 | 95% | October 19, 2018 |
+| New York | 25 | 81% | failed | 78% | November 7, 2014 |
+| Boston | 25 | 93% | 25 | 91% | January 9, 2017 |
+| Seattle | 20 | 99% | 20 | 89% | the page has no date |
+| Portland, Oregon | 20 | 99% | the rule isn't about it | | 2018 |
+| Minneapolis | 20 | 98% | the rule isn't about it | | 2020 |
+| Saint Paul | 20 | 98% | the rule isn't about it | | the page has no date |
+| Albuquerque | 25 | 87% | the rule isn't about it | | the page has no date |
+
+Without a city, `residential` gets 25 and `unclassified` 30. The links are in §6.3.2.
+
+**Philadelphia, by its signs.** On October 19, 2018 it announced 25 mph for city-owned streets that aren't main roads. [ANAL-004](../analysis/anal-004-speed_sources_audit.md), "Zone Baseline: Philadelphia", has the sources and the test.
+
+| Class | Before | Now | What signs and the map say |
+|---|---:|---:|---|
+| `residential` | 25 | 25, named after the city | 96 of 96 signs since 2020 say 25 |
+| `unclassified` | 30 | **25** | 95% of the 10.5 miles with a limit on the map, and 11 of 11 signs since the change, nine of them in the Navy Yard (ANAL-007 part 6) |
+
+- **Where it answers:** only where the road itself has no limit. Neither class is ever guessed from roads nearby.
+- **Not where the map has something we can't read** (§4.0): a number without a unit that can't be a US limit, such as `32`, a limit for only one direction, a list or a word. That limit can be
+  higher than the city's number. So the usual number of the class stays, on the route, on the map and on a crossed road. One word doesn't
+  count: `unposted` only says that there is no sign.
+- **Collector streets (`tertiary`) are left out.** The limits nearby come before a city's number, and they nearly always answer there. Some of these streets also belong to the state, which the city's rule doesn't cover. On the map 61% of their miles say 25.
+- **The edge of the city:** the middle of the stretch decides. Within 100 m of the city line the app goes on as if there were no city number.
+- **It is a limit, not how fast people drive.** Those are two separate kinds of data. So riders read "Philadelphia's city speed limit for this kind of street", never "usual speed" or "typical speed". The number has a `~`, because on this street it is our estimate: a sign there can say something else. A signed 20 mph slow zone counts only if the map has it.
+- **Cities also stay where state law asks for signs** (Derek, December 26, 2026). A city can post a limit below what the state would call the legal one, and city police can still ticket for it. So a state's rule on signs keeps no city out. Pennsylvania, New Mexico, Washington, Florida, Utah, New Jersey and Idaho have such a rule, as we read their laws.
+- **Every law can be cited.** [City speed laws](../analysis/anal-007/city-speed-laws.md) has each city we use or left out, with its section, link and deciding words. Where we read the rule itself, the source page names it and links to it, for example "Read Boston Traffic Rules, Article VI, Section 26". Seattle links to the ordinance record and names Ordinance 125169. We read the official summary. Elsewhere the source links to the city page. We do not name an unread section.
+- **What it does to the score.** The speed weight is 2.10 at 30 mph, 1.00 at 25 and 0.35 at 20 (RES-013). So a street that goes from 30 to 25 loses about half of its risk from traffic, one that goes from 25 to 20 about two thirds, and one that goes from 30 to 20 (2.9 miles in Seattle) 83%.
+- **What the bar doesn't catch.** Its "too low" counts only limits more than 5 mph above the city's number. A street with a limit of 25 in a city of 20 passes as "within 5 mph", and there the guess takes away two thirds of the risk. The share of the known miles with any higher limit is small where the number changes: Philadelphia's `unclassified` 0.6%, Boston's 0%, Seattle 0.9% and 2.3%, Portland 0.8%, Minneapolis 2.5%, Saint Paul 1.6% (ANAL-007, part 7).
+- **To add a city,** it has to pass §6.3.1. The test is `scripts/research/test_city_speeds.py`, and the outline comes from `scripts/research/city_outline_to_app.py`. An area inside a city that isn't part of it, such as Los Ranchos in Albuquerque, gets no answer.
+
+### 6.3.1 More cities: the plan and the bar (written December 26, 2026, before any city was looked up or measured)
+
+**Goal.** The largest cities of the US and Canada, and the big cities on the Greenway, each with its own number. The cities are rows of one table. No code names a city.
+
+**Each row holds:** the city, the state or province, the number as the city writes it (mph in the US, km/h in Canada), the kinds of street it covers,
+since when, a link to the official source, and the outline.
+
+**A city can be a row only if its source is clear:**
+
+1. It is the city's own page or code, or an official page that carries that code. A news report isn't enough.
+2. It gives one number for streets without a sign, or for all streets of a kind. A plan, a trial in some neighborhoods or a few slow zones doesn't count.
+3. It is in force, and we know since when. If the city's code has no date, the row says so.
+
+Which kinds of street:
+
+| The source covers | Rows |
+|---|---|
+| Residential or neighborhood streets | `residential` |
+| All streets without another limit, or all but main roads | `residential` and `unclassified` |
+
+`tertiary` and bigger roads, `living_street`, `service` and ramps stay out, as in Philadelphia.
+
+**The test.** The same streets inside the city that already have a limit on the map or in the federal file. How often does the city's number match, and
+would today's guess match better? Each kind of street is tested by itself, in miles, at least 100 m inside the city line. It gets in only if all five hold:
+
+| | Bar |
+|---|---|
+| Enough to test | at least 10 miles with a known limit, on at least 20 streets with different names |
+| Exactly right | on at least 70% of those miles |
+| Within 5 mph (10 km/h in Canada) | on at least 90% |
+| Too low by more than that | on at most 5%, because a guess that is too low makes a street look safer than it is |
+| Against today's guess | exactly right on at least as many miles |
+
+- **Signs we already have:** if there are 10 or more on such streets since the rule began, the city's number must match at least 80% of them.
+- **A kind of street that fails stays out,** also if the reason is easy to guess, such as limits on the map that are older than the rule.
+- **What this can't show:** the streets with a known limit are not the streets that get the guess. Mappers may write down the unusual limits first.
+
+**Order of release:** Philadelphia, then the US, then Canada. Each group has its own pull request with before and after.
+
+The count in `cities.csv` is the number of distinct street names with a limit. Exclude unnamed ways even if they have an ID. The original counts mixed names with IDs. Four failed cities have a blank count because the street extracts were unavailable for the recount (Austin, Chicago, Las Vegas and Nashville). All the adopted rows still have at least 20 names.
+
+### 6.3.2 The cities looked up (December 26, 2026)
+
+How they did in the test is in §6.3 and §6.3.3, and in ANAL-007, part 7.
+
+The 25 largest US cities, other large ones known for a number of their own, the big cities near the Greenway, and ten in Canada.
+"Read" means the official page was opened. "Seen in search" means a search showed the page's words, but the site refused our tools.
+
+**A. The city's own number, source clear**
+
+| City | Number | Rows | Since | Official source | |
+|---|---:|---|---|---|---|
+| Philadelphia | 25 mph | both | October 19, 2018 | ANAL-004 | read, tested |
+| New York | 25 mph | both | November 7, 2014 | [City transport department](https://www.nyc.gov/html/dot/html/pr2014/pr14-085.shtml) | read |
+| Boston | 25 mph | both, city-owned streets | January 9, 2017 | [City page](https://www.boston.gov/departments/transportation/25-boston) | read |
+| Seattle | 20 mph | both, streets that aren't arterials | the page has no date | [City transport department](https://sdotblog.seattle.gov/2021/03/04/weve-finished-lowering-speed-limits-on-most-streets-in-seattle-but-our-work-doesnt-stop-here-we-continue-to-improve-the-safety-of-our-streets-to-prevent-collisions-save-lives/) | read |
+| Washington | 20 mph | both | June 1, 2020 | [City transport department](https://ddot.dc.gov/page/twenty-mph-20-mph-default-speed-limit-frequently-asked-questions) | read |
+| Denver | 20 mph | both | the page has no date | [City page](https://denvergov.org/Government/Citywide-Programs-and-Initiatives/Vision-Zero/Speed-Limits) | read |
+| Las Vegas | 25 mph | both | the city's sheet of January 2024 has no date for the rule | [City sheet, code 11.16](https://files.lasvegasnevada.gov/public-works/Traffic%20Engineering/Speed%20Limits.pdf) | read |
+| Portland, Oregon | 20 mph | `residential` | 2018 | [City page](https://www.portland.gov/transportation/vision-zero/20-mph) | read |
+| Minneapolis | 20 mph | `residential` | 2020 | [City page](https://www.minneapolismn.gov/government/programs-initiatives/visionzero/speed-limits/) | read |
+| Saint Paul | 20 mph | `residential` | 2020 or 2021, no exact date | [City page](https://www.stpaul.gov/departments/public-works/traffic-lighting/speed-limits) | read |
+| Nashville | 25 mph | `residential` | December 2023 at the latest | [City page](https://www.nashville.gov/departments/transportation/plans-and-programs/vision-zero/neighborhood-speed-limit-reduction) | read |
+| Austin | 25 mph | `residential`, up to about 36 feet wide | the page has no date | [City page](https://www.austintexas.gov/transportation-public-works/speed-management) | read |
+| Albuquerque | 25 mph | `residential` | the city's sheet has no date | [City sheet](https://www.cabq.gov/neighborhood-traffic-management-program/documents/speed-limit-signage.pdf) | read |
+
+**B. The city states the number, but it is the state's law: left out, Territory gives those**
+
+| City | Number | Rows | Official source | |
+|---|---:|---|---|---|
+| Phoenix | 25 mph | `residential` | [City page](https://www.phoenix.gov/administration/departments/streets/safety-improvements/speed-limit.html) | read |
+| San Diego | 25 mph | "many" residential streets | [City release](https://www.sandiego.gov/sites/default/files/2026-07/2026-07-21-city-of-san-diego-begins-reducing-speed-limits-as-part-of-its-comprehensive-speed-management-plan.pdf) | seen in search |
+
+**C. Looks clear, but a person has to open the page**
+
+| City | Number | Rows | Official source |
+|---|---:|---|---|
+| Atlanta | 25 mph | both | [City transport department](https://atldot.atlantaga.gov/news/vision-zero-new-25-mph-speed-limit-signs-installed-across-atlanta), the page was gone |
+| Salt Lake City | 20 mph | both | [City page](https://www.slc.gov/transportation/safety/20-mph/) |
+| Chicago | 30 mph | both | [City code 9-12-070](https://codelibrary.amlegal.com/codes/chicago/latest/chicago_il/0-0-0-2645319). In 2025 the council voted against 25, says the press |
+
+**D. Left out** (Baltimore, Los Angeles, San Francisco, Chicago, Providence, New Haven, Hartford, Newark and Jersey City were searched twice)
+
+| Reason | Cities |
+|---|---|
+| Only the state's default was found, and no page of the city that states it | Houston, Dallas, Fort Worth, San Antonio, El Paso (30 mph in Texas), Los Angeles, San Jose, San Francisco (25 mph in California), Providence (25 mph in Rhode Island), Detroit, Baltimore, Richmond |
+| No clear official source found | Columbus, Indianapolis, Oklahoma City, Jacksonville, Milwaukee, Newark, Jersey City, New Haven, Hartford, Charleston, Fort Lauderdale |
+| Set street by street, or the sources disagree | Charlotte, Raleigh, Savannah, Miami |
+| Allowed by a 2026 state law, no city rule found | Durham |
+| 25 without a sign, but most small streets are signed 20 | Cambridge, Somerville |
+
+**E. Canada**
+
+| City | Number | Rows | Since | Official source | |
+|---|---:|---|---|---|---|
+| Calgary | 40 km/h | both, every road without a sign | May 31, 2021 | [City page](https://www.calgary.ca/roads/safety/residential-speed-limits.html) | read |
+| Edmonton | 40 km/h | both, every road without a sign | August 6, 2021 | [City page](https://www.edmonton.ca/transportation/traffic_safety/residential-speed-limits) | seen in search, the site was down |
+| Mississauga | 40 km/h | `residential`, in neighborhoods | 2022 | [City page](https://www.mississauga.ca/?p=30792) | read |
+| Winnipeg | 50 km/h | both, the province's default | no date | [City page](https://engage.winnipeg.ca/reduced-speed-neighbourhood-pilot) | seen in search |
+| Halifax | 50 km/h | both, the province's default | no date | [City page](https://www.halifax.ca/transportation/streets-sidewalks/road-safety/neighbourhood-speed-limit-reduction) | seen in search |
+
+Left out: Toronto (30 km/h on local roads, planned to be complete in 2028), Montréal (each borough has its own), Vancouver (30 km/h, neighborhood by
+neighborhood), Ottawa (50 by law, with many zones of 40 and 30) and Québec City (30 and 40, depending on the street).
+
+**The outlines.** For the US they are in the OpenStreetMap copy we have. For Canada we have neither outlines nor ordinary streets.
+
+### 6.3.3 The cities that failed, and stay out
+
+All have a rule of their own. Their numbers didn't match the limits on the map well enough. The bar is in §6.3.1, all results in ANAL-007, part 7.
+
+| City | Its number | What the map says |
+|---|---:|---|
+| **Washington** | 20 | 25 on 47% of the `residential` miles and 20 on 41%. The rule began June 1, 2020. We can't tell whether the map is old or the signs still say 25, so today's guess of 25 stays. New photos of signs could settle it |
+| Denver | 20 | 25 on 90% |
+| Austin | 25 | 25 on 61%, 30 on 36% |
+| Las Vegas | 25 | 25 on 69%, just under the bar of 70%. 15 or less on about 25% |
+| Nashville | 25 | 25 on 75%, but more than 30 on 8.5%, where 5% is allowed |
+| Chicago | 30 | 30 on 6%, 20 on 54% |
+
+One kind of street failed in New York: on 8% of the `unclassified` miles the map says 35.
+
+**Waiting:** Atlanta (25) and Salt Lake City (20) pass on `residential`. Both join when a person has read the city's page. Both fail on `unclassified`.
+
+---
+
 ## 7. Higher-order road guardrails
 
 This section is the main protection against overstatement.
@@ -20251,17 +20534,17 @@ When `tertiary` lacks strong local or corridor evidence:
 
 ## 8. Selection algorithm
 
-**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.measured-national.v8`, inside every runtime policy since `live-crosswalk.v34`. Until then it was `state-limit.v7`, with the first table of §6.2. Policies `state-order.v9` and `mapped-limits.v10` (§4.0) keep them as they are. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
+**Status (2026-12-26):** steps 3 to 6 are live with speed policy `selected-speed-input.ds029-ladder.city-limit.v11`, from runtime policy `live-crosswalk.v43` on. In it a city's number comes right before the state's (§6.3). Before that they were as in `measured-national.v8`, live since `live-crosswalk.v34`: policies `state-order.v9` and `mapped-limits.v10` (§4.0) kept them as they were. Until `v34` it was `state-limit.v7`, with the first table of §6.2. `v30` had no step 4. The road beside a sidewalk or a cycleway still has only its class value.
 
 The tests behind these steps are in [ANAL-007](../analysis/anal-007-speed_guesses.md), and carrying a limit along the road is in [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md).
 
-When stronger speed evidence is absent, prior resolution must follow this order. On screen, step 3 is Predicted, step 4 Territory
-Baseline, and steps 5 and 6 are both National Baseline (§4):
+When stronger speed evidence is absent, prior resolution must follow this order. On screen, step 3 is Predicted, step 4 Zone Baseline for a
+city's number and Territory Baseline for a state's, and steps 5 and 6 are both National Baseline (§4):
 
 1. determine whether same-road or same-corridor propagated truth exists. This always goes before step 3: a limit is carried along the route only where it is proven to be the same road without a break, and the carried limit is that road's own. In step 3 another piece of the same road is just one of up to three votes, for example a piece behind a junction or beside the route, where nothing is proven to connect them.
 2. determine whether authoritative segment-level inferred/posting exists
 3. if at least 2 eligible direct nearby contributors exist within 5 mi, evaluate `local_area_predicted`
-4. if the state and the area are known, evaluate `regional_prior`: the usual limit of the state for that class and area (§6.1)
+4. evaluate `regional_prior`: a city's own number for that kind of street (§6.3), then, if the state and the area are known, the usual limit of the state for that class and area (§6.1)
 5. if `regional_prior` is absent or blocked, evaluate `highway_area_baseline`
 6. if all fail, fall through to `highway_baseline`
 
@@ -20303,7 +20586,7 @@ A row may be used as `highway_area_baseline` only if all pass:
 - **Another piece of the same road counts like any other road,** if step 1 of §8 couldn't carry its limit. Within half a mile it is right for 87%. With these pieces 82% of all answers are within 5 mph, without them 81%.
 - **Order:** the same class first, then the nearest. Three are used, and at least two are needed.
 - **Crossed roads** are asked about at the crossing, so that both sides of the road get one answer.
-- **A road whose limit on the map we can't read** (§4.0) takes these steps like a road without one. Both answers there are a guess, the usual speed too. On the 74 such main roads near the Greenway, 6 miles, the number in the tag gives some idea: within 5 mph on 55% with these steps and on 52% with the usual speed, too high on 24% against 34%, too low on 20% against 14%. That is too little to give them a rule of their own. The federal limit doesn't count for such a road (§4.0). But federal records aren't matched to roads here, so the road's own record can be one of the up to three votes. It was on 38 of the 74 roads, and without it the estimate would be different on 3 of them, 0.15 miles. The answer will be to read these tags. Such a road doesn't vote.
+- **A road whose limit on the map we can't read** (§4.0) takes these steps like a road without one, but never a city's number (§6.3). Both answers there are a guess, the usual limit too. On the 74 such main roads near the Greenway, 6 miles, the number in the tag gives some idea: within 5 mph on 55% with these steps and on 52% with the usual limit, too high on 24% against 34%, too low on 20% against 14%. That is too little to give them a rule of their own. The federal limit doesn't count for such a road (§4.0). But federal records aren't matched to roads here, so the road's own record can be one of the up to three votes. It was on 38 of the 74 roads, and without it the estimate would be different on 3 of them, 0.15 miles. The answer will be to read these tags. Such a road doesn't vote.
 - **Small streets take no part.** `residential`, `unclassified` and smaller roads don't get a speed from this step, and they don't vote. The nearest signs there are often 5 to 15 mph. In a trial for Delaware, Rhode Island and Maine this step would have given 11,366 of 121,815 such roads 15 mph or less. Today's value for a residential street in a city is within 5 mph of the limit for 90%, and a number that is too low makes a road look safer than it is. Bringing them in needs a test of its own, against hidden limits from the map.
 - **A limit of 15 mph or less doesn't vote.** Such signs stand at schools, parks and parking lots. The table shows roads that get 20 mph or less from this step, and how many of them have a limit that is 10 mph or more higher:
 
@@ -20613,8 +20896,9 @@ Internal records may preserve ingestion, snapshot, or access dates separately, b
 | `authoritative_posted`, any other | `35 mph` | Reported · New Jersey DOT, or Government road record | This limit is in a government road record from New Jersey DOT. Without a name it ends after "record" |
 | `osm_inferred`, `authoritative_inferred` | `~35 mph` | Estimated · Extended | Carried along the same road, and from which source. Then `Carried from the posted limits on both sides`, with one line for each limit, such as `US 1: 55 mph, US Fed Hwy Admin, Virginia 2024, 0.4 mi back along the road`, and in the last step the id of each record |
 | `local_area_predicted` | `~55 mph` | Estimated · Predicted | Worked out from the limits of roads nearby: how many, and how far away. Then `Highest of 3 posted limits nearby`, with one line for each limit (see below), and in the last step the id of each record |
-| `regional_prior` | `~35 mph` | Fallback · North Carolina Territory Baseline | The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law. The line with it: `Typical for secondary roads in North Carolina rural areas` |
-| `regional_prior`, without a saved state | `~35 mph` | Fallback · Territory Baseline | The usual limit for this kind of road in this state. A crossing saves only the class of its speed. Older roads have a value from a list of state rules. This sentence is true for both |
+| `regional_prior` | `~35 mph` | Fallback · North Carolina Territory Baseline | The usual posted limit for this kind of road in North Carolina. We measured it. It is not the state's law. The line with it: `Usual limit for secondary roads in North Carolina rural areas` |
+| `regional_prior`, without a saved state | `~35 mph` | Fallback · Territory Baseline | The usual limit for this kind of road in this state. Older roads have a value from a list of state rules, and this sentence is true for them too |
+| `regional_prior` at a crossing | `~25 mph` | Fallback · Zone or Territory Baseline | The city speed limit for this kind of street, or the usual limit in this state. A crossing saves only the class of its speed, so its receipt can't say which of the two it is |
 | `highway_area_baseline` | `~35 mph` | Fallback · National Baseline | The limit we use for this kind of road in this kind of area, across the country |
 | `highway_baseline` | `~35 mph` | Fallback · National Baseline | The limit we use for this kind of road across the country |
 
@@ -23353,7 +23637,7 @@ A tapped road away from a route used to call its class speed `osm_inferred`. Tha
 | User Observation | yes, unless it waits (DS-093 §3) | no, only on the rider's own card | no, only on the rider's own card | no, only on the rider's own card and map |
 | Extended | yes | no, it is built but has never given a value: it lacks the junction data it needs (§N.0) | not listed, not carried | not listed, not carried |
 | Predicted | yes | yes | not listed, unknown stays unknown | not listed, unknown stays unknown |
-| Zone Baseline | no, no city or town source is read yet | not listed | not listed | not listed |
+| Zone Baseline | yes, on small streets in the cities of DS-022 §6.3 | not listed | not listed | not listed |
 | Territory Baseline | yes, on some main roads (DS-022 §6.1) | yes (§6.2) | not listed | not listed |
 | National Baseline | yes | yes | not listed | not listed |
 
@@ -24943,7 +25227,7 @@ ADR-040 has the decision and the reason. The parts:
   | Speed, OpenStreetMap and US Fed Hwy Admin | which one matched the sign, by state. Where it is too close to call, neither bar is green and the page says so. With ten places or fewer it counts the signs, without a percent | [ANAL-004](../analysis/anal-004-speed_sources_audit.md), "State by state: the final table" |
   | Speed, Predicted | 5,364 miles near the Greenway, and the highest against the average on 7,241 miles in 12 states | DS-022 §8.4, [ANAL-007](../analysis/anal-007-speed_guesses.md) |
   | Speed, Extended | both sides the same, one limit carried for 5 to 10 miles, and 51 street signs 1 to 5 miles away | DS-022 §8.5, [ANAL-005](../analysis/anal-005-carrying_a_speed_limit.md) |
-  | Speed, Zone Baseline | Philadelphia: 96 of 96 and 50 of 61 with photos from 2020 on, all read by eye. In the fold-out 229 of 232 and 112 of 152, 133 of them read by software only | ANAL-004, "Zone Baseline: Philadelphia", and `philadelphia-signs.csv` |
+  | Speed, Zone Baseline | Philadelphia: 96 of 96 and 50 of 61 with photos from 2020 on, all read by eye. In the fold-out 229 of 232 and 112 of 152, 133 of them read by software only. For every city how often the map says the same | ANAL-004, "Zone Baseline: Philadelphia", and `philadelphia-signs.csv`; ANAL-007, part 7, and `cities.csv` |
   | Speed, Territory Baseline | the two halves of the known limits, checked against the hidden federal ones | DS-022 §6.1 |
   | Speed, ramps | the middle posted limits, 44,995 of 543,367 | DS-022 §4.4.1 |
   | Traffic, Predicted | 50,000 hidden counts in ten states: a count on the same road, only on other roads, the whole road hidden | part 2 of [ANAL-006](../analysis/anal-006-traffic_sources.md) |
@@ -24955,7 +25239,7 @@ ADR-040 has the decision and the reason. The parts:
   | Bike lane and shoulder, AI Audited | the trial with photos on the Greenway, December 25, 2026 | §6.3, §6.4, DS-095 |
   | Shoulder, OpenStreetMap | 434,633 roads near the Greenway | §6.4 |
 
-- In Predicted for speed the fixed number (48%) is one speed for each kind of road, the "Class value" of DS-022 §8.4. It is not all of today's National Baseline, which also has numbers by area. So the slide-out calls it a fixed number.
+- In Predicted for speed the fixed number (48%) is one speed limit for each kind of road, the "Class value" of DS-022 §8.4. It is not all of today's National Baseline, which also has numbers by area. So the slide-out calls it a fixed number.
 - Territory Baseline has the table of each state, for speed from `speed-by-state.v1.ts` and for traffic from the class table. It opens on the state of this road.
 - `RoadFactShortScreens.css` holds the correction page on short phones. A very long road name ends there after three lines, or four on its side. On its side the choices stand beside the rest, at full height, so every one can be tapped without scrolling. The button that counts cars is never lower than 64 px. Under the first-use hint the source row, the footer and the other buttons get lower instead, and where that isn't enough the choices scroll. On phones up to 700 px high the whole page scrolls as one while the hint is open. The source row always keeps its last line, the state and year: no number stands without its source. `qa/road-card` measures it in a browser, in normal and large text. It is run by hand; GitHub doesn't run it yet. The code of the slide-outs loads with the card, not on opening: a rider can be out of reach of a network.
 - Two places wait for the corrections of riders that count: `thumbsUp` in `road-fact-sources.ts`, and `correctionAction` on the page, for a thumbs up on another rider's correction.
@@ -26445,8 +26729,9 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v42` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v42` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v43` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v43` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v42`, with the same table and selection policy | historical from `v43` on. No city had a number of its own (DS-022 §6.3) |
 | Table `traffic-lane-volume-by-class.v1`, built from `traffic-table-procedure.v1` | historical from `v42` on. All its rows go on in v2 |
 | Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v41` | historical from `v42` on. It added the carried counts of §N.9. Small country streets had the number for towns (§L.4.4) |
 | Runtime policy `live-crosswalk.v40`, with the same table and selection policy | historical from `v41` on. Roads that only a state had counted got a carried count or an estimate (§6.2.8) |
@@ -26460,7 +26745,7 @@ not a claim of observed traffic or a zero-risk path.
 | Runtime policy `live-crosswalk.v32`, with the same table and selection policy | historical from `v33` on. A shoulder counted only when known to be paved, and from 30 mph (§6.4) |
 | Runtime policy `live-crosswalk.v31`, with the same table and selection policy | historical from `v32` on. No shoulder width reached the score (§6.4) |
 | Runtime policy `live-crosswalk.v30`, with the same table and selection policy | historical from `v31` on. It had no speed values by state (DS-022 §6.1) |
-| Runtime policy `live-crosswalk.v29`, with the same table and selection policy | historical from `v30` on. A road without a limit took the usual speed of its class (DS-022 §8) |
+| Runtime policy `live-crosswalk.v29`, with the same table and selection policy | historical from `v30` on. A road without a limit took the usual limit of its class (DS-022 §8) |
 | Runtime policy `live-crosswalk.v28`, with the same table and selection policy | historical from `v29` on. It used no posted limit from a federal record (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v27`, with the same table and selection policy | historical, 25 December 2026. A total without a lane count hid the complete count of a divided highway (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v26`, with the same table and selection policy | historical, 25 December 2026. Its rule for divided highways read route numbers only in Texas, South Carolina and Georgia (DS-043 §10B.4) |
@@ -54883,7 +55168,7 @@ A file never changes. Its name holds its checksum, and the list of files belongs
 | --- | --- |
 | The speed rule | The build compares names (`scripts/road-speeds/check-files.ts`). The rule of the lookup has to be the rule a new route takes. The rule in the files has to be `ROAD_SPEED_FILE_RULE`. If one doesn’t fit, or a file is missing or changed, the app isn’t built. Without this check the app would ignore the old files, and the map would quietly go back to its old colors |
 | … and it changes what the files hold: the federal limit, the state, the kind of area, the limits nearby and which of them count | `ROAD_SPEED_FILE_RULE` moves to the new rule, and the files are made again in the same change. `state-order.v9` is such a change: a road with only a word or a list on the map takes its federal limit now, and needs no limits nearby. Which limits nearby vote stays the same (DS-022 §8) |
-| … and it changes only a number the app adds itself: the value of the state, of the area or of the class | The files stay. `measured-national.v8` was such a change: the files of `state-limit.v7` held everything it needed |
+| … and it changes only a number the app adds itself: the value of the state, of the area or of the class | The files stay. `measured-national.v8` and `city-limit.v11` are such changes: the files made before them hold everything they need. The city's number needs only the middle of the road and its tags, which the app has. Where the tags have a limit that can't be read, no city answers (DS-022 §6.3) |
 | The map’s OpenStreetMap copy, or the federal year | The files are made again. Until then a road that was cut since takes a guess from the file, but no federal limit (§4.2) |
 | Only the map | Nothing. A route doesn’t read the files |
 
@@ -54947,8 +55232,8 @@ The version explains none of these differences. To end them:
 | The limit on the map | OpenStreetMap | nothing more |
 | A federal limit | US Fed Hwy Admin | “US Fed Hwy Admin · Virginia, 2024”. Near a state line only the year |
 | A guess from nearby roads | Predicted | how many roads and how far, then every limit behind it |
-| The usual limit in the state | Virginia Territory Baseline | “Typical for primary roads in Virginia rural areas” |
-| The usual speed in the area | National Baseline | “Typical for secondary roads in US rural areas” |
+| The usual limit in the state | Virginia Territory Baseline | “Usual limit for primary roads in Virginia rural areas” |
+| The usual limit in the area | National Baseline | “Usual limit for secondary roads in US rural areas” |
 | One fixed speed for the kind of road | National Baseline | nothing more |
 | A posted limit whose exact number isn’t here yet (§4.6) | OpenStreetMap, Estimated, with “~” | “OpenStreetMap has a limit for this road. The exact number isn’t here yet, so this is the most common one for a limit like it.” |
 
@@ -71984,7 +72269,7 @@ For speed limits this now replaces the rule in [ADR-040](adr-040-user-observatio
 
 ## What feeds a score today
 
-Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: Admin Approved, Community Consensus, User Observation, OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. The first three do so only through riders' corrections (DS-093). AI Audited and Zone Baseline feed nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is the average limit for the kind of road across the country, by area on main roads (DS-022 §6.2). Freeways, ramps and small streets have one fixed number that we chose. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
+Naming a rank does not switch it on. DS-029 §4.0 has the full list by field. In short, for speed: Admin Approved, Community Consensus, User Observation, OSM Posted, Authoritative Posted, Extended, Predicted and National Baseline feed the score. The first three do so only through riders' corrections (DS-093). Zone Baseline feeds it on small streets in some cities (DS-022 §6.3). AI Audited feeds nothing yet. Territory Baseline feeds traffic, and speed on some main roads (DS-022 §6.1). National Baseline for speed is the average limit for the kind of road across the country, by area on main roads (DS-022 §6.2). Freeways, ramps and small streets have one fixed number that we chose. For traffic it is the average of the official numbers, except on small streets, which have a fixed number.
 
 Extended has never given a traffic value. Bike lanes come from OpenStreetMap alone. Shoulders come from the federal record and OpenStreetMap, and count since runtime policy `live-crosswalk.v32`.
 
