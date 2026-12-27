@@ -49727,19 +49727,18 @@ Suggested fields:
 - selected metric label
 - aggregate metric label
 - unknown/fallback label
-- rider-facing caveat when the aggregate is unavailable
+- coverage information for inspection when the aggregate is unavailable
 - compact diagnostics for admin/debug only
 
 The view model exposes only display strings; it carries no feature keys or style
 tokens (those live only on `RoadOverlayHighlightPlan`), so the card cannot target or
 mutate Leaflet layers.
 
-The view model, not the card component, decides whether to show:
-
-- `27.8 mi`
-- `2.3 of 27.8 mi`
-- `2.3 mi selected`
-- `Length unavailable`
+The card displays one measured length, for example `0.7 mi`, with speed colors
+on or off. If only the selected piece has a valid measurement, show that length
+with the same formatting. If no measurement is available, keep `Length unavailable`.
+This December 26, 2026 decision supersedes the slice comparison wording in EXEC-061-F1.
+The typed selection retains the measurements, coverage and diagnostics.
 
 ### 4.8 `RoadOverlayHighlightPlan`
 
@@ -49822,7 +49821,7 @@ When heatmap/stress colors are on:
 
 - a clicked heatmap-colored line is the selected visual slice
 - the corridor aggregate remains a separate model object
-- the card can show selected slice versus aggregate, such as `2.3 of 27.8 mi`
+- the card uses the same plain length as when colors are off (§4.7)
 - the selected slice receives the strongest highlight
 - the aggregate may receive a secondary halo or thickened context highlight when the
   runtime can identify available member features
@@ -49910,8 +49909,8 @@ Rules:
 1. If `corridorTotalLengthM` is missing, invalid, or non-positive, do not show a full
    corridor length.
 2. If source way ids are missing, do not highlight non-clicked corridor members.
-3. If aggregate scope is only the loaded viewport subset, label it as available or
-   viewport-scoped, not full corridor truth.
+3. Keep the loaded viewport scope in the selection and show the measured length
+   without a scope suffix. Do not substitute a claimed full length.
 4. If selected slice length is approximate, keep that approximation in diagnostics
    and allow the view model to soften the display.
 5. If selected slice length exceeds aggregate length after normalization, suppress the
@@ -69600,9 +69599,10 @@ The product target is road-overlay exploration only:
   aggregate is explicitly known; the card shows the available corridor aggregate length
   only (for example `27.8 mi`). This copy does not imply full-corridor geometry is
   loaded unless it is actually available.
-- Heatmap/stress colors on: a clicked heatmap-colored line is treated as a selected
-  visual slice of a larger available road/corridor; the card can communicate
-  selected slice versus aggregate, such as `2.3 of 27.8 mi`.
+- With colors on, the selected speed slice still controls the highlight. On December
+  26, 2026 Derek chose one plain length in both modes. Show the measured road
+  length in the rider's units, for example `0.7 mi`. Keep coverage and slice
+  details in the selection. The measurement describes the loaded road geometry.
 - Phase 1 is length-only. Future traffic, speed, elevation, or other comparisons need
   separate authorization and execution plans.
 
