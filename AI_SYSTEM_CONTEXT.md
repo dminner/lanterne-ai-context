@@ -8929,6 +8929,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-093](../../03-adrs/adr-093-four_tiers_for_where_a_value_comes_from.md) | Four tiers for where a value comes from | Decided 2026-12-25 | [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md) |
 | [ADR-094](../../03-adrs/adr-094-ai_checks_run_in_scheduled_sweeps.md) | AI checks run in scheduled sweeps | Decided 2026-12-25, working rules proposed | [DS-075](ds-075-service_hours_and_changes_in_access_spec.md), [DS-087](ds-087-usage_meters_spec.md), [DS-091](ds-091-closed_roads_spec.md) |
 | [ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md) | One pace for every screen | Decided 2026-12-26 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) |
+| [ADR-097](../../03-adrs/adr-097-thanking_people_who_improve_the_map.md) | Thanking people who improve the map | Recorded 2026-12-26, points proposed | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -73014,4 +73015,62 @@ They come from Strava, which allows them to be shown to that rider only, for 48 
 ## Where it lives
 
 `src/lib/account/pace.ts` works it out. `src/hooks/useRiderPace.ts` gives it to a screen. A new screen with a pace uses that hook. It doesn't read the saved speeds itself.
+
+
+---
+
+## Source File: docs/03-adrs/adr-097-thanking_people_who_improve_the_map.md
+
+# ADR-097 — Thanking people who improve the map
+
+**Status** Recorded · 2026-12-26. Derek endorsed the direction. The points rules and the narrow exception to [PROD-006 · Anti-Features](../05-product/prod-006-anti_features.md) are proposals. This record changes no software.
+
+**Companion DS** No companion DS required for this decision.
+
+**Related** [ADR-080 · Illustrations](adr-080-illustrations_and_original_photographs.md), [ADR-081 · Rider contributions and independent confirmation](adr-081-rider_contributions_and_independent_confirmation.md), [DS-093 · Rider corrections that count](../02-architecture/design/ds-093-rider_corrections_that_count_spec.md), [Ride Journals and local knowledge](../05-product/prod-016-ride_journals_and_local_knowledge.md)
+
+## Context
+
+A drawing of a rider, a passing car, a bike lane and a shoulder makes a row of road data easy to picture. Take away the shoulder in the drawing and you can see how little room the rider would have. Derek wants the person who caught the mistake to see what their contribution meant, too.
+
+A map of where you have ridden gives you a reason to explore. A map of where you have helped gives you a reason to care for roads you already know. Someone at home with good local knowledge can help even if they never record a ride.
+
+## Decision
+
+Thank people each time they help. Give them a personal map of their contributions, let them adopt familiar roads together and let their illustrated rider reflect the places they have helped. Keep the evidence for a road fact independent of the recognition its contributor receives.
+
+### Two different thank-yous
+
+1. **From Lanterne.** On the first successful correction, the drawing changes to show the contributor’s report. Their rider pedals out of view. Thank them for looking out for the next rider. On later saves, a short thank-you fits in the existing receipt. Keep the actual status visible, including when only the contributor can see the change. A failed save gets an explanation.
+2. **From another rider.** Someone who found a shared correction useful can send a private thank-you. The next time the contributor opens the app off the bike, a second cyclist rolls through the same drawing and gives a two-finger wave. Only a real thank-you triggers the wave. A view, a route calculation or a passing GPS trace cannot stand in for one.
+
+Use the illustration style of the Journals and Almanac. Give the same message in words with motion off. Save the animation for when the rider is stopped. Never ask someone to reach for the phone in motion.
+
+### A map people can look after together
+
+Start in **My corrections**. Show the stretches a person helped with, from town or city through county, state and country to the world. Let them see what they saw firsthand, what they worked out from other sources, which reports they independently confirmed and where somebody sent thanks.
+
+Distinguish how someone learned a fact from where they entered it. A rider can report a sign from home after the ride. Someone else might find the sign in a dated street photo. GPS is optional for recognition and earns no bonus. The existing rules for matching evidence to a road still apply.
+
+Adopting a road means volunteering to look after it. Several people can adopt the same stretch. Anyone can still contribute there, and nobody gets a veto. Show shared progress for a town without ranking its residents. Keep individual maps and adoptions private. A public total must not reveal a person’s movements or imply that a road is safe.
+
+There is no separate reward or reminder for revisiting an old report.
+
+### What a thank-you can change
+
+A rider planning a trip can appreciate a warning that the shoulder disappears before a bridge without ever seeing that bridge. They can send thanks. Only someone with independent knowledge can confirm the road fact.
+
+Keep those actions, records and counts separate. Apply the existing evidence rules in ADR-081 and DS-093. Thanks, points, clothing and adoption confer no authority. They cannot change a source’s rank, settle a disagreement or affect a route score.
+
+## Proposed use of points
+
+Let useful contributions unlock things to wear or ride in the drawing. A local patch, a vintage jersey, a cycling cap, a folding bike, a recumbent, a saddlebag or reflective ankle bands can tell a little of the contributor’s story. Keep these personal, unavailable for purchase and nontransferable. All safety information stays available to everyone.
+
+This would be a narrow exception to PROD-006 for private cosmetic rewards. Its ban on leaderboards stands. No prizes for speed, distance, streaks, riding a particular road, tapping in motion or collecting the most territory. No credit for repeat submissions, undoing and resending a change, thanking yourself or simply agreeing with the majority.
+
+## Tradeoffs and open decisions
+
+Paying for every edit gives people a reason to change a correct map. Counting thanks alone favors busy roads. A personal map can show a contribution on a quiet country road even if nobody sends a wave.
+
+Start by testing the receipt, the wave and the map. Look for people returning to make a second useful contribution, and check whether duplicate or disputed reports rise. Before awarding points, decide which contributions qualify, how many points unlock each item and how to handle withdrawn reports. Before showing a town’s progress, define which roads count and how to protect contributors in sparsely mapped places.
 
