@@ -8664,6 +8664,72 @@ departments of transportation of Iowa, Kansas and Ohio.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-034-left_turns_and_the_first_count.md
+
+# ANAL-034 · The first official count at a left turn
+
+Runtime `live-crosswalk.v48` uses `turn-takes-first-record.v1`. See [DS-022 §4.0](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) and [ADR-042](../../03-adrs/adr-042-evidence_resolution_and_truth_propagation_model.md).
+
+## What changed
+
+A left turn may land on a short stretch just before a count starts. Through v47 a limit at the corner could stop the search for a count. From v40 the app could already carry a nearby count to the corner. Sometimes that produces exactly the number on the first official record.
+
+In v48 the app can follow the same proven road for up to 25 meters. It replaces a guessed count, including one carried along the road, with the first official count and its lanes. A direct count at the corner stays. A mapped limit stays unless the state gives priority to the federal limit on that record. A carried limit at the corner stays. A turn with only an estimated speed can still look for the first record with a valid limit, taking that record's count and lanes with it. If none has a limit, it takes the first count and keeps the speed estimate.
+
+An unread count that could change the choice leaves the turn unresolved. A rider's speed correction follows the point where the limit was read. An approved movement measured on the road being crossed uses its own location. The rule and its version appear in the crossing policy digest, which also identifies the selected facts. Earlier policies retain their original digest.
+
+## The same Greenway turns with both rules
+
+We matched all 40 previously scored left turns by junction and route position in 7 recorded sections. We evaluated the v47 and v48 turn selectors on the same route evidence, with traffic area files and the earlier changes already applied. Only the v48 result entered the scoring engine. This isolates the choice at the corner from changes elsewhere on the ride.
+
+| What we checked | Turns out of 40 |
+| --- | ---: |
+| Count per lane changed | 2 |
+| Higher count | 0 |
+| Lower count | 2 |
+| Only the count source changed | 8 |
+| Speed changed | 0 |
+| Lanes crossed changed | 0 |
+| Same inputs and sources | 30 |
+
+The earlier screen found ten possible changes in saved results from before v40. Here is what the new comparison found where an input or source changed. Counts are cars per day per lane.
+
+| Recorded section | Meters | Road | v47 | v48 | Source in v47 | Source in v48 |
+| --- | ---: | --- | ---: | ---: | --- | --- |
+| nb-0-c0a | 95,066 | Overseas Highway | 7,550 | 7,550 | inferred | official |
+| nb-0-c1a | 194,975 | US 1 | 10,500 | 10,500 | inferred | official |
+| nb-5-c2a | 81,852 | Maine Street | 3,371 | 3,371 | inferred | official |
+| nb-5-c2b | 27,890 | Maverick Street | 3,866.5 | 3,866.5 | inferred | official |
+| sb-0-c0b | 27,390 | High Street | 1,929.5 | 1,912 | inferred | official |
+| sb-0-c0b | 81,478 | Rockland Street | 4,264.5 | 4,264.5 | inferred | official |
+| sb-0-c0b | 147,590 | Atlantic Highway | 5,910 | 4,794.5 | inferred | official |
+| sb-5-c0b | 42,077 | Washington Avenue | 6,250 | 6,250 | inferred | official |
+| sb-5-c0b | 87,241 | North Wickham Road | 7,750 | 7,750 | inferred | official |
+| sb-5-c0b | 102,246 | Montreal Avenue | 8,750 | 8,750 | inferred | official |
+
+## What carrying a count still misses
+
+The old list left out two more Greenway sections we replayed, `sb-5-c1aa` and `nb-3-c0ba`. They contained 6 and 11 scored left turns respectively inside the saved section boundaries. We compared both selectors again and matched the resulting per-lane values to the v48 crossing receipts. Five of these 17 turns changed their count. This is why the first-record rule still matters after v40. The examples cannot tell us how common the problem is elsewhere.
+
+| Section | Meters | Road | v47 vehicles per lane per day | v48 vehicles per lane per day |
+| --- | ---: | --- | ---: | ---: |
+| sb-5-c1aa | 91,580 | 36th Street | 2,800 | 5,400 |
+| nb-3-c0ba | 28,088 | Elliot Farm Road | 2,357 | 425 |
+| nb-3-c0ba | 39,686 | Wire Road | 250 | 500 |
+| nb-3-c0ba | 59,894 | South 13th Street | 2,200 | 4,100 |
+| nb-3-c0ba | 91,461 | Keen Road | 3,299 | 2,200 |
+
+The count on Keen Road was already inferred from nearby records. The direct count was lower. On South 13th Street the same record also changed the lane count from three to two. These are input changes. A crossing whose likelihood is capped may have the same risk with either count.
+
+## Where the speed can change
+
+A Colorado test road has 45 mph on the map and 55 in its federal record. Colorado gives the federal limit priority for that difference. In v47 the turn kept 45 while the road used 55. With a record starting 5 or 20 meters ahead, the count already reached the corner at 2,250 per lane. With a record starting at or before the corner, the turn used an estimate. In v48 all four cases use 55 and 2,250. The New Jersey test keeps 45 and takes the count.
+
+These are controlled tests. The Greenway examples cannot tell us how often the change occurs elsewhere or how it affects crashes. Unscored turns from the older screen are outside the denominator.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -8884,6 +8950,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-031](../analysis/anal-031-four_states_file_road_numbers_their_own_way.md): why the 2024 federal counts of Maryland, Delaware, Tennessee and Hawaii were not used on divided highways, and what reading them changes.
 - [ANAL-032](../analysis/anal-032-counts_the_app_did_not_use.md): the official counts of 2024 that the app had and didn't use, and the two kinds that it uses from `v47` on.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
+- [ANAL-034](../analysis/anal-034-left_turns_and_the_first_count.md) compares 40 Greenway left turns under v47 and v48. The first official count can replace a guess within 25 meters on the same road.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -13515,6 +13582,8 @@ Launch operational rule:
 This prevents the model from inventing road exposure on separated corridors while still acknowledging the crossings that can matter.
 
 ## 9. Crossing-Event Risk
+
+Runtime v48 changes the inputs at a turn onto a road. On the same proven road, the first official count within 25 meters can replace a guess at the corner. A federal limit can replace a mapped one when it has priority in that state. [DS-022 §4.0](ds-022-speed_prior_and_area_baseline_policy_spec.md) describes the selection and exceptions. The crossing formula and weights stay the same.
 
 Crossings are discrete conflict events. They are not smeared into continuous-road exposure and they are not ignored.
 
@@ -20001,10 +20070,10 @@ every speed.
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
 | A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
 | A left turn onto a road whose count extends to the corner (from `v40`) | When the road entered supplies the traffic, a carried count on it can reach the turn. If the junction identifies a road crossed, use that road on the identified side, which can be the road the rider leaves. The count can reach farther than 25 m (DS-029 §N.9). It does not block a mapped limit on the first official record within 25 m on that same proven road. A road only crossed gets no extended count. |
-| A turn onto a road with a mapped limit at the corner | The corner keeps it, and the traffic it has |
+| A turn onto a road with a limit at the corner, mapped or carried along the road | Through v47, the corner keeps both the limit and the traffic it has. **From v48, a turn takes the first official count instead of a guess (`turn-takes-first-record.v1`).** The turn crosses the cars on that road, and a real count of them comes before our guess everywhere else too. Right at a corner there is always a short piece without a count, so before this the guess stayed. The turn looks ahead up to 25 m, on the same proven road all the way, and the first official count settles it, with its lanes. It takes the place of an estimated, assumed or carried figure. An official count at the corner, also one from a state, stays. A mapped limit stays, unless the state puts the limit of that record first: then the turn takes that one, as a rider going straight over gets it. A carried limit stays. Where the map has a number that we don't read, the count is taken and the federal limit isn't ([ANAL-034](../analysis/anal-034-left_turns_and_the_first_count.md)) |
 | A turn onto a road with only an estimated speed at the corner (§8), whose record begins within 25 m, same proven road all the way | The crossing takes the limit, the traffic and the number of lanes of the first record that has a limit from either source. The 25 m are the rule for turns in [ADR-042](../../03-adrs/adr-042-evidence_resolution_and_truth_propagation_model.md) (Traffic exception). They take the place of an estimated or carried traffic figure and of the estimated speed. A record without a limit, its own or an equal one's, is passed over, and behind such a record only a federal limit is taken. A corner that has an official count of its own keeps what it has |
-| The same turn, and no record within 25 m has a limit | As before this change |
-| The same turn, and the counts for that stretch did not load | The crossing gets no score, as it already does with an estimated speed at the corner (DS-067 §18.10). Its limit may be in the count that is missing |
+| The same turn, and no record within 25 m has a limit | The corner keeps its estimated speed. With `turn-takes-first-record.v1` it takes the first official count there and its lanes, and before that it kept its estimate |
+| The same turn, and the counts for that stretch did not load | The crossing gets no score, as it already does with an estimated speed at the corner (DS-067 §18.10). Its limit may be in the count that is missing. With `turn-takes-first-record.v1` this is so for a corner with a limit too, because its traffic may be in that count |
 | A path or sidewalk beside a road | No HPMS limit yet. Its road's traffic is chosen among all counts near the road, and that is no proof for one road |
 
 **What a rider sees.** The speed is a reported limit and has no `~`. The source, two or three taps deep, is
@@ -27045,8 +27114,9 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v47` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v47` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v48` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v48` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v47` | historical from `v48` on, before the first official count within 25 m of a turn onto that same road (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v46` | historical from `v47` on, before New Jersey town streets and divided roads with one mapped lane on each side (ANAL-032) |
 | Runtime policy `live-crosswalk.v45` | historical from `v46` on, before the 2024 federal road numbers of Maryland, Delaware, Tennessee and Hawaii (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v44` | historical from `v45` on, before estimates for long country roads in 14 states and residential streets in small Texas towns (DS-022 §6.4) |
@@ -63740,7 +63810,7 @@ It propagates forward and backward until contradicted.
 - highway type changes alone
 - minor OSM segmentation differences
 
-**Traffic exception (2026-12-23).** The traffic selected for the road being ridden does not follow this rule by name. An official volume describes the road section its agency reported it for. On the rider's route it applies to an interval only through association with that interval's sealed owner (DS-043 §10B), and it travels beyond that section only through the topology-bounded carry in DS-029 Appendix N. Road name, route number, class and distance never extend it. Crossing inputs have one narrow rule of their own: when a turn enters a road, the first official volume within 25 m on the same certified entered way may be read back to the turn. From runtime policy `v29` on, a corner with only the usual speed for its class also looks for a federal speed limit there (DS-022 §4.0): the turn takes the traffic, the lanes and the limit of the first record within these 25 m that has a limit, and a record without one is passed over. A corner with a mapped limit keeps what it has. In one recorded section, the record that begins 0.2 m after the corner of Echo Avenue has no limit, and the one that begins 0.7 m after it has 30 mph. So the turn takes the second. That does not change the road's own traffic.
+**Traffic exception (2026-12-23).** The traffic selected for the road being ridden does not follow this rule by name. An official volume describes the road section its agency reported it for. On the rider's route it applies to an interval only through association with that interval's sealed owner (DS-043 §10B), and it travels beyond that section only through the topology-bounded carry in DS-029 Appendix N. Road name, route number, class and distance never extend it. Crossing inputs have one narrow rule of their own: when a turn enters a road, the first official volume within 25 m on the same certified entered way may be read back to the turn. From runtime policy `v29` on, a corner with only the usual speed for its class also looks for a federal speed limit there (DS-022 §4.0): the turn takes the traffic, the lanes and the limit of the first record within these 25 m that has a limit, and a record without one is passed over. A corner with a mapped limit keeps what it has, until `turn-takes-first-record.v1` (December 26, 2026, built, not in use yet): then every turn with a guessed volume at the corner takes the first official one within these 25 m, and a mapped limit gives way only where the state puts the limit of that record first. In one recorded section, the record that begins 0.2 m after the corner of Echo Avenue has no limit, and the one that begins 0.7 m after it has 30 mph. So the turn takes the second. That does not change the road's own traffic.
 
 ------
 
