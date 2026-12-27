@@ -12570,16 +12570,18 @@ They change the likelihood side of the equation by giving the cyclist more opera
 
 That is why the model treats facilities and shoulders as likelihood reducers, not severity reducers. A painted bike lane does not make a 45 mph impact gentle. It may reduce the chance of the interaction happening in the first place.
 
-The launch facility factors are intentionally bounded:
+Here’s how much a stretch counts in a new score.
 
 | Facility | Likelihood factor |
 | --- | ---: |
-| fully separated / protected on-road facility | 0.50 |
+| fully separated / protected on-road facility | 0.40 |
 | buffered bike lane | 0.75 |
 | painted bike lane | 0.80 |
-| no dedicated bike facility | 1.00 |
+| shared marking, no bike lane or unknown | 1.00 |
 
-And shoulder:
+Earlier scores used 0.50 for protection. [Why we chose 0.40](../../explainers/exp-003-why_bike_lanes_and_shoulders_count.md) explains the change. When the posts end and the stripe keeps going, the next mile counts twice as much if everything else stays the same.
+
+A usable shoulder can count at any speed when there’s only a shared marking, no bike lane or we don’t know. If we counted a dedicated lane, the shoulder adds no credit.
 
 | Shoulder | Likelihood factor |
 | --- | ---: |
@@ -13591,14 +13593,24 @@ DS-029 shoulder value; no DS-029 selected value is left unmapped. This amendment
 existing factor value — it adds the `shared` facility mapping, the explicit `unknown / unavailable`
 no-credit rows, and the deterministic shoulder width breakpoints. The pre-existing factor values
 (protected 0.50, buffered 0.75, painted 0.80, none 1.00; normal shoulder 0.85, wide shoulder 0.80)
-are preserved exactly.
+were preserved through runtime policy `live-crosswalk.v49`.
+
+**Protected lanes, 27 December 2026 (v50, S197).** We use the flexible-post comparison with a painted
+lane in FHWA-HRT-23-078, Table 60, printed p. 97 (S141). Multiplying our painted factor by 0.498
+gives 0.3984, rounded to **0.40**. The broader comparison including blended separation gives
+0.80 × 0.640 = 0.512. Choosing posts and applying one factor to the whole protected class are
+Lanterne decisions. A protected stretch now contributes 20% less than it did at 0.50 with the same
+inputs. Its painted counterpart contributes twice as much as the protected stretch. Crossing risk,
+speed severity, normalization and the off-road rule are unchanged. Keep saved factors with their
+receipts (DS-029 §L.4.3). See [EXP-003](../../explainers/exp-003-why_bike_lanes_and_shoulders_count.md)
+and [the segment replays](../../research/res-013-score_evidence_register.md#greenway-segment-replays).
 
 Facility table (keyed to DS-029 canonical facility vocabulary `path / MUP`, `protected`,
 `buffered`, `painted`, `shared`, `none`):
 
 | DS-029 facility value | Facility class | FacilityLikelihoodFactor |
 | --- | --- | ---: |
-| `protected` | fully separated / protected on-road or road-adjacent facility | 0.50 |
+| `protected` | fully separated / protected on-road or road-adjacent facility | 0.40 |
 | `buffered` | buffered bike lane | 0.75 |
 | `painted` | painted bike lane | 0.80 |
 | `shared` | shared lane / sharrow — recognized and traceable, no operating-space credit | 1.00 |
@@ -13670,7 +13682,7 @@ A path, MUP, or similarly separated corridor carries **zero continuous-road risk
 **Path / MUP is not protected-equivalent (Amendment 2026-06-28 — P05A3).** `path / MUP` means
 off-road or materially separated non-motor facility context, and for road-risk interval scoring it
 has **zero motor-vehicle Road Risk**. This is distinct from the `protected` facility value (§8.5):
-`protected` remains an on-road or road-adjacent risk **reduction** (FacilityLikelihoodFactor 0.50),
+`protected` remains an on-road or road-adjacent risk **reduction** (FacilityLikelihoodFactor 0.40),
 not zero risk. The two values must not be collapsed. `path / MUP` does not zero crossing-event
 risk — see §9 and the path-crossing treatment in §9.5.
 
@@ -14779,7 +14791,7 @@ Source keys:
 | Radius-based curvature measurement | Practical national curvature method | `S-HSM-NCHRP`, `P-LANTERNE` | Measurement policy | Radius is nationally derivable from geometry; advisory-speed truth is not. |
 | 50 m sustained-curve rule | Noisy-vertex suppression | `P-LANTERNE` | Measurement policy | A single geometry blip should not fabricate a sharp-curve penalty. |
 | Facility likelihood concept | Operating-space reduction of road likelihood | `S-CMF-FACILITY`, `S-HSM-NCHRP` | Benchmark-informed / adapted | Dedicated space materially reduces conflict opportunity but does not erase the surrounding road context. |
-| Facility values `0.50 / 0.75 / 0.80 / 1.00` | Protected / buffered / painted / none | `S-CMF-FACILITY`, `P-LANTERNE` | Calibrated launch constants | Values reflect stronger separation for protected, meaningful benefit for buffered, and modest benefit for painted. |
+| Facility values `0.40 / 0.75 / 0.80 / 1.00` | Protected / buffered / painted / none | `S-CMF-FACILITY`, `P-LANTERNE` | Policy choices | S197 uses S141 for protected. S142 is inconclusive on buffers. S155 groups painted and buffered together at 0.60. |
 | Shoulder likelihood concept | Operating-space reduction where no facility exists | `S-CMF-FACILITY`, `S-HSM-NCHRP` | Benchmark-informed / adapted | Shoulder matters as operating space, but should remain secondary to true facility separation. |
 | Shoulder values `1.00 / 0.85 / 0.80` | None or narrow / normal / wide | `S-CMF-FACILITY`, `P-LANTERNE` | Calibrated launch constants | A normal shoulder deserves real credit, while still remaining weaker than true dedicated facility separation. |
 | Shoulder application gate | Applies only where no bike lane gives credit already | `P-LANTERNE` | Calibration policy | The same room isn't counted twice. The 30 mph minimum ended on 25 December 2026 (§8.5). |
@@ -25731,6 +25743,7 @@ ADR-040 has the decision and the reason. The parts:
 
 - `src/lib/presentation/road-fact-sources.ts` puts the page together. It is the only place that decides what a level says on this road.
 - `src/lib/presentation/road-fact-tables.ts` makes the tables and the risk scale from the live constants. Never type a number of a rule there.
+- Bike lanes and shoulders use [EXP-003](../../explainers/exp-003-why_bike_lanes_and_shoulders_count.md) on that scale. Leave the bars in view. Fold the road examples, decisions and sources below them. Take worked values and width cutoffs from the scorer and keep study estimates tied to their original comparisons. Label the scale for a new score. A saved protected lane without a known policy must not be marked as having today’s weight.
 - Every slide-out has the same order: what the level is, this road, "How it works", then "Worked example" where a test or a count stands behind the level, then how often it was right, then the tables. "Worked example" is always called that. A level whose numbers were chosen, such as National Baseline for speed, has none.
 - A longer part folds in behind its title (`folded`). The title is a tap target of at least 44 px. It starts open only where it has the number of this road.
 - Traffic has no AI Audited level, because no street photo shows how many cars pass. Its badges keep the numbers the fields share, so level 4 means the same everywhere, and level 4 has one line that says where 3 went.
@@ -27245,6 +27258,8 @@ not a claim of observed traffic or a zero-risk path.
 
 #### L.4.3 Table and policy versions
 
+New analyses use v50. Older policies replay 0.50. Preserve the factor and arithmetic in saved receipts, including partial cycleway accounting. Where a calculation carries factors without a runtime version, validate one consistent protected factor across the calculation. A saved display checkpoint never supplies fresh score truth. Follow the existing personal route refresh rules and the [separate Library release procedure](../../04-execution/scoring-artifact-refresh.md).
+
 | Identity | State |
 | --- | --- |
 | Table `ds015-highway-class-proxy-effective-right-lane-aadt.v1` | historical, used again after a rollback |
@@ -27255,9 +27270,10 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v49` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v49` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
-| Runtime policy `live-crosswalk.v49` | Speed policy `connected.v13` shares a prediction on a connected road and admits bounded extensions from a mapped limit (DS-022 §8) |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v50` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v50` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v50` | Protected on-road lanes count at 0.40 (DS-015 §8.5, S197). Retain v49 speed and traffic selection. |
+| Runtime policy `live-crosswalk.v49` | Historical from v50. Protected lanes still count at 0.50. Speed policy `connected.v13` shares a prediction on a connected road and admits bounded extensions from a mapped limit (DS-022 §8) |
 | Runtime policy `live-crosswalk.v48` | historical from v49, before the connected speed pass |
 | Runtime policy `live-crosswalk.v47` | historical from `v48` on, before the first official count within 25 m of a turn onto that same road (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v46` | historical from `v47` on, before New Jersey town streets and divided roads with one mapped lane on each side (ANAL-032) |
@@ -55915,7 +55931,7 @@ So a painted lane where the record says none counts. A buffered or protected lan
 
 **What a score does with it**
 
-- *Bike lane:* the likelihood of a crash on that stretch is multiplied by 0.8 for a painted lane, 0.75 for a buffered one and 0.5 for a protected one (DS-015 §8.5). So these corrections will change scores.
+- *Bike lane:* the likelihood of a crash on that stretch is multiplied by 0.8 for a painted lane, 0.75 for a buffered one and 0.4 for a protected one (DS-015 §8.5). So these corrections will change scores.
 - *Shoulder:* **the shoulder a rider reports changes no score today.** Known widths from the federal record and from OpenStreetMap count from runtime policy `live-crosswalk.v32` on (DS-029 §6.4). A rider's shoulder shows on the card with its rank, and no more, until slice 4 brings it in.
 
 **Where it starts and stops.** Speed holds for a whole road until a sign changes it. A bike lane doesn't: it comes and goes (DS-017 §7.3), and a shoulder is more fragile than speed too (§7.2). Derek, December 25, 2026, on bike lanes: "the trickier one we had solved for: start stop", and on shoulders: "Same". What we had solved is his rule for road fragments, of December 22, 2026:
