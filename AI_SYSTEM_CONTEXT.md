@@ -54015,7 +54015,7 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 
 # DS-083 — Sound effects
 
-**Status** Living specification · 2026-12-23
+**Status** Living specification · 2026-12-27
 
 **Related** [Account Preferences and sound](../../04-execution/account-preferences-sound-01-ticket.md), which this replaces where they differ.
 
@@ -54049,16 +54049,24 @@ DonutMaker needs one click after it loads, or the browser holds the bell back. I
 
 ## The opening
 
-It lasts 10 seconds. A tap or a key skips it. The same sound plays with every rider picture.
+Derek chose the 11-second ink and color opening on December 27, 2026. A tap or a key skips it. All six riders share the timing.
 
 | Seconds | See | Hear |
 | --- | --- | --- |
-| 0 to 1.6 | The picture fades in | Crickets fade in |
-| 1 to 2.5 | LANTERNE fades in | Crickets |
-| 2.8 to 4.6 | "Protect the magic" fades in | A freehub fades in |
-| 6.2 to 8.2 | Everything fades to black | The freehub fades out |
-| 6.2 to 9.9 | Black from 8.2 | The crickets fade out more slowly |
-| 9.4 to 10 | The first screen fades in | |
+| 0 to 1 | Black | Very soft crickets |
+| 1 to 3.77 | The pen draws on paper | The crickets grow louder |
+| 2 to 3.5 | LANTERNE appears | Crickets |
+| 3.77 to 4.63 | The sky fills with color | The freehub joins at 3.8. Both reach full volume with the sky. |
+| 4.63 to 6.67 | The rest fills in, ending with the rear light | Crickets and freehub |
+| 6.7 to 7.5 | “Protect the magic” fades in | Crickets and freehub |
+| 7.2 to 9.2 | The picture and LANTERNE fade to black | The freehub fades out. The crickets fade more slowly. |
+| 9.2 to 9.9 | The words stay bright on black | Crickets alone |
+| 9.9 to 10.9 | The words fade out | The last crickets disappear |
+| 11 | The front door begins to appear | Silence |
+
+The selected picture and its matching `-ink.webp` in `public/assets/splash` share the same pixel coordinates. Each lossless drawing stores the ink density in red, the pen time in green and the paint time in blue. In [rider-drawing.ts](../../../src/components/mobile/rider-drawing.ts) the pen follows those paths and the brush fills each area with the rider’s original colors. The lamp brightens last. The original takes over at full color. If changing a picture, check the crop, the jersey, the bags, the light and both wheel centers against its drawing. Keep the timing image lossless.
+
+Dark mode uses light lines on dark paper. With reduced motion or if the drawing cannot load in time, the original fades in on its own. With no selection, keep the night silhouette. Never delay the front door for a drawing.
 
 - One set of curves, `OPENING` in `opening-sound.ts`, draws the picture and makes the sound. Change a time there and both change.
 - Sound takes time to reach a speaker. The picture follows the sound's clock, less that delay.
