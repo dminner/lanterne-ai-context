@@ -6552,7 +6552,7 @@ cover every road that changes in the seven sections. The goal was 20 roads, but 
 - **We replayed recorded data.** We did not compare with the live site. Riders' own speed corrections are not in the recordings.
 - **Only seven sections were run.** In five more the matching alone was compared, partly only near places we had looked at before, and nothing changed. Many other sections have turn lanes like these, 603 different ones in the 77 recorded sections. How many of them hide a count is not measured.
 - **The hand check shows whose count it is.** It can't show whether the number is right. The federal file marks which numbers are estimates, but our copy of it doesn't have that mark. So any number here can be an estimate.
-- **The scoring version was not raised for these runs.** It gets the next free number at merge. The merge rescores no published route.
+- **The scoring version was not raised for these runs.** It went live as v37. The merge rescores no published route.
 
 ## Data
 
@@ -7417,6 +7417,138 @@ In 10 minutes even one car is about 95 a day, which is 10 times less than 1,000.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-029-guessing_traffic_without_a_lane_count.md
+
+# ANAL-029 · Can we guess traffic on a road when nobody lists its lanes?
+
+**Date:** December 26, 2026.
+**Status:** The rule is built. It is not live before Derek has seen the table below.
+
+This is a record of measurements, not a rule. The rule is in
+[DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §7.2, "Without a federal lane count".
+
+## Short answer
+
+- **The problem:** Predicted takes the average of 2 to 10 counts nearby and divides it by the road's lanes. Where US Fed Hwy Admin lists no lanes, it gave no answer, even with enough counts.
+- **The new rule:** take the lanes from the map. If the map has none either, take the usual number for this kind of road.
+- **Only with a count on the same road.** With only other roads nearby the test was not passed, so nothing changes there.
+- **It is closer than today's answer** in both groups of states: 86 and 225 cars a day closer in one lane, on average.
+- **It is still a guess.** It is within a quarter of the count on 36 to 39% of the miles. The number keeps its `~`.
+- **One part misses our bar.** See "What doesn't pass" below.
+
+## 1. The rule
+
+- The lanes come from the federal record. If it has none, from the `lanes` tag in OpenStreetMap. If there is no tag, from the table in section 2. If the table has no number, the next level answers, as before.
+- At least one of the counts used must be on the same road: the same name or the same number.
+- Only for main roads: trunk, primary, secondary and tertiary. Not for ramps and small streets, because we didn't test those.
+- The map draws a divided road as two one-way sides, and the tag counts the lanes of one side. If the nearest count on the road is for both directions, the tag counts double.
+- If we can't tell which directions the count is for, we don't guess.
+- The average then takes only counts for the same directions as that nearest count. At least two are needed.
+- The saved result says where the lanes came from. The page says it too: "2 lanes, from OpenStreetMap" or "~2 lanes, usual for this kind of road."
+
+**Worked example (made up).** Shore Road is a main road in the country. The federal file has two counts on it, 8,000 and 10,000 cars a day, but nothing for the next 2 miles. The average is 9,000. The map has no `lanes` tag. A road like this
+usually has 2 lanes, so we show ~4,500 cars a day in one lane.
+
+## 2. The usual number of lanes
+
+Both directions together, from the federal records of 27 states for 2024 (measured). "Right" is the share of miles where the record has exactly this number. Below 80%, or with less than 100 miles, we assume nothing.
+
+| Kind of road | Drawn as one line | Drawn as two one-way sides |
+| --- | --- | --- |
+| Trunk, country | 2, right on 86% | 4, right on 96% |
+| Trunk, town | nothing (55%) | 4, right on 88% |
+| Trunk, city | nothing (49%) | nothing (71%) |
+| Primary, country | 2, right on 97% | 4, right on 83% |
+| Primary, town | nothing (73%) | nothing (76%) |
+| Primary, city | nothing (53%) | nothing (58%) |
+| Secondary, country | 2, right on 99% | nothing (49%) |
+| Secondary, town | 2, right on 88% | nothing (51%) |
+| Secondary, city | nothing (70%) | nothing (55%) |
+| Tertiary, country | 2, right on 100% | 2, right on 84% |
+| Tertiary, town | 2, right on 97% | nothing (73%) |
+| Tertiary, city | 2, right on 92% | nothing (49%) |
+
+## 3. How often is the guess right?
+
+**How we checked.** We hid federal counts one at a time and guessed them: 50,000 in ten states and 85,000 in 17 others. The usual lanes used in one group came from the other group. "Before" is what the app would show today: the average for the
+kind of road in the state, or in the country where the state has none. The question, the rule and the bar were written down before the first result, apart from the order "map first", see below.
+
+**The whole rule: map first, then the usual number.** Only places with a count on the same road.
+
+| | Ten states: before | after | 17 states: before | after |
+| --- | ---: | ---: | ---: | ---: |
+| Off by, on average (cars a day in one lane) | 1,275 | **1,189** | 1,000 | **775** |
+| Within a quarter of the count | 29.6% | **38.8%** | 23.7% | **36.1%** |
+| More than a quarter too low | 23.5% | **19.5%** | 20.5% | **19.7%** |
+| More than a quarter too high | 46.9% | **41.8%** | 55.8% | **44.2%** |
+
+**Only the usual number: roads without lanes on the map.**
+
+| | Ten states: before | after | 17 states: before | after |
+| --- | ---: | ---: | ---: | ---: |
+| Off by, on average (cars a day in one lane) | 741 | **622** | 720 | **463** |
+| Within a quarter of the count | 23.8% | **34.5%** | 16.8% | **29.0%** |
+| More than a quarter too low | 19.3% | **13.5%** | 15.6% | **19.5%** |
+| More than a quarter too high | 57.0% | **52.0%** | 67.5% | **51.6%** |
+| The usual number of lanes was right | | 98.1% | | 98.2% |
+
+- **How sure:** the whole rule is closer by 86 (28 to 143) and by 225 (194 to 254). The usual number alone is closer by 118 (57 to 170) and by 257 (228 to 287).
+- **The risk that comes out of it:** 104% and 105% of the true one with the whole rule. Before it was 96% and 99%. With the usual number alone it is 113% and 108%.
+- **Counts for one direction and for both don't mix.** At first the average took them together. A review found that, and we measured again. Where the two kinds meet, on about 5% of the guessed miles, taking only one kind is closer by 138 (49 to 267)
+  in the ten states and by 62 (14 to 107) in the 17. The tables here are from after that change.
+- **When it is wrong, it is wrong more often on the high side.** That makes a road look busier than it is.
+
+## 4. What doesn't pass, and what came late
+
+- **"Map first" came after the look.** The first plan was only the usual number. Then we saw US 1 in the Florida Keys: two one-way sides with one lane each. The usual number says 4 lanes, so the road would look half as busy as it is. The map's
+  own tag is right there. Lanes from the map had their own test and bar the same morning, and passed. But the order of the two was chosen with the results in view.
+- **The usual number alone misses the third point of the bar in the 17 states.** The bar says: not clearly too low more often than before. There it is too low on 3.9 points more miles (1.7 to 5.9). The lanes aren't the reason, they are right on
+  98%. The counts nearby are lower than the hidden ones.
+- **We take it anyway.** Derek asked for assumed lanes, and the guess is closer to the count in both groups.
+- **With only other roads nearby it is not better:** 2 worse in the ten states (71 closer to 69 worse), 77 closer in the 17, but too low on 6.4 points more miles. So Predicted stays quiet there.
+
+## 5. What the test can't tell
+
+- Every road in the test has a federal record. The roads that would use the rule have none, and may be quieter.
+- The test takes counts from all roads within 5 miles. The app only knows the counts along the ride.
+- "The same road" in the test is one that shares a named or numbered stretch. The app compares names and numbers, so two streets with the same name in two towns count as one road if they are within 5 miles along the ride.
+- On a road drawn as one line, the map counts a turn lane in the middle as a lane. The federal record doesn't. On such a road the guess for one lane is too low. The test includes these roads.
+- **Turn and merge lanes on one side of a divided road** came after the test in section 3. That test counts them as lanes. Now they are left out where the map marks them. We compared the map with the federal lanes on random stretches of divided highways
+  in Maryland, Delaware and Tennessee:
+
+  | One side of a divided highway | Length | Same lanes as the federal record | Off by (cars a day in one lane) |
+  | --- | ---: | ---: | ---: |
+  | No lane marked as only turning or merging | 991 km | 89% | 243 |
+  | Marked, all lanes counted | 38 km | 5% | 2,381 |
+  | Marked, those lanes left out | 38 km | **77%** | **537** |
+
+  Its limit: the 38 km are only 4% of the length, from three states, and all of these roads have a federal record. Without such a mark nothing changes. **Known limit:** on 154 m of US 1 south of Florida City the map has
+  three lanes a side and no marks, though one may be a turn lane. The guess still takes six lanes there. This number can still change, because the work on
+  roads with a 2024 count and too few lanes may give part of that road its own count.
+- A roundabout without a `lanes` tag counts as one side of a divided road.
+- A road with its own count but no lanes gets the average of the other counts, not its own. That is how the level worked before.
+
+## 6. On the East Coast Greenway
+
+Four sections, 373 miles, each run before and after on the same recorded data. Before is `v37`. After is `v37` with this change alone, commit afb31ee62, which was numbered `v40` then. It goes live as `v39`. `v38` came between them and
+reads more speed limits. It isn't in these numbers.
+
+| Section | Miles | Miles with another number | Road risk | Crossing risk | Risk per mile |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| sb-0-c1ba, New England | 62.7 | 8.38 | 58.0 → 51.2 | 17.25 → 14.45 | 1.258 → 1.097 |
+| nb-5-c1ba, New England | 63.0 | 7.53 | 54.6 → 47.5 | 20.56 → 19.04 | 1.261 → 1.117 |
+| nb-3-c1b, Virginia | 121.3 | 1.62 | 623.2 → 623.9 | 114.97 → 112.99 | 6.169 → 6.158 |
+| nb-0-c0a, Florida Keys | 126.1 | 15.91 | 1,729.7 → 2,312.0 | 22.32 → 23.51 | 15.874 → 21.160 |
+| Together | 373.1 | 33.43 | 2,465.5 → 3,034.6 | 175.1 → 170.0 | |
+
+- **Where the lanes came from:** 32.71 miles from the map, 0.73 from the usual number.
+- **Up or down:** 17.8 miles got a higher number, 15.6 a lower one. The scored length is the same everywhere.
+- **The Florida Keys rise the most,** by a third. It is almost all US 1 (Dixie Highway and Overseas Highway). Before, it had the usual number for its kind of road, about 4,200 cars a day in one lane. Now it has a guess from federal counts nearby, at least one of them on US 1: about 12,200 on Dixie Highway where the map has one lane a side, and about 9,000 on Overseas Highway.
+- **Whether the new numbers are nearer the truth can't be read from this.** Section 3 has the test for that.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-033-speed_limit_on_small_streets_without_one.md
 
 # ANAL-033 · Which speed limit should small streets get when the map has none?
@@ -7909,6 +8041,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-025](../analysis/anal-025-two_lanes_when_a_state_gives_only_cars.md): whether two lanes is a safe assumption when a state gives the cars and no lanes. The rule in DS-029 §6.2.8 is a draft.
 - [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
+- [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. 14 states get a number for long `unclassified` roads, and small towns in Texas get 30, in a change of its own.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
@@ -23237,7 +23370,7 @@ Two states are kept apart below. **Live** is what the production engine does.
   - `highway_baseline`
 - `unknown`
 
-Live policy: `traffic-selection.official-volume-ladder.v7` on the rider's own roads, on roads beside a sidewalk or
+Live policy: `traffic-selection.official-volume-ladder.v8` on the rider's own roads, on roads beside a sidewalk or
 cycleway, and on crossed roads. Before it, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
 `traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
 estimate. A rollback goes back to those two.
@@ -23340,7 +23473,8 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 | Count of 9,100 tied to this road, four two-way through lanes | `authoritative_posted`, 9,100 over 4, scored once as 2,275 |
 | The same count, six years older than a nearby prediction | `authoritative_posted`. Age does not demote it |
 | Count of 62,000 over four lanes on this `trunk` road | `authoritative_posted`, 15,500 per lane. The class value does not cap it |
-| Count of 9,100, no lane count of the same scope | not complete. Continue to the next class. No lane count is invented |
+| Count of 9,100, no lane count of the same scope | not complete. Continue to the next class. No lane count is invented for a count |
+| Two counts nearby, one on this road, no federal lane count, `lanes=2` on the map | `local_area_predicted` over 2 lanes, shown with `~` (§7.2) |
 | Count of 9,100 on the parallel road, same route number | rejected, reason kept. It does not raise any other rung |
 | Two different totals tied to the same interval and year | conflict recorded, class rejected. No average |
 | No count, state and area type known, state × class × area cell supported | `regional_prior` |
@@ -23843,15 +23977,19 @@ parts of the rule are not implemented:
   on the map
 - the urbanicity match is **not implemented**. Only broad class is compared
 - two source years or two section records of one road can count as two contributors
-- the target must have its own official lane count. Without one the builder emits
-  `incomplete_basis_missing_lane` and the ladder continues. The lanes of OpenStreetMap don't count. The page of the level says
-  so: "We need a federal lane count for this road." In 18 saved Greenway results this rung answered on 15 of the 138 miles that
+- until `traffic-selection.official-volume-ladder.v7` the target must have its own official lane count. Without one the builder emits
+  `incomplete_basis_missing_lane` and the ladder continues. The lanes of OpenStreetMap don't count. From
+  `traffic-selection.official-volume-ladder.v8` on, a main road can take them from the map, see "Without a federal lane count" below. In 18 saved Greenway results this rung answered on 15 of the 138 miles that
   had enough contributors ([ANAL-017](../analysis/anal-017-does_the_app_do_what_it_says.md))
 - that lane count is itself withheld unless an official total was also tied to the same
   interval. So the rung can win only where a total and lanes were both tied but the
   official rung still failed, for example on a conflict
-- the builder takes the first lane count on the interval. It does **not** check that the
-  lanes and the contributors' totals describe the same directions
+- until `traffic-selection.official-volume-ladder.v7` the builder took the first lane count on the interval,
+  even when it was the count of a ramp or a side road. From `traffic-selection.official-volume-ladder.v8`
+  on, the newest record of every road with a lane count on the interval must have the same number.
+  Otherwise the builder emits `conflicting_lane_basis` and the ladder continues. A guess with another
+  road's lanes can make a two-lane bridge look half as busy per lane, or twice
+- with federal lanes, the builder does **not** check that the lanes and the contributors' totals describe the same directions
 - the Natchez Trace Parkway has its own reviewed points and lane count, used only when
   the target has no official count or lane count, with distance taken from the farther
   end of the interval
@@ -23861,11 +23999,31 @@ About 32 of the 51 miles that fell to `highway_baseline` had enough contributors
 no target lane count. Some of those recordings overlap, so the figures are not route
 totals.
 
-**Unit rule, not yet enforced in this rung.** A contributor's total is usually two-way.
-It may be paired only with an official two-way through-lane count. An OpenStreetMap
-`lanes` tag on a one-way way is not safe either as it stands or doubled: it usually counts
-one direction, but some ways carry the whole road's total. Lanes may not be invented for
-the target.
+**Without a federal lane count** (`traffic-selection.official-volume-ladder.v8`, tested in
+[ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md)). The first one that answers:
+
+1. the federal lane count tied to this road. If the roads on the stretch disagree, there is no guess. A federal record with lanes and no
+   total is not tied to the road (see above), so step 2 answers there
+2. the `lanes` tag of the ridden road in OpenStreetMap, a whole number from 1 to 12. On a one-way way the lanes for turning are left out (below)
+3. the usual number for this class, area and drawing, from `usual-lanes.v1`. It has a number only where that number is right on at least
+   80% of at least 100 miles
+4. none of them: `incomplete_basis_missing_lane`, and the ladder continues
+
+- **Only with a count on the same road** among the 2 to 10 used: one name or number must be common to every map way of both stretches. A way missing from the map evidence proves no match. Names are compared as they stand on the map, without upper and lower case. With only other roads the test was not passed.
+- **Only on `trunk`, `primary`, `secondary` and `tertiary`,** and never on a ramp.
+- **The same directions.** The nearest count on the same road decides. If it is a total for both directions (facility type 2), a tag on a one-way way counts double, and the usual number holds. If it is for one direction (type 1), only a tag on a
+  one-way way counts, as it stands. In every other case there is no guess. The average takes only counts of that same type among the 2 to 10, and needs two of them. A few one-way ways carry the lanes of both sides in their tag. Their guess is then half of what it should be. On a road drawn as one line, a `lanes` tag also includes a turn lane in the middle, which federal through lanes don't. A two-way road tagged `lanes=1` gets the whole total in that one lane, twice what the same road with two lanes gets.
+- **Turn lanes on one side of a divided road.** Turn lanes are not through lanes (DS-043 §18.1), but the `lanes` tag counts them. On a one-way way, a lane is left out where `turn:lanes` marks it with nothing but `left`, `right`, their `slight_` and `sharp_` forms,
+  `reverse`, `merge_to_left` or `merge_to_right`. A lane that may also go straight on counts, and so does one marked `none` or not at all. If the marks don't cover exactly the lanes in `lanes`, or no lane would be left, the tag stands. The doubling comes after this. A road
+  drawn as one line keeps its whole tag. `throughLanesOfOneWay` is the one place that reads this.
+- **Several ways on one stretch** must have the same lanes, the same direction rule and a name in common.
+- **It is saved.** The selector has `laneSource`: `openstreetmap` or `usual_for_road_type`. A guess with federal lanes has none. The page says "2 lanes, from OpenStreetMap" or "~2 lanes, usual for this kind of road."
+- **Only for the guess.** These lanes never complete an official count (§6.2.4) and never set the width of a crossing. Whether a crossing counts depends on the cars in one lane, so there the guessed total is divided by the lanes it was guessed for.
+- **Only on ridden roads.** A road beside a cycleway or sidewalk still takes every count near it, so nobody can say there which count is on the same road. It gets no lanes from the map or the usual number. The rule that federal records must agree
+  (step 1) does hold there: where they disagree, the next level answers. Crossed roads never use this level.
+- `relationship_inferred` stands above this level. A count that is carried along the road goes first.
+
+**Unit rule.** A contributor's total is usually two-way. With lanes from the map or the usual number, every total in the average is for the same directions as the lanes. With federal lanes the builder still doesn't check that.
 
 **Alternatives, not live.** Known options are collapsing repeat counts of one road,
 enforcing area type, a longer limit such as 25 miles, and averaging each contributor's own
@@ -23885,7 +24043,7 @@ Computation:
 broadClass = highwayType with `_link` stripped
 contributors = nearest eligible nearby total AADT readings within radius, capped by DS-053 field config
 expectedAADTTotal = roundToLocalUnit(appropriateAggregate(contributor AADT totals))   # appropriateAggregate = mean (initial), roundToLocalUnit = nearest 100 AADT
-lanes = the target's own official lane count, same scope as the totals; if absent, no candidate
+lanes = the target's own official lane count; if absent, the map's lanes or the usual number, only with a count on the same road (from ladder v8); else no candidate
 # P03 emits: TrafficExposureBasis { kind: 'total_aadt_with_lane_basis', totalAadt: expectedAADTTotal, laneCount: lanes, ... }
 
 # P05 scoring stage ONLY (after P03 emits the basis) — NOT performed by P03/P04:
@@ -25591,7 +25749,7 @@ traffic" generically: one carries total AADT plus a lane basis, the other carrie
 a per-lane value.
 
 **Third source form (2026-12-23).** `empirical_class_estimate` marks a
-per-lane value taken from official volumes under Appendix H.3. Policy `official-volume-ladder.v7` writes it. It exists so that a reader can tell an evidence-based class value from the legacy
+per-lane value taken from official volumes under Appendix H.3. Policies `official-volume-ladder.v7` and `v8` write it. It exists so that a reader can tell an evidence-based class value from the legacy
 `highway_class_proxy` without knowing dates. `highway_class_proxy` keeps its meaning in
 every existing receipt.
 
@@ -25779,7 +25937,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | live |
+| Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | live |
+| Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | historical from `v39` on. A guess had no lanes without a federal lane count (§7.2) |
 | Runtime policy `live-crosswalk.v37`, with the same table and selection policy | historical from `v38` on. It didn't read a US limit without a unit, or a limit for each direction (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v36`, with the same table and selection policy | historical from `v37` on. A turn lane between the two sides of a divided highway hid its count (DS-043 §10B.4) |
 | Runtime policy `live-crosswalk.v35`, with the same table and selection policy | historical from `v36` on. The mapped limit went before the federal one in every state (DS-022 §4.0) |
@@ -25812,7 +25971,7 @@ Rules for the first official-volume table:
 | all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four older classes, listed below |
 | `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four older classes, listed below |
 | `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four older classes, listed below |
-| `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
+| `official-volume-ladder.v7`, `v8` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
 
 - **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
   `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
@@ -39559,7 +39718,7 @@ analysis or evidence hydration.
 traffic builder uses only counts already associated with the rider's own road owners. It
 measures distance along the route, compares broad class but not urbanicity, and needs the
 target's own official lane count, without checking that it covers the same directions as
-the totals. DS-029 §7.2 describes it. What follows is the target
+the totals. From `traffic-selection.official-volume-ladder.v8` on, a main road without one can take the lanes of the map or the usual number (DS-029 §7.2). DS-029 §7.2 describes it. What follows is the target
 design. It is not a description of production. No part of it is activated by the current
 evidence procedure, which only reports on this rung (DS-029 §H.3.5).
 
@@ -39793,7 +39952,8 @@ Rules:
 - Use at most the nearest 10 eligible contributors.
 - Initial aggregation may be mean, but the field config owns the aggregate so a later trimmed mean can replace it without changing builder semantics.
 - The prediction is a total plus the target's own lane basis. P05 converts it once (DS-029 §L.6). The builder does not convert.
-- The lane basis must be official and must describe the same traffic as the total. A two-way total needs a two-way through-lane count. The lanes tagged on one carriageway of a divided road are not a lane basis for it, and a missing lane count is not invented.
+- The lane basis must describe the same traffic as the total. A two-way total needs a two-way through-lane count. The lanes tagged on one side of a divided road count double under such a total.
+- The lane basis is official where there is one. For traffic, DS-029 §7.2 says when the map's lanes or the usual number may stand in.
 
 Output:
 
