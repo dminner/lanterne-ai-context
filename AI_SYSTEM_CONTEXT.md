@@ -8829,6 +8829,79 @@ Borrowing the adjacent class sharply reduces low guesses, with a large increase 
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-037-cheaper_readers_for_drawings.md
+
+# ANAL-037 · Cheaper readers for drawings
+
+December 27, 2026 · [DS-086](../design/ds-086-the_writers_desk_spec.md) · [DS-087](../design/ds-087-usage_meters_spec.md) · [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md)
+
+## The question
+
+For each drawing, Claude Opus 5.6 does three jobs: it picks the moment, checks the finished drawing and writes the caption. Derek asked if a cheaper model could do them, since the cost decides what a pack of drawings can hold.
+
+## The answer
+
+**Any of the three can check. Sonnet 5.6 came out best here at picking and captions, at a lower cost than Opus. Haiku 5.5 picked plainer moments and left more captions empty.** Opus was the only one never marked for making something up. Nothing in the app was changed by this test.
+
+| | Haiku 5.5 | Sonnet 5.6 | Opus 5.6, in use now |
+| --- | ---: | ---: | ---: |
+| Bad drawings caught | 44 of 44 | 44 of 44 | 44 of 44 |
+| Good drawings thrown away | 0 of 40 | 0 of 40 | 0 of 40 |
+| Picks, scored 1 to 10 by judge 1 / judge 2 | 5.9 / 5.9 | 8.0 / 7.9 | 7.3 / 7.1 |
+| Captions, scored the same way | 4.0 / 4.0 | 5.9 / 4.9 | 5.5 / 4.4 |
+| Captions, without the empty ones | 5.5 / 4.8 | 6.9 / 5.4 | 6.3 / 4.5 |
+| Captions left empty | 14 of 41 | 7 of 41 | 6 of 41 |
+| Picks marked as made up, of 8 | 1 / 1 | 0 / 1 | 0 / 0 |
+| Captions marked as made up, of 41 | 2 / 1 | 1 / 1 | 0 / 0 |
+| Cost of one pick of four moments, average / longest story | $0.0016 / $0.0024 | $0.020 / $0.034 | $0.031 / $0.058 |
+| Cost of checking and captioning one drawing | $0.0006 | $0.0061 | $0.0124 |
+
+**Empty captions pull the scores down.** Our own rules say to leave a caption empty when the passage has nothing to add. The judges weren't told that, and gave each empty one a 1. Among captions that were written, Sonnet still leads with both judges, and judge 2 puts Haiku above Opus.
+
+## How it was done
+
+- **Same instructions.** The programs call `readerFrom` in `supabase/functions/journal-draw/reader.ts`, with its own prompts, answer shapes and effort. Only the model differs.
+- **Picks.** Eight of Derek's published stories, from 5,200 to 32,900 letters, four moments each. Each model was told what the story already has pictures of, as the page does.
+- **Checks.** 84 drawings and pairs, each seen once by each model:
+  - 41 drawings from his stories with the scene they show, taken as good.
+  - 17 of his drawings that have letters or numbers in them.
+  - 6 of his own published photos with a clear face, turned into sketches by a filter.
+  - 10 drawings paired with another drawing's scene, and 10 with another scene of the same general kind, like a car at a trailhead when two bicycles in a car were asked for. Some of those ten are close and some aren't. The program made up their passages.
+- **One right answer was wrong.** All three threw away a "good" drawing of a suitcase. Its key tag does read HOTEL 127. It is counted above as a bad one, caught.
+- **Judges.** Claude Fable 5.2 (judge 1) and Claude Sonnet 5.5 (judge 2) scored picks and captions without knowing who wrote them, in shuffled order. Judge 2 skipped 15 captions, all of them empty: 7 of Haiku's, 3 of Sonnet's and 5 of Opus's. With a 1 for each, its averages would be 3.5, 4.6 and 4.0. Judge 1 scored all 41 of each.
+- **Cost.** Tokens used, at list price for a million in and out: Haiku $0.10 and $0.50, Sonnet $2 and $10, Opus $4 and $20. The calls ran in Claude Code, which adds about 1,240 tokens to each, judged from two calls with almost nothing in them. Those are taken off before the price.
+
+## What it means for the price
+
+A pack is $5. At least 40% stays with us after $0.62 for the worst card fee: 6.4% and 30 cents, with every surcharge Stripe lists. One drawing in three is thrown away, a picture is budgeted at 5.5 cents (two real ones cost 4.5 and 4.8), four are made per press, and the story is as long as the longest one. A drawing thrown away pays for its picture and its check again, and not for the pick, because the page tries the same scene once more. So one good drawing is (picture + check) × 1.5 + pick ÷ 4.
+
+| | Haiku | Sonnet | Opus |
+| --- | ---: | ---: | ---: |
+| One good drawing | 8.4¢ | 10.0¢ | 11.6¢ |
+| Drawings in a pack | 28 | 23 | 20 |
+| Two free drawings | 17¢ | 20¢ | 23¢ |
+| Riders who must buy one pack to pay for two free drawings each | 8% | 10% | 11% |
+| Five free drawings | 42¢ | 50¢ | 58¢ |
+| The same, for five | 21% | 24% | 28% |
+
+The estimate given to Derek before this test was 15.7 cents and 15 to a pack, with Opus. It guessed about ten times too many words written by Opus when it picks. **With Sonnet, the picture itself is about 80% of the cost.** The next saving is there, not in the reading.
+
+## What it doesn't show
+
+- **How often a new drawing is bad.** No drawing was made for this test. One in three is a guess. If it is one in two, a Sonnet pack holds 18.
+- **How often a good new drawing would be thrown away.** Here the scene “asked for” was a description of the finished drawing, so a match was nearly certain. In the app the scene is written first, and the drawing will differ more.
+- **Subtle faults.** The bad ones here are plain. A bicycle with a wrong chain, or a hand with six fingers, isn't something the check asks about.
+- **Nudity or somebody badly hurt.** Neither was tested.
+- **Chance.** Each model answered once. Sonnet's picks beat Opus's on 5 stories of 8, lost on 1 and tied on 2, with each judge. That could shift. Haiku's gap in picks is wide with both judges. In captions it isn't.
+- **Derek's own taste.** The judges are both Claude models, one of them an older Sonnet. He hasn't seen the picks or captions side by side.
+
+## Repeating it
+
+Put the programs in one folder. Unpack `supabase/functions`, `src/journal` and `public/journal/photos` from the repository into `src/` beside them, and make the six sketches in `faces/`, from photos 173824152-09, 173824152-10, 175246843-01, 175246843-11, 176372834-07 and 187892768-10: gray, then a color dodge with a blurred negative of itself. Then run `node pick.mjs` and `node look.mjs`, and after those `node judge.mjs picks` and `node judge.mjs captions`. They need Claude Code signed in, and call no service of ours. The programs keep the tokens of each call. The costs above were worked out from those by hand, with the prices and formula on this page.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -9054,6 +9127,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. In v45, 14 states get a number for long `unclassified` roads, and residential streets in small Texas towns get 30 mph.
 - [ANAL-034](../analysis/anal-034-left_turns_and_the_first_count.md) compares 40 Greenway left turns under v47 and v48. The first official count can replace a guess within 25 meters on the same road.
 - [ANAL-035](../analysis/anal-035-corrections_lost_while_matching.md) explains how 36 of 94 saved rides could have lost corrections during matching and how DS-093 §10 changes the wait.
+- [ANAL-037](../analysis/anal-037-cheaper_readers_for_drawings.md): which Claude model should pick, check and caption drawings, and what one drawing costs.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
