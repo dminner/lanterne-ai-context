@@ -55920,7 +55920,7 @@ Nothing goes live before the new speed rule for routes (DS-022 §8) is live. The
 
 What follows from here on is ours.
 
-**Traffic keeps its order**, with the rider behind US Fed Hwy Admin (ADR-093). On December 26, 2026, Derek decided that riders' traffic counts are used too: *Community Consensus: "BUILD IT AND GO LIVE"*, *User Observation: "USE IT"*. No admin judges a count, as he decided the same day. The rule is in §1.2. **Until slice 5 is built, no rider's traffic number feeds a score.**
+**Traffic is read-only.** The December 27 amendment to ADR-093 supersedes every manual traffic proposal here. See §1.2.
 
 Speed is built first. The order for each field stands in one table in the code, with one entry that says whether riders count there yet, so turning on the next field changes that table and not the rule.
 
@@ -55967,7 +55967,11 @@ The parts of at most 2 miles in §2 are for speed only.
 
 Everything in §2 to §7 holds here too, also where stretches overlap. Where §3 says "highest", it means the least safe value here. The 👍 has the value in it: *Yes, there's a painted lane.*
 
-### 1.2 Traffic (slice 5)
+### 1.2 Traffic is read-only as of December 27, 2026
+
+The card, animation, source details and risk use the traffic selected for that exact road piece or saved route. Missing evidence stays unknown. Existing personal reports, offline counts and sign-in drafts stay inactive. Do not apply, replay, vote on or send them. Do not turn on the traffic switch or deploy the old proposal. This does not change the scoring ladder, the stored history or the speed switch. Radar paired with a recorded ride is a future question.
+
+#### Retired proposal for slice 5
 
 **A draft, not built.** The order: 2 Community Consensus, 4 US Fed Hwy Admin or the state, 5 User Observation, then the estimates. The thresholds below are ours and easy to change.
 
@@ -56503,7 +56507,7 @@ The server never trusts the app about what counts. It can't know the limits on r
 2. **Spoken corrections** (§8).
 3. **The weekly check** with "The sign we used" and the admin view (§9). The approvals of slice 1 store a value, a stretch, a reason and the day, but no photo and not what the sources said before. So they don't show that part until slice 3 stores it with them. Until then a correction that waits is settled by an admin or by Consensus (§6).
 4. **Bike lanes and shoulders** (§1.1): start and stop by tap and by voice, the side, the steps, and the same 👍. Starting and stopping by voice needs slice 2. Bike lanes change new scores. A rider's shoulder shows and changes no score yet (§1.1). Traffic is slice 5.
-5. **Traffic** (§1.2): Community Consensus and User Observation. It has a database step and a switch of its own.
+5. **Traffic** (§1.2) was retired on December 27, 2026.
 
 Each slice is its own pull request with its own yes for anything that touches the live database.
 
@@ -72739,6 +72743,10 @@ Two of the steps can’t be answered by the map alone:
 **Evidence** [ANAL-004](../02-architecture/analysis/anal-004-speed_sources_audit.md), the audit of December 25, 2026
 
 **Renamed** The second tier was called Stated. Derek renamed it Reported on December 25, 2026, because riders, OpenStreetMap volunteers and states all report a value, and a report can be wrong. Its color, its place and the id `stated` in the code stay.
+
+## December 27, 2026 amendment for traffic
+
+Derek retired manual traffic counts and estimates. Tapping Traffic shows the number the scorer selected and its source. A rider cannot safely count and tap while riding, and a reviewer cannot verify a count from a desk. Neither a personal correction nor a vote on one can replace the selected traffic. This supersedes the manual traffic levels below. Keep their identifiers for older records. Speed, bike lane and shoulder corrections continue.
 
 ## Context
 
