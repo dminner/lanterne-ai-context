@@ -7549,6 +7549,211 @@ reads more speed limits. It isn't in these numbers.
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-030-carrying_a_traffic_count.md
+
+# ANAL-030 · How far a traffic count may go on along the same road
+
+**Date:** December 26, 2026.
+**Status:** Finished test. The rule is in [DS-029](../design/ds-029-provenance_precedence_confidence_and_traceability_spec.md) §N.9.
+
+Derek, December 26, 2026: "Traffic readings are taken sporadically so a carry-logic has to be applied. We allow the traffic reading to carry
+until the road meets a big intersection or where the number of lanes changes."
+
+## Short answer
+
+**Derek's rule works, up to 2 miles.** A main road without a number takes the official number of the same road, until a big junction, a change
+of lanes, or 2 miles. With a number on both sides it takes the average, and the nearer one counts more.
+
+This is how often each was within a quarter of what a state's own counting station counted:
+
+| Miles from the number | North Carolina: carried | today | Ohio and Florida: carried | today |
+| --- | ---: | ---: | ---: | ---: |
+| 0 to 0.25 | 67% | 46% | 56% | 49% |
+| 0.25 to 0.5 | 67% | 48% | 61% | 46% |
+| 0.5 to 1 | 61% | 44% | 55% | 48% |
+| 1 to 2 | 62% | 47% | 50% | 45% |
+
+"Today" is the next level before assumed lanes came: Predicted, or else the usual number for this kind of road. The new guess has its own section below. This table is the rule as it is built, at 4,013 stations
+in North Carolina and 2,414 in the other two.
+
+**Worked example.** A road has 12,000 cars a day half a mile back and 8,000 one and a half miles ahead. The first one is three times as near, so
+it counts three times as much: 11,000.
+
+## Say this with it
+
+- **The test was repaired after one look at North Carolina's numbers.** The first try compared most stations with themselves. How it was
+  repaired is below. Ohio and Florida were not looked at before that.
+- **Ohio alone passes only one of the four steps,** 0.25 to 0.5 miles. At the others the carried number is also closer on average, but not by
+  enough to be sure, and from 0.5 to 2 miles it is more often too low. Florida alone passes two of four. The bar asked for the two together,
+  and together they pass all four.
+- **The test knew one year, the app knows two.** It read the federal file of 2024 only. The app also has the one of 2020, and where the 2024 sections
+  don't quite touch, a scrap of 2020 shows between them. A review found that such a scrap gave its old number to a whole gap: on two recorded rides on
+  1.1 of 10.8 miles, and in all 22 places the newer number was the higher one. Now the newest year counts, if its count begins at most 50 m
+  behind the older one. That distance was set before looking at results. If the newer count lists fewer
+  cars, the older one stays. So the higher of two years counts, usually for the same road. That is on purpose, to be careful. The older one also stays where
+  the newer one has other lanes or can't reach the gap, for example because of a big junction between the two.
+- **Small streets were not tested, and get nothing.** The rule is for main roads: major highways, primary, secondary and tertiary roads.
+
+## The rule and the bar, written down before looking
+
+A road piece without a number takes one from the same road: pieces that meet end to end, with the same name or number and the same kind of
+road. It stops at a big junction, a place where the road really joins (no bridge) a freeway, a freeway ramp, a major highway or a primary
+road that isn't itself, and it stops where the number of lanes changes. The test sets the distance.
+
+**A step of distance passes** only if in North Carolina and in Ohio with Florida, against today's answer at the same places,
+
+1. the average miss is smaller, and its 95% range doesn't reach zero,
+2. it is within a quarter at least as often,
+3. it isn't clearly too low more often.
+
+**The limit is the last step that passes with every step before it.** If the first step fails, nothing is built. A step under 30 stations gives no answer.
+
+**After the review the app stops at more junctions than the test.** The test let the count go on where a big road with another name leaves at less
+than 25 degrees. The app stops there. With that stop the test loses 25 of its 6,427 stations, and no share in the first table moves by more than 0.4 points.
+
+**Why the older count stays where the newer one has other lanes.** With nothing carried there, the guess answers. On 0.22 miles of the two recorded rides it gave
+3,883 to 5,950 cars a day per lane, where the older count gives 6,833 and the newer one 6,500.
+The federal file of 2024 has 26,000 cars on 3 lanes for that very stretch, 8,667 per lane, but the app doesn't tie it to the road there. The test knows one year, so it can't show this case. The closest thing in
+it is a count on at most 50 m of road with other lanes and at least as many cars right behind it. Within a quarter of the station's count:
+
+| | Stations | The count in front | The one behind it | The guess with federal lanes |
+| --- | ---: | ---: | ---: | ---: |
+| North Carolina | 83 | 64% | 29% | 48% |
+| Ohio | 46 | 46% | 24% | 39% |
+| Florida | 42 | 64% | 52% | 69% |
+
+These groups are small, and in Florida the count in front was slightly worse than the guess. The stations were matched by road, number and lanes, not by the exact spot,
+so the groups can hold a few too many.
+
+## The test
+
+- **The numbers:** the federal file of 2024 with the map of December 22, 2026. Up to 2 miles the carried number is a federal one from another
+  section of the same road.
+- **The truth:** what a counting station of the state counted there. North Carolina gives the point of each station: its count of 2024, or
+  else 2025, or else 2023. Ohio and Florida name the station behind each stretch, not where it stands: their number of 2025, only where the
+  carried number belongs to another station.
+- **Hidden:** the whole section at the station, and everything of its road up to a distance drawn at random between 0.05 and 10 miles.
+- **Today's answer at its best:** Predicted with the federal lanes, from what is left, or else the usual number of the state, or else of the country.
+- Every station weighs the same. All misses are cars a day in one lane. The 95% ranges come from drawing the roads again 400 times.
+
+**The repair.** The federal file writes 7,298 where the station says 7,300, so leaving out "equal numbers" left out almost none. And a state
+often gives one count to several sections in a row: within 0.25 miles, 60 to 80% of the carried numbers were the very number of the hidden
+section. That compares a station with itself. So in North Carolina every station is left out where the carried number is also the federal number of
+the hidden section. That is hard on the rule, because it takes away the places where the state itself found no change. With every
+station in, the shares are 88%, 79%, 74% and 68% in North Carolina and 94%, 90%, 86% and 80% in Ohio and Florida. The truth is between the two.
+
+## The steps that decided
+
+The nearest number alone, as the bar was written. All numbers are in [steps.csv](./anal-030/steps.csv).
+
+| Miles | North Carolina: miss against today | Ohio and Florida | Passes |
+| --- | ---: | ---: | --- |
+| 0 to 0.25 | 708 against 1,051 | 1,069 against 1,195 | yes |
+| 0.25 to 0.5 | 709 against 1,059 | 951 against 1,193 | yes |
+| 0.5 to 1 | 769 against 1,139 | 1,073 against 1,263 | yes |
+| 1 to 2 | 705 against 992 | 1,140 against 1,341 | yes |
+| 2 to 3 | 806 against 939 | 950 against 1,056 | **no**, too low more often in Ohio and Florida |
+| 3 to 5 | 949 against 1,053 | 1,172 against 1,340 | no |
+| 5 to 10 | 1,171 against 1,394 | 1,302 against 1,623 | no |
+
+**Against Predicted alone** it also wins at every step up to 2 miles in both. So it stands above Predicted.
+
+**Kinds of road.** In North Carolina every kind and every area wins. In Ohio and Florida major highways and primary roads win. On secondary roads
+the carried number is closer on average but more often too low, and on tertiary roads the gain isn't clear.
+
+## Are Derek's two stops right?
+
+**Yes.** We also tried the two older versions of the app: April 2026 (15 km in the country, 5 in small towns, 2 in cities) and June 2026 (no limit).
+Neither had these stops.
+
+- At the stations where only the June version answers, behind a big junction or a change of lanes, the carried number is no better than today's
+  answer: 45% against 43% in North Carolina, 43% against 42% in Ohio and Florida.
+- At the stations that every version answers, the stops cost nothing: a miss of 716 against 736, and 982 against 992.
+- With the junction stop alone, or with none, only the steps up to 1 mile pass. With the lane stop, 2 miles do.
+
+## A number on both sides
+
+Up to 2 miles, at stations with a number on both sides that isn't the station's own, the average was within a quarter for 73% in North Carolina and
+68% in Ohio and Florida. The nearest number alone: 66% and 56%. Clearly better in both, so by the bar it replaces "the nearest".
+
+Each side goes 2 miles at most. When the far side is 2 to 3 miles away the average still helps a little (74% against 69%, and 66% against 63%). We didn't
+use that: the limit is one number, and nobody asked for a second one.
+
+## Hidden sections in seven states
+
+A second look, where the truth is the federal number that was hidden. Up to 2 miles the rule beats today's answer in North Carolina, New
+Jersey, Kansas, Oregon, Ohio and Florida at every step, and in Maryland up to 1 mile. **Where the section's own number differs from the carried one,
+there is no gain in Maryland, New Jersey and Kansas:** 41% against 39%, 45% against 45%, 43% against 40%.
+
+## What it can't show
+
+- The lanes in the gap were known in the test. The app often has only the map's, and on many roads the map says nothing. Then a change of lanes can be missed.
+- The roads without a number may differ from the roads with one.
+- Very different counts on both sides give a rough average. Where one is three times the other or more, it was too high at 59% of 17 stations in North
+  Carolina and at 42% of 12 in Ohio and Florida, and too low at 12% and 8%.
+- April's version also stopped after three crossings between two pieces. That couldn't be built again.
+
+## Against the new guess with assumed lanes
+
+Since [ANAL-029](./anal-029-guessing_traffic_without_a_lane_count.md) Predicted also answers without a federal lane count, with the lanes of the
+map or the usual number. So we asked again which should go first, at the same stations. The bar was written before any number: where
+the guess is clearly closer, for a kind of road, or for country, town or city, at some distance, the carry stops there.
+
+**No group fails, so Extended stays above Predicted.** In all 24 groups the carried number is closer on average, over the three states together.
+Within a quarter of the station's count, where both answer:
+
+| Miles from the number | Stations | Carried | Guess | Average miss, carried | Guess |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 to 0.5 | 2,909 | 64% | 44% | 756 | 1,170 |
+| 0.5 to 1 | 1,315 | 59% | 43% | 807 | 1,183 |
+| 1 to 2 | 1,160 | 57% | 43% | 780 | 1,080 |
+
+**Where it is weakest:** two groups from 1 to 2 miles are closer, but not by enough to be sure: tertiary roads (685 against 803, the difference
+between 250 better and 5 worse) and towns (1,237 against 1,355, between 366 better and 140 worse). In towns in Ohio and Florida alone the
+guess is a little closer there, at 43 stations.
+
+- The guess's lanes were right at 88% of these stations: 3,520 from the map, 1,864 the usual number.
+- The guess had used a count of the same road, which its rule asks for, at 99.1% of the stations in North Carolina. The other two weren't checked for that.
+- **The hidden counts weren't fully hidden.** One count is often written on several sections, so the guess still saw an equal number at 12.2% of the stations in
+  North Carolina. That helps the guess, not the carry. Without them it is 65.1% against 42.0%. The carry can see the hidden number on its far side, at 665 of all
+  5,384 stations. Without those it is 61.8% against 42.3%.
+- A second look at hidden federal sections in six states says the same, also where the section's own number differs from the carried one.
+- **After this test the guess got one more rule:** its average takes only counts for the same directions as the nearest one (ANAL-029). This comparison was not run again with it. The two rides below have it.
+- All groups are in [against-the-guess.csv](./anal-030/against-the-guess.csv). "Miss difference" is carried minus guess, so below zero the carried number is closer.
+
+## On the Greenway
+
+Two recorded rides were replayed with the code as it is built, with and without this rule. Both runs had the guess with assumed lanes.
+We picked the two where an earlier trial filled the most miles, so most rides change less. Both are in Florida, along the coast.
+
+| | Without the rule | With the rule |
+| --- | ---: | ---: |
+| Miles that get a carried count, of 163 | 0 | 10.8 |
+| Risk on those miles | 383 | 409, up 7% |
+| Risk of both rides together | 2,832 | 2,858, up 0.9% |
+
+- Nearly all these miles had a guess before. The number goes up on 5.9 miles, down on 1.3, and stays within 2% on 3.5. On 8.0 miles it moves by a quarter or less.
+- The risk of crossings along those roads goes up by 0.9%, because the road ridden has another number there.
+- One signal no longer counts, at Ocean Way. Its cars a day per lane come from the road ridden: 2,450 by the guess, 1,350 by that road's own official count,
+  which begins 2 m further on. A crossing needs 2,000 to count, so without it is right.
+- A left turn onto a counted road can change too. In the first replay one turn goes from 7,500 to 7,550 cars a day per lane.
+  In the crossing test the turn goes from 2,938 to 2,250. A mapped limit within 25 m on the first record of the same proven road still counts.
+  That last case is a test of the rule. We have not seen that limit change on these two rides.
+- Speeds, shoulders and miles stay the same on these two rides.
+- **Most of these miles have an official record that the app can't tie to the road.** On 8.4 of the 10.8 miles one with the same road
+  number lies within 30 m, and on 10.7 miles with those that have no number. The carry passes over it. The carried number is within a quarter of that record on 96% of
+  the 8.4 miles, the guess on 86%. On the 10.7 miles it is 94% and 71%. Both come from the same federal file, so this is no independent check. It does show that the carry fills
+  holes that the matching leaves.
+- This shows what changes, not which number is closer. The stations above answer that.
+
+## Files
+
+- [station-check.csv](./anal-030/station-check.csv): the rule as it is built, the nearest number alone and today's answer, for each step, with misses and how often each was too low or too high. The app's page takes its table from here.
+- [steps.csv](./anal-030/steps.csv): the steps that decided, with the 95% range of the difference.
+
+
+---
+
 ## Source File: docs/02-architecture/analysis/anal-033-speed_limit_on_small_streets_without_one.md
 
 # ANAL-033 · Which speed limit should small streets get when the map has none?
@@ -8042,6 +8247,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-026](../analysis/anal-026-federal_limits_without_a_count.md): whether a federal limit on a road without a traffic count is right, tested twice against signs. Not settled, no change.
 - [ANAL-027](../analysis/anal-027-when_a_riders_count_is_an_error.md): when a rider's traffic count is so far off that it must be an error. The limit, 20 times, is in DS-093 §1.2.
 - [ANAL-029](../analysis/anal-029-guessing_traffic_without_a_lane_count.md): guessing traffic from counts nearby on a road without a federal lane count, with the lanes of the map or the usual number.
+- [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md): how far an official traffic count may go on along the same road. The rule is in DS-029 §N.9.
 - [ANAL-033](../analysis/anal-033-speed_limit_on_small_streets_without_one.md): which speed limit small streets should get when the map has none. 25 and 30 mph are mostly too low in the country. 14 states get a number for long `unclassified` roads, and small towns in Texas get 30, in a change of its own.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
@@ -19153,6 +19359,7 @@ every speed.
 | A crossing that counted only because of the usual speed | It no longer counts if the HPMS limit is under the 30 mph of [DS-015 §9.1](ds-015-safety_scoring_model.md) and nothing else there makes it count, as with a mapped limit. Example: a ramp of US 17 in Georgia, 25 mph instead of the usual 50 |
 | A divided highway, ridden or turned onto | One two-way record can belong to both sides, also where it is drawn in the median or on the other side ([DS-043 §10B.4](ds-043-hpms_multifield_route_indexed_evidence_spec.md), in every state from `v27` on). Its limit goes with its traffic. A record drawn on the rider's own side goes first. Then the other side's isn't used, even if this one has no limit. If the own one has a total but no lane count, no traffic can be made from it (from `v28` on the other side's record can then count), and its limit isn't used either. New Jersey is the exception: its route IDs tie the records of both sides to either side, so there they can be equal records |
 | A divided road, crossed at two places | Each carriageway is a crossing of its own and takes its own limit. One without a record drawn on it keeps the speed it has today: the rule for divided highways ties a record to the rider's own road only, for its traffic as for its limit |
+| A left turn onto a road whose count extends to the corner (from `v40`) | The turn uses the traffic of the road entered. The count can reach farther than 25 m (DS-029 §N.9). It does not block a mapped limit on the first official record within 25 m on that same proven road. A road only crossed gets no extended count. |
 | A turn onto a road with a mapped limit at the corner | The corner keeps it, and the traffic it has |
 | A turn onto a road with only an estimated speed at the corner (§8), whose record begins within 25 m, same proven road all the way | The crossing takes the limit, the traffic and the number of lanes of the first record that has a limit from either source. The 25 m are the rule for turns in [ADR-042](../../03-adrs/adr-042-evidence_resolution_and_truth_propagation_model.md) (Traffic exception). They take the place of an estimated or carried traffic figure and of the estimated speed. A record without a limit, its own or an equal one's, is passed over, and behind such a record only a federal limit is taken. A corner that has an official count of its own keeps what it has |
 | The same turn, and no record within 25 m has a limit | As before this change |
@@ -23370,8 +23577,9 @@ Two states are kept apart below. **Live** is what the production engine does.
   - `highway_baseline`
 - `unknown`
 
-Live policy: `traffic-selection.official-volume-ladder.v8` on the rider's own roads, on roads beside a sidewalk or
-cycleway, and on crossed roads. Before it, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
+Live policy: `traffic-selection.official-volume-ladder.v9` on the rider's own roads (runtime policy `live-crosswalk.v40`). It is
+`v8` with the carried counts of §N.9, and `v8` is `v7` with the lanes of §7.2 ("Without a federal lane count"). Roads beside a sidewalk or cycleway and crossed roads keep `v8`: the same table and the same
+order, and no carried count, because no road of theirs is followed. Before `v7`, `traffic-selection.track-low-exposure.v6` was live on the rider's own roads and
 `traffic-selection.national-owner-bound-source-vintage.v3` on the others. Both had `highway_baseline` as their only class
 estimate. A rollback goes back to those two.
 
@@ -23400,7 +23608,7 @@ Association note (Amendment 2026-12-23):
 | Strongest first | What qualifies | Unit P03 selects | State |
 | --- | --- | --- | --- |
 | `authoritative_posted` | Official source traffic for the exact facility, direction, extent and measurement scope. The source's own measured or estimated status must be kept (not implemented, §L.7). | `total_aadt_with_lane_basis`, or `effective_right_lane_aadt` when the source itself supplies it | live |
-| `authoritative_inferred` | The same facility, proven under Appendix N. An inferred value never anchors another. | `total_aadt_with_lane_basis` | implemented and ranked second; it has never produced a value in production, for the reasons in §N.0 |
+| `authoritative_inferred` | An official count further along the same road, under §N.9. An inferred value never anchors another. | `total_aadt_with_lane_basis` | live on the rider's own roads from `official-volume-ladder.v9`, main roads only |
 | `local_area_predicted` | Independent eligible direct counts on other roads of compatible class and context, with a valid basis for the target (§7.2). | `total_aadt_with_lane_basis` | live as built (§7.2) |
 | `regional_prior` | State × road class × area type. State × road class alone was planned as a fallback and is not enabled. | `effective_right_lane_aadt` | state × class × area: live, passed (H.3.11). 275 cells in 30 states. State × class: inactive, it did not pass development (H.3.5) |
 | `highway_area_baseline` | National road class × area type. | `effective_right_lane_aadt` | live, passed (H.3.11). `motorway`, `trunk`, `primary`, `secondary` and `tertiary` |
@@ -23477,6 +23685,7 @@ traffic by time of day. Neither one selects traffic, and neither is an input to 
 | Two counts nearby, one on this road, no federal lane count, `lanes=2` on the map | `local_area_predicted` over 2 lanes, shown with `~` (§7.2) |
 | Count of 9,100 on the parallel road, same route number | rejected, reason kept. It does not raise any other rung |
 | Two different totals tied to the same interval and year | conflict recorded, class rejected. No average |
+| No count on this main road, 12,000 cars half a mile back and 8,000 one and a half miles ahead on the same road, no big junction and no change of lanes between | `authoritative_inferred`, 11,000: the nearer count weighs three times as much |
 | No count, state and area type known, state × class × area cell supported | `regional_prior` |
 | No count, state known, area type unknown | `highway_baseline`. The lookup by state and class alone is inactive |
 | No count, state unknown, area type known | `highway_area_baseline` |
@@ -23561,6 +23770,8 @@ The layer is `traffic_area`. How it meets those rules:
   `area_data_unavailable`.
 - On the map and the road card an estimate is `~` and the number, like every other best guess. No other wording is
   added there.
+- A carried count names the counts it comes from: the road, the cars a day, the source with its state and year, the distance back or
+  ahead along the road, and the record (§N.9). It has no year and no record of its own.
 - The source is a few taps deeper, in one line: "Typical for primary roads in Florida urban areas", "Typical for primary
   roads in US urban areas", "Typical for primary roads in the US". The last one adds the reason when an area value exists
   and was not used. Beside a cycleway several stretches of the road can share one estimate. Where only their reasons differ, the
@@ -24440,6 +24651,7 @@ ADR-040 has the decision and the reason. The parts:
   | Speed, Territory Baseline | the two halves of the known limits, checked against the hidden federal ones | DS-022 §6.1 |
   | Speed, ramps | the middle posted limits, 44,995 of 543,367 | DS-022 §4.4.1 |
   | Traffic, Predicted | 50,000 hidden counts in ten states: a count on the same road, only on other roads, the whole road hidden | part 2 of [ANAL-006](../analysis/anal-006-traffic_sources.md) |
+  | Traffic, Extended | how often it was within a quarter of a state's counting station, in four steps of distance, 4,013 stations in North Carolina and 2,414 in Ohio and Florida | [ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md), `station-check.csv` |
   | Traffic, Territory Baseline | 2,462, 1,425 and 1,350 | H.3.11 |
   | Traffic, National Baseline | every record against the population | H.3.14, [ANAL-006](../analysis/anal-006-traffic_sources.md) |
   | Traffic, the four curves | the rows that Plan reads, `hourlyTemporalRiskV1.ts` | DS-062 |
@@ -25937,7 +26149,8 @@ not a claim of observed traffic or a zero-risk path.
 | Policy `traffic-selection.national-owner-bound-source-vintage.v3` | historical. A rollback uses it for adjacent roads and mapped crosswalks |
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v1` | live, built from `traffic-table-procedure.v1` |
-| Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | live |
+| Policy `traffic-selection.official-volume-ladder.v9`, inside runtime policy `live-crosswalk.v40` | live on the rider's own roads. It adds the carried counts of §N.9 and changes no table |
+| Policy `traffic-selection.official-volume-ladder.v8`, inside runtime policy `live-crosswalk.v39` | live beside a sidewalk or cycleway and on crossed roads. Historical on the rider's own roads from `v40` on: no count went on along the road |
 | Policy `traffic-selection.official-volume-ladder.v7`, inside runtime policy `live-crosswalk.v38` | historical from `v39` on. A guess had no lanes without a federal lane count (§7.2) |
 | Runtime policy `live-crosswalk.v37`, with the same table and selection policy | historical from `v38` on. It didn't read a US limit without a unit, or a limit for each direction (DS-022 §4.0) |
 | Runtime policy `live-crosswalk.v36`, with the same table and selection policy | historical from `v37` on. A turn lane between the two sides of a divided highway hid its count (DS-043 §10B.4) |
@@ -25971,7 +26184,9 @@ Rules for the first official-volume table:
 | all policies through `national-owner-bound-source-vintage.v3` | `...effective-right-lane-aadt.v1` | `highway_class_proxy` | the four older classes, listed below |
 | `track-baseline.v4`, `track-designation.v5` | `...aadt.v2` | `highway_class_proxy` | the four older classes, listed below |
 | `track-low-exposure.v6` | `...aadt.v3` | `highway_class_proxy` | the four older classes, listed below |
-| `official-volume-ladder.v7`, `v8` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
+| `official-volume-ladder.v7` | `traffic-lane-volume-by-class.v1` | `empirical_class_estimate` for an evidence-based row, `highway_class_proxy` for a legacy value kept under H.3.6 | only the lookups the policy lists as active, see below |
+| `official-volume-ladder.v8` | the same | the same | the same as `v7`. A guess from nearby counts can name where its lanes come from (§7.2) |
+| `official-volume-ladder.v9` | the same | the same | the same as `v8`. Its carried count names the counts it comes from (§N.9), where every policy before it names one record |
 
 - **The four older classes** are `authoritative_posted`, `authoritative_inferred`, `local_area_predicted` and
   `highway_baseline`. v7 adds `regional_prior` and `highway_area_baseline` (§6.2.1).
@@ -26207,8 +26422,12 @@ builder would have had to invent the same-road identity test, carry boundaries,
 diverter significance, distance/decay behavior, lane-basis carry, and a versioned
 policy id. P03 may not invent those rules. This appendix defines the policy and pins
 the traffic provider identities. When it was written the carry was inactive. The carry
-is now implemented in the narrower form described in §N.0. It has never produced a value in
+was then implemented in the narrower form described in §N.0. It never produced a value in
 production, for the three reasons given there.
+
+**Since December 26, 2026 the carry that is live is the one of §N.9**, `traffic-carried-count.v1`, in `official-volume-ladder.v9`. §N.0 to
+§N.6 describe the older one, `traffic-authoritative-inferred-corridor-carry.v1`. They hold for `v7` and before, and are kept so that a
+result saved under those can still be read. §N.7 and §N.8 hold for both.
 
 ### N.0 Required evidence and live status
 
@@ -26385,6 +26604,69 @@ A finite candidate without a valid explicit provider identity is ineligible and
 creates an integrity blocker; a stronger-class candidate missing provider identity
 must not be silently hidden. It blocks fallback to a weaker class, except on the rider's
 certified route, where the blocker is kept and the ladder continues (Appendix L.3).
+
+### N.9 The live carry (decided by Derek, 2026-12-26)
+
+Policy id `traffic-carried-count.v1`, in selector policy `traffic-selection.official-volume-ladder.v9`. The test is
+[ANAL-030](../analysis/anal-030-carrying_a_traffic_count.md).
+
+**The rule in Derek's words:** "Traffic readings are taken sporadically so a carry-logic has to be applied. We allow the traffic reading to
+carry until the road meets a big intersection or where the number of lanes changes."
+
+**What gets one.** A stretch of the rider's own road, on a main road (`trunk`, `primary`, `secondary`, `tertiary`, no ramps), without an
+official number that the app has tied to it. A record that lies there but can't be tied to this road (DS-043 §10B) doesn't count as its own.
+Small streets were not tested and get nothing.
+
+**What is carried.** Only an official count with its lanes (`authoritative_posted`): the cars a day and the lanes together. Never a carried
+or a predicted number. A carried count never takes the place of an official one, whoever published it.
+
+**Lanes.** They always come with the count, from its own official record. A count without federal lanes isn't carried, and it never gets the lanes of
+the map or a usual number. It also ends the search, as in stop 4. Then the next level answers: a guess from the counts nearby, which may take its
+lanes from the map (§7.2). So a carried count stands before a guess with assumed lanes, and never has assumed lanes itself.
+
+**Same road.** The pieces on the map meet end to end from the stretch to the count, have the same kind of road, and share a name or a number
+with the stretch. A road without either gets nothing.
+
+**Where it stops**
+
+1. At a big junction: a freeway, a freeway ramp, a `trunk` or a `primary` road that shares a point with this road on the map. A bridge over
+   the road shares none. The same road under the same name or number is no junction, but a freeway ramp always is one, also with the road's own
+   number. The angle doesn't matter: a big road with another name that leaves at a sharp angle stops the count too. A point counts up to 30 m from
+   the route, as far as the road itself may lie. A stretch with a big junction inside is split there. Within 5 m of an edge the split is omitted.
+   A stretch still spanning the junction gets no carry. A point within 10 cm of the edge is treated as the edge.
+2. Where the lanes change, on the map or in an official record. Lanes that nobody gives don't stop it.
+3. At 2 miles, from the end of the count to the far end of the stretch.
+4. At the next official number that the app has tied to the road, also if it can't be used, for example without lanes. "The newest year counts" has
+   the one exception. It passes over a record that can't be tied to the road.
+5. Where the road changes between one line for both directions and one line for each, unless the record says that its count is for both.
+6. Where something isn't known: a hole in the road, official records that disagree at the same place, counts that did not load, and the
+   supplemental centerline of Hawaii, which speaks only for the place where it lies.
+
+**The newest year counts.** Where the newer sections of a road don't quite touch, a scrap of an older year shows between them. So if a newer
+official count of the same road begins at most 50 m behind the place where the older one begins, the newer one is taken, from both directions. All
+stops then hold up to the newer one. The older one counts, with its own stops, in three cases:
+
+- The newer one lists fewer cars. So the higher of two years counts, usually for the same road. That is on purpose, to be careful (DS-043 §10B.4 has
+  the same rule for a count beside a turn lane).
+- The newer one has other lanes.
+- Something stops the newer one on the way, for example a big junction between the two.
+
+**Two sides.** With a count on both sides, each found by the rule above, the number is their average weighted by nearness:
+`(back × metres ahead + ahead × metres back) / (metres back + metres ahead)`, in whole cars. The metres run along the road from the middle of the stretch. Two
+counts with different lanes give nothing. With a count on one side, that count is the number.
+
+**What is saved.** Selection class `authoritative_inferred`, family `relationship_inferred`, confidence 90 (high), the provider and producer of
+the count (§N.7). The source fields hold the counts it comes from, so no saved record gets a new field: `sourceDataset`
+`lanterne_carried_traffic_count`, `sourceVersion` `v1`, `sourceRecordId` a list of two, back and ahead, each `null` or
+`[metres, cars a day, road, record, dataset, year, state]`. A reader refuses a total that the counts don't add up to. The year is empty, because it has two.
+
+**On the page.** `~` and the number, level 6, Extended. The slide-out names each count: the road, the cars a day, the source with its state
+and year, how far back or ahead, and one tap deeper the record.
+
+**Where it isn't used.** Roads beside a sidewalk or cycleway, and crossed roads.
+
+**Known limits.** On a divided highway only the rider's own side is read, so a ramp or a big road that joins only the other side doesn't stop the
+count. Where the map gives no lanes, a change of lanes can be missed.
 
 ## Appendix P. Motor-Movement Evidence (Amendment 2026-12-23)
 
@@ -34409,6 +34691,12 @@ Correcting the lane count instead would need all of the following. None of it is
 - Proof that the wider road is continuous, not a junction split, a passing zone or a pair of one-way streets.
 - Proof that the road was already that wide in the count's year, from the agency's own lane inventory or a dated map.
 - A receipt that shows the agency's lane count, the corrected one and the reason.
+
+### 18.2 A left turn onto a counted road
+
+From `live-crosswalk.v40`, the count on the road entered can reach the corner under DS-029 §N.9, with the lanes of its own record.
+This can change traffic at the turn even if the limit at the corner stays. The separate 25 m rule for limits still applies (DS-022 §4.0).
+A road only crossed or beside the ride does not borrow a count this way.
 
 ## 19. Functional System / Road Class Semantics
 
