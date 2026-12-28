@@ -52745,6 +52745,14 @@ which roads the rider crosses there.
 **What it costs.** That part is grey and not in the number, from less than a meter to about 50 meters in the 9 rides. To count it too, a result needs
 a third form next to complete and partial, with its own rules for saving and reading. That is not worth a few meters.
 
+### Bounded stop and signal replay (December 28, 2026)
+
+A route can pass the same control more than once. Keep each observation at its own distance on the original line. The existing repeat-visit rule requires the two projections to tie and the selected visit to have independent ownership and direction evidence. A competing movement keeps the control unresolved.
+
+For the reviewed RUSA follow-up, the private compiler can also examine a topology refusal at a single stop or signal. The scope identifies the route axis, map revision, material set, route geometry, control topology, visit and test. It supplies no road identity, count, speed or risk. The ordinary build has no scope. Only an unresolved portion within ten metres on each side of a verified visit can gain ownership.
+
+Require the sealed exact owner, agreement of competing ordered paths at this visit or a refusal located outside it, motor-road and bicycle access, permitted direction on each leg and the control facing the rider when tagged. Check the original material both across the wider gap and over the local approach. A split can qualify only under the 0.75 m test. The 3 m test requires one continuous way, a unique visit and direction, and a screen for competing parallel roads at least 3 m beyond the candidate offset. Preserve material holes, existing owners and all other crossings. Continue to use the existing traffic, speed, width, threshold and risk calculations. Apply this bounded replay only to the verified selection described in the [scoring manual](../../04-execution/scoring-artifact-refresh.md).
+
 
 ---
 
