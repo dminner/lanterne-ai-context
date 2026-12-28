@@ -1075,7 +1075,7 @@ Lanterne answers different questions:
 
 Level of Traffic Stress helps answer **“Can I get there on roads I’m comfortable riding?”** Sometimes there’s only one bridge and every route uses it. Lanterne asks **“If I go this way, where am I most exposed?”** A rider who can’t avoid that bridge may still be able to cut three miles of riding with fast traffic down to a few hundred yards.
 
-[Why two high-stress roads can get different scores](../explainers/exp-004-why_two_high_stress_roads_can_score_differently.md) explains the comparison, the British deaths per mile ridden and what riders in Waikato said about roads they use but dislike. [Read it in Help](https://www.lanterne.io/help#why-lanterne).
+[Why did we develop our own scoring methodology?](../explainers/exp-004-why_two_high_stress_roads_can_score_differently.md) explains the comparison, the British deaths per mile ridden and what riders in Waikato said about roads they use but dislike. [Read it in Help](https://www.lanterne.io/help#why-lanterne).
 
 ------
 
