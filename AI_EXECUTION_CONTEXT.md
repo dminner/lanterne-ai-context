@@ -64771,6 +64771,37 @@ Record the PR, reviewed commit, release revision, public links, evidence date, r
 
 ---
 
+## Source File: docs/04-execution/01_system_manuals/sys-012-account_deletion.md
+
+# Account deletion
+
+Soul Matra LLC finishes confirmed requests within 30 days. Check [People](https://www.lanterne.io/admin/people) daily. Overview flags requests too. People lists the oldest 100 with a total, including account IDs outside the first page of email results. A read error means the queue is unknown.
+
+## What happens
+
+1. Account → Profile checks for an existing request. A new confirmation requires a verified email, a matching rider and a session created in the last 15 minutes. Repeated confirmations keep the original date. Riders can cancel in Profile for 24 hours.
+2. Every 15 minutes the database job `account-deletion-v1` dispatches up to ten due requests to the Supabase function `account-deletion`. Each job uses a different one-time ticket. A lost dispatch retries after 30 minutes. Requests cannot name a target in the HTTP call.
+3. The worker checks billing and the database checks for shared work and external authorizations. Eligible accounts enter a three-hour sign-in hold. The worker closes refresh sessions and waits two hours for existing short-lived access tokens to expire before it continues. Keep the project access token lifetime below two hours. A delayed run renews the hold if necessary.
+4. The worker checks the scope again, disconnects Strava when present and uses the Storage API to remove the rider’s files. It deletes the rider’s records and Auth user in one database transaction. A failed database step rolls back that transaction. Provider and file removals can already have happened. Under DS-093 the bare numbers in road corrections can stay with the account link removed. Unsent Strava receipts go in the completion email.
+5. Only after commit does the next run send the completion notice through Resend from derek@lanterne.io. The delivery address is private. Resend accepts the request ID as an idempotency key for 24 hours. The worker removes the queue row when Resend accepts the message. Acceptance does not prove inbox delivery. Check the Resend dashboard for bounces and resolve them privately.
+
+## When a request needs attention
+
+- **Check delivery**, **Check cleanup**, **Check storage**, **Check Strava** or **Waiting for worker**. Check Edge Function availability, the cron job, the Resend sender and the relevant provider or storage metadata. Unconfirmed steps retry. Never place emails, job tickets, credentials or rider data in logs or DonutMaker.
+- **Check billing**. Verify the provider is reachable. Resolve any Stripe customer and renewal individually. Email matching alone is insufficient authority to cancel a plan or delete a customer.
+- **Speechify**. Follow DS-082. Check for `author_voice_unsettled` and `author_voice_left_behind` in provider logs daily. A lost response can leave a voice named `Lanterne <user ID>` at Speechify without a local row. Match the full ID, check the provider even if the table is empty and remove all matching clones after the grace period. Confirm provider deletion before clearing the local reference. Provider consent evidence may remain.
+- **Identity, staff, publication or shared work**. Verify the exact Auth ID, the live request and its age. Preserve other riders’ data. Transfer staff responsibilities and shared ownership before removing the rider’s contributions. Resolve any disputed request first. Check Apple token revocation, speech providers, shared publications and voice references as applicable. The database rechecks these holds every six hours.
+- If a hold cannot be lifted automatically, finish within the same deadline. After the grace period, verify the owner, revoke sessions and provider access, remove owned objects and all account data, and delete the Auth user last. Verify that other riders’ data is intact. Have an operator with database access advance only that exact verified request to `stage='notice'` with `next_run=now()` and clear its ticket and lease. Do this only after verifying removal, in a transaction that locks the request and checks its request ID, user ID and absence of the Auth user. Never advance an incomplete request. If a notice is already pending, retry that notice instead.
+
+## Installation and checks
+
+Deploy the reviewed function with its configured gateway setting and existing Supabase, Stripe, Strava and Resend secrets. Apply only `supabase/migrations/20261228051000_account_deletion_requests.sql` against the linked production project. Verify the grants, restricted columns, cron schedule and worker. To pause, disable the named cron job and preserve the queue. Existing tickets expire within five minutes.
+
+Test the SQL in an empty disposable Postgres using `psql -X -v ON_ERROR_STOP=1 -f supabase/tests/account_deletion_requests_local.sql`. Run `deno test supabase/functions/account-deletion/worker_test.ts`. Use synthetic identities for cleanup tests and the Resend test domain for mail. Never initiate a real rider’s request to test the app.
+
+
+---
+
 ## Source File: docs/04-execution/02_infrastructure_projects/infra-001-canonical_schema_completion.md
 
 # Project Manual — Canonical Schema Completion
