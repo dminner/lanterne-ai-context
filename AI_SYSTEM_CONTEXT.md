@@ -14084,6 +14084,10 @@ The launch table is normalized so 25 mph equals 1.00.
 | 50 mph | 12.00 | Highway-like severity. |
 | 55+ mph | 16.30 | Extreme launch severity regime. |
 
+**Where the curve comes from.** The source is Table 156 of NCHRP Research Report 1064 (2023). Its factor is 0.031 at 25 mph and 0.505 at 55 mph, a jump of 16.3 times. The rounding, the 0.25 floor and the cap at 55 mph are ours.
+
+**A later check, not the source.** In police reports of bike crashes, compared in similar light, our fitted curve for deaths per reported crash rises 16.7 times from a posted 25 to 55 mph in North Carolina (16,061 reports, 2007–2025) and 14.7 times in Michigan (18,082 reports, 2011–2021) ([ANAL-040](../analysis/anal-040-what_the_crash_test_tells_us.md)). Deaths and serious injuries counted together rise 6.1 and 2.9 times. So the curve fits deaths, and is steeper than broader injury measures. The check covers how bad a reported crash is, not how likely one is.
+
 Implementation should interpolate between posted-speed anchors. Posted speed is a proxy for operating speed; provenance and confidence must reflect whether the value is official, tagged, relationship-inferred, predicted, or baseline.
 
 ### 8.4 Horizontal Curvature Factor
