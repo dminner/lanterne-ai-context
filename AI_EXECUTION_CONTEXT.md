@@ -64806,23 +64806,51 @@ Test the SQL in an empty disposable Postgres using `psql -X -v ON_ERROR_STOP=1 -
 
 # SYS-012 · Ride with GPS recorded rides
 
-[ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) separates the phone's clock from the bike computer's track. This integration supplies the recorded trip side. It never requests phone location. There is no radar recording, pass count, route scoring or shared traffic data here.
+[ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) separates the phone's clock from the bike computer's track. This integration supplies the recorded trip side. It can also check newly synced FIT activities for radar readings after a rider opts in. It never requests phone location. There is no radar recording, pass count, route scoring or shared traffic data here.
 
 ## Activate
 
 Use a checkout of the reviewed version. The owner applies the database change manually, as required by the production client in `src/integrations/supabase/staging-client.ts`. The web page alone cannot enable sync.
 
 1. Confirm the four Supabase secret **names** `RWGPS_CLIENT_ID`, `RWGPS_CLIENT_SECRET`, `RWGPS_API_KEY`, `RWGPS_API_SECRET`. The first pair is for OAuth and the second is for [signed notifications](https://ridewithgps.com/api/v1/doc/getting_started/webhooks). Keep values out of the browser, shell history and logs.
-2. From the repo root on the Mac, copy just [the migration](../../../supabase/migrations/20261228051000_rwgps_trips.sql) with `pbcopy < supabase/migrations/20261228051000_rwgps_trips.sql`. Inspect and run it once in [the Lanterne SQL editor](https://supabase.com/dashboard/project/zguqeyoyeosgcikvzygk/sql/new). It creates a dedicated schema and seven functions. Avoid applying unrelated pending migrations. The separate SQL tests are for a disposable local database only.
+2. From the repo root on the Mac, copy just [the migration](../../../supabase/migrations/20261228051000_rwgps_trips.sql) with `pbcopy < supabase/migrations/20261228051000_rwgps_trips.sql`. Inspect and run it once in [the Lanterne SQL editor](https://supabase.com/dashboard/project/zguqeyoyeosgcikvzygk/sql/new). It creates a dedicated schema and seven functions. Then apply the radar migration below. Avoid applying unrelated pending migrations. The separate SQL tests are for a disposable local database only.
 3. Deploy the two functions from the repo root with the logged-in Supabase CLI.
 
 ```sh
-supabase functions deploy rwgps-connect --project-ref zguqeyoyeosgcikvzygk &&
-supabase functions deploy rwgps-webhook --project-ref zguqeyoyeosgcikvzygk --no-verify-jwt
+npx --yes supabase@3.8.0 functions deploy rwgps-connect --remote=zguqeyoyeosgcikvzygk --use-api &&
+npx --yes supabase@3.8.0 functions deploy rwgps-webhook --remote=zguqeyoyeosgcikvzygk --use-api --no-verify-jwt
 ```
 
 4. In [Ride with GPS API clients](https://ridewithgps.com/api/api_clients), keep the redirect exactly `https://www.lanterne.io/rwgps/callback`. Select **Sync trips** and **Revoked authorizations**. Enter `https://zguqeyoyeosgcikvzygk.supabase.co/functions/v1/rwgps-webhook` as the webhook URL. Leave route and unrelated event subscriptions off. Save.
 5. Open [Account → Profile → Ride with GPS](https://www.lanterne.io/rwgps) in a browser signed in to Lanterne. Approve access and return in that same tab. Ride with GPS offers read and modify access. Lanterne reads trips only. The callback must return the original OAuth state along with the code. If it doesn't, stop and verify the provider response without recording or sharing the URL. Never disable state checks.
+
+## Automatic radar checks
+
+For an existing installation, keep the current credentials and webhook. The owner applies [the radar migration](../../../supabase/migrations/20261228174000_rwgps_radar.sql) once, **before** deploying both functions in step 3. The owner can use the SQL editor or run this single file after reviewing the change.
+
+```sh
+npx --yes supabase@3.8.0 db query --remote=zguqeyoyeosgcikvzygk --file supabase/migrations/20261228174000_rwgps_radar.sql
+```
+
+On the [rides page](https://www.lanterne.io/rwgps) turn on **Check new rides automatically** once before starting the ride. This choice is private to this connection. To stop checking and erase reports, choose **Turn off and clear results**. A new connection starts with checks off.
+
+- A signed trip notification refreshes the rider's 20 recent outdoor activities. The server verifies ownership against the trips list before requesting any file. It considers rides started since opt-in, using upload time only when start time is missing. Earlier pages never trigger file downloads.
+- It requests [the FIT download](https://ridewithgps.com/api/v1/doc/endpoints/trips) immediately. Ride with GPS guarantees the original only for an unedited FIT upload. A regenerated file or upstream conversion can lose fields. The manufacturer is a label from the file, never proof of origin. Checks discard file bytes, GPS points, health data, serial numbers, field names and individual readings. Only a small diagnostic and trip version times accompany the recent summary.
+- Unchanged results are reused. Changed and deleted IDs are invalidated before the webhook is acknowledged. The server checks at most two files sequentially per refresh, prioritizing notified trips and then new rides, then the fewest failed attempts. Overflow and temporary provider failures are retried on later refreshes, including opening the rides page after a missed notification. The first-page window and 24 MiB per-file cap limit this pilot. There is no historical sweep or permanent background worker.
+- Look for FIT event 75 (radar threat count), [My Bike Radar Traffic fields](https://github.com/kartoone/mybiketraffic/blob/master/source/MyBikeTrafficFitContributions.mc), [Karoo Radar Extension fields](https://github.com/ukabu/karoo-radar-ext/blob/main/CONTEXT.md) and [Scout fields](https://wiki.cyclingcommons.org/scout-karoo/). A positive timed message counts once, even if it contains several targets. A paired sensor, a cumulative total, zero or missing values, an unsupported format and no recognized fields have different meanings. Do not treat any reading as a confirmed pass. No score or traffic model uses this check.
+
+### Verify the first ride for each device
+
+Test DURA with each Varia separately. Use the same procedure with Wahoo ELEMNT, Garmin Edge with an active My Bike Radar Traffic field and Hammerhead Karoo with a recording extension. For each, note the computer, firmware, active data field or extension and whether alerts occurred. Leave Lanterne closed, finish a ride, sync it and leave it unedited. The owner can check the following **before** opening Lanterne, since opening the page can itself trigger recovery.
+
+```sql
+select count(*) filter (where item->'radar'->>'state'='checked') as scanned,
+       max(synced_at) as last_sync
+from rwgps_private.links cross join lateral jsonb_array_elements(recent) item
+where radar_since is not null;
+```
+
+This aggregate helps on a single-rider pilot. For a definitive comparison, compare the device export and the unedited Ride with GPS FIT for that same ride privately. Document whether the source contained radar and whether the same readings survived. Synthetic files test decoding only. A successful ride transfer does not establish radar preservation for any brand.
 
 ## Verify
 
@@ -64834,15 +64862,15 @@ supabase functions deploy rwgps-webhook --project-ref zguqeyoyeosgcikvzygk --no-
 
 ## Recovery and data
 
-A signed event invalidates the last page before a background refresh. The provider expects acknowledgement within one second and may miss deliveries. Opening the rides screen, bringing it to the foreground, reconnecting to the network there or pressing **Check for rides** rereads the list. It does not poll in the background on the phone. A lost revocation is caught when a provider request returns 401.
+A signed event invalidates affected summaries before a background refresh. The provider expects acknowledgement within one second and may miss deliveries. Opening the rides screen, bringing it to the foreground, reconnecting to the network there or pressing **Check for rides** rereads the list. It does not poll in the background on the phone. A lost revocation is caught when a provider request returns 401.
 
-Only the service role has access through the database functions. A link holds the provider credential, rider ID and up to 20 recent summaries (trip ID, start, elapsed time, distance). Earlier pages and timed tracks are read on demand. The app saves no copy of the track. Disconnect, received revocation, rejected token or deletion of the auth user clears the link. Delivery fingerprints older than a day are pruned on the next relevant delivery. Unfinished attempts have no token and expire after ten minutes.
+Only the service role has access through the database functions. A link holds the provider credential, rider ID and up to 20 recent summaries (trip ID, start, elapsed time, distance). Earlier pages and timed tracks are read on demand. The app saves no copy of the track. When enabled, radar reports follow the same 20-ride limit. Disconnect, received revocation, rejected token or deletion of the auth user clears the link. Delivery fingerprints older than a day are pruned on the next relevant delivery. Unfinished attempts have no token and expire after ten minutes.
 
 To pause new connections, remove the OAuth client settings in Supabase. Existing tokens can still read trips. For a full shutdown, stop both functions, revoke provider access and arrange owner deletion of linked data. Do not drop tables as a routine rollback.
 
 ## Local checks
 
-Run `npx vitest run src/lib/rwgps src/components/rwgps` and `deno check --node-modules-dir=manual supabase/functions/rwgps-connect/index.ts supabase/functions/rwgps-webhook/index.ts`. Run [private_trips.sql](../../../supabase/tests/rwgps/private_trips.sql) only in a disposable local database with Supabase roles, auth users and the migration installed. The tests roll back their fixtures.
+Run `npx vitest run src/lib/rwgps src/components/rwgps` and `deno check --node-modules-dir=manual supabase/functions/rwgps-connect/index.ts supabase/functions/rwgps-webhook/index.ts`. Run [private_trips.sql](../../../supabase/tests/rwgps/private_trips.sql) only in a disposable local database with Supabase roles, auth users and the migration installed. Then run [radar_checks.sql](../../../supabase/tests/rwgps/radar_checks.sql) in the same disposable database. The tests roll back their fixtures.
 
 
 ---
