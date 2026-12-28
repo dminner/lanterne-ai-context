@@ -54452,7 +54452,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 `api/_saved-speech.ts`, the private bucket `spoken-clips`
 
 - We pay for a clip once. It holds the sound and when each word falls.
-- It holds only words anyone may hear: Philadelphia cards and the shared Field Note clips (miles, phrases, sides, hazards, public places).
+- It holds only words anyone may hear: Philadelphia cards, Weather lessons and the shared Field Note clips (miles, phrases, sides, hazards, public places).
 - **A rider’s own words are never saved here.** They are private, and would have to go when the note goes.
 - A clip is named by its words, voice and model. A changed word makes a new name, so old audio is never played for new words. (Of Me)
 - Only the server can open the bucket. No rule lets the app or a rider in.
@@ -54575,6 +54575,12 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 - When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
 - It is free for everyone today, signed in or not. (ADR-086, “Where things stand”)
 
+### Weather lessons
+
+The legend and checkpoint details offer the same lesson for the active Weather view. Listen explains how to read a forecast along a ride. For example, a turn can put the sun directly ahead of a driver approaching from behind. The lesson uses the same angles and clear-sky rule as the map. The spoken words come from a published script, independent of the visible labels. A request contains only the view and its version. A rider’s route, bike, forecast and start time stay out of the recording.
+
+Changing views, closing the card or hiding the legend stops the lesson. A second Weather player takes over from the first. The normal priority, fallback, timing and ride rules apply. The one-word screen opens over the map so the panel cannot clip the controls.
+
 ### One word at a time
 
 - It is a switch on the bar. It starts off. The device remembers the choice.
@@ -54590,9 +54596,11 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 
 `GET /api/read-aloud?place=<id>&part=<0 for the note, 1 for the first story>&v=<fingerprint>`
 
-- It says only words published in the Philadelphia edition. The app and the server build those words with the same code, `src/lib/read-aloud/city-clips.ts`.
+`GET /api/read-aloud?weather=<view>&v=<fingerprint>`
+
+- The app and server share the published Philadelphia cards in `src/lib/read-aloud/city-clips.ts` and the eight lessons in `src/lib/read-aloud/weather-clips.ts`.
 - The whole address must match. Anything else is refused before Speechify is asked, so no one can run up the bill with made-up addresses.
-- A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in that file when the voice or model changes.
+- A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in `city-clips.ts` when the voice or model changes.
 - The CDN keeps each clip until the next release of the site. After that it comes from the saved audio.
 - After a failure it waits a minute before asking Speechify for that clip again.
 - It refuses requests the CDN would never answer from its cache, such as ones with a sign-in header.
