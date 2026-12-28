@@ -9485,7 +9485,7 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 # Lanterne Design Document Index
 
-**Coverage** Baseline inventory from 2026-06-19 with later additions. Ride Journals and local knowledge updated 2026-12-22.
+**Coverage** Baseline inventory from 2026-06-19 with later additions. Ride Journals and local knowledge updated 2026-12-28.
 **Maintained by:** Derek
 
 ---
@@ -9508,7 +9508,7 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 ## Ride Journals and local knowledge
 
-Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
+Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
 
 For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum for protected preview only](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
@@ -9585,6 +9585,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-098](../../03-adrs/adr-098-the_next_rider_can_place_the_hazard.md) | The next rider can place the hazard | Recorded 2026-12-26, location rules proposed | Self-contained |
 | [ADR-099](../../03-adrs/adr-099-how_crowded_a_path_feels.md) | How crowded a path feels | Decided 2026-12-27 | Self-contained |
 | [ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) | Bluetooth radar during the ride, Ride with GPS afterward | Decided 2026-12-27 | Builds on ADR-030, ADR-032 and ADR-033 |
+| [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) | Lanterne Local editions and Meet the Locals | Recorded 2026-12-28, rollout proposed | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -73972,4 +73973,101 @@ These are sampled passes. They cannot establish annual traffic volume, vehicle t
 Test the Varia RTL515 and RCT715 separately with a native phone recorder. Confirm the radar interface permits recording and retaining target data before testing. Verify simultaneous alerts, screen-locked recording, reconnects and recovery after interruption. Compare battery use against the same setup with recording off over a long ride. Battery savings and device compatibility remain unverified.
 
 Check passes against a manual tally or video. Include a detour, a stop, a known dropout, a clock change and a delayed or repeated sync. Verify each supported service preserves timed points. Keep matching private to the rider, stop access on revocation and define deletion and retention limits before a pilot.
+
+
+---
+
+## Source File: docs/03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md
+
+# ADR-102 — Lanterne Local editions and Meet the Locals
+
+**Status** Recorded · 2026-12-28. Derek endorsed local editions, the Philly masthead direction and recognition for contributors of every kind. The first rollout and editorial checks below are proposed. This decision ships no software.
+
+**Companion DS** No companion DS required. This decision is self-contained.
+
+**Related** [Ride Journals and local knowledge](../05-product/prod-016-ride_journals_and_local_knowledge.md) · [One app for the map and reading](adr-085-one_app_for_the_map_and_reading.md) · [Thanking people who improve the map](adr-097-thanking_people_who_improve_the_map.md)
+
+## Why a local edition
+
+A rider visiting Philly wants the Saturday ride, a place to fill a bottle and the kind of story that makes a stop worth a detour. The person who knows which door is open may never write a journal. A reader who comes for Philly might stay to read a rider in Brazil.
+
+Give people a reason to say **“I contribute to Lanterne Philly.”** Give their work an audience beyond it.
+
+## Decision
+
+### One publication with local front pages
+
+**Lanterne Local** is the umbrella for the website’s reading and community pages. *Ride like you know someone here.* The app keeps the Lanterne name, map and flame icon. Each local edition feels like a small publication with its own shareable address, masthead, contributors and editorial choices. They share one application, one set of public records and one search.
+
+![Lanterne Philly, with the white skyline on the left and angled shop lettering on the right](assets/adr-102-lanterne-philly-04.png)
+
+*Philly study 04, the preferred direction.* Keep the [original wordmark and flame A](../05-product/prod-006-branding.md). The city’s own name replaces “Local” on its pages. Here, **Philly** rises slightly over the lower right of the wordmark. Use **Philly Edition** in the edition picker. Keep the printed feel of the Cyclist’s Almanac. The Almanac remains a distinct section. Give the masthead a readable name even without artwork.
+
+Keep the six sections in their [existing order](../../src/shell/paths.ts). The front page brings their contents together.
+
+| What a reader opens | What the edition brings forward |
+| --- | --- |
+| Map | The same map, with links to the places and passages in this edition |
+| Journals | A lead story, local writers and their collections, and **From Elsewhere** |
+| Places | A browsable list of stops, with practical details, access, hours and known limits first |
+| Cyclist’s Almanac | Short, checked accounts of what makes a place interesting, linked back to the stop |
+| Group rides | Meeting places, organizers, dates and a way to check changes or cancellations |
+| Sources | Local publications, clubs and community sources with direct links and credit |
+
+**Meet the Locals** belongs on the front page across all six sections. A visitor can read, search and switch editions without signing in, sharing a location or loading a route. Switching editions leaves a loaded map, drawing or active ride intact. Back returns the reader to the same list and position.
+
+### How the hierarchy works
+
+Keep three relationships separate.
+
+| Question | What to record |
+| --- | --- |
+| Who contributed, and where do they belong? | Credit each person’s role on the item. They can choose which communities to identify with publicly, including none. |
+| Where is the work about? | Link the work to the places it concerns. It may span several areas or have no location. A public map pin requires its own permission and review. |
+| Where does it appear? | An editor selects the same item for one or more editions and decides where to feature it. A placement never changes the author or the location. |
+
+A South Jersey rider can write about the Pine Barrens for Philly. The story still belongs in a New Jersey search. It does not acquire a Pennsylvania location by appearing on Philly’s front page.
+
+Keep a stable identity for each edition, independent of its nickname, artwork and coverage. Let geographic filters widen from a place through state or province, region and country to **Everywhere**. Support overlapping riding communities and countries with different divisions. A metro area can cross a state line. Readers can go directly from Philly to Everywhere.
+
+One story, stop or other item has one durable address. Editions reference it. Preserve existing writer, story, passage and place links. Count each item once in a wider search. Edits appear wherever the item is shown. Removing a feature leaves the original intact. Withdrawing the original removes it from all editions, search results and served previews.
+
+### From Elsewhere
+
+Reserve a place on the local front page and in Journals for a selection from beyond the area. Offer language independently of geography. An English-language story from Brazil can appear in Philly, with its original byline, publication and link to the writer’s other work. Readers can browse **Everywhere** in English without choosing another home edition.
+
+Keep a visiting story out of the local stop and group ride lists unless those records independently belong there. For work hosted elsewhere, the publisher keeps the original. When rights cover a link alone, send readers to the [original publication](adr-076-local_sources_and_contributor_relationships.md). Featuring a piece grants no new publishing, translation or illustration rights.
+
+### Meet the Locals
+
+Rotate a short portrait of someone whose work helped another rider. Show what changed. One useful contribution is enough. With permission, pair a sentence with an Almanac-style ink portrait and a link to the work. A text-only feature works too.
+
+> **Meet Jo.** She’s the reason the pin takes you to the restroom door instead of the middle of the park.
+
+That example is fictional. The same space belongs to someone who writes a journal, talks through a ride, fixes a map, adds a stop, checks access, leaves a Field Note or researches the story behind a fountain.
+
+Give credit where the help appears, too. A stop can credit one rider for finding it, another for correcting the entrance and a third for telling its history. Each name can lead to the public work that person chooses to share. Preserve the [writer’s byline and collection](adr-074-ride_journals_and_the_writing_community.md) separately from other credits.
+
+A spoken ride account can become a transcript for its speaker to review. The speaker chooses whether to publish the words or share the audio. A detail from it can prompt research for a [Cyclist’s Almanac entry](adr-079-cyclists_almanac.md). Check the claim, credit the source as agreed and distinguish the editor’s account from the rider’s own words.
+
+### Recognition and evidence
+
+- Public recognition is opt-in. Credit by name, local affiliation, a spotlight, a portrait, audio and [map placement](adr-075-linking_passages_places_and_routes.md) each need their own permission. Show the person what would appear and where. Declining credit leaves their useful work eligible.
+- A person can withdraw a spotlight or credit separately. If a name must accompany a piece and permission ends, withdraw the piece too. Remove that exposure everywhere, including cached previews. Keep independently verified public facts only where permission and attribution terms allow.
+- Never infer a home from GPS, routes or corrections. Keep private notes, recordings, rides, contribution maps, road adoptions and thank-yous private. Never expose a pattern of movement through a collection of credits.
+- Choose features for their benefit to another rider. No public totals, leaderboards, posting quotas, follower feeds or paid placement. Recognition confers no authority. An editor’s selection cannot confirm a report, change a [source’s weight or a route score](adr-081-rider_contributions_and_independent_confirmation.md), or turn a story into a hazard.
+
+## Tradeoffs and first rollout
+
+Separate sites would make local ownership easy to see but let the same correction go stale elsewhere. A strict city-to-state tree would exclude riders across the river. Shared records and local selection cost editorial time. Start with **Philly** and **Everywhere**. Keep Pennsylvania, the Northeast and the USA available as geographic scopes. A new front page earns its place when it has useful coverage and someone to tend it. Until then, offer the wider collection with its scope clearly labeled. Leave an empty feature out.
+
+For the first build, use the [city publishing process](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md) and [journal checks](../02-architecture/design/ds-071-ride_journals_and_the_writing_community_spec.md). Who can curate another edition, how submissions are moderated and when to open one remain product decisions.
+
+## How to check the first edition
+
+1. Open Philly signed out. Follow a listing to the Almanac, change editions and return. Repeat with a route open. The reader keeps their place and the route survives.
+2. Feature the Pine Barrens story locally and more widely. Find it once in Everywhere, edit it once, then remove only its Philly placement. Its original link still works.
+3. Discover the Brazilian writer in English from Philly. Open their collection. Check that no Brazilian stop or ride appears as a Philly listing.
+4. Credit three people at one stop. Feature the person who corrected the door without requiring a journal. Withdraw that credit and check every public view. The other credits and independently verified entrance remain.
+5. Approve a transcript alone. The audio, private ride and map stay private. Feature the account and confirm that evidence, scoring and private thanks are unchanged.
 
