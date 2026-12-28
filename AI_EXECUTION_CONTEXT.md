@@ -64802,6 +64802,51 @@ Test the SQL in an empty disposable Postgres using `psql -X -v ON_ERROR_STOP=1 -
 
 ---
 
+## Source File: docs/04-execution/01_system_manuals/sys-012-ride_with_gps.md
+
+# SYS-012 · Ride with GPS recorded rides
+
+[ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) separates the phone's clock from the bike computer's track. This integration supplies the recorded trip side. It never requests phone location. There is no radar recording, pass count, route scoring or shared traffic data here.
+
+## Activate
+
+Use a checkout of the reviewed version. The owner applies the database change manually, as required by the production client in `src/integrations/supabase/staging-client.ts`. The web page alone cannot enable sync.
+
+1. Confirm the four Supabase secret **names** `RWGPS_CLIENT_ID`, `RWGPS_CLIENT_SECRET`, `RWGPS_API_KEY`, `RWGPS_API_SECRET`. The first pair is for OAuth and the second is for [signed notifications](https://ridewithgps.com/api/v1/doc/getting_started/webhooks). Keep values out of the browser, shell history and logs.
+2. From the repo root on the Mac, copy just [the migration](../../../supabase/migrations/20261228051000_rwgps_trips.sql) with `pbcopy < supabase/migrations/20261228051000_rwgps_trips.sql`. Inspect and run it once in [the Lanterne SQL editor](https://supabase.com/dashboard/project/zguqeyoyeosgcikvzygk/sql/new). It creates a dedicated schema and seven functions. Avoid applying unrelated pending migrations. The separate SQL tests are for a disposable local database only.
+3. Deploy the two functions from the repo root with the logged-in Supabase CLI.
+
+```sh
+supabase functions deploy rwgps-connect --project-ref zguqeyoyeosgcikvzygk &&
+supabase functions deploy rwgps-webhook --project-ref zguqeyoyeosgcikvzygk --no-verify-jwt
+```
+
+4. In [Ride with GPS API clients](https://ridewithgps.com/api/api_clients), keep the redirect exactly `https://www.lanterne.io/rwgps/callback`. Select **Sync trips** and **Revoked authorizations**. Enter `https://zguqeyoyeosgcikvzygk.supabase.co/functions/v1/rwgps-webhook` as the webhook URL. Leave route and unrelated event subscriptions off. Save.
+5. Open [Account → Profile → Ride with GPS](https://www.lanterne.io/rwgps) in a browser signed in to Lanterne. Approve access and return in that same tab. Ride with GPS offers read and modify access. Lanterne reads trips only. The callback must return the original OAuth state along with the code. If it doesn't, stop and verify the provider response without recording or sharing the URL. Never disable state checks.
+
+## Verify
+
+- Before enabling the webhook in the API client, an unsigned POST to it should return 401. A 503 means the API key pair needs checking. The connect function requires a real signed-in rider for every action. A 200 from an OPTIONS request only tests CORS.
+- Check for a known outdoor trip, including one with a stop. Compare the start time, distance and duration with [the recorded trip](https://ridewithgps.com/api/v1/doc/endpoints/trips). Try **Check GPS times**. Sparse, edited, excluded or non-increasing points and gaps over 15 seconds split the track. That cutoff is a conservative screening choice. A point count alone cannot establish that a pass happened or where.
+- Save a new recording through the bike computer's service. Wait until the trip appears in Ride with GPS. With Lanterne closed, look for a successful webhook request and confirm `synced_at` advanced before reopening the page. To check without selecting rider data, run `select count(*) as connected, max(synced_at) as last_sync from rwgps_private.links where token is not null` in the SQL editor. This aggregate is conclusive only for a single test connection. Verify edits and deletion on a throwaway trip. Inspect request status and timing only.
+- Disconnect in Lanterne and check access in Ride with GPS. Reconnect, then revoke from Ride with GPS and verify that the link is gone. If provider unlinking failed on a local disconnect, remove access in Ride with GPS. Original trips stay there.
+- Check iPhone browser redirects and one long ride before expanding the pilot. An individual provider response above 32 MiB is rejected. Verify current privacy disclosures before wider rollout.
+
+## Recovery and data
+
+A signed event invalidates the last page before a background refresh. The provider expects acknowledgement within one second and may miss deliveries. Opening the rides screen, bringing it to the foreground, reconnecting to the network there or pressing **Check for rides** rereads the list. It does not poll in the background on the phone. A lost revocation is caught when a provider request returns 401.
+
+Only the service role has access through the database functions. A link holds the provider credential, rider ID and up to 20 recent summaries (trip ID, start, elapsed time, distance). Earlier pages and timed tracks are read on demand. The app saves no copy of the track. Disconnect, received revocation, rejected token or deletion of the auth user clears the link. Delivery fingerprints older than a day are pruned on the next relevant delivery. Unfinished attempts have no token and expire after ten minutes.
+
+To pause new connections, remove the OAuth client settings in Supabase. Existing tokens can still read trips. For a full shutdown, stop both functions, revoke provider access and arrange owner deletion of linked data. Do not drop tables as a routine rollback.
+
+## Local checks
+
+Run `npx vitest run src/lib/rwgps src/components/rwgps` and `deno check --node-modules-dir=manual supabase/functions/rwgps-connect/index.ts supabase/functions/rwgps-webhook/index.ts`. Run [private_trips.sql](../../../supabase/tests/rwgps/private_trips.sql) only in a disposable local database with Supabase roles, auth users and the migration installed. The tests roll back their fixtures.
+
+
+---
+
 ## Source File: docs/04-execution/02_infrastructure_projects/infra-001-canonical_schema_completion.md
 
 # Project Manual — Canonical Schema Completion
