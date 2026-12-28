@@ -14893,6 +14893,14 @@ and gets no crossing risk.
   along the route, and no other motor junction lies between them. The link explains and counts the
   pair. It never merges, scores or suppresses anything.
 
+**A control on a retraced road.** When two projections of the same mapped stop or signal tie to within
+0.0000001 m but land on different visits, use the visit already recorded by the hazard detector only
+if the canonical route projection independently reproduces that exact millimetre. Both passes must
+be distinct visits within 25 m of the node. The owner, node, direction and any change of road must
+agree on that pass. Leave a conflict with another movement or mapped crosswalk unresolved.
+The receipt records the visit proof. The rule never creates a second control or carries speed,
+traffic or width across visits. The usual selection and eligibility rules apply.
+
 #### 9.8.4 Existing events come first
 
 Existing events are selected first and are never changed by this section. An existing event represents
