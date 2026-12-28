@@ -18856,6 +18856,13 @@ Speed uses the selected speed of each actual viewport road piece. Traffic and Ri
 
 The fragment endpoint requires the signed-in admin role and the configured road-fragment viewport reader. It shows only the published evidence in the current viewport. Production accepts snapshots marked `canonical-viewport`; the earlier `canonical-private` test snapshots stay private. The reader accepts the existing score artifact and exposes just its viewport lines. It does not serve the router’s weights or publish a snapshot.
 
+**Filling the map between published pieces (December 27, 2026).** The solid lines above keep their published values. On the rest of the roads already drawn by Speed, the lightbulb also draws a dashed estimate. This extends the map display only (§15.2). On a wider view than the reader accepts, only the estimates are available. Where the app asks the reader, a failed request or an incompatible release cannot enable these estimates.
+
+- Traffic takes the first applicable per-lane value in the scorer’s table for the road type, state and kind of area (DS-029 §6.2). Use the same area files and road midpoint as Speed, with the national value where the place is unknown. Explore shows cars per minute in the rider’s lane. Start with AADT divided by the through lanes, or take the published or estimated lane value directly. Divide that lane value by 24 and then 60. Round the key and road label like Road Facts. Keep the original daily thresholds for color and the hourly traffic curve in Plan. Paths without motor traffic and classes the table does not know get no estimate.
+- Risk on dashes uses the displayed speed and the traffic estimate. It puts the product of the two DS-015 factors on the usual risk scale. It says nothing about direction, crossings, shoulders, bike lanes or curves. The key explains the dashes whenever the rider chooses Traffic or Risk.
+- Leave a gap in the dashes for each published section of that field on the original way. Do this before filtering. Hiding a count must never reveal an estimate in its place. Territory and National turn their own traffic estimates on and off. A speed correction on part of a road affects only that part of a dashed Risk line.
+- These lines share Speed’s road budget. Draw them as one set of lines per color beneath published sections. They have no tap targets, add no road requests and never enter Route Facts, a score, a saved route or routing.
+
 **Route Facts in Explore.** Use the same authorized viewport response before filtering paint. The clicked original OSM way must be resolved by DS-065. On that way alone the point on its line and one meter on either side must lie on exactly one published interval within coordinate precision. An endpoint, crossing without shared alignment, simplified line, ambiguous direction, missing source, missing coverage, private snapshot or stale account, frame or formula leaves traffic unknown. A map tap only reads the current frame. It cannot trigger traffic discovery, routing or scoring. Filters, zoom and the Speed, Traffic and Risk choices cannot select another count.
 
 The publisher can carry the original way, agreement in both directions and the estimate mark in `selection`. For the December 26 NJ file alone, the authenticated API restores the owner from the original graph plan using the publication revision and an exact digest of the public row. The index has no values, geometry or weights. Rebuild it with `node scripts/admin/restore-road-fragment-owners.mjs <publisher-input-directory>`. New releases must retain identity in the writer.
@@ -73707,6 +73714,15 @@ Many screens turn miles into time: Weather, Plan, the cue sheet, drawing, trips.
 | Time while drawing, Plan's wind | While moving |
 | Food and water | The rider's own rides always, hills included. It needs their power and stops, which a typed number can't give |
 | Trips, the front page's ride times | The typed number only, because of the rule below |
+
+## Weather and the cue sheet · December 27, 2026
+
+Derek wants to choose a bike when looking at the weather for a route. **Pace** offers a typed speed, similar rides or recent rides. The last two use the bike the rider picks. They include stops. The choice follows the rider on the open page, and similar rides follows the loaded route's length. A typed speed is for that route only. **Use default pace** goes back to the usual choice in Preferences. The bike starts with the rider’s saved bike, or the one they ride most. Only saving **Default bike** changes the shared bike in Preferences and Food and water. This device remembers the bike ID for that rider. Choosing a bike for one forecast leaves the saved bike alone.
+
+- Similar rides uses the same distance and typical time per ten miles as the rider profile.
+- The recent average divides all eligible miles on that bike over the profile's recent window (normally a year) by the total elapsed hours on those rides. The profile holds the aggregate as seconds per ten miles, next to the distance averages.
+- An earlier profile has only the typical speed of each distance. **Recent estimate** averages those speeds weighted by the number of rides in each recent group. It leaves out groups that needed older rides. Without recent rides this choice is unavailable.
+- Selecting a speed or changing the bike that sets it updates the forecast. The bike list and preview stay on the device, and the choice stops applying when that profile goes away.
 
 ## Past rides never leave the page
 
