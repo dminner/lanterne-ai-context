@@ -9365,6 +9365,122 @@ A separate reviewer repeated the original and corrected speed fits, checked the 
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-041-traffic_at_the_same_speed.md
+
+# ANAL-041 · How much should traffic count at the same speed limit?
+
+**December 27, 2026 · Exploratory follow-up to [part five](./anal-040-what_the_crash_test_tells_us.md).** No change to the live score.
+
+## How Lanterne should weigh risk
+
+Derek's starting point is the chance of being struck and the harm if it happens. Death comes first. Serious injury also matters. His working model has three parts.
+
+1. **Speed carries the most weight.** A faster impact can make the outcome much worse. We usually have the posted limit, which only approximates how fast a vehicle is moving when it hits a rider.
+2. **Traffic carries less weight and still adds risk.** On the same mile, more vehicles passing a rider give more chances for a strike. Allow the increase to slow as traffic builds. Keep the direction upward.
+3. **Physical separation lowers the chance of a strike.** A barrier between a rider and fast traffic can keep a driver from reaching the rider. Check crossings and gaps separately, where those paths can meet again.
+
+**How much? We don't know the right multipliers.** We have better evidence for how severe a reported crash can be than for the chance of being hit per mile ridden. Fewer deaths could mean less danger, less riding or both. No amount of working backward from that count alone can separate them.
+
+Use this reasoning to choose the model. Use the statistics to challenge it and make small adjustments where the evidence holds up. The weights are judgments. A good fit to fatal crash locations alone cannot validate them. This is guidance for research. It changes no scoring rule.
+
+## What the federal comparison found
+
+Today's traffic curve came closest to where cyclists died on roads with the same posted limit. When we also matched the state and whether the road was in town or in the country, today's curve and its square root were too close to call. On the busiest roads, even the gentlest of our three curves rose faster than the death counts supported.
+
+## One ride and one road tell different stories
+
+Imagine riding the same mile twice. On the second ride, one more driver passes you. Assume every other encounter stays the same. If the extra pass can cause a crash on a ride that would otherwise end safely, it adds risk. That is the reason to give traffic a rising weight.
+
+Three things can pull the numbers in different directions.
+
+1. **How many drivers pass you.** More passes give more chances for something to go wrong. A daily count divided by the number of through lanes is only a rough guide to the passes you will see at a particular hour.
+2. **What each pass is like.** In a line of cars, drivers may slow down or follow the first driver's path. They could leave more room or repeat a close pass. This is the “hive-mind mode” idea. We don't know how often it happens or which effect wins. The posted speed can stay the same while actual speeds change.
+3. **How many people ride there.** Riders may take a quieter street, give up the trip or use a protected lane. That changes how many miles people ride in traffic. It can hide an increase in danger to the riders who stay.
+
+Suppose half as many bike miles are ridden on a road and the chance of dying per bike mile rises by half. We would expect **25% fewer deaths** there. The opposite problem is possible too. More people riding could produce more deaths even if each ride were just as safe.
+
+> Deaths per road mile = bike miles per road mile × deaths per bike mile.
+
+For the [question Lanterne asks](../../03-adrs/adr-006-safety_definition.md), two more pieces matter. How often does a rider get hit per mile? How often does a hit kill the rider? Death is our first concern. [Part five](./anal-040-what_the_crash_test_tells_us.md) started with a reported crash and looked at deaths alone as well as deaths and serious injuries together. Speed alone did best at picking the fatal cases in both states. A posted limit cannot tell us the exact speed at impact or explain every outcome.
+
+The federal fatal crash file (FARS) gives us deaths. It misses rides without a crash and does not give us all the nonfatal crashes. Even a complete crash count would still need miles ridden. **The pattern on the map can be real while the story we tell about its cause is wrong.**
+
+## What would 40 times as dangerous look like?
+
+The roads with 45 and 65 mph limits happen to have almost the same mapped length in this sample. That gives us a way to ask how much riding would have to differ to explain a claim.
+
+| Posted limit | Mapped miles | Cyclist deaths | Deaths per 1,000 mapped miles |
+| --- | ---: | ---: | ---: |
+| 45 mph | 36,986 | 201 | 5.43 |
+| 65 mph | 36,571 | 27 | 0.74 |
+
+Compare equal lengths of each kind of road. The death rate per road mile at 65 mph was **13.59%** of the rate at 45 mph. What happens when we divide by riding instead?
+
+| Assumed bike miles on 65 mph roads for every 100 on 45 mph roads of equal length | Deaths per bike mile at 65 relative to 45 |
+| ---: | ---: |
+| 13.59 | About the same |
+| 10 | 1.36 times |
+| 1 | 13.59 times |
+| 0.34 | About 40 times |
+
+All four rows use the same deaths. **We have no count that tells us which row to believe.** These are examples using observed rates, with only 27 deaths in the 65 mph group. The roads differ in other ways too. Even perfect bike counts would not isolate the effect of changing the speed limit.
+
+The same issue comes up after 8 p.m. If two time windows have the same death count and one has a twentieth as much riding, its death rate per bike mile is 20 times as high. That is an example. [The hourly model](../design/ds-062-hourly_temporal_exposure_and_per_pass_risk_spec.md#33-cyclist-exposure-input) starts by assuming bikes and cars have the same hourly share of daily travel. Assuming riding falls faster after dark would raise the estimate. Bike counts and distances by hour would let us check that assumption. We haven't measured a 20-fold increase here.
+
+## Which traffic curve came closest?
+
+We started with 2,180 deaths on 959,979 mapped miles in 45 states and DC over 2022–24. We could match a road speed limit to **978 deaths on 336,932 miles**. The rest may differ. We kept roads with zero deaths.
+
+We used vehicles per through lane per day. We compared [today's traffic factor](../design/ds-015-safety_scoring_model.md#82-traffic-factor), its square root and its cube root. At 3,000 vehicles all three give a weight of 1. At 12,000 they give 4, 2 and about 1.59. The roots apply to the weight. Today's table already bends at high volumes.
+
+At each speed we gave all three curves the same total number of deaths. Each curve had to put its share on quieter and busier roads. We checked how well that split matched where the deaths happened. A simple ranking would put the roads in the same order every time.
+
+| Limit (mph) | Deaths | Closest at this limit | Also matching state and setting |
+| ---: | ---: | --- | --- |
+| 15 | 0 | No comparison | No comparison |
+| 20 | 5 | Current, sparse | Square root, sparse |
+| 25 | 104 | **Current, clear** | Current, uncertain |
+| 30 | 112 | Current, uncertain | Current, uncertain |
+| 35 | 185 | Current, uncertain | Current, uncertain |
+| 40 | 106 | **Current, clear** | Current, uncertain |
+| 45 | 201 | Current, uncertain | Square root, uncertain |
+| 50 | 58 | Current, uncertain | Square root, uncertain |
+| 55 | 154 | **Current, clear** | Current, uncertain |
+| 60 | 16 | Current, sparse | Cube root, sparse |
+| 65 | 27 | Current, sparse | Square root, sparse |
+| 70 | 7 | Current, sparse | Square root, sparse |
+| 75 | 3 | Cube root, sparse | Cube root, sparse |
+
+“Clear” means the lead over both alternatives held up in the middle 95% of our redraws of the states and DC. We also required 40 deaths and five places with deaths. These are checks on how much the mix of places matters. Looking at many speed limits can produce a chance winner.
+
+**Take 45 mph.** The rate rose from 2.9 deaths per 1,000 mapped miles below 3,000 vehicles per lane to 9.5 just above 5,000 through 7,500, then 13.5 above 7,500 through 10,000. Only **seven deaths** were left above 10,000. A smooth line through the last few dots would suggest more certainty than we have.
+
+## Where the curves part ways
+
+Higher numbers mean a closer fit within a row. Zero means simply giving every mapped mile in each group equal weight. These are [log scores](./anal-041/methods.md), not percentages or changes in a rider's odds.
+
+| Roads compared within each speed limit | Deaths | Current | Square root | Cube root |
+| --- | ---: | ---: | ---: | ---: |
+| All with a road limit | 978 | 300.58 | 205.78 | 149.27 |
+| Same state and setting too | 978 | 82.53 | 81.89 | 63.79 |
+| Through 5,000 per lane, same state and setting | 586 | 58.81 | 42.72 | 31.52 |
+| Above 5,000 per lane, same state and setting | 392 | −19.57 | −6.41 | −3.56 |
+
+Matching place as well as speed cut today's lead over the square root to **0.64**, with a range from **−24.51 to +24.63**. Leaving out one state or DC at a time put the square root first in 12 of 46 runs.
+
+The lower and upper rows each start over with their own death totals. The current curve fit best below and up to 5,000. Above that, the cube root came closest of the three, yet road mileage alone fit better. The same order held when we matched only on speed. **5,000 was a question we brought to the data. We did not discover a turning point there.** Neither a peak nor a flat stretch in a rider's risk follows from these counts.
+
+## What would settle the question?
+
+Keep the traffic weight from falling just because busier roads show fewer deaths. Test whether the increase should slow sooner. First compare repeated trips on the same mile, in the same direction, in similar light. Count passes, gaps, speeds and passing distance. Separate overtaking from crossings. Count rides without incidents too.
+
+Use volunteer rides alongside independent bike counts on busy roads and quieter alternatives. Check how well uploads represent each road and hour, especially where few people ride. Compare crashes per bike mile and deaths per bike mile over the same period, with serious injuries tracked separately. Test any proposed curve on fresh roads. A ride upload helps count riding. By itself it cannot tell us how many cars passed or how many other riders chose a different street.
+
+[Methods and data limits](./anal-041/methods.md) · [Rates by speed and traffic](./anal-041/rates.csv) · [All fits](./anal-041/fits.csv) · [Paired differences](./anal-041/differences.csv) · [Coverage](./anal-041/coverage.csv)
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -9596,6 +9712,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-038](../analysis/anal-038-country_road_crashes.md): the crash test of ANAL-022 on Pennsylvania's country roads, with 20 years of bike crashes. No change to the score.
 - [ANAL-039](../analysis/anal-039-how_deadly_at_each_speed.md) gives the first look at deaths by speed limit in North Carolina and Michigan.
 - [ANAL-040](../analysis/anal-040-what_the_crash_test_tells_us.md) tests speed, traffic and the road score in those states and compares New York City streets before and after bike lanes. No change to the score.
+- [ANAL-041](../analysis/anal-041-traffic_at_the_same_speed.md) compares three traffic curves at the same speed limit and explains why deaths per road mile cannot tell us the odds on one ride.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
