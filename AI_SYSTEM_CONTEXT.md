@@ -53594,6 +53594,12 @@ Use the original flame wordmark on black. Keep it small on the map and centered 
 
 [Place sheet](../../../src/journal/LandmarkSheet.tsx) · [Passage checks](../../../src/journal/edition.test.tsx)
 
+## Reviewing recordings with a story
+
+The [editor's local pass](../../../scripts/journal/README.md#review-one-story-for-field-notes) starts with the published edition. Read each passage alongside the writer's photographs. When the writer has chosen rides at the desk, compare stops, slow stretches and endpoints separately for each recording. Keep the interval between them unknown. Use the results to find possible public places. Check the actual branch, hours and access independently. A lead can remain uncertain, stay a reading bookmark or be rejected. Show uncertainty at the passage and the pin. A changed passage with a reviewed excerpt waits for review again. No trace, guess about a crash, or parking spot becomes a public place by itself.
+
+The Almanac and Places include the same sourced journal cards as the map. One map pin, one listing, and the original paragraph with the author's name remain connected. A withdrawal takes a journal-only listing and its Almanac card out of all three.
+
 
 ---
 
@@ -55539,6 +55545,10 @@ To take it out of the app’s files too, run `node scripts/journal/withdraw.mjs 
 - A drawing from words never shows words on its back that it wasn’t drawn from, or that the post no longer has.
 - A caption or a move that isn’t saved says so. Neither is lost or shown as saved.
 - One drawing goes from flag to accepted and back again, and readers never see one that wasn’t accepted.
+
+## Link rides for place review
+
+Only the writer can open **Strava rides** and select their own synced rides. They can do this at submission or afterward, or publish without a recording. The selection follows a draft to its permanent address. It does not enter post history, local drafts, the public reader or search. The writer can clear it. Withdrawal, a change of owner, disconnection or removal of a selected activity clears the request. A successful [editorial pass](../../../scripts/journal/README.md#review-one-story-for-field-notes) consumes it. The app never fetches a recording to render a story.
 
 
 ---
