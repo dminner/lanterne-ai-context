@@ -54125,6 +54125,8 @@ Before a batch, read the public examples below and a few neighboring cards. Incl
 
 When another writer already told it well, ask what this telling adds. A new observation, an unexpected relationship or a way to see the original scene from the saddle can earn the space. If a shorter version loses the point, link to the credited account where appropriate and leave the card out. If the facts hold but the writing falls flat, revise or hold the card. The useful stop stays available.
 
+Record the reading in the [private clarity ledger](../../../scripts/city-guide/README.md#almanac-clarity-checks). The date tells us someone read those words. The verdict tells us whether the listener could follow them. A flagged story stays on the editing list even after it leaves the reading queue. Recheck the finished wording after edits.
+
 ### A worked example
 
 “A 60-foot steel sculpture on the waterfront” identifies [River Soundings](https://www.lanterne.io/almanac?place=C0015). A rider can get more out of the same stop with this explanation, drawn from [the artists’ account](https://haddad-drugan.com/river-soundings/).
