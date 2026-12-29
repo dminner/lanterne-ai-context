@@ -54062,7 +54062,7 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). No automatic playback.
+5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). A reader starts the sound. Turning pages continues that reading until the reader stops or leaves the place.
 
 ## How the Almanac sounds
 
@@ -54584,10 +54584,10 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 
 ### Listening
 
-- Nothing plays until someone presses Listen. No automatic playback. (DS-076)
-- The practical note comes first, with its warning and limits. Then the story on screen.
+- Opening a place is silent. Listen at the top reads the practical note with its warning and limits, then the story on screen. The play button by the story number reads just that story.
+- Once you start, a swipe or an arrow reads the page you turn to, even when the previous story has finished. The pages wait for you to turn them. Pause or Stop makes the next turn silent. Between stories you can turn off reading on page turns.
 - Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
-- Leaving the card, turning to another story or folding the card ends the sound. So does opening a page over the map, even though the card stays open there.
+- Leaving the place or folding the card ends the reading. So does opening a page over the map, even though the card stays open there.
 - Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
 - Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
 - When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
@@ -55882,6 +55882,18 @@ A lesson is about voice. It never outranks DS-074: facts first, limits kept, an 
 ## Who may do what
 
 Only an admin can change a line or take a change back. Anyone can read the newest words, because they are on the page. Agents read with the key they use for DonutMaker, and are never told who made a change. The table itself is closed (`20261224070000_teach_the_writers.sql`).
+
+## Draw this
+
+On a place, a restroom, a business, an Almanac story or a Field Note we wrote, an admin can choose **Draw this** beside a saved paragraph. The same tool works on group ride notes and descriptions of local sources. It leaves out titles, imported descriptions, personal notes, route instructions, journals and comments. An edit to one paragraph still saves the whole field.
+
+The box shows the words. Say what to draw or leave it blank. **Draw it** asks for one drawing. The [journal artist and second look](ds-086-the_writers_desk_spec.md#the-caption-and-the-check) supply the picture, caption and accessible description. Check the picture, change either line if needed, then **Publish illustration** or **Discard**. Any admin can review, edit or remove one. A preview is listed only for admins. The image file has the same public storage and unlisted address as a journal drawing.
+
+Practical details, limits and hours come before any drawing. The picture follows the item, field, paragraph number and exact words across cards. Changing the words or moving them hides it until they match again. Its back shows a selection of those words. It supplies no evidence about the place, service or road.
+
+The server checks the admin role before calling the reader and again before saving the preview. Lanterne pays for these drawings under [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md). The staff drawing rule supplies a separate shared monthly cap and daily limit on failed attempts. A pending request holds a place for up to ten minutes. A duplicate gets the same job. The editorial cost book counts the calls, and personal journal balances stay untouched.
+
+Apply `20261228235000_writing_art.sql` before deploying `journal-draw`. The existing staff drawing rule and provider switch must both be on. Check with `bash supabase/tests/journal_desk/run-local.sh` on a disposable database.
 
 
 ---
