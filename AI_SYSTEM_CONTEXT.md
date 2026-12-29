@@ -9508,7 +9508,7 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 ## Ride Journals and local knowledge
 
-Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
+Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) covers Meet the Locals interviews. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
 
 For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum for protected preview only](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
@@ -9586,6 +9586,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-099](../../03-adrs/adr-099-how_crowded_a_path_feels.md) | How crowded a path feels | Decided 2026-12-27 | Self-contained |
 | [ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) | Bluetooth radar during the ride, Ride with GPS afterward | Decided 2026-12-27 | Builds on ADR-030, ADR-032 and ADR-033 |
 | [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) | Lanterne Local editions and Meet the Locals | Recorded 2026-12-28, rollout proposed | Self-contained |
+| [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) | Meet the Locals interviews | Recorded 2026-12-28, pilot proposed | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -74070,4 +74071,87 @@ For the first build, use the [city publishing process](../04-execution/01_system
 3. Discover the Brazilian writer in English from Philly. Open their collection. Check that no Brazilian stop or ride appears as a Philly listing.
 4. Credit three people at one stop. Feature the person who corrected the door without requiring a journal. Withdraw that credit and check every public view. The other credits and independently verified entrance remain.
 5. Approve a transcript alone. The audio, private ride and map stay private. Feature the account and confirm that evidence, scoring and private thanks are unchanged.
+
+
+---
+
+## Source File: docs/03-adrs/adr-103-meet_the_locals_interviews.md
+
+# ADR-103 — Meet the Locals interviews
+
+**Status** Recorded · 2026-12-28. Derek endorsed an invitation, an adaptive AI interview and a feature the rider can read or hear. The Philly pilot and its operating details are proposed. This decision ships no software.
+
+**Companion to** [ADR-102 — Lanterne Local editions and Meet the Locals](adr-102-lanterne_local_editions_and_meet_the_locals.md)
+
+**Companion DS** No companion DS required. This decision is self-contained.
+
+## I Thought He Was Thirsty
+
+*Meet the Locals · Lanterne Philly*
+
+*Fictional example. A rider added a water stop to the map.*
+
+> **Derek** “How’d you know about that fountain?”
+>
+> **Rider** “My dad used to stop there every Sunday. For years I thought he was thirsty.”
+>
+> **Derek** “When did you figure it out?”
+>
+> **Rider** “The first time I took my daughter up that hill. Halfway up, I told her I needed a drink.”
+
+The map needed a water stop. The story was in the second question. A fixed questionnaire might have moved on to the next place to fill a bottle.
+
+## Decision
+
+Give each local edition a way to go looking for stories among the people who help other riders. Someone who would never sit down to write a journal can tell a story in their own voice. Lanterne can find the opening, conduct the interview, transcribe it and prepare a feature. The person decides what anyone else gets to see or hear. The edition’s editor chooses what to run.
+
+### Invite someone for one specific thing
+
+One useful contribution is enough. A map correction, a new stop, a journal, a spoken ride account, a shared Field Note or a bit of local history can prompt a private invitation. For the fountain, thank the rider for giving people a place to refill on the climb. Ask whether they’d like to tell Philly how they found it and be featured in Meet the Locals. Rotate among different kinds of work. Never sort people by speed, distance, volume, popularity or spending.
+
+Invite off the bike, in the app or through a permitted email or push channel. Keep names, places and contribution details off the lock screen. Keep these invitations separate from ride alerts and [private thank-yous](adr-097-thanking_people_who_improve_the_map.md). Offer later, decline and no more invitations. Silence ends this invitation. Declining leaves the contribution and any existing credit alone.
+
+Explain up front who recorded the questions, how AI will use the answers, who can review them, where they will be kept and when they will be deleted. Accepting opens a private interview. Ask separately before recording, saving and transcribing. Nothing goes public by completing it.
+
+### Listen for the second question
+
+The journalist is a curious local cyclist. Ask one short question. Listen for something the rider left open. In the fountain answer, *for years I thought* gives the interviewer a reason to ask when the rider figured it out. Let the rider explain. Never suggest what the father meant or supply the daughter’s part of the story.
+
+For Philly, start with a small library of questions Derek records for this purpose. Pair each clip with its exact words. AI chooses a relevant opening from the contribution the rider agrees to discuss, then chooses a follow-up from the answers they keep. Use a general question if none fits, or let the rider finish. Offer the words on screen too. Make clear that Derek recorded the prompts in advance and AI selects them. Never manufacture a line in his voice or imply he was there live.
+
+Use only what the rider chooses to discuss. Never search private rides, journals, GPS traces, thanks or account history for questions. Borrow the storytelling approach from Of Me. Keep its private writing, recordings, voices and credentials out of Lanterne.
+
+1. Play or show one question. Let the rider replay it, skip it, answer, listen back or try again.
+2. On submission, save the original answer privately with the exact question and its place in the conversation. Confirm receipt with a short thank-you. If saving fails, keep the take available for retry without duplicating the turn.
+3. Transcribe the kept answer. Let the rider correct it before the next question. Wait for them to advance. They can pause, resume, finish early or discard the interview. Remove discarded takes from storage and rebuild any prompts or drafts that used them.
+
+### Make one feature with independent choices
+
+Automatically assemble a private preview from the answers the rider keeps. Show the rider each proposed version, credit and placement. Start with nothing selected.
+
+| Piece | What the rider reviews |
+| --- | --- |
+| Interview | The actual question clips and the rider’s own recordings in order. Let them omit a whole exchange. Never splice a different question onto an answer. |
+| Transcript | A readable exchange with speakers identified. Correcting the private working transcript grants no permission to publish it and never changes the sound. |
+| Editorial profile | A headline and a short, third-person account grounded in the approved material. Trace every quote to the rider’s words. Distinguish recollection from checked facts. Credit the rider as the subject and identify who prepared the piece. |
+| Illustration | An optional [Almanac-style ink drawing](../02-architecture/design/ds-077-illustrations_and_original_photographs_spec.md). For this story, try the fountain. Get separate permission for a likeness, for using a source photo and for showing the photo. |
+
+A rider can approve just the profile and keep every recording private. They can also share just the transcript. Label AI’s role beside each published piece. Sharing a recording grants no right to clone a voice or [read other work aloud](../02-architecture/design/ds-082-reading_aloud_and_author_voices_spec.md).
+
+The rider approves each piece separately, along with how to identify them and which editions may feature it. Record the exact versions and permissions. Apply the [journal editorial checks](../02-architecture/design/ds-071-ride_journals_and_the_writing_community_spec.md) before release. Check names, quotations, third-party details and rights. If the words, audio cut, artwork or placement change, hold the affected change for fresh approval. An automated draft can never approve itself.
+
+### After the front page turns over
+
+With permission, keep one durable feature address in the local edition after the spotlight rotates. Follow ADR-102 for search, **Everywhere** and **From Elsewhere**. Preview that reach. A new edition needs permission to feature the same item. Never infer where someone lives, identify the author of an anonymous Field Note or expose a private contribution through a link.
+
+Let the rider withdraw one piece or the whole feature. Remove it from every placement, search result, preview, cache and direct media URL Lanterne controls. Hold dependent material if its source permission ends. Explain the limits of removing copies others saved. Leave independently permitted contributions intact. A profile supplies no [independent confirmation](adr-081-rider_contributions_and_independent_confirmation.md), map pin, safety claim or scoring weight.
+
+## Tradeoffs and first checks
+
+Recorded questions limit what the journalist can ask. They let both people hear exactly what was asked and answered. Try the fountain exchange in Philly before expanding the library. Before inviting anyone, settle the retention and deletion schedule, invitation frequency, editorial responsibility and who covers production costs under [ADR-086](adr-086-value_added_services_at_cost_plus_40_percent.md).
+
+1. Give the interviewer only the fountain opening and the first answer. It should pursue the unfinished thought without knowing the ending. Try a different answer and verify it can move on.
+2. Interrupt an upload, retry and resume. Hear the kept answer once under the original question. Discard it and check that the next prompt and the drafts no longer use it.
+3. Publish only the approved profile. Check signed out that no recording, transcript, portrait or private source is accessible. Change a quote and verify it waits for approval.
+4. Approve audio later, then withdraw it. Check the old media link and every edition. The separately approved story and water stop remain. Route scores and map evidence stay unchanged.
 
