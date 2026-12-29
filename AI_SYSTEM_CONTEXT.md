@@ -53746,7 +53746,7 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 3. **A rule is a rule.** "On holidays, only bikes that fold." Never "aim to" or "plan to".
 4. **Say what it is before anything about it.** Who or what comes first, then the story.
 5. **Say what we don't know once, plainly, and stop.** "We couldn't find a restroom or water." No second warning about the same thing.
-6. **No hand-holding.** Leave out what any rider knows: watch for cars, carry extra water, check conditions.
+6. **No hand-holding.** Write for cyclists. Use the names riders use for familiar parts and setups. A stem needs no definition. Explain what’s unusual about this bike or this ride. Skip routine reminders to watch for cars, carry extra water or check conditions.
 7. **Leave out what's over,** unless it changes today's ride. The past belongs in the Almanac and in riders' own accounts.
 8. **Leave out what a rider won't use.**
 9. **Brief, with a little quirk.** "They do shut the gates, so don't dawdle." The joke comes from the facts. One 😏 is fine. The voice skips it.
@@ -54133,7 +54133,11 @@ Before a batch, read the public examples below and a few neighboring cards. Incl
 1. **Evidence.** Reopen the [sources](ds-073-local_sources_and_contributor_relationships_spec.md). Match each claim to this place, time and speaker. Check the link between facts as carefully as the facts themselves. Write in original language. Preserve uncertainty, give credit and respect reuse limits. A recollection can support a story. Check any present-day service, access or safety claim separately.
 2. **Reading.** Read the card aloud on its own, without a picture, map, earlier card or footnote. What will a rider notice now? What would they tell a friend? Could the same paragraph be pasted onto a different pin? Compare it with the source. Restore the telling choice, surprise or humor lost in compression. Read adjacent cards together and vary repeated openings, rhythms and endings.
 
-On a clarity pass, compare the revision with the original card, too. Did you lose a good detail because it took a few more words to explain? Keep it and give it those words. At [Aistriu](https://www.lanterne.io/almanac?place=P100&card=3), explain what a stem does, why the mechanics cared about its color and whose choice black was. If the first account leaves a question open, check another source. If the accounts disagree, tell the reader where they differ. Never guess at someone’s motives.
+On a clarity pass, compare the revision with the original card, too. Did you lose a good detail because it took a few more words to explain? Keep it and give it those words. At [Aistriu](https://www.lanterne.io/almanac?place=P100&card=3), Glenn wanted to try gravel with a cyclocross bike that had hung in his garage for ten years. Name the mechanical 1×11 drivetrain and the wide-range cassette. A cyclist knows what a stem is. A parts list alone gives us no reason to make a story out of its color.
+
+At [Queen Village Bicycles](https://www.lanterne.io/almanac?place=P013), the interesting question is how a Christini drives the front wheel while you steer. Show the rider where the gears are and when the front hub engages.
+
+If the first account leaves a question open, check another source. If the accounts disagree, tell the reader where they differ. Never guess at someone’s motives.
 
 When another writer already told it well, ask what this telling adds. A new observation, an unexpected relationship or a way to see the original scene from the saddle can earn the space. Give the story room when a shorter version loses the point. If a new card would only repeat the original, consider linking to the credited account instead. If the facts hold but the writing falls flat, revise or hold the card. The useful stop stays available.
 
