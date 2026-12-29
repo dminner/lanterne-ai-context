@@ -53602,7 +53602,7 @@ The Almanac and Places include the same sourced journal cards as the map. One ma
 
 ## From this story
 
-[Oʻahu](https://www.lanterne.io/journal/derek-minner/pain-poke-and-panorama#from-this-story) and [Maui](https://www.lanterne.io/journal/derek-minner/dnf-hana-hiatus#from-this-story) open with a map of the places in the account. Readers can skip straight to the first paragraph. Numbers follow the ride. The contents follow the writing. The two orders can differ when a picture comes before a scene.
+[Oʻahu](https://www.lanterne.io/journal/derek-minner/pain-poke-and-panorama#from-this-story), [Maui](https://www.lanterne.io/journal/derek-minner/dnf-hana-hiatus#from-this-story) and [Zion](https://www.lanterne.io/journal/derek-minner/iron-like-a-mountain-lion-in-zion#from-this-story) open with a map of the places in the account. Readers can skip straight to the first paragraph. Numbers follow the ride. The contents follow the writing. The two orders can differ when a picture comes before a scene.
 
 A number opens the reviewed quotation with a way into its paragraph, the Field Note and any Cyclist’s Almanac entry. Dotted rings and words identify uncertain matches. Show access warnings on the page. Keep individual links for two places in the same paragraph. From the passage, return to the same selection on the story map or open the pin on the main map.
 
@@ -53752,6 +53752,16 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 19. **No holidays and no one-time dates.** "Closed December 24 to 26" is old news in a week, and it makes the rest of the note look old too. Keep those dates in the data. A closed road is different: say until when, if somebody has said.
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
+
+### The Moana example
+
+Imagine a rider listening on a windy road. They may have missed the title. They may never have heard of the hotel or the radio show. Give them enough to follow the story the first time.
+
+“The host sent the sound man down to the water to get the real thing” leaves the listener to supply the microphone, the recording and the reason the waves ended up on the radio. The [hotel’s history](https://www.marriott.com/en-us/hotels/hnlwi-moana-surfrider-a-westin-resort-and-spa-waikiki-beach/rooms/wings-suites/history/) also calls this a legend. Keep that distinction in the telling.
+
+> In 1935, Webley Edwards started a radio show called Hawaii Calls. He often broadcast live Hawaiian music from the Moana Hotel on Waikīkī Beach. A hotel legend says some listeners mistook the hiss of radio static for waves breaking on the beach. When Edwards heard about the mix-up, he sent a sound engineer down to the beach to record the waves. The sound of the surf became a regular part of the show.
+
+Read the passage by itself. Ask someone new to it what the audience heard at first and what they heard later. Can they tell which part is a legend? Use the same test on the next subject. Name an unfamiliar person, place or object when it first matters. Explain the connection in words someone would use in conversation. Keep the detail that makes the story worth telling. If a source only gives a sequence of events, don't invent a reason one caused the next.
 
 ### Notes that start from a route
 
@@ -54083,6 +54093,8 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 Write for someone who pulled over for a minute and might tell a friend about this place at dinner. The practical Field Note comes first and works with the story closed. The Almanac gets to linger. Keep the same curious, observant narrator from city to city. A funny story can be funny. A quiet one can stay quiet. The [voice rules](ds-074-official_stops_and_practical_field_notes_spec.md#the-voice) hold here too.
 
 Take the craft of Of Me’s *My Story* into the Almanac. Learn from what a writer notices, how long they stay with it and when they let the reader in on the joke. Use the public examples below. This standard stands on its own. Keep private records, family anecdotes, personal language and unpublished work out of research prompts and copy. Give the narrator no borrowed memories. A rider’s own account keeps its voice, byline and [original context](ds-072-linking_passages_places_and_routes_spec.md).
+
+Use [the Moana example](ds-074-official_stops_and_practical_field_notes_spec.md#the-moana-example) to check the finished card. Read it without the headline or the Field Note. A listener should understand what happened, how the events fit together and who told the story.
 
 ### Finding the story
 
