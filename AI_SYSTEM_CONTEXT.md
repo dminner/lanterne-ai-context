@@ -23899,6 +23899,10 @@ Related:
 
 ---
 
+## Map choices, December 29, 2026
+
+Stops includes Controls and Connect alongside the six service categories. Turning Stops off preserves child choices. Controls hides numbers, leader lines and selection rings together while the cue sheet keeps each visit and its times. Connect covers Sightseeing, Nature, History, Tourism and Ghost bikes. A place with a service keeps its service category. Rider tips uses a compass and its own switch. A caution belongs with hazards. Use existing place metadata and keep the original note and its actions.
+
 ## 1. Purpose
 
 This document defines the canonical architecture for POIs in Lanterne.
@@ -24168,7 +24172,11 @@ Derek's compact-drawer direction replaces the seven-category UI with four presen
 
 Only registry entries marked live appear as controls. Planned entries are removed from both compact and compatibility UI and recorded in [PROD-015 — Future hazard controls](../../05-product/prod-015-future-hazard-controls.md). Their stored preferences remain intact. The older launch-category table below describes the canonical gates, rather than the current layout. The category-accent palette is a local preview experiment; marker severity colors are unchanged.
 
-Hazard viewing is intended to support the viewport without a loaded route as well as route context. Until the viewport producer is connected, the no-route state remains explicitly unavailable, using area-context wording. The compact drawer supplies settings and does not manufacture viewport evidence.
+**Map badges and filters, December 29, 2026.** The map uses yellow for Caution and red-orange for Warning. Warnings cover grade 3 and likely slick metal. Stop signs, traffic signals, traffic notices, closed roads and rail crossings keep their own marks. A reported warning keeps its source on the card. These filters leave the pepper dial, ride alerts, score, cues and review evidence alone.
+
+Rail crossings has one switch for both aliases and separate choices for angles below 30°, 30° to below 60°, and 60° and up. Compare the original measurement before rounding. A crossing without a measurement shows its neutral light when all three bands are on. Hiding the parent preserves the choices, even when all three are off. Apply the same choices to the route, the nearby area and Explore before clustering, counting or listing.
+
+Explore uses the existing bounded viewport read. A mapped crossing still requires a shared node, compatible levels, aligned geometry and a measured angle of at least 5°. Keep the smallest qualifying angle at that node. Partial coverage stays partial.
 
 Launch category gates:
 
@@ -53836,7 +53844,7 @@ A place's website can lapse and be bought by someone else. [`retired-links.ts`](
 
 A ghost bike is a white bike left for a rider who died, most often at the place it happened. Derek, December 24, 2026: "ghost bikes are important to me and candidly i think they should be their own category and to the extent we know who it's for, i think we say something nice about each of the people who perished there." And: "something that makes them remembered".
 
-They are their own category, with a white pin and their own button. A ghost bike is never also History or Caution, and its words are never read as a warning. In the Library it shows to every rider, a RUSA member included, though no RUSA route carries it. The list and the words are in [ghost-bikes.json](../../../src/lib/field-notes/ghost-bikes.json).
+They are their own category, with a white bicycle on charcoal and a Ghost bikes switch under Stops → Connect. A ghost bike is never also History or Caution, and its words are never read as a warning. In the Library it shows to every rider, a RUSA member included, though no RUSA route carries it. The list and the words are in [ghost-bikes.json](../../../src/lib/field-notes/ghost-bikes.json).
 
 **The words.** [The voice](#the-voice) holds here, and so do these:
 
@@ -56100,7 +56108,7 @@ When a road is closed, the rider gets **a warning and a way around** (Derek, Dec
 
 The button moves the map to the closed part and draws the way around on it, as a change to the route, like any other detour. The rider looks at it first. **Done** keeps it and **Exit** drops it. Nothing changes until then. Leaving Route without touching it drops it too, and the button is there again. Every rider can try one. Saving the new route follows the same rules as any other route change. There's no button during a ride, while the route is being checked, or while it's being edited. The warning stays.
 
-**The peppers never hide a closed road**, and neither do the hazard switches.
+**The peppers never hide a closed road.** The Nearby closures switch hides the signs, lines, cards and tap targets of closures the route does not use. With no route, every closure is nearby. Use the existing route passes to keep every closure the rider will reach, even with Hazards off. Keep its warning, date, source and way around. Hiding a control frees the tap on a closure beneath its number.
 
 **The day we checked is always there.** A road doesn't open by itself. Once the day it was due to open has passed, the line becomes *It was due to open again by March 1, 2027. We last checked on December 25, 2026.*
 
