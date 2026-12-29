@@ -55474,7 +55474,11 @@ A drawing stands after a paragraph or picture, or at the very top. When what it 
 
 ### The caption, and the check
 
-After a drawing is made, Claude looks at it once, beside the paragraph and the scene. It writes the caption and what the drawing shows, by the rules in [DS-077](ds-077-illustrations_and_original_photographs_spec.md). It also throws a drawing away that shows a clear face, letters or a logo, nudity or somebody badly hurt, or something else than was asked. That one isn’t counted, and the page tries that moment once more. A drawing nobody could check isn’t put in or counted. A machine can still miss something, so the writer’s own look remains.
+When the equipment is uncertain, the scene picker looks for another detail in the passage. It can leave a scene out. The illustrator gets the same instruction. After a drawing is made, Claude looks at it once, beside the paragraph and the scene. It writes the caption and what the drawing shows, by the rules in [DS-077](ds-077-illustrations_and_original_photographs_spec.md).
+
+The check covers every piece of equipment in the picture, even at the edge. The reviewer records what is visible in its answer and checks support, wheels, steering, drive and fittings separately. The server accepts only a complete review. A wrong or doubtful mechanism stops the drawing before storage, takes none of the writer’s drawings and gets no automatic second try. We still record provider costs and count failed attempts toward the daily limit. The reviewer’s observations stay out of the log.
+
+A clear face, letters or a logo, nudity, serious injury or the wrong subject still discards the picture and allows one retry. A drawing nobody could check stays out and costs the writer nothing. A machine can still miss something, so the writer’s own look remains.
 
 The words a drawing was made from, and what the writer asked for, are only ever given to that writer. Readers get only the quote on its back. When a journal passes to somebody else, drawings that aren’t in the post go, and so does what was asked for. The others stay with the story.
 
@@ -55883,17 +55887,13 @@ A lesson is about voice. It never outranks DS-074: facts first, limits kept, an 
 
 Only an admin can change a line or take a change back. Anyone can read the newest words, because they are on the page. Agents read with the key they use for DonutMaker, and are never told who made a change. The table itself is closed (`20261224070000_teach_the_writers.sql`).
 
-## Draw this
+## Pictures on curated cards
 
-On a place, a restroom, a business, an Almanac story or a Field Note we wrote, an admin can choose **Draw this** beside a saved paragraph. The same tool works on group ride notes and descriptions of local sources. It leaves out titles, imported descriptions, personal notes, route instructions, journals and comments. An edit to one paragraph still saves the whole field.
+Derek commissions these in chat. Look at the reference, choose a detail and [review the drawing](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) before placing it in the edition. Keep practical information, access limits and disclosures easy to find. The text stands on its own. **Draw this** and **Generate Illustrations** belong in the writer’s journal.
 
-The box shows the words. Say what to draw or leave it blank. **Draw it** asks for one drawing. The [journal artist and second look](ds-086-the_writers_desk_spec.md#the-caption-and-the-check) supply the picture, caption and accessible description. Check the picture, change either line if needed, then **Publish illustration** or **Discard**. Any admin can review, edit or remove one. A preview is listed only for admins. The image file has the same public storage and unlisted address as a journal drawing.
+The [Aistriu display](../../../src/city-guide/AistriuDisplay.webp) on P100 comes from Derek’s photograph of the countertop stand, supplied December 28, 2026. Use the book’s black India ink on white, with fine hatching and space between strokes. The drawing concentrates on the lantern resting on the stand and the rows of round reflectors hanging on cards below. It links to `/reflectors` beside the existing disclosure, even when an admin is editing the words. Keep the garage sketch out of the edition.
 
-Practical details, limits and hours come before any drawing. The picture follows the item, field, paragraph number and exact words across cards. Changing the words or moving them hides it until they match again. Its back shows a selection of those words. It supplies no evidence about the place, service or road.
-
-The server checks the admin role before calling the reader and again before saving the preview. Lanterne pays for these drawings under [ADR-086](../../03-adrs/adr-086-value_added_services_at_cost_plus_40_percent.md). The staff drawing rule supplies a separate shared monthly cap and daily limit on failed attempts. A pending request holds a place for up to ten minutes. A duplicate gets the same job. The editorial cost book counts the calls, and personal journal balances stay untouched.
-
-Apply `20261228235000_writing_art.sql` before deploying `journal-draw`. The existing staff drawing rule and provider switch must both be on. Check with `bash supabase/tests/journal_desk/run-local.sh` on a disposable database.
+The [retirement migration](../../../supabase/migrations/20261229010000_retire_card_illustrator.sql) closes all four card functions. The closed table and cost records stay. Deploy the journal-only `journal-draw` with this change.
 
 
 ---
