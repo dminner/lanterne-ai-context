@@ -53600,6 +53600,14 @@ The [editor's local pass](../../../scripts/journal/README.md#review-one-story-fo
 
 The Almanac and Places include the same sourced journal cards as the map. One map pin, one listing, and the original paragraph with the author's name remain connected. A withdrawal takes a journal-only listing and its Almanac card out of all three.
 
+## From this story
+
+[Oʻahu](https://www.lanterne.io/journal/derek-minner/pain-poke-and-panorama#from-this-story) and [Maui](https://www.lanterne.io/journal/derek-minner/dnf-hana-hiatus#from-this-story) open with a map of the places in the account. Readers can skip straight to the first paragraph. Numbers follow the ride. The contents follow the writing. The two orders can differ when a picture comes before a scene.
+
+A number opens the reviewed quotation with a way into its paragraph, the Field Note and any Cyclist’s Almanac entry. Dotted rings and words identify uncertain matches. Show access warnings on the page. Keep individual links for two places in the same paragraph. From the passage, return to the same selection on the story map or open the pin on the main map.
+
+Use the [public place review](../../../scripts/journal/README.md#embedding-a-story-map) and the current edition for every marker. A held place drops out and a held quote stays off the page. The underlying drawing contains only public geography. This view provides no riding directions and never connects points across a gap. Sharing a completed ride requires a separate published route.
+
 
 ---
 
