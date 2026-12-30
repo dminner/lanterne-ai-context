@@ -53817,7 +53817,7 @@ Each note is saved with these parts. Leave out what doesn't apply.
 | `notConfirmed` | What we couldn't find out, for us and not the rider |
 | `was`, `direct` | The hash of the author's words, as described below. Without a match our note never shows |
 
-Today riders see the title, the text and the sources, and a note with `hazard` shows as a hazard too. The app also uses `directionMatters`, `careful`, `history` and the hashes. The rest is saved for later, and riders can't see it yet. Keep the warning in the note's words, because those words are what the hazard shows, and mark the note `careful`.
+Today riders see the title, the text and the sources, and a note with `hazard` shows as a hazard too. The app also uses `directionMatters`, `careful`, `history` and the hashes. A written note can show a folded local timetable from a cited, published schedule. Pass only the check date, service label, weekdays and opening and closing minutes. Keep the whole timetable folded away from the public response if any row is uncertain, qualified, seasonal or malformed, if the note is a warning or if the words have changed. Preserve the caveats in the note. Never infer access, an arrival prediction or a recommendation from these rows. Keep the rest of the research private. Keep the warning in the note's words, because those words are what the hazard shows, and mark the note `careful`.
 
 These notes live in the database, not in the app, so a state can go live without a release. There is one for each place, with a list of the authors' pins that stand there on any route: [`20261224110000_lanterne_route_notes.sql`](../../../supabase/migrations/20261224110000_lanterne_route_notes.sql).
 
@@ -53892,6 +53892,15 @@ A loaded route keeps its Field Notes on the phone (Derek, December 25, 2026). Af
 - Only public notes are kept, never the route itself, a score or anything about the rider. Bringing a route back never waits for them ([session resilience](../session-resilience-contract.md)).
 
 The code is `src/lib/field-notes/kept-route-notes.ts`, `usePublicPlaces` and `our-words.ts`.
+
+## One stop card across North America
+
+Use the Philadelphia listing from the map, Route, Places, journals and Almanac. Start with the kind of stop, any warning and its name. Put the Street View icon in the upper right beside Close, with an accessible name and a 44-pixel target. Keep the rider’s way back to the route. Omit the icon without a usable point. Leave Google Maps and Almanac buttons out of the footer.
+
+1. Offer Listen on demand. Lead with what the rider can get, where to go, access limits and the local clock when the evidence supports it. Label mapped hours separately. A seasonal notice without dates stays in words. Show sources and when they were checked.
+2. Put the selected story under the practical note, with its own title, evidence and a way to play just the story. Follow [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) for the spoken transition. A useful stop is complete with no story.
+3. Keep route actions, note authorship, warnings and private notes attached to their pins. Offer the full listing from an exact, reviewed route connection. On a mapped business check the typed source ID, identity and position together. Keep plain mapped facts on the device. Never read a rider’s own words as Lanterne’s.
+4. Use [SYS-011 §4](../../04-execution/01_system_manuals/sys-011-city_research_and_publication.md#4-decide-what-the-rider-sees) for the editorial decision and RUSA discrepancy record. Check the card on a phone, with a route, on a map without a route, and with the story missing. Verify that leaving the card during the pause stops playback.
 
 ## Street View
 
@@ -54516,7 +54525,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 
 ## The pieces
 
-1. **Philadelphia notes and Almanac stories.** Listen on every card, with the one-word reader.
+1. **Stop listings and Almanac stories.** Use the Philadelphia reader across regions. Offer word timing when the recording has it.
 2. **Save audio and use it again.** Give Field Notes the same timings, so the one-word reader works there too.
 3. **Measure.** Record who listened, how much and what it cost. Charge no one. Built, below.
 4. **Author voices.** An author records a voice, agrees out loud and turns it on. Taking it back removes it. (ADR-086)
@@ -54530,7 +54539,7 @@ Derek asked for Of Me’s code to be reused. Copy a part over and trim it to wha
 `api/_saved-speech.ts`, the private bucket `spoken-clips`
 
 - We pay for a clip once. It holds the sound and when each word falls.
-- It holds only words anyone may hear: Philadelphia cards, Weather lessons and the shared Field Note clips (miles, phrases, sides, hazards, public places).
+- It holds only words anyone may hear: published guide cards, the shared Almanac invitation, Weather lessons and the shared Field Note clips (miles, phrases, sides, hazards, public places).
 - **A rider’s own words are never saved here.** They are private, and would have to go when the note goes.
 - A clip is named by its words, voice and model. A changed word makes a new name, so old audio is never played for new words. (Of Me)
 - Only the server can open the bucket. No rule lets the app or a rider in.
@@ -54601,7 +54610,7 @@ Only staff can read any of it. No rule says yet when old plays are deleted.
 
 `src/components/read-aloud/NoteWords.tsx`
 
-- The switch sits under Play note while the note speaks, on the map and in the Library. It is the same switch and the same word screen as on Philadelphia cards.
+- The switch sits under Play note while the note speaks, on the map and in the Library. It is the same switch and the same word screen as on guide cards.
 - The screen goes dark only after someone presses Play or the switch. A note that speaks because its pin was tapped leaves the map in view.
 - The dark screen has its own bar, with Stop, the switch and the word timing. Escape stops the note too. When the screen lifts, the keyboard goes back to Play.
 - One note never has two dark screens. When the map’s card lies over the Library, only the card shows the words.
@@ -54646,6 +54655,7 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 
 - Opening a place is silent. Listen at the top reads the practical note with its warning and limits, then the story on screen. The play button by the story number reads just that story.
 - Once you start, a swipe or an arrow reads the page you turn to, even when the previous story has finished. The pages wait for you to turn them. Pause or Stop makes the next turn silent. Between stories you can turn off reading on page turns.
+- On a full reading with a selected story, finish the practical note and the hours caution. Say “It earned a spot in our Cyclist’s Almanac.” Pause for 700 milliseconds, then start the title and story. Use a single shared recording for the invitation. Leave the same pause on the device. Keep Listen under the rider’s control through the gap. Leaving, stopping or a warning must prevent a delayed start. Skip the invitation for a practical note alone, Play story, subsequent page turns and automatic route calls.
 - Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
 - Leaving the place or folding the card ends the reading. So does opening a page over the map, even though the card stays open there.
 - Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
@@ -54674,9 +54684,11 @@ Changing views, closing the card or hiding the legend stops the lesson. A second
 
 `GET /api/read-aloud?place=<id>&part=<0 for the note, 1 for the first story>&v=<fingerprint>`
 
+`GET /api/read-aloud?almanac=<voice version>-<invitation fingerprint>`
+
 `GET /api/read-aloud?weather=<view>&v=<fingerprint>`
 
-- The app and server share the published Philadelphia cards in `src/lib/read-aloud/city-clips.ts` and the eight lessons in `src/lib/read-aloud/weather-clips.ts`.
+- The app and server share the published guide cards and the invitation in `src/lib/read-aloud/city-clips.ts` and the eight lessons in `src/lib/read-aloud/weather-clips.ts`.
 - The whole address must match. Anything else is refused before Speechify is asked, so no one can run up the bill with made-up addresses.
 - A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in `city-clips.ts` when the voice or model changes.
 - The CDN keeps each clip until the next release of the site. After that it comes from the saved audio.
