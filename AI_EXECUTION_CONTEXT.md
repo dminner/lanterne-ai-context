@@ -63358,6 +63358,16 @@ The session resilience contract remains in force. View recovery is optional and 
 
 The assistant can pass `keepPrivate: true` to honor a private-only request. Refresh the client’s tool list if it predates that option. Only the rider can enable sharing in Lanterne. The save response reports `storyReview` separately from the private ride. The assistant should never request a sharing decision on each save. The client may still ask permission to run a tool.
 
+## Invite a friend
+
+On a ride to an approved gem, use **Invite a friend** before the reveal or after collecting the star. Share the invitation with the phone’s share sheet or copy its link. When the assistant offers a reviewed story, it can also give the rider the returned `invite` link. Keep the private `open` link for the rider.
+
+The invitation opens the exact gem without naming it. After signing in, the friend can use their own start or change it to a public meeting spot. They can save a round trip in their own time budget. The route, pace, safety review, reveal and collection are theirs. Following a link alone saves nothing. The friend can pass on the same invitation.
+
+## Listening test
+
+Listen once without the title. Could you explain the part even a local might have missed? Keep a striking description and the steps that explain what happened. Let a good story take a minute or two and let a short one end. Verify every detail and reject invented scenes. Existing stories keep their original wording.
+
 ## Boundaries
 
 - find_hidden_gem gives the assistant the typed area, a rough search radius and approved IDs. No Strava access. The exact start stays inside Lanterne. Distances and repeated searches could still give clues, so use a public start. make_hidden_gem_ride creates one private round trip. Two different HTTPS source hosts are a format check. The assistant and reviewer still have to read the sources.
@@ -63369,6 +63379,8 @@ The assistant can pass `keepPrivate: true` to honor a private-only request. Refr
 ## Release checks
 
 Run the focused Vitest suite in src/gems, the PostgreSQL contract in supabase/tests/gems/run.sh and the production build. Apply only the reviewed Hidden Gems migration. Confirm the two path-specific discovery documents and a 401 on an unauthenticated initialize. For each client independently, verify consent, the two tools, the returned ride in the same account, reveal and disconnect. Verify that cancelled sign-in leaves sharing unchanged. Check a first opt-in and an unchecked first connection on separate accounts, then connect the other assistant on each. Confirm pending status before arrival, withdrawal without a reveal, private-only requests, no backfill after enabling, and no resubmission on retry or reuse. A successful protocol test alone does not establish that either client completed sign-in.
+
+For invitations, apply the reviewed `20261230202500_gem_invitations.sql` before deploying the client. Check the same invitation before and after collection, a signed-out friend returning through sign-in, a saved start, a first start, a time budget too small, a repeated visit and a withdrawn gem. Verify no sender information, location or story in the invitation. A library copy must never go back to editorial review.
 
 
 ---
