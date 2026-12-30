@@ -57672,9 +57672,13 @@ It waits while the rider talks to the Walkie Talkie or listens to something, and
 
 # DS-098 · Traffic imports across countries
 
+## Access codes and direct surveys · December 30, 2026
+
+The [v2 successor](../../../scripts/traffic/shoulders/recovery/README.md) contains 952,138 widths and 719,428 surfaces. Use it for subsequent imports. In Indiana retain the raw federal and state codes and require the state access event, shoulder event and both surveyed lines. In Manitoba preserve historical total and paved widths separately. In Ottawa retain pavement alone. These facts affect inspection only.
+
 ## Shoulder width and surface · December 30, 2026
 
-The [shoulder successor](../../../scripts/traffic/shoulders/README.md) preserves all traffic tables, separates the two fields and keeps explicit absence distinct from a missing record. Use this full successor as the input to the next import. Its detailed road files supplement OSM gaps in the US, Puerto Rico and Québec. The admin Explore card reports the source, year, unit and side or width band for the selected cut. This release leaves route evaluation and risk unchanged.
+The [shoulder successor](../../../scripts/traffic/shoulders/README.md) preserves all traffic tables, separates the two fields and keeps explicit absence distinct from a missing record. Its detailed road files supplement OSM gaps in the US, Puerto Rico and Québec. The admin Explore card reports the source, year, unit and side or width band for the selected cut. This release leaves route evaluation and risk unchanged.
 
 ## Second pass and shared road evidence · December 29, 2026
 
