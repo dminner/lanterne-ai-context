@@ -74490,9 +74490,20 @@ Hydration means filling gaps in the shared library as riders ask for trips. A ri
 
 This spreads research across requests and makes good discoveries reusable. It still costs time to check sources, draw, route and maintain the library. Never require a contribution, publish a draft automatically or run a paid research job on every map pan.
 
+## Medford field trial · 30 December 2026
+
+Test two private totals side by side. The number of different stories someone discovers tells them how many illustrations they have. Ride points tell them how far they rode on the outings when they found something new. A five-mile ride and a three-hundred-mile ride each earn the same drawing for a particular discovery.
+
+- Open Hidden Gems and give Lanterne a time budget. Try an uncollected ride from the rider’s own saved start first. The account version can also try an approved invitation using the bike graph for the round trip. Keep the story closed until arrival unless the rider chooses to read ahead. Reading ahead earns nothing. As in the original pilot, arrival is a rider claim with a foreground location check on the device.
+- At the first collection, add a book illustration to the rider’s personal map. In Explore, zoom in to see it. Tap it to read or listen again. Suggest a nearby position off the approach line and let the rider nudge it off the street. The drawing has its own map coordinates. Moving it never moves the stop, route, GPX or another person’s illustration. This is private collection art. Public Vignettes remain open to everyone.
+- After the ride the rider selects all new discoveries on that outing and enters the distance actually ridden, once. A 300-mile outing with one or five discoveries earns 300 points. A 7.65-mile outing earns 7.65. No new find earns zero. Never award the length of the proposed trip just for arriving. The pilot trusts the rider to group their finds and enter the correct total. It cannot verify distance or detect a rider splitting a single outing into two groups.
+- This is a narrow exception to [the rule against points](../05-product/prod-006-anti_features.md). No comparisons between riders, prizes, unlock thresholds, bonuses for speed or changes to route scoring. There is no advantage to continuing a ride past the planned finish. These totals are separate from [credit for improving the map](adr-097-thanking_people_who_improve_the_map.md).
+
+The [field trial instructions](../04-execution/exec-068-hidden-gem-rides.md#medford-field-trial) distinguish the first device test from the account collection. The goal is for a collected illustration to outlive its ride file until the rider clears their collection.
+
 ## What the pilot proves and what remains
 
-The [first implementation](https://github.com/dminner/lanterne/pull/1470) has two tools, private round trips, a ten-minute allowance, optional Safety First checks by leg where available, GPX export, a foreground location check, manual listening, personal stars and an opt-in review queue. The initial route has no safety ranking. Arrival is a rider claim. Points and prizes remain open under [ADR-097](adr-097-thanking_people_who_improve_the_map.md). Approval makes a story reusable for rides. Publishing it in the [public Almanac](adr-079-cyclists_almanac.md) is a separate editorial decision.
+The [first implementation](https://github.com/dminner/lanterne/pull/1470) has two tools, private round trips, a ten-minute allowance, optional Safety First checks by leg where available, GPX export, a foreground location check, manual listening, personal stars and an opt-in review queue. The initial route has no safety ranking. Arrival is a rider claim. Credit for map contributions remains separate under [ADR-097](adr-097-thanking_people_who_improve_the_map.md). Approval makes a story reusable for rides. Publishing it in the [public Almanac](adr-079-cyclists_almanac.md) is a separate editorial decision.
 
 For Philadelphia and South Jersey, test a familiar road, a surprising detail and a return visit by another rider. For the RUSA examples, check Batsto 200K, MACTRI and Bear Lake 200K from start to finish. Cover controls, services, gaps, practical Field Notes and optional stories. Show how a few well-timed revelations can coexist with a much richer map.
 

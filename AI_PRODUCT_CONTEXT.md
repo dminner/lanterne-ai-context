@@ -1398,6 +1398,8 @@ Training metrics belong in specialized training platforms.
 
 No points, streaks, badges, rankings, performance rewards or anything that scores one rider against another or against their own times.
 
+The [Hidden Gems field trial](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#medford-field-trial--30-december-2026) makes one exception for a private count of miles ridden on outings with a new discovery. The count carries no prize, ranking or time comparison.
+
 Playful prompts on a ride (take in every climb nearby, find the oldest bridge) are not ruled out by this. They are play, not competition. The guiding rule below still applies: nothing that pushes a rider to go faster, or onto a road or into a moment that is less safe.
 
 Derek, 2026-12-07: this doc *"was written before I was thinking about how one would actually use it."*

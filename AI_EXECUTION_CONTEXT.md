@@ -63364,6 +63364,16 @@ On a ride to an approved gem, use **Invite a friend** before the reveal or after
 
 The invitation opens the exact gem without naming it. After signing in, the friend can use their own start or change it to a public meeting spot. They can save a round trip in their own time budget. The route, pace, safety review, reveal and collection are theirs. Following a link alone saves nothing. The friend can pass on the same invitation.
 
+## Medford field trial
+
+Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
+
+1. Reveal from home and verify the collection stays empty. At the stop, use **Check my location** and collect while stopped. When visiting a second stop with an old fix, wait for a current reading. The illustration appears in the collection and on your personal Explore map at local zoom. Reopen the story there. Use **Move drawing** to adjust where the object sits. Its position has no bearing on access or arrival.
+2. After the ride record the miles for all its new gems together. Check a fractional distance, then try a long ride with multiple finds on a synthetic account. Reload. The counts must survive and a second submission of the same finds must fail. Keep the field trial private. No Strava access or background location permission is required.
+3. The default staff build works against the original ride database. Keep the saved ride to keep its illustration. Only mileage receipts and adjustments to drawing positions are added to this browser’s storage, scoped to your account. Clearing site data removes those local records. Deleting all Hidden Gems data clears them in this browser. The picker checks up to eight saved candidates near your current starting point and pace. Other riders retain the previous collection view.
+4. The separate account build requires explicit permission to apply the reviewed `20261230221500_gem_collections.sql` migration. Verify the private PostgreSQL contracts before enabling `VITE_GEM_ACCOUNT_COLLECTIONS=true` at build time. The migration keeps staff collection claims and future drawings independently of the original route file. It never imports browser-only mileage or placement changes. Copy down any trial totals before switching. Re-enter them once per outing on the account. Verify the review queue and sharing choices are unchanged. The picker may now try up to three nearby approved candidates after saved rides. No automatic fallback between ledgers.
+5. Test the separate account build with synthetic accounts before widening access. Verify account isolation, duplicate claims across new starts, declined and withdrawn entries, deleting an individual route and clearing the whole collection. Never post real finds or test rides to the public library for QA.
+
 ## Listening test
 
 Listen once without the title. Could you explain the part even a local might have missed? Keep a striking description and the steps that explain what happened. Let a good story take a minute or two and let a short one end. Verify every detail and reject invented scenes. Existing stories keep their original wording.
@@ -63373,7 +63383,7 @@ Listen once without the title. Could you explain the part even a local might hav
 - find_hidden_gem gives the assistant the typed area, a rough search radius and approved IDs. No Strava access. The exact start stays inside Lanterne. Distances and repeated searches could still give clues, so use a public start. make_hidden_gem_ride creates one private round trip. Two different HTTPS source hosts are a format check. The assistant and reviewer still have to read the sources.
 - The owned bicycle graph routes each leg in its own direction. The estimate allows ten minutes beyond travel, counts walking at up to 3 mph and rejects a total above the budget. This is an estimate. It cannot guarantee access, conditions or a return time.
 - When available, the existing Safety First tool can compare one leg at a time on the ride page. A change applies to the current map and GPX. Reopening the ride restores the original. Walking routes get no comparison. The initial route has no risk ranking.
-- Arrival is a foreground device check followed by a rider claim. No attendance proof, rewards, background tracking or automatic audio. You can disconnect, remove a ride or delete all Hidden Gems data in /gems.
+- Arrival is a foreground device check followed by a rider claim. No attendance proof, prizes, background tracking or automatic audio. You can disconnect, remove a ride or delete all Hidden Gems data in /gems.
 - Keep OAuth discovery scoped to /api/gems. The root endpoints belong to DonutMaker. Only the server can call gem_mcp. gem_rider uses the signed-in account. Do not log bearer tokens, codes, ride lines or start coordinates.
 
 ## Release checks
