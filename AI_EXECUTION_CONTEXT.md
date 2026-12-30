@@ -63351,10 +63351,12 @@ The session resilience contract remains in force. View recovery is optional and 
 ## First ride
 
 1. Sign into https://www.lanterne.io/gems. Pick a public start on a road or path, name the general area you are willing to share with your assistant, and check your pace.
-2. In a client that supports custom remote MCP servers, add https://www.lanterne.io/api/gems with OAuth and dynamic registration. Approve only a connection you just requested. This is a separate grant from DonutMaker.
+2. In a client that supports custom remote MCP servers, add https://www.lanterne.io/api/gems with OAuth and dynamic registration. Approve only a connection you just requested. This is a separate grant from DonutMaker. To send new stories for editorial review, check the optional box. Leave it unchecked to keep stories private. The first completed connection records this choice across both assistants. Change it any time in /gems.
 3. In a chat with web search enabled ask “I have 90 minutes. Take me to a hidden gem. Save the story for when I get there.” If there is no reviewed story nearby, the assistant must research one or explain why it cannot. The assistant can see what it researches. Searches and tool previews may give away clues.
 4. Follow the private ride link and review the line, walking sections and time. Export a GPX for navigation. When stopped at the star, check your location and collect. You can also read at home without collecting.
-5. Only the rider can submit an original collected story. An admin at /gems/review checks the public pin, access, facts, sources, permissions and clarity before making it reusable. Check the detail a rider can see, the surprising fact it explains, the larger connection and the return to what they saw. Keep personal details out. Withdrawing removes the offer from future searches. Already saved copies stay with those riders.
+5. If sharing is on, saving a fresh discovery queues its public landmark, story and sources immediately. Your start, route and collection stay private. Change the setting for future rides or withdraw a story on its ride page, even before opening it. An admin at /gems/review checks the public pin, access, facts, sources, permissions and clarity before making it reusable. Check the detail a rider can see, the surprising fact it explains, the larger connection and the return to what they saw. Keep personal details out. Withdrawing removes the offer from future searches. Already saved copies stay with those riders.
+
+The assistant can pass `keepPrivate: true` to honor a private-only request. Refresh the client’s tool list if it predates that option. Only the rider can enable sharing in Lanterne. The save response reports `storyReview` separately from the private ride. The assistant should never request a sharing decision on each save. The client may still ask permission to run a tool.
 
 ## Boundaries
 
@@ -63366,7 +63368,7 @@ The session resilience contract remains in force. View recovery is optional and 
 
 ## Release checks
 
-Run the focused Vitest suite in src/gems, the PostgreSQL contract in supabase/tests/gems/run.sh and the production build. Apply only the reviewed Hidden Gems migration. Confirm the two path-specific discovery documents and a 401 on an unauthenticated initialize. For each client independently, verify consent, the two tools, the returned ride in the same account, reveal, optional contribution and disconnect. A successful protocol test alone does not establish that either client completed sign-in.
+Run the focused Vitest suite in src/gems, the PostgreSQL contract in supabase/tests/gems/run.sh and the production build. Apply only the reviewed Hidden Gems migration. Confirm the two path-specific discovery documents and a 401 on an unauthenticated initialize. For each client independently, verify consent, the two tools, the returned ride in the same account, reveal and disconnect. Verify that cancelled sign-in leaves sharing unchanged. Check a first opt-in and an unchecked first connection on separate accounts, then connect the other assistant on each. Confirm pending status before arrival, withdrawal without a reveal, private-only requests, no backfill after enabling, and no resubmission on retry or reuse. A successful protocol test alone does not establish that either client completed sign-in.
 
 
 ---
