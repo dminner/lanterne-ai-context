@@ -57660,6 +57660,10 @@ It waits while the rider talks to the Walkie Talkie or listens to something, and
 
 # DS-098 · Traffic imports across countries
 
+## Shoulder width and surface · December 30, 2026
+
+The [shoulder successor](../../../scripts/traffic/shoulders/README.md) preserves all traffic tables, separates the two fields and keeps explicit absence distinct from a missing record. Use this full successor as the input to the next import. Its detailed road files supplement OSM gaps in the US, Puerto Rico and Québec. The admin Explore card reports the source, year, unit and side or width band for the selected cut. This release leaves route evaluation and risk unchanged.
+
 ## Second pass and shared road evidence · December 29, 2026
 
 This release supersedes the first coverage totals below. It starts with the first shared database. We reviewed all 3,271 held Canadian observations.
