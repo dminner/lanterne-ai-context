@@ -9508,7 +9508,7 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 ## Ride Journals and local knowledge
 
-Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) covers Meet the Locals interviews. [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) covers Hidden Gems, public map artwork and MCP hydration. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
+Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) covers Meet the Locals interviews. [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) defines Almanac entries, Marginalia (Waterlines and Vignettes) and Hidden Gems. It also covers on-ride detours and MCP hydration. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
 
 For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum for protected preview only](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
@@ -9587,7 +9587,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) | Bluetooth radar during the ride, Ride with GPS afterward | Decided 2026-12-27 | Builds on ADR-030, ADR-032 and ADR-033 |
 | [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) | Lanterne Local editions and Meet the Locals | Recorded 2026-12-28, rollout proposed | Self-contained |
 | [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) | Meet the Locals interviews | Recorded 2026-12-28, pilot proposed | Self-contained |
-| [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Hidden Gems, fantastical illustrations, meandering quotes and MCP hydration | Recorded 2026-12-29, pilot and design targets | Self-contained |
+| [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | The Cyclist’s Almanac, Marginalia, Hidden Gems and MCP hydration | Recorded 2026-12-29, amended 2026-12-30, pilot and design targets | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -74373,44 +74373,65 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 ## Source File: docs/03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md
 
-# ADR-104 — Hidden Gems, fantastical illustrations, meandering quotes and MCP hydration
+# ADR-104 — The Cyclist’s Almanac, Marginalia, Hidden Gems and MCP hydration
 
-**Status** Recorded · 2026-12-29. The direction is to keep illustrations and quotes available to everyone browsing the map. The first Hidden Gems connector is a pilot. The map artwork, automatic ride narration and wider library plan below describe where we want to go.
+**Status** Recorded · 2026-12-29. This record sets editorial and product direction. The Hidden Gems connector is a pilot. Automatic ride narration and hot-and-cold detours are planned.
 
-**Amended 2026-12-30.** Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
+**Amended 2026-12-30.** This decision names the two forms of Marginalia, distinguishes them from Hidden Gems and sets out the planned on-ride detour. Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
 
 **Companion DS** No companion DS required. See the [Hidden Gems pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md).
 
-## What someone can find from the couch
-
-Imagine a long black neck rising from the ink in Lake Champlain. You follow it with your finger, find the rest of the creature and tap. The Almanac tells you who said they saw Champ and where the evidence ends. You can do all of that from Philadelphia.
-
-Now imagine asking for a surprise ride near the lake. On the way out, Lanterne asks you to remember the shape of a wake. At a public overlook it gives you a reason to look at the water a second time. The last sentence takes you back to that wake.
-
-This is an example of how to tell the story. A real stop needs a checked approach and a sourced account. The creature marks a legend. Its head could be a mile offshore.
-
 ## Decision
 
-**Keep the map open to curiosity. Save the surprise for the ride someone asked for.** Treat the drawing or words, the published story, the ride invitation and the rider’s collection as separate things. An editor can link them. Each still works on its own.
+**The Almanac rewards looking something up. Marginalia rewards looking around. Hidden Gems reward going somewhere.** Use these names in the map, editorial guidance and ride experience. Reserve **Gem** for **Hidden Gem**.
 
-| What you find | While browsing, anywhere | On a surprise ride |
-| --- | --- | --- |
-| A creature, other fantastical drawing or meandering quote | Visible by default at a readable scale. Tap or use the keyboard to open its public entry, credit or source. | Stays on the map. Seeing it never collects a star. |
-| A local fact or Almanac story | Read or listen from home. Tell the reader which parts are documented, remembered or folklore. | A gem can use a different detail, question or ending from the same material. |
-| A Hidden Gem | Ask for a ride without seeing a catalog of its answers. | Show the route, time, walking, access and warnings up front. Save the title, subject, answer and sources for the reveal. |
-| A collected star | The rider can revisit their own discoveries on the map. | Arrive and claim the star. Choosing to read early leaves it uncollected. |
+### A Cyclist’s Almanac entry
 
-A public drawing may give away an answer. If the surprise is simply “there’s a monster in this lake,” choose a different story or a different stop. Keep the monster. A tap on a public illustration must never silently spend a private reveal. If a rider asks to see their story early, make the choice explicit.
+A researched, credited story about a particular place. Someone can look it up in the [Cyclist’s Almanac](adr-079-cyclists_almanac.md) or open it from the place and read or listen from anywhere. A Field Note tells you where to fill your bottles. An Almanac entry tells you why someone carved a fish into the fountain. Give the reader enough context to tell that story to a friend.
 
-### Make the map worth wandering around
+### Marginalia
 
-Draw in the black-and-white book illustration style of the Almanac. Let the paper and ink follow the light and dark palettes. Give each drawing a footprint in real geography. A creature that fills a few blocks should shrink as those blocks shrink. Keep it anchored to its lake, wood or hillside when the map moves. A picture of a bicycle still follows the mechanical rules for [illustrations](adr-080-illustrations_and_original_photographs.md). Omit any part the artist cannot draw correctly.
+Words and pictures drawn into the geography of the atlas. Anyone browsing at a readable scale can find them. Both forms open by touch, mouse or keyboard. Give screen readers the complete text or a description of the drawing, plus credits, sources and access to the same reading.
 
-Set a quote along an actual curve in a river, shoreline, road or climb. Store the text, author, source, permission to reproduce it, feature and the stretch it follows. Keep the words upright. Measure the letters on screen, try another stretch if the bend is tight and leave the line out when letters would collide. A short “Allez, allez!” might fit a switchback where a sentence never will. Offer the full text and attribution in reading order on tap and to screen readers.
+- **Waterlines** are words that follow a feature. A quotation can wind along a river, a passage can trace a shoreline, and “Allez, allez!” can follow a switchback. Tap for the complete text in reading order, its credit and any related story.
+- **Vignettes** are illustrations anchored to a place. A dinosaur in a marl pit, a racing boat at a bend or a legendary creature in a lake can catch your eye. Tap to open the public reading and its sources. The drawing can sit offshore. Its position alone says nothing about where to ride.
+
+### A Hidden Gem
+
+A story with a reason to ride to a particular public spot. What can you notice there that changes how you hear the story? Riders can ask for a gem or follow a friend’s invitation. The planned [hot-and-cold experience](#hot-and-cold-on-a-ride) adds a third way to find one while out riding. An approved gem is available to other riders. The surprise is what they’ll discover there. Each rider’s route, reveal and collection remain their own.
+
+Show the route, walking, time, access limits and warnings up front. Save the title, subject, answer and sources for the reveal. Riders can choose to read early. Arriving and claiming the star is a separate action. A tap on Marginalia or a visit to the Almanac never reveals or collects a Hidden Gem. If the public story already answers the ride’s question, find a different angle for the ride. Keep the public story available.
+
+### One lake, four ways in
+
+Lake Champlain is the editorial example. The same place can support all four experiences. Give each a reason to exist and leave the discovery intact.
+
+| Form | What the rider encounters |
+| --- | --- |
+| Almanac entry | An account of Champ sightings, who reported them and where the evidence ends. |
+| Waterline | A credited passage that follows the curve of the shore. |
+| Vignette | Champ’s neck rising out of the ink. Tap the creature to read about the legend from home. |
+| Hidden Gem | Ride out on the Island Line Trail until you can see the next stretch of bike path across 200 feet of open water. Why does the path stop here? |
+
+#### Two hundred feet by boat
+
+Look straight across the water. There’s the rest of the bike path. You can see exactly where you’d pick it up again. So why did anyone leave those two hundred feet out?
+
+The [Rutland Railroad began building the Colchester Causeway in 1899](https://colchestervt.gov/DocumentCenter/View/6583/Airport-Park-Area#page=2). The path you just rode is where the tracks ran. A solid wall of stone all the way across would have blocked the boats. The railroad left an opening and put a swing bridge over it. The bridge carried trains across the gap and swung out of the way to let boats through. The people who worked it lived in a house at one end.
+
+After rail service ended in 1961, the bridge came down. The opening stayed. It’s called the Cut. Now it’s the cyclists who take a boat. In season, [Local Motion’s bike ferry](https://www.localmotion.org/ferry_faqs) takes you to that stretch of path you can see from here.
+
+**Editorial example only.** A live ride needs a checked public approach. Tell riders about any ferry crossing, hours and return constraints before they commit. Knowing they’ll need a boat still leaves the question of how a railroad gave them a bike path in the middle of a lake.
+
+## Make the map worth wandering around
+
+Draw Vignettes in the black-and-white book illustration style of the Almanac. Let the paper and ink follow the light and dark palettes. Give each drawing a footprint in real geography. A creature that fills a few blocks should shrink as those blocks shrink. Keep it anchored to its lake, wood or hillside when the map moves. A picture of a bicycle still follows the mechanical rules for [illustrations](adr-080-illustrations_and_original_photographs.md). Omit any part the artist cannot draw correctly.
+
+Set a Waterline along an actual curve in a river, shoreline, road or climb. Store the text, author, source, permission to reproduce it, feature and the stretch it follows. Keep the words upright. Measure the letters on screen, try another stretch if the bend is tight and leave the line out when letters would collide. A short “Allez, allez!” might fit a switchback where a sentence never will. Offer the full text and attribution in reading order on tap and to screen readers.
 
 “Always visible” means no GPS, route, visit, account, points or unlock requirement. At the right scale anyone can see the same work. Ordinary zoom and legibility rules still apply. Protect the route line, turns, hazards, safety colors, street names and map credits first. Leave some paper blank. Keep the anchor steady when panning. Use a distinct public viewing point for a ride if the artwork sits on water or private land.
 
-### Give the rider a reason to look again
+## Give the rider a reason to look again
 
 1. **Start with what is there.** What did they just pass, hear or feel? Give them the question they already have, like why a road through the woods led into an enormous abandoned tunnel.
 2. **Explain the surprising local detail.** Who built it, what problem did it solve, and why did people stop using it? Give the context someone needs on the first listen.
@@ -74428,6 +74449,33 @@ A rider can pass along a lead as soon as a public library gem is offered, before
 
 The friend signs in, chooses a starting point and a time budget, and gets a private ride to the same public stop. They can agree on a meeting point and go together. The friend needs no assistant connection. Reopen an existing ride for the same gem and start settings when possible. If there is no route in budget, keep the original invitation and let them try a different start or time. Never choose a substitute. A withdrawn gem stops accepting invitations, including links sent earlier. A ride already saved by a friend stays theirs.
 
+## Hot and cold on a ride
+
+**Planned experience.** Give someone on a familiar loop an occasional reason to turn down a road they usually pass. The test is whether they’d tell a friend what they found even if there were no star to collect.
+
+> There’s a Hidden Gem about three miles north of here. It would add about twenty minutes to your ride. Want to take a detour?
+
+These numbers are illustrative. “Three miles” is the ride to the gem. “Twenty minutes” is the extra time for the whole detour, including the stop and the ride back to the route.
+
+1. **Offer a reachable discovery.** When the rider has enabled nearby discoveries, use a recent position and check the public approach and return. A gem across a river can look close even when the next crossing is miles away. Estimate the ride to the gem by bike and the extra distance and time including the stop and return to the route. Respect known closures, time limits and controls. Skip the offer if the ride can’t be worked out.
+2. **Ask once at a quiet moment.** Give the approximate direction, riding distance and added time. Keep the subject a surprise. Follow [Voice and Alerts](../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). Navigation and warnings take priority. Silence or dismissal leaves the ride untouched. Let the offer pass without asking again about that gem on this ride.
+3. **On acceptance, route with Safety First.** Check the rider’s current position again. Use [Safety First](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md) for the way there and back to the route. Show where the rider rejoins, the added miles and minutes, walking and any gaps in the assessment. On a free ride, offer a return to where they accepted. Keep the [original route](adr-037-canonical_route_identity_vs_ride_envelope_containment.md) and every required control intact. On a course that requires riders to follow the entire line, return to the point of departure. If the detour can’t be routed, keep the current ride and explain why.
+4. **Let the rider follow or export the detour.** Offer GPX for the bike computer with the accepted path to the star, the return and any remaining planned ride. Keep spoilers out of the filename and waypoints. Preserve navigation and access warnings. Exporting a file and transferring it to a device are separate steps.
+5. **Let the rider feel the approach.** Optional “warmer” or “colder” cues follow meaningful changes in remaining riding distance. A bend that takes the rider away from the star as the crow flies can still be the right way there. Avoid chatter. At the stop, offer the story and the chance to collect the star. The rider can invite a friend before or after the reveal.
+
+## Seed a region in batches
+
+**Planned approach.** Do the research once, keep the evidence with the place and reuse the approved discovery on many rides. Spend research time where it buys riders a new choice. A rider passing through should need a route calculation, never a fresh research project.
+
+1. **Start with the rides.** Pick a connected area and a few real rides. Look for stretches where there’s little to discover within a reasonable detour. Test both directions and both sides of barriers like rivers. Use the actual route and controls for a permanent. A similarly named route may go somewhere else.
+2. **Gather leads cheaply.** Start with the guide, Official Stops, public Field Notes, Almanac sources, local archives and material riders have agreed to contribute. Group leads by place, keep source IDs and flag possible duplicates. Follow the [city research manual](../04-execution/01_system_manuals/sys-011-city_research_and_publication.md) for permissions, evidence, costs and resuming a batch. Keep unfinished leads private.
+3. **Ask one question before commissioning a story.** What could a rider notice here that the public reading leaves unexplained? An assistant can sort the leads, suggest questions and flag gaps in the evidence. Prioritize a distinctive observation with a plausible public approach. Some places deserve only a Field Note, an Almanac entry or Marginalia. Give the strongest leads the [three-part story test](#give-the-rider-a-reason-to-look-again) and read the draft aloud once without its title.
+4. **Review before release.** Confirm a public observation point, access and return, the factual chain, rights, sources and a recheck date. Check that the map, public readings and invitation preserve the reveal. Record a decision for each lead. Hold uncertain cases. Reuse a place ID across batches and check the story angle too, so retries can’t publish duplicates.
+5. **Give editors a direct path to the library.** The pilot ties submissions to saved rides. Bulk editorial work needs its own source and review history so nobody has to manufacture rides or opt in on a rider’s behalf. Approved editorial and rider-contributed stories should serve the same search and invitation flow. Preserve withdrawal and attribution for each source.
+6. **Measure the rides again.** For a fixed set of starts and time budgets, count how often someone can reach a fresh approved discovery and get back. For long routes, also measure gaps between worthwhile opportunities. Track research cost per approved gem and how often the same gem serves another ride. Seed the largest remaining gaps next. Let opted-in assistants and community leads fill gaps between batches.
+
+Start with Philadelphia and South Jersey, then test the method against Batsto 200K, MACTRI 200K and Bear Lake 200K. A rich library still calls for very few interruptions.
+
 ## MCP hydration plan
 
 Hydration means filling gaps in the shared library as riders ask for trips. A rider can get an excellent private ride without agreeing to become a contributor.
@@ -74440,7 +74488,7 @@ Hydration means filling gaps in the shared library as riders ask for trips. A ri
 6. **Ask once when connecting.** Leave sharing unchecked. The first successful connection records the rider’s choice for both Claude and ChatGPT. Existing accounts stay private until the rider opts in. Only the rider can change this setting in Hidden Gems. When opted in, saving a new original ride sends the story, public landmark and sources to editorial review immediately. The rider can ask to keep a particular story private or withdraw a submission without revealing the story. Changing the setting affects future saves. Never backfill past rides, resubmit on retry or send a library copy back to review. Collection remains a separate personal milestone. Leave out their start, itinerary, chat and ride history. Review access, facts, rights, original wording, privacy and the one-listen test. Match the place and story against existing entries before publishing. Link new angles to the same place. Keep an invented creature separate from an observation or a safety report.
 7. **Reuse and maintain.** An approved story becomes available for another rider. Compute a fresh ride from their own start. Keep provenance, review date and permissions with each version, including separate art and quotation rights. Hold disputed or stale material for review. Withdrawal stops future distribution. Explain that riders who already saved a copy can keep it.
 
-This spreads research across requests and makes good discoveries reusable. It still costs time to check sources, draw, route and maintain the library. In a region with few riders, seed a small number of excellent public stories and gems editorially. Never require a contribution, publish a draft automatically or run a paid research job on every map pan.
+This spreads research across requests and makes good discoveries reusable. It still costs time to check sources, draw, route and maintain the library. Never require a contribution, publish a draft automatically or run a paid research job on every map pan.
 
 ## What the pilot proves and what remains
 
@@ -74448,10 +74496,12 @@ The [first implementation](https://github.com/dminner/lanterne/pull/1470) has tw
 
 For Philadelphia and South Jersey, test a familiar road, a surprising detail and a return visit by another rider. For the RUSA examples, check Batsto 200K, MACTRI and Bear Lake 200K from start to finish. Cover controls, services, gaps, practical Field Notes and optional stories. Show how a few well-timed revelations can coexist with a much richer map.
 
-We should be able to demonstrate all four outcomes before widening the pilot.
+We should be able to demonstrate these outcomes before widening the pilot.
 
-- A person browsing from home can find the artwork, read a winding quote and open its sources without granting location access.
+- Someone browsing from home can find a Vignette, follow a Waterline and open an Almanac entry without granting location access.
 - A rider can open the same map and get a surprise that survives the public clues, including on a repeated road.
 - Each live assistant can deliver a private ride within the time budget and accept a disconnect. A failed search produces no invented trip.
 - Another rider can reuse an approved story without seeing the first rider’s trip. A declined or withdrawn story disappears from future offers.
+
+For the planned detour, try a gem across a river. With no legal crossing, there’s no offer. With a crossing, the estimate follows the roads. Ignore the offer on one ride and check that the route stays put. Accept on another and check that the GPX follows the same path through the stop and back onto the course without skipping a control or giving away the story.
 
