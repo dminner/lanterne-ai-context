@@ -57660,6 +57660,35 @@ It waits while the rider talks to the Walkie Talkie or listens to something, and
 
 # DS-098 · Traffic imports across countries
 
+## Second pass and shared road evidence · December 29, 2026
+
+This release supersedes the first coverage totals below. It starts with the first shared database. We reviewed all 3,271 held Canadian observations.
+
+| Publisher | Previously held | Newly matched | Still held | Additional map intervals |
+| --- | ---: | ---: | ---: | ---: |
+| Québec 2025 | 2,469 | 800 | 1,669 | 2,486 |
+| Nova Scotia 2024 | 295 | 5 | 290 | 23 |
+| Nova Scotia 2025 | 507 | 114 | 393 | 704 |
+| **Combined** | **3,271** | **919** | **2,352** | **3,213** |
+
+The successor preserves 10,716,261 existing intervals and every one of the 10,809,082 previous grid rows. It brings the catalog to 10,685,525 observations, 7,305,606 matched, and 10,719,474 map intervals. The table counts a source observation once when at least one interval qualifies. More segments can be drawn from a single count. The publication manifest SHA-256 is `c601e6566fc65a2214e53a2f8dad555700038f85f68aeaeedf85961a90172a98`.
+
+- **Québec.** 694 local-road observations have an exact internal route reference on the [province’s RTSS network](https://www.donneesquebec.ca/recherche/dataset/reseau-routier-rtss). The active, undivided mainline must cover the entire interval. The unnumbered OSM street name must also agree with both sides of the national road record. 75 observations with a change of carriageway qualify only on their separately verified, numbered, undivided portions. The other 31 gains come from verifying shorter interiors on numbered roads.
+- **Nova Scotia.** The [2016–2025 report](https://novascotia.ca/tran/publications/Primary_Roads_-_Traffic_Volume_Data.pdf) defines a blank count direction as two-way and Cabot Trail as Trunk 30. Cabot Trail also needs a matching official OSM reference and route 30 in the national network. For 2025 require a single undirected count and a single undirected 2024 line with the same highway, section, full endpoint description and length. The 2025 report must confirm the section and the exact dated count row. Store its page. This corroborates the section definition across years. The shape remains the province’s 2024 geometry. We held 66 newer observations where the section already had a matched 2024 record.
+- **Limits.** No reduction in minimum length or change to distance, conflict or lane requirements. A failed whole-length test can lead to checking smaller interior stretches. Each must independently pass all tests for its full length. A national network bridge, tunnel or dam on the matching route vetoes new coverage even when OSM lacks the tag. Merge touching pieces from the same original match only when the whole passes again. Preserve original holes, protected ways and source precedence. Never infer a divided road’s volume from one side. No new scoring, Risk or saved-ride behavior.
+
+**Lane evidence.** The national network identifier (NID) can occur on multiple features with different lane counts. Use `lane_features` to locate the pinned archive, the GeoPackage road feature primary key and the NID for every contributing row. Never join the older list of identifiers alone to raw features. These exact references cover earlier Canadian intervals as well. The new structure veto applies to this recovery only. A separate audit found 1,682 legacy intervals with a structure in their support set. Proximity alone cannot establish a crossing. Keep the previous projection intact pending review.
+
+### One catalog, separate evidence for each field
+
+The [source inventory](../../../scripts/traffic/sources/road-evidence-2026-12-29.json) indexes 35 checked files. The same private database now exposes `external_assets` and `external_fields` for field discovery. HPMS is a native relation in the existing spatial database. A section with no traffic may still supply a shoulder or surface. Registration records the locator and does not duplicate the native rows. For each field separately, verify the extent, units, effective date, direction and source terms. A road match for traffic grants no authority to select another field. New editions need a new entry and a reviewed successor.
+
+- **US and Puerto Rico.** The native HPMS table contains 19,573,739 rows. It covers speed limits, lane and shoulder dimensions, surface type, pavement condition, truck traffic, road class and structures. Preserve sentinel and unknown codes. The positive-traffic subset remains 10,680,545 observations.
+- **Canada.** Downloaded the [National Road Network](https://open.canada.ca/data/en/dataset/3d282116-e556-400c-9306-ca1a3cada77f) for all ten provinces. The 2,462,474 segments include 970,530 with a positive speed field. These are inventory checks, not validation of individual limits. A paved/unpaved status does not identify the material. No shoulder inference from these attributes.
+- **Québec cycling.** The [MTMD cycling file](https://www.donneesquebec.ca/recherche/dataset/convivialite-velo) has 15,070 sections in version 20260519. The private `staged_cycling` view preserves the RTSS, chainage, side, speed category, narrower paved shoulder category, summer traffic class, truck class, gravel code and cycling classification. Keep “50 or less” as a band. The narrower shoulder does not identify the cyclist’s side. Never translate the province’s color into Lanterne risk.
+- **Other provinces.** PEI has 644 dated 2018 line records plus three historical tables. Alberta has point history and separate 2024 and 2025 link workbooks. New Brunswick has counter points. Ontario uses highway references and offsets. Manitoba’s 2025 report and Saskatchewan’s 2023 and 2024 maps need extraction and section evidence. British Columbia’s historic bulk workbook and two 2025 station reports are partial. The [Newfoundland and Labrador study](https://www.gov.nl.ca/eccc/files/env_assesment_y2023_2202-Revised-Appendix-2A-C.pdf#page=47) provided a transcribed historical sample of 21 intersection legs from 2013. The two distinct Route 404 groups are ambiguous. No verified province-wide volume file was located. All these sources remain inventory only. Nova Scotia’s 85th-percentile speed measures driver behavior. It cannot be substituted for a legal speed limit.
+
+
 **First implementation · December 29, 2026.** Explore's prepared traffic catalogue includes the US, Puerto Rico, Québec and Nova Scotia. The five-province inventory records the original research. The release figures below supersede the preliminary geometry screen. See the [build and rollback instructions](../../../scripts/traffic/catalog/README.md).
 
 ## First shared release
@@ -57678,7 +57707,7 @@ The first comparison kept all 10,800,461 federal grid rows including boundary co
 
 Keep only cuts at least 50 m long along an unambiguous two-lane, undivided map road with the same route number. Exclude turn lanes, conflicting direction tags, ramps, bridges, tunnels and ambiguous parallel matches. Require agreement with a two-lane feature on the same route in the National Road Network along the whole cut within 10 m. Reject conflicting numbered network segments within 14 m on that route. Québec's network direction is unknown. Its lane count corroborates the OSM lane count only. Direction scope comes from MTMD and the undivided road checks. The per-lane figure is an average. Actual traffic by lane is unknown. Show the annual average, agency and lane basis. Keep gaps and original source filters intact.
 
-The following sections preserve the initial inventory and describe the intended long-term process. Only the sources above participate in this release. The pipeline is run manually.
+The following sections preserve the initial inventory and describe the intended long-term process. Only approved evidence participates in a release. The pipeline is run manually.
 
 **Build one traffic catalogue against one global road release.** A publisher can change its format or release date without changing the map. Adding a country that uses a familiar format should require source registration, an importer configuration, local traffic rules and tests. It should require no new traffic database, country endpoint, independent OSM import, client reader or deployment.
 
