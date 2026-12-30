@@ -9595,6 +9595,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-094](ds-094-hazards_in_stories_spec.md) | Hazards in stories | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | On, for the writer only |
 | [DS-096](ds-096-order_ahead_spec.md) | Order ahead | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 | [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
+| [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Proposed strategy |
 
 ---
 
@@ -18884,6 +18885,8 @@ For a fully dashed Traffic way already identified by the road hit target, allow 
 **Prepared US federal traffic (December 29, 2026).** In the signed-in admin Traffic detail view (zoom 13 and up), warm public 2024 HPMS display files alongside the national road files. Use the same verified snapshot, byte checks and parallel loading. A current authorized viewport remains mandatory. Keep all previously certified ways, including any directional risk, intact. On other eligible US ways attach only the matched parts of the exact line. This is a display-only join. See `scripts/traffic/national/README.md` for the method, exclusions and release steps.
 
 Show the 2024 road total and lane count together. Color by the resulting right-lane daily volume. Label A and C as reported counts, B and D as estimates and E as official traffic volume from another method. Distinguish the file year from a count date on the card and in the source table. Federal lines follow the official source filter. Leave a gap in baseline paint even for a filtered-out federal row. Draw the new intervals together in at most five paths with a separate limit of 64,000 vertices. If that limit or the file budget is exceeded, fall back to the regular view as a whole. Existing fragment limits stay in effect.
+
+For a verified divided highway, one two-way HPMS observation may carry two cuts, one per opposing way. Use the total through lanes across both directions once. Draw and select the exact side clicked. Show the shared total and average per lane on either card. Never infer separate directional measurements. The [international import strategy](ds-098-traffic_imports_across_countries_spec.md) keeps the same distinction between an observation and its map intervals.
 
 A missing file, mismatched geometry or unassigned interval supplies no federal count. Use the regular Territory Baseline wherever the road and place table provides it, then National Baseline where applicable. Wider overviews remain estimates. No Canadian volume, Risk, score or routing data is inferred from these files.
 
@@ -57648,6 +57651,66 @@ It waits while the rider talks to the Walkie Talkie or listens to something, and
 | Which stories are beside the route | `src/lib/ride/stories.ts` |
 | What is said on the way, and when to look | `src/lib/ride/going-along.ts` |
 | The looks | `src/hooks/useComingUp.ts` |
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-098-traffic_imports_across_countries_spec.md
+
+# DS-098 · Traffic imports across countries
+
+**Proposed strategy · December 29, 2026.** The Canadian inventory and geometry checks below are research. No Canadian observation has been promoted by this work. The current prepared display release still uses US federal data, including Puerto Rico.
+
+**Build one traffic catalogue against one global road release.** A publisher can change its format or release date without changing the map. Adding a country that uses a familiar format should require source registration, an importer configuration, local traffic rules and tests. It should require no new traffic database, country endpoint, independent OSM import, client reader or deployment.
+
+## What Canada actually supplies
+
+We have **14,448 positive annual average daily traffic (AADT) values from five provinces**. These count observations. A road can have several sections, years or directions. This is a partial inventory. No single verified public national feed supplies equivalent volumes for all roads. The [National Road Network feature catalogue](https://github.com/StatCan/nrn-rrn/blob/master/docs/source/en/product_documentation/feature_catalogue.rst) describes road attributes including lanes and direction. It does not establish AADT. Keep it as a possible crosswalk, subject to matching and terms.
+
+| Publisher and original files | Volume year | Positive rows | What locates a value | What still needs proof |
+| --- | --- | ---: | --- | --- |
+| [Québec MTMD](https://www.donneesquebec.ca/recherche/dataset/debit-de-circulation) | 2025 | 3,880 | Shapefile with section lines, IDs and endpoints. Use DJMA, the annual average. Transform the declared projection to WGS84 and preserve multipart gaps. | These are estimates. Establish traffic direction scope and corresponding through lanes for each matched section. |
+| [Nova Scotia Public Works observations](https://data.novascotia.ca/d/8524-ec3n) and [sections](https://data.novascotia.ca/d/vg5n-eehf) | 2024 and 2025 | 593 + 507 | Separate CSVs. Join section ID to a WKT line, checking highway, vintage and direction. | 455 rows supply a compass direction. Preserve repeats and leading zeros. Missing direction is unknown. A 2024 line needs explicit validity evidence for 2025. |
+| [New Brunswick DTI](https://gnb.socrata.com/d/gdx2-xdus) | 2023 | 638 | WKT point with coordinates, road section reference and kilometre. | A point locates a counter. The capture method and section endpoints do not follow from a coordinate. Keep point evidence until the applicable interval is documented. |
+| [Ontario MTO](https://www.library.mto.gov.on.ca/SydneyPLUS/TechPubs/Portal/tp/tvSplash.aspx) | 2024 | 1,810 | Highway, Linear Highway Referencing System (LHRS) reference, offset and length in a historical CSV. | Obtain the matching calibrated highway network, measure units and orientation. Confirm reuse terms before redistribution. |
+| [Alberta Transportation and Economic Corridors](https://open.canada.ca/data/en/dataset/38bf49b8-78fa-4480-8044-7635b252f13a) | 2025 | 7,020 | Workbook with highway, control section, traffic control section and location text. | Obtain a versioned section crosswalk or publisher geometry. A road name or nearby intersection alone cannot define a span. |
+
+That gives **4,518** observations with geometry in the download (3,880 lines and 638 points), **1,100** with a separate line lookup and **8,830** requiring a reference network or crosswalk. The [source inventory](../../../scripts/traffic/sources/canada-2026-12-29.json) pins the six downloads, field choices and hashes. The CSV prepared for inspection omits most geometry. Use the original files for imports. Other provinces, territories and municipal feeds are unassessed here. A blank area says nothing about traffic volume.
+
+In an offline screen, 363 Nova Scotia 2024 observations had a single line and a single observation per ID, an agreeing route and empty direction fields on both records. The screen retained one example interval for each of **315** Nova Scotia and **1,563** Québec source sections on roads tagged with two OSM lanes. These 1,878 examples let us test the geometry. A tag alone cannot establish the denominator, whether the count covers both directions, or how much of the road is covered. No extrapolation or coverage percentage follows.
+
+## The shared model
+
+Follow [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) for the road release, [DS-029](ds-029-provenance_precedence_confidence_and_traceability_spec.md) for authority, [DS-043](ds-043-hpms_multifield_route_indexed_evidence_spec.md) for route evidence and [DS-018 §15](ds-018-viewport_overlay_hydration_and_client_budget_spec.md) for map display. Keep the original evidence separate from the proof that it belongs to a particular span. A road refresh must never require re-downloading every publisher's measurements.
+
+| Shared object | Identity and contents | Changes when |
+| --- | --- | --- |
+| Source edition | Stable publisher and dataset IDs, edition, checksums for every input and lookup, retrieval time, coverage, coordinate system, units, adapter version, terms, attribution, reuse decision and expected totals. | An input, its interpretation or its terms change. |
+| Observation | Edition plus source record key, measure, period, vehicle class and direction. Retain raw row locator, value, source method, actual count period if known, volume year, scope (both, directional, carriageway or unknown), lane definition and evidence. Store native values and normalized units. | A source issues or revises evidence. A recurring station has many observations. |
+| Locator | Observation ID and typed original reference. Preserve original point, ordered line parts, section key, measured route and offsets, or text. Record the exact lookup release and conversion that produced each candidate line. | Geometry, calibration or the crosswalk changes. |
+| Road assignment | Observation ID, common OSM source digest, way ID, shape signature, exact start and end stations, applicable travel direction, group ID for shared totals, matched lane evidence, matcher and policy versions, diagnostics and rejection reason. | Geometry, nearby competition, lane evidence, rules or the source change. |
+| Display release | One manifest binding the road digest, source editions, attribution dictionary, policy and schema versions, checksummed spatial files, coverage totals and prior release. A tile references the winning observation and its cut. | A qualified successor is selected. |
+
+Use one namespace for each object. Partition by geography or edition for work scheduling only. Preserve source keys as text and qualify local keys by their actual scope, for example FHWA edition 2024, PA, object 121134. A publisher can span jurisdictions, and one place can have municipal, provincial and national evidence. Store their footprints separately from issuer, country, units and driving side. A workbook row number is a locator inside a hashed edition, never a persistent station identity.
+
+## Admission rules
+
+1. **Stage once.** Validate hashes, schema, units, expected area, license and provider totals. Keep immutable raw data in source storage. Emit normalized observations, including explicit unknowns, into the common store. A changed header, unresolved date, zero used for missing data, or unlicensed output must be accounted for before promotion. Preserve genuine measured zeros separately from missing values. Keep seasonal, peak-hour, short-duration and truck-only measures distinct from all-vehicle AADT.
+2. **Resolve the locator.** Lines can enter the geometry matcher directly. A section key or linear reference requires a verified same-period lookup and unique endpoints. Keep points as points and text as research until scope is proven. Preserve alternatives and reasons for withholding. Never snap to the nearest parallel road or fill by name.
+3. **Match once against the shared OSM release.** Verify route system, class, continuity, alignment, direction, competing roads, ramps, bridges and boundaries. Require a continuous, bounded interval. Test both driving sides and reversed way order. Take legal and traffic conventions from versioned regional policy. Speed units cannot determine eligibility.
+4. **Keep the numerator and denominator together.** For a two-way total, divide once by the through lanes covered in both directions. One observation may support two opposing cuts. Each displays the same average and cites the same total once. East College Avenue gives 7,268 ÷ 2 = 3,634 vehicles per lane per day. This does not measure the split. A one-direction volume requires that direction’s lanes and applies only there. Never sum copies across tiles or ways. Unknown lane scope blocks a per-lane color. Preserve the raw total and flag the missing proof.
+5. **Resolve conflicts per interval.** Cut at evidence boundaries. Retain certified selections and existing source precedence. Compare compatible measurements by policy, scope, match quality, method and period. Log winner and rejected alternatives. Withhold unresolved ties. Never add overlapping publications or let a fresh estimate silently replace a better observation. Keep territory and national baselines visibly separate.
+6. **Publish one reading.** Prepare compact files for parallel loading alongside roads, with one shared catalogue and the existing viewport authorization, limits and filters. Draw, hit-test, highlight and populate the card from the same selection. Show original publisher, period or file year, method, total, scope, denominator and any derived average. Preserve existing labels for unavailable or estimated coverage. Display assignments supply no new route scores, hazard, Risk or saved-ride evidence.
+
+## Cutover without a second migration
+
+1. **Start with the working US release.** Read the current HPMS import in place through the first adapter. Keep native HPMS fields and the existing route pipeline. Map its keys and display cuts into the shared model. Reuse checked assignments with matching source, road and policy fingerprints. New schema work belongs upstream of [the current publisher](../../../scripts/traffic/national/README.md).
+2. **Prove parity before introducing Canada.** Shadow-build the shared catalogue. Compare distinct observations, every interval and boundary, source, method, denominator, display value and color against the selected US and Puerto Rico release. Check fallback, filters, cards, cold and warm load time, requests, bytes and memory. Require zero unexplained changes. The current v2 reader assumes HPMS 2024, a two-letter key, numeric record IDs and a US source label. It skips metric roads. Replace those assumptions through one versioned reader and source dictionary, keeping the previous app and manifest available for rollback. Never label Canadian evidence as FHWA.
+3. **Add Québec and Nova Scotia in shadow.** Exercise direct lines and keyed lines with the same matcher. Check French names, directional duplicates, ambiguous junctions, divided roads and missing lanes. Inspect held-out urban, rural and border cases, including Ontario–New York and Québec–Vermont. Report counts by jurisdiction, year and method from input through unresolved locator, rejected match, missing lane proof, conflict, accepted observation and displayed cut. Reconcile all observations exactly once by primary outcome. Separately report unique distance, points and map cuts. Require provenance and method review before exposure.
+4. **Extend by locator capability.** Calibrate Ontario next. Use Alberta when its control sections resolve. Keep New Brunswick as point evidence until a defensible interval exists. Reuse each resolver for later countries. Test a metric, left-driving example, a second provider with colliding local IDs, and a cross-border viewport. No new country branch in the map.
+5. **Qualify and switch atomically.** On a feed update, invalidate changed records, removed records and affected overlaps. On an OSM update, invalidate changed ways and the full search neighborhood, including added competitors. Re-certify unchanged assignments against the new digest. Reuse identical file content where binding allows. Budget disk for current, successor and rollback before building. Reject stale digests, partial dependencies, coverage regressions, mixed revisions and failed readbacks. Independently review the exact release, switch one manifest, verify live clicks in new and retained regions, and rehearse rollback. Keep historical route provenance intact.
+
+**Completion test for the first Canadian import.** Adding the second province needs only its pinned source definition, adapter or lookup, verified policy and tests. A single US–Canada viewport uses one road release and one traffic reader. Removing that province from a successor leaves other publishers' observations and matches intact except where overlap policy explicitly changes the winner.
 
 
 ---
