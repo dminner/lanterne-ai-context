@@ -63344,6 +63344,33 @@ The session resilience contract remains in force. View recovery is optional and 
 
 ---
 
+## Source File: docs/04-execution/exec-068-hidden-gem-rides.md
+
+# Hidden Gem rides in Claude and ChatGPT
+
+## First ride
+
+1. Sign into https://www.lanterne.io/gems. Pick a public start on a road or path, name the general area you are willing to share with your assistant, and check your pace.
+2. In a client that supports custom remote MCP servers, add https://www.lanterne.io/api/gems with OAuth and dynamic registration. Approve only a connection you just requested. This is a separate grant from DonutMaker.
+3. In a chat with web search enabled ask “I have 90 minutes. Take me to a hidden gem. Save the story for when I get there.” If there is no reviewed story nearby, the assistant must research one or explain why it cannot. The assistant can see what it researches. Searches and tool previews may give away clues.
+4. Follow the private ride link and review the line, walking sections and time. Export a GPX for navigation. When stopped at the star, check your location and collect. You can also read at home without collecting.
+5. Only the rider can submit an original collected story. An admin at /gems/review checks the public pin, access, facts, sources, permissions and clarity before making it reusable. Check the detail a rider can see, the surprising fact it explains, the larger connection and the return to what they saw. Keep personal details out. Withdrawing removes the offer from future searches. Already saved copies stay with those riders.
+
+## Boundaries
+
+- find_hidden_gem gives the assistant the typed area, a rough search radius and approved IDs. No Strava access. The exact start stays inside Lanterne. Distances and repeated searches could still give clues, so use a public start. make_hidden_gem_ride creates one private round trip. Two different HTTPS source hosts are a format check. The assistant and reviewer still have to read the sources.
+- The owned bicycle graph routes each leg in its own direction. The estimate allows ten minutes beyond travel, counts walking at up to 3 mph and rejects a total above the budget. This is an estimate. It cannot guarantee access, conditions or a return time.
+- When available, the existing Safety First tool can compare one leg at a time on the ride page. A change applies to the current map and GPX. Reopening the ride restores the original. Walking routes get no comparison. The initial route has no risk ranking.
+- Arrival is a foreground device check followed by a rider claim. No attendance proof, rewards, background tracking or automatic audio. You can disconnect, remove a ride or delete all Hidden Gems data in /gems.
+- Keep OAuth discovery scoped to /api/gems. The root endpoints belong to DonutMaker. Only the server can call gem_mcp. gem_rider uses the signed-in account. Do not log bearer tokens, codes, ride lines or start coordinates.
+
+## Release checks
+
+Run the focused Vitest suite in src/gems, the PostgreSQL contract in supabase/tests/gems/run.sh and the production build. Apply only the reviewed Hidden Gems migration. Confirm the two path-specific discovery documents and a 401 on an unauthenticated initialize. For each client independently, verify consent, the two tools, the returned ride in the same account, reveal, optional contribution and disconnect. A successful protocol test alone does not establish that either client completed sign-in.
+
+
+---
+
 ## Source File: docs/04-execution/01_system_manuals/sys-001-expedition_system.md
 
 # System Manual — Expedition System
