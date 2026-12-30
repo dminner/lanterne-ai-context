@@ -64807,7 +64807,7 @@ Test the SQL in an empty disposable Postgres using `psql -X -v ON_ERROR_STOP=1 -
 
 # SYS-012 · Ride with GPS recorded rides
 
-[ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) separates the phone's clock from the bike computer's track. This integration supplies the recorded trip side. It can also check newly synced FIT activities for radar readings after a rider opts in. It never requests phone location. There is no radar recording, pass count, route scoring or shared traffic data here.
+[ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) separates the phone's clock from the bike computer's track. This integration supplies the recorded trip side. It can also check newly synced FIT activities for radar readings after a rider opts in. It never requests phone location. A separate private iPhone pilot records Bluetooth readings locally. Neither source changes route scores or contributes to shared traffic data.
 
 ## Activate
 
@@ -64852,6 +64852,28 @@ where radar_since is not null;
 ```
 
 This aggregate helps on a single-rider pilot. For a definitive comparison, compare the device export and the unedited Ride with GPS FIT for that same ride privately. Document whether the source contained radar and whether the same readings survived. Synthetic files test decoding only. A successful ride transfer does not establish radar preservation for any brand.
+
+## Private iPhone Bluetooth recorder
+
+This is the first proof in [ADR-101](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md). Use simulations until Garmin confirms that the pilot may record and retain target readings. Keep live alerts on the bike computer. Never rely on this recorder for warnings.
+
+1. On a Mac with the public build settings, follow the [mobile build instructions](../mobile-app-shell.md#build). Run `npm ci && npm run build && npx cap sync ios && npx cap open ios` from the repo root. Choose the App target, development signing team and a physical iPhone with Developer Mode. Run Debug. Only Debug registers the plugin and uses `Radar-Info.plist`. No additional database, secrets or function deployment. A browser, simulator or the normal release cannot verify BLE.
+2. Sign in as the rider who linked Ride with GPS on the website. In Account → Ride with GPS, verify the connection. Leave phone ride recording off. Check automatic phone time and the bike computer's GPS time before rolling. A constant clock offset is undetectable from the radar alone.
+3. Once permitted, test the RTL515 first and the RCT715 separately. Wake one radar and make it discoverable. Keep ANT+ on the computer and close other phone apps using the radar. Tap **Find my radar**, allow Bluetooth and choose **Record with** the intended device. Wait for the signal count to rise. Compare simultaneous computer alerts, ride with the screen locked and no network, then test a disconnect and reconnect. Don't force-quit the app. Process termination ends capture. Reopening can recover complete saved frames, with an interruption marked.
+4. Save the activity on the computer and tap **Stop and save** on the phone. Either order works. The existing webhook handles the trip on the server. The private match runs on the phone with this page open. It checks on stop, on returning to the page or regaining connectivity, and after 15, 45 and 120 seconds while waiting in the foreground. If the sync is later, return to this page. Choose a ride if times overlap or there are more pages. Matching is recomputed from the current authenticated track and never added to the FIT diagnostic. A disconnected account can't fetch a track. Local recordings stay available to the same signed-in rider for deletion.
+5. Compare likely passes with a manual tally or video, including a detour, a stop, a bend, a dropout and duplicate or edited uploads. Compare battery drain on similar long rides with recording off and on, with the debugger detached. Neither battery savings nor support for either model is proven.
+
+### What the pilot measures
+
+The native plugin listens for notifications from service `6A4E3200`, characteristic `6A4E3203`. It sends no radar control commands. The [RTL515 bench report](https://mtl.dev/blog/garmin-varia-radar-on-vimo-hardware) describes a header and triplets. [Community V1 observations](https://github.com/partymola/bike-radar-docs/blob/main/PROTOCOL.md) on different hardware inform the tentative ID checks. Verify those assumptions before expanding support. Use the ID and distance only. The last byte, vehicle type and passing speed remain unknown.
+
+Fixed frames store UTC receipt time, elapsed time, target IDs and distances. Empty frames count toward signal coverage. A gap over 1.5 seconds or a malformed target interrupts tracking. A candidate must close at least 12 m across two decreases, reach 6 m or less, and disappear for over 0.9 s while signals continue. This can miss real passes and misclassify a target turning away. No frames means unknown traffic. Clock drift over 1.5 seconds invalidates placement. There is no automatic time shift.
+
+Match only on moving, recorded GPS sections with points at most three seconds apart. Require continuous radar and GPS around each pass (±1.5 s) and reject direction changes over 40 degrees in that window. Preview pins and covered distance privately. No road or lane attribution, shared segment counts, speed estimates or Safety Score input. The preview exists only in memory. The phone never uploads the radar log.
+
+Logs are stored by rider under Application Support/RadarV1, excluded from backup, protected while closed and pruned 14 days after start at the next access. Up to eight logs per rider, each limited to 64 MiB or 72 hours. Delete a recording here to remove it sooner. Signing out stops capture. A Ride with GPS disconnect removes access to that service, independently of the local recorder.
+
+Run `swiftc -O ios/App/App/RadarLog.swift scripts/radar/main.swift -o /tmp/check-radar && /tmp/check-radar` and `npx vitest run src/lib/radar src/lib/rwgps src/components/rwgps` for the synthetic checks. Keep rider files out of fixtures.
 
 ## Verify
 
