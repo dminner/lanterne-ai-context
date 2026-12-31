@@ -57830,6 +57830,12 @@ Choose a passage someone could enjoy in full without ever opening a card. Imagin
 
 Never imply that a writer lived here or said the words here without evidence. A line and a story can share a thought, a turn in the landscape or something as small as a bicycle chain.
 
+### Why this water?
+
+Make the place connection on the first face of every place-based card. Give the reader one small, sourced discovery in the opening paragraph, with the water or place and the person, object or event that joins the two. A line of coordinates, a town after a name or a repeat of the quotation leaves the reader to guess. This is the opening of the story. Keep it in place when the reader opens **Read story** and continue from there.
+
+Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link a verified public route in the full reading with attribution, distance and start. Explain whose version it is. The lettering never supplies the route.
+
 ### Does it belong on the water?
 
 Cover the card and read the lettering. If the reader needs the tap to get the whole idea, put the story at its subject in the [Cyclist’s Almanac](ds-076-cyclists_almanac_spec.md). “Who rides last?” makes a fine start to a story at a bike café. The question by itself gives someone wandering along the creek very little. A name or a short opening at a wider zoom can introduce a complete passage on that same bend.
@@ -57913,7 +57919,7 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Open a reading
 
-One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same reading card as a tap. Give the reader the complete text in order and its credit on the first page. **Read story** opens the account of the place. **Sources** opens the references. Escape returns to the same map. Do not assume permission to narrate a printed quotation.
+One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same reading card as a tap. Give the reader the complete text in order, its credit, the place and the opening paragraph on the first page. **Read story** opens the account of the place. **Sources** opens the references. Escape returns to the same map. Do not assume permission to narrate a printed quotation.
 
 This layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
 
@@ -57925,25 +57931,25 @@ Open the real Explore page in light and dark on a phone and a larger screen. Che
 
 [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn) and [Pocock’s full quotation](https://www.lanterne.io/explore#map-view=water.pocock) are three views of one discovery. The [twelve other river stories](https://www.lanterne.io/almanac?rivers=philly) belong to their places. Keep the [old map links](../../../src/city-guide/river-stories.ts) pointed at the specific numbered stories, including the two different readings at PAPERtrail. Verify the destinations when changing either edition.
 
-### Five more crossings · December 31, 2026
+### First five crossings · December 31, 2026
 
 Number the public list in the same order as the atlas entries. Give one number to each reading. The feature, the opening and the signature are views of a reading and never get additional numbers. Keep the numbers on the index. The words alone appear in Explore.
 
-The [reading file](../../../src/lib/atlas/waterlines/readings.json) contains the approved wording, credit, short headings, sources and card for each entry. The [courses](../../../src/lib/atlas/waterlines/courses.ts) use OpenStreetMap via OpenFreeMap, December 27, 2026. Distances start at the first point of each course. The San Antonio and Connecticut curves follow river geometry. The East River, lake and Golden Gate curves are lettering paths checked against the mapped water polygons. They describe no ferry, boat or cycling route.
+The [reading file](../../../src/lib/atlas/waterlines/readings.json) contains the approved wording, credit, short headings, sources and card for each entry. The [courses](../../../src/lib/atlas/waterlines/courses.ts) use OpenStreetMap via OpenFreeMap, December 27, 2026. Distances start at the first point of each course. The San Antonio and Connecticut curves follow river geometry. The East River, lake and Tiburon curves are lettering paths checked against the mapped water polygons. They describe no ferry, boat or cycling route.
 
 | No. | Reading and setting | First eligible zoom | First sentence | Full passage |
 | --- | --- | ---: | ---: | ---: |
 | 4 | [Walt Whitman](https://www.lanterne.io/explore#map-view=water.ferry) near Fulton Ferry Landing on the East River | 13½ | — | 17 |
 | 5 | [Mark Twain](https://www.lanterne.io/explore#map-view=water.twain) on the Connecticut River at Hartford | 13½ | 15½ | 17 |
 | 6 | [Pee-wee Herman](https://www.lanterne.io/explore#map-view=water.movie) on the San Antonio River just upstream of Lone Star Boulevard | 16 | — | 18 |
-| 7 | [Robin Williams](https://www.lanterne.io/explore#map-view=water.coast) in the Golden Gate below the Marin Headlands | 11½ | 14 | 16 |
+| 7 | [Robin Williams](https://www.lanterne.io/explore#map-view=water.coast) around Point Tiburon in San Francisco Bay | 12½ | 15 | 16 |
 | 8 | [Frances Willard](https://www.lanterne.io/explore#map-view=water.gladys) on Lake Michigan off Evanston | 12½ | — | 16 |
 
 An eligible scale still needs room. Check the ferry labels at Brooklyn and the River Walk in San Antonio. The Texas bend is about a mile and a half south of the Alamo. The downtown bridges and River Walk labels broke up the quotation as the reader panned. Keep the opening in view on a phone and let a reader pan to the credit. Recheck the measured spans in [the public views](../../../src/lib/atlas/waterlines/views.ts) after changing letters or geometry.
 
 **Public-domain text in the United States.** Whitman’s [“Crossing Brooklyn Ferry,” section 3](https://poets.org/poem/crossing-brooklyn-ferry) supplies a complete clause, ending before the semicolon. The railing at the landing contains lines from the poem. The card makes no claim that these particular words are in the railing. Twain’s [“Taming the Bicycle”](https://www.gutenberg.org/cache/epub/70/pg70-images.html) supplies its final two sentences, first published in 1917. Willard’s [1895 account](https://www.gutenberg.org/cache/epub/60356/pg60356-images.html) supplies the clause ending in “world” before she extends the metaphor. The bicycle belongs to the Evanston collection. She learned in England.
 
-### Two short excerpts · U.S. editorial decisions, December 31, 2026
+### Short excerpts · U.S. editorial decisions, December 31, 2026
 
 The decisions below cover only the English text on the public Explore map, the same passage and byline in its accessible reading order and its tap card. The index uses original titles. Lanterne is a cycling product and can benefit commercially from attracting readers. The site is accessible internationally. These are U.S. fair-use judgments with uncertainty, without a license or assurance about other jurisdictions. Revisit objections or changes in use. No recording, film image, likeness, promotion or merchandise is covered.
 
@@ -57956,14 +57962,112 @@ The decisions below cover only the English text on the public Explore map, the s
 
 The strongest concern is that a character’s words attract readers to a commercial product. The brevity, discussion of the actual bicycle and direct historical connection to San Antonio support this limited use. Keep the point of the story with it.
 
-**Robin Williams, Saturn Cycling Magazine (2003).** Use the two sentences from the answer about running and cycling, just before he mentions his sore feet, in [Michael Aisner’s interview as reprinted by Velo](https://velo.outsideonline.com/news/love-bicycles-2003-interview-robin-williams/?scope=anon). Preserve the initial contraction, the qualification “most” and the speaker’s pause. The short setting stops after the first sentence. The ellipsis in the longer setting represents the printed pause.
+### Tiburon and the next twenty-five · December 31, 2026
 
-1. The reader follows a climb and descent into a comparison of gravity on a bike and rising air over the very headlands Williams described riding. The card explains how local hawks climb. The humor of the interview can draw readers on its own.
-2. This published interview records a ride and a personal observation in a distinctive comic voice.
-3. The answer’s two sentences convey both the effort and the moment of release. The second supplies the sound of the joke. This memorable moment is a small part of an interview spanning many subjects.
-4. Readers still need the interview for his account of the route and the rest of the conversation. A market for licensed celebrity quotations is plausible.
+Number 7 keeps the original public link. Retire the Hawk Hill passage and the older use decision with it. A fan asked Williams about his spare time in a [September 25, 2013 Q&A](https://amatranscripts.com/ama/robin_williams_2013-09-25.html). The transcript confirms the wording supplied for this map. [Marin Cyclists](https://www.marincyclists.com/content.aspx?club_id=525458&module_id=279177&page_id=22) lists the [21-mile loop from Corte Madera Town Park](https://ridewithgps.com/routes/19535544). This is an independent club route. Never label it as a personal track. [The depot museum](https://landmarkssociety.com/landmarks/railroad-ferry-museum/) explains what happened to the rail line and the model’s extra palm tree.
 
-The strongest concern is the independent appeal of the punch line. The small excerpt, close commentary on coasting and specific geography support the use. Do not imply an endorsement or suggest Williams described the hawks.
+For each entry, use the exact **quote**, **passage.author**, **credit**, **sources** and **lead** in the [public readings](../../../src/lib/atlas/waterlines/readings.json). A catalog ID can point to a place or a subject that led to a different passage in the source. Treat quotation indexes such as [A-Z Quotes](https://www.azquotes.com/quotes/topics/bike.html) as leads. For Conan Doyle use the wording from the 1895 magazine, including “good spin.” A quoted clause may start with a capital. Preserve the words and reading order when setting verse on a continuous path. Use typographic quotation marks and apostrophes.
+
+The [courses](../../../src/lib/atlas/waterlines/courses.ts) follow OpenStreetMap water from the December 27, 2026 OpenFreeMap tiles. On open water use a curve inside the shore. On rivers check the actual line through the water and clear bridges. Space out separate readings even where the overview has to group their numbers. At the first eligible scale, try the title and shorter name. A whole first sentence can appear at the optional middle scale in the reading file. If there is no clean fit, leave the water empty. Keep the bilingual names of the Grand River and Rio Grande elsewhere on the map. Only a repetition of the same river can give up its space to the passage.
+
+| No. | Explore | Catalog lead | Water | First eligible zoom | Full quote |
+| --- | --- | --- | --- | ---: | ---: |
+| 7 | [Robin Williams around Tiburon](https://www.lanterne.io/explore#map-view=water.coast) | W001 | San Francisco Bay | 12.5 | 16 |
+| 9 | [Susan B. Anthony on two wheels](https://www.lanterne.io/explore#map-view=water.anthony) | Q004 | Genesee River | 14 | 18 |
+| 10 | [Major Taylor on George Street](https://www.lanterne.io/explore#map-view=water.major) | Q006 | Lake Quinsigamond | 15.5 | 18 |
+| 11 | [A Valentine on two wheels](https://www.lanterne.io/explore#map-view=water.valentine) | V28 | Lake Washington | 13.5 | 17 |
+| 12 | [One shot at the finish](https://www.lanterne.io/explore#map-view=water.homer) | V02 | Kachemak Bay | 11.5 | 15 |
+| 13 | [Clara Hughes rides again](https://www.lanterne.io/explore#map-view=water.blades) | F068 | Red River | 13.5 | 17 |
+| 14 | [The Wrights’ third wheel](https://www.lanterne.io/explore#map-view=water.wings) | F036 | Great Miami River | 14.5 | 19 |
+| 15 | [A ten-speed on summer vacation](https://www.lanterne.io/explore#map-view=water.july) | Q008 · F076 | Rio Grande | 16.5 | 19 |
+| 16 | [Off course with Daniel White](https://www.lanterne.io/explore#map-view=water.mobile) | V10 | Mobile Bay | 12 | 16 |
+| 17 | [Rebecca Gross keeps riding](https://www.lanterne.io/explore#map-view=water.cross) | V06 | Ohio River | 12.5 | 16 |
+| 18 | [Freedom on a bike](https://www.lanterne.io/explore#map-view=water.butler) | V09 | Santa Monica Bay | 11.5 | 15 |
+| 19 | [The bicycle that beat the train](https://www.lanterne.io/explore#map-view=water.whistle) | W011 | Animas River | 16 | 19 |
+| 20 | [A week to cross Iowa](https://www.lanterne.io/explore#map-view=water.iowa) | W003 · F003 | Missouri River | 13.5 | 17 |
+| 21 | [A bicycle corps sets out](https://www.lanterne.io/explore#map-view=water.spokes) | F067 | Bitterroot River | 15 | 18 |
+| 22 | [A spin across Lake Champlain](https://www.lanterne.io/explore#map-view=water.cut) | W045 · F045 · A-Z Quotes | Lake Champlain | 13.5 | 17 |
+| 23 | [Butch Cassidy and the bicycle](https://www.lanterne.io/explore#map-view=water.butch) | M004 | Virgin River | 16 | 19 |
+| 24 | [A few hundred feet of childhood](https://www.lanterne.io/explore#map-view=water.hands) | V13 | Taunton River | 13.5 | 17 |
+| 25 | [The song of a paddle](https://www.lanterne.io/explore#map-view=water.paddle) | Q025 · Q026 | Grand River | 15.5 | 19 |
+| 26 | [Anne makes a case for October](https://www.lanterne.io/explore#map-view=water.october) | Q027 | Gulf of St. Lawrence | 11 | 15 |
+| 27 | [A poem on the back of an envelope](https://www.lanterne.io/explore#map-view=water.rivers) | Q022 | Mississippi River | 14.5 | 18 |
+| 28 | [Time to see a flower](https://www.lanterne.io/explore#map-view=water.painter) | Q031 | Abiquiu Lake | 15 | 18 |
+| 29 | [The Earth comes into view](https://www.lanterne.io/explore#map-view=water.earthrise) | Q066 | Atlantic Ocean | 11 | 15 |
+| 30 | [The cosmos in Ithaca](https://www.lanterne.io/explore#map-view=water.stars) | Q063 · Q064 | Cayuga Lake | 12 | 16 |
+| 31 | [Where do the boats go?](https://www.lanterne.io/explore#map-view=water.boats) | Q046 | Māmala Bay | 12.5 | 16 |
+| 32 | [The sound of Yosemite Creek](https://www.lanterne.io/explore#map-view=water.mountains) | Q062 | Merced River | 16.5 | 19 |
+| 33 | [A million veins in the marsh](https://www.lanterne.io/explore#map-view=water.marsh) | L0258 · Sidney Lanier | Brunswick River | 14.5 | 18 |
+
+#### Public-domain texts in the United States
+
+The sources on each card identify the edition and the local account separately. Anthony’s interview appeared in 1896. Taylor’s full sentence comes from the closing reflections in his 1928 autobiography. Wilbur Wright’s 1900 letter is in the published Wright papers. Boos reported from the road in 1897. Doyle’s words come from the section “Testimony of an Enthusiast” in the May 1895 issue of Demorest’s. Johnson, Montgomery, Hughes, Stevenson, Muir and Lanier all have editions published before 1931. Where a later website or edition supplies context, use only the underlying words. The two Stevenson texts are separate. The poem on the water predates the note for Kaʻiulani.
+
+#### U.S. editorial decisions for the other passages
+
+Each decision below applies only to the identified English passage and byline on the public Explore map, in its accessible text and on the same tap card. The optional first sentence uses the same words. The title and story are original. No narration, performance, music, film still, advertising, merchandise, export or general republication is included. The site can be read abroad. These are use-specific judgments with uncertainty under [the U.S. factors](https://www.copyright.gov/fair-use/more-info.html), without assurance for another territory.
+
+For each of these uses, a commercial cycling product also benefits from the independent pleasure of reading the line. That weighs against relying on commentary alone. The original speakers’ phrasing is expressive even in a factual account. The strongest contrary consideration is that publishers may license the standalone quotation itself and the map can fill that demand. Accept the limited text for the specific geographic reading and commentary below. The decisions balance that objection against what the reader learns here and how little of the source is reproduced. Review any changed use or objection.
+
+**7 · [Robin Williams · Reddit Q&A · September 25, 2013](https://amatranscripts.com/ama/robin_williams_2013-09-25.html)**
+
+The complete answer to the spare-time question in the published 2013 Q&A gives his own name for the experience of riding. The three brief sentences distinguish a specific road-bike habit from a general enthusiasm. His turn of phrase is the whole answer and a quotable line with licensing value. The route and the two shores give it a local reading, and the rest of the long conversation stays at the source.
+
+**11 · [Donna Sakson · Adventure Cycling · Mapping a Life on Two Wheels](https://www.adventurecycling.org/blog/mapping-a-life-on-two-wheels/)**
+
+In the closing reflection of a published rider profile, the contrast between isolation and contact takes two sentences. It introduces an account of courtship and overnight tours. This is a memorable summing-up, but the profile’s interviews, photographs and story of a lifetime are still reasons to read it.
+
+**12 · [Kristen Faulkner · Alaska’s News Source · August 2024](https://www.alaskasnewssource.com/2024/08/09/2-time-gold-medalist-kristin-faulkner-talks-1-on-1-with-alaskas-news-source/)**
+
+The short run of thoughts before the winning move comes from a published post-race interview. Hearing the entire self-instruction explains why she left a group that had just formed. The decisive moment has highlight value. Her extended tactical analysis, the film and the interview on returning to Alaska remain with the broadcaster.
+
+**13 · [Clara Hughes · Canadian Cycling Magazine · In love with cycling again](https://cyclingmagazine.ca/sections/feature/clara-hughes-in-love-with-cycling-again/)**
+
+The first answer about returning to cycling is one retrospective sentence from a published interview. The point here is how an Olympian rediscovered ordinary riding. It echoes the headline and could serve as a pull quote, but leaves the trip accounts and interview at the magazine.
+
+**15 · [Patricia Collins · George W. Bush Presidential Center · April 22, 2011](https://www.bushcenter.org/publications/meet-the-w100k-warriors-2)**
+
+The summer-vacation sentence in her published answer to the second question supplies both ages and the ten-speed. The story sets her analogy against her actual Independence Day ride. A vivid recollection may be valued on its own. This leaves the interview, other riders’ accounts and event material at the Center.
+
+**16 · [Daniel White · Adventure Cyclist · May 2019](https://www.adventurecycling.org/blog/love-and-light/)**
+
+One clause in the published profile explains the kind of travel White likes. It preserves his way of talking about meeting people. The account follows one such meeting in Indiana. His distinctive voice may be licensable, but this leaves the interview and the larger account of his life to the magazine.
+
+**17 · [Rebecca Gross · USA Cycling · Rebecca Gross on changing careers](https://usacycling.org/article/athlete-profile-rebecca-gross)**
+
+The two final sentences in her account of a winter off distinguish missing the bike from missing exercise. They give her a voice in a story about leaving competition. The turn of phrase is distinctive. The lengthy career profile, coaching and aviation interviews remain at USA Cycling.
+
+**18 · [Tamika Butler · PeopleForBikes · A conversation about race and bicycling](https://www.peopleforbikes.org/news/conversation-tamika-butler-race-and-bicycling)**
+
+The closing clause about freedom and the next sentence must travel together to preserve Butler’s distinction between liberty and racial profiling. The story relates this published advocacy interview to work by her organization. These are central, expressive words. The interview’s analysis and recommendations are not reproduced.
+
+**19 · [Tom Mayer · Origin of the Iron Horse Bicycle Classic](https://abundantadventures.com/IronHorse/IronHorseClassicOrigin.html)**
+
+This first-person remembrance supplies the image of the winner waiting for his brother. The public memoir is expressive and the finish is its payoff. The card examines the wager and the first organized edition. The recollection, pictures and history of organizing the race remain with Mayer.
+
+**20 · [John Karras · Quoted in Greg Borzo’s RAGBRAI · America’s Favorite Bicycle Ride](https://www.everand.com/book/871526901/RAGBRAI-America-s-Favorite-Bicycle-Ride)**
+
+One recollection from the published history captures the jump from one day to a week in the cofounder’s voice. It is a memorable origin line, but the card follows a different participant. Readers still need the book for the history, and it contains much more than the quotation.
+
+**23 · [Butch Cassidy · Butch Cassidy and the Sundance Kid · 1969 · Screenplay by William Goldman](https://www.springfieldspringfield.co.uk/movie_script.php?movie=butch-cassidy-and-the-sundance-kid)**
+
+The farewell is one very short line from a published, highly creative screenplay. Its complaint about progress gives the earlier ride in an abandoned town a second meaning. It has potential as a licensed catchphrase. The scene, performances, soundtrack and images remain in the film.
+
+**24 · [Daniel Lowney · Bicycling · Daniel Lowney’s account of returning to his bike](https://www.bicycling.com/health-nutrition/a32698915/cycling-weight-loss-daniel-lowney/)**
+
+One sentence in a published personal account explains the pleasure that survived a career on bicycles. Its association of riding and childhood has independent appeal. The story takes up the physical reason for one habit, and leaves his full account of retirement and health to the magazine.
+
+**28 · [Georgia O’Keeffe · About Myself · Georgia O’Keeffe Museum](https://access-ok.okeeffemuseum.org/in-her-words/)**
+
+The short clause from a published artist’s statement compares attention to friendship. Its placement lets the garden she built with a friend illuminate her decision to magnify a flower. The aphorism itself has licensing value. The statement, images and museum talk are left with the museum.
+
+**29 · [Bill Anders · Apollo 8 · Recalled by NASA](https://science.nasa.gov/missions/landsat/remembering-bill-anders/)**
+
+NASA quotes this one retrospective sentence without establishing ownership of the remark. It frames a comparison of two exposures taken minutes apart. It is a memorable summary that might be licensed, but the reporting, interviews and photographs remain with the source.
+
+**30 · [Carl Sagan · Cosmos · As quoted by NASA](https://www.nasa.gov/general/how-are-we-made-of-star-stuff-we-asked-a-nasa-expert-episode-58/)**
+
+Three short sentences, in order as quoted by NASA, bring a published, expressive science explanation back to the human scale. The card translates a measured installation into one step. This is a famous sequence and a possible quotation license. The argument, illustrations and audiovisual presentation are not reproduced.
 
 
 ---
