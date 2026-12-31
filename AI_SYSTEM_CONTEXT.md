@@ -18878,6 +18878,10 @@ The fragment endpoint requires the signed-in admin role and the configured road-
 
 **Reading a line on the lightbulb.** The same original road hit target identifies the way. On a tap, highlight only the section under the tap in its own color, with a light outline. Keep dashes dashed. The section length, strip color and layer summary come from that line. Show the daily volume in the right lane and name its source. A dashed estimate stays marked as an estimate in the strip and in the source details. It supplies no published observation. Risk on a dash gives the speed and estimated traffic it used. If a count exists without a published risk, keep the count distinct from the inputs to the dashed risk. If the tap cannot be resolved on the visible layer, do not use a nearby count or highlight a speed corridor.
 
+**New Jersey Risk pilot (December 31, 2026).** In an authorized detail view, a worker scores gaps between published Risk intervals on complete NJ ways. It uses the [NJ inputs](../../../scripts/road-risk/README.md) and the ledger's road calculation. Cut at changes to counts, shoulder evidence and rider speed corrections. Only the higher of the eligible directional rates supplies an undirected color. Paths and withheld intervals get no invented rate. Outside the pilot the earlier estimate below still applies.
+
+An accepted current route can supply the selected factors for a proven overlap in the direction ridden. Check the generation, owner partitions, source revision, route axis and geometry before reuse. Clip to the visit. Do not retain these choices across route generations or publish them. Label this reading Current route. Otherwise show Estimated, including the traffic basis and any facility and shoulder adjustment in the receipt. Both kinds of gap stay dashed. Keep the original solid directional readings, selection and traffic display intact. Neither display path creates routing evidence. A failed supplement must leave a gap and an unavailable message.
+
 **Risk in Explore (December 30, 2026).** Risk shares the prepared US and Canada road files with Speed and Traffic. Switching layers keeps the road identities and the authorized viewport. Group published lines by color and estimates by color separately, at full opacity. Keep each underlying interval for inspection. Skip scores without a verified way so they cannot cover a tappable estimate. The highlight, peek and calculation receipt all use the tapped line’s color and dash style. The information button opens that stretch’s calculation directly. A solid line shows both published directional rates and uses the higher rate. With one missing, show unknown even when no traffic count exists. A dashed line shows the speed, the traffic baseline, both weights and the resulting rate. Apply the same overview tap tolerance as Traffic only on ways with no published Risk section. A Canadian way uses the class fallback even where a US area outline overlaps it.
 
 **Traffic in Explore (December 29, 2026).** Traffic reuses the same prepared US and Canada roads as Speed, including the files already read before the tap. A road file carries geometry and identity. Only the current authorized viewport can provide a published traffic value. The map, selected stroke and color sample in the road card use one color at full opacity. The card keeps the selected piece from that same frame, checked against its account, revision and row. Keep the per-minute rate and line color based on the right lane.
@@ -57674,6 +57678,10 @@ It waits while the rider talks to the Walkie Talkie or listens to something, and
 ## Source File: docs/02-architecture/design/ds-098-traffic_imports_across_countries_spec.md
 
 # DS-098 · Traffic imports across countries
+
+## NJ Risk display · December 31, 2026
+
+The [NJ supplement](../../../scripts/road-risk/README.md) reuses the 2024 traffic and shoulder assignments with their original survey keys. A count can locate a candidate speed but cannot establish it. Require separate speed and geometry checks. A divided-road count keeps its original through-lane denominator and supplies no speed through this join. Left width supplements a matching shoulder reading only. These display joins cannot become route-scoring facts.
 
 ## Access codes and direct surveys · December 30, 2026
 
