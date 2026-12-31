@@ -9481,6 +9481,179 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-042-same_road_same_speed_new_jersey.md
+
+# ANAL-042 · The same road should get the same speed on a short ride and a long one
+
+**December 31, 2026 · New Jersey only · Follows [DS-022 §8](../design/ds-022-speed_completion_ladder_spec.md).** No change to the live score. Nothing here has been switched on.
+
+## The answer
+
+A road without a posted limit gets a guess from posted limits nearby. Today the scorer looks for them only among the roads loaded with that ride. A long ride loads more roads than a short one, so the same road can get a different speed.
+
+A fixed, complete five-mile lookup makes short and long rides agree. It has three pieces:
+
+1. every posted limit within five miles,
+2. measured from the middle of the road, and never from the middle of the ride,
+3. the whole connected road, and the fact that something is posted on it, known to every ride.
+
+Different speeds between short and long rides of 21 roads fell from **14,149 m to 26 m**, and different risk bands from **10,953 m to 0.3 m**. The first piece alone still left 1,812 m. The first two together already gave the full gain here.
+
+**Piece 3 is not a working lookup yet.** The test told the short ride what the full ride had found posted on the road. It passed on that fact, never the speed. The case for piece 3 rests on one road, North Chew Road, and on how the rule works.
+
+Two warnings before anyone builds it:
+
+- **The steady answer is not always today's long-ride answer.** Buckshutem Road goes from 35 to ~45 on the full ride, and from Low to Moderate.
+- **It hides risk on `trunk` roads in large urban areas.** The guess was more than 5 mph too low on 33% of those miles. Long rides already have most of that problem (28%). This needs its own answer first.
+
+## What was compared
+
+The scorer ran offline on stored source answers, with the map release of December 22, 2026 and the federal files of 2024 and 2020. The scorer's own code ran. Two of its files were changed in memory, to swap the evidence each test needed. No ride, score, map or database was changed.
+
+Explore was not used as evidence. Its published road file only gave the line along which results are measured, and the list of public road pieces to ride. The posted limits came from the raw map and the federal records.
+
+| Condition | Limits it may use | Measured from |
+| --- | --- | --- |
+| Today | Loaded with the ride | Middle of the ride's stretch |
+| Limits only | All within five miles | Middle of the ride's stretch |
+| Middle only | Loaded with the ride | Middle of the road |
+| Both | All within five miles | Middle of the road |
+| Both, all roads | The same, and the connected-road rule sees every road | Middle of the road |
+| Complete | The same, and a posted limit anywhere on the road blocks the connected-road rule on every ride. **That fact is copied from the full rides** | Middle of the road |
+
+"The road" is one way on the map. The copied fact changed something on four roads: South 1st Road, Riverview Drive, North Chew Road and Buckshutem Road. It covers the tested way only, not the other pieces of a connected road.
+
+## Short against full rides, same direction
+
+Meters where the short ride and the full ride disagree. Repeated windows and both directions are counted, so these are not lengths of road.
+
+**21 named and control roads, 99,674 m compared.** These include all the documented cases.
+
+| Condition | Different mph | Different band | Short ride has the lower band | Different limits used | Different limits or distances |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Today | 14,148.5 | 10,952.7 | 666.4 | 26,121 | 45,819 |
+| Limits only | 1,812.1 | 1,566.4 | 1,566.4 | 11,738 | 40,290 |
+| Middle only | 14,148.5 | 10,952.7 | 666.4 | 22,068 | 22,068 |
+| Both | 26.3 | 0.3 | 0.3 | 64 | 4,047 |
+| Both, all roads | 1,828.8 | 1,802.8 | 0.3 | 1,867 | 1,881 |
+| Complete | 26.3 | 0.3 | 0.3 | 64 | 79 |
+
+The last two columns compare the sources. The same limits measured from another point count only in the last one.
+
+"Both" and "Complete" give the same speeds and bands on every set of roads here. The jump in "Both, all roads" is the last part of North Chew Road. The short ride can now see the whole connected road and takes ~50 from another piece of it. The full ride stays at ~40, because a federal limit on the road blocks the rule there. With "Both" the short ride had loaded too little of the road to find that other piece. A ride that loads more of it could. That is the reason for piece 3.
+
+**Controls**
+
+| Set | Compared, m | Different mph, today → complete | Different band, today → complete |
+| --- | ---: | ---: | ---: |
+| 40 random roads (seed 263), 23 of them residential | 116,186 | 0.5 → 0 | 0.4 → 0.4 |
+| 14 random one-way roads, 6 of them on divided highways | 11,568 | 1,053 → 17 | 699 → 0 |
+| 5 random ramps | 1,708 | 0 → 0 | 0 → 0 |
+
+The random roads were drawn after the 21 named roads and the 69 set-aside ones were taken out. So they check that the lookup breaks nothing. They do not show how common the problem is in New Jersey.
+
+Two more one-way roads were drawn and left out, because they are on Staten Island, New York. Ramps use their own table number, so the lookup leaves them alone. A sixth ramp, to Smithburg, is refused by the scorer today on two of its three rides (`blocked_scoring_gate`). It is refused in the same way in every condition.
+
+Willow Grove Street, the parallel-road control, is in the first table.
+
+**The two directions of one ride** differed by at most 2.7 m today and 2.6 m with the complete lookup, over 81,406 m. Direction is not the problem.
+
+**Posted limits stayed put.** No stretch that already had a posted or extended limit changed its source in any condition.
+
+## Why the speeds differ
+
+1. **A short ride knows few limits.** On South 1st Road the full ride had 43 limits to choose from and the short one 2. Within five miles there are 698. This is the main cause.
+2. **The measuring point moves with the ride.** Alone it changed no speed here. It does change which limits are used.
+3. **The connected-road rule only sees loaded roads.** On Clarksville Road one ride borrowed 25 from the middle of another piece of the road that the other ride never loaded.
+4. **Something posted elsewhere on the same road blocks that rule, on some rides only.** On North Chew Road the full ride meets a federal limit on part of the road. The short one does not.
+5. **Close to a ride's end, a federal limit can go missing.** This is separate, and the lookup does not fix it.
+   - A federal limit is used only where the same record's traffic count was matched to the road. On Willow Grove Street, about 1,313 to 1,325 m along, the full ride matches record `2020:NJ:9473`. The short ride starts inside that stretch and matches nothing there. It carries a count over from a neighboring record 6 m away. The 45 mph limit is lost, and the traffic per lane goes from 1,980 to 3,822.5.
+   - On NJ 70 a 16 m gap lies between two federal records. The full ride fills it from both sides. A ride that ends in the gap sees one side, and guesses.
+   - Lowering the 12-meter minimum overlap in `v2ss-hpms-projection-policy.ts` changed nothing. Why the record stops matching when a ride starts inside its stretch was not found.
+6. **The traffic year can change too.** On Clarksville Road, 213 to 233 m along, the full ride uses the 2024 count and two of the shorter rides the 2020 one: 6,696 against 6,819 per lane. The stretch is 20 m long. The cause was not found.
+
+Traffic differed between short and full rides in the same way in all six conditions: the traffic per lane on 156 m of the named roads, 84 m of the random ones and 293 m of the one-way roads. The source of the shoulder width differed on 17, 49 and 2 m. The lookup touches neither.
+
+## The documented roads
+
+| Road | Short / full ride today | Complete, every ride | What changes on the full ride |
+| --- | --- | --- | --- |
+| South 1st Road | 35 / 45 | ~45 | Nothing |
+| Asbury Avenue | 40 / 25 | ~30 | 5 mph up, still Low |
+| North Chew Road | 45 / 40 | ~40 | Nothing |
+| Buckshutem Road | 40 / 35 | ~45 | 10 mph up, Low → **Moderate** |
+| Clarksville Road | 35 / 25 | ~30 | 5 mph up, Low → **Moderate** |
+| Willow Grove Street | 45 / 45 | ~40 where nothing is posted | See cause 5 |
+
+Buckshutem's new guess uses 35, 50 and 50, all from roads of its own class. Today's 35 uses one of the same 50s with two 25s from smaller roads. That shared 50 is the federal limit on the far end of Buckshutem Road itself, 1.6 km away. Nobody has checked a sign, so this does not prove ~45.
+
+Over the 21 full rides, 4,448 m move up a band and 5,356 m move down. On the random roads 2,838 m move up (Jeffries Landing Road, 45 → ~50) and none down. On the one-way roads 1,372 m move down.
+
+Some rides agree today only because both know too little. River Road gives 35 on every ride today. The complete answer is ~25.
+
+## Is the complete answer better?
+
+Hide the posted limit of 29,039 New Jersey ways (4,760 miles) and guess it. Every other piece with the same name, number or federal route is hidden too. Each cell is miles within 5 mph / more than 5 too low / more than 5 too high. Risk compares the summed speed weights with the true ones, so 100% is right.
+
+This tests pieces 1 and 2. The connected-road rule was off. The short and long rides are imitated by keeping only limits near the road. They are not real rides.
+
+| Roads | Like a short ride | Like a long ride | Complete |
+| --- | --- | --- | --- |
+| All | 73.0 / 10.9 / 16.1, risk 97% | 74.5 / 14.6 / 11.0, risk 93% | 74.1 / 14.4 / 11.5, risk 94% |
+| All but `trunk` | 68.2 / 13.8 / 18.1, risk 95% | 75.7 / 12.0 / 12.4, risk 98% | **76.2 / 10.4 / 13.4, risk 102%** |
+| `trunk` in large urban areas | **84.9 / 4.3 / 10.8, risk 97%** | 65.6 / 28.1 / 6.3, risk 79% | 62.0 / 32.7 / 5.4, risk 77% |
+
+- **Leaving `trunk` out,** the complete lookup comes out best overall. In the country it is about even: within 5 mph on 77.1% of 494 miles, against 80.6% for the short pool and 75.8% for the long one.
+- **On `trunk` in large urban areas** the fixed table number of 50 does far better than the neighbors: 86.5 / 1.1 / 12.4, risk 101%. A typical miss of the neighbors: the sign says 50, the guess is 40.
+- **Some federal copies of the hidden limit stayed visible.** The reviewer of this report found one still voting on about 28% of the miles. Hiding those as well moved the numbers by a few points and changed neither conclusion.
+
+New Jersey has about 407 miles of `trunk` without a map limit, against 7,387 miles of `primary`, `secondary` and `tertiary`. Some of both have a federal limit, which comes first.
+
+## Does five miles hold up, and what does it cost?
+
+- **Stable.** For 600 random main roads the votes and the speed were identical when 8.1, 11 or 16 km was read. 585 of them get a guess from nearby limits.
+- **Small.** All 114,217 New Jersey limits fit in 430 squares of 0.1 degree, 1.65 MB compressed. A road needs its own square and the eight around it: 24 KB in the middle case, 223 KB at most.
+- **Changes spread five miles.** When one limit changes, every road within five miles may change. A new source file therefore means a new version of the whole lookup, never a patch to single roads.
+
+## What to build, if Derek says yes
+
+Files made once from the pinned map release and the federal records, owned by the scorer, with a version and a checksum. The town outlines in `src/lib/traffic-area/load-traffic-areas.ts` already work this way.
+
+- Pieces 1 and 2 go live together. Limits alone would leave short rides with a lower band on 1,566 m.
+- Add piece 3 before going live. This is a judgment, because only North Chew Road shows the need.
+- Use the middle of the road, as the connected-road rule already does.
+- A file that is missing or incomplete stops the analysis. It must never look like "too few limits nearby". This happened during the test: a hole in the federal data quietly turned South 1st Road into the 35 mph table number, until the test was made to refuse holes.
+- Piece 3 needs a fixed match between federal limits and roads, for every piece of a connected road. That match is still to be built and tested.
+- Explore reads the finished scores and nothing else. Its files never go back into the lookup.
+
+## Not known
+
+- Whether the new numbers match the signs on these roads. No photos were read.
+- Roads within five miles of Pennsylvania, New York or Delaware. Their map limits were used, their federal limits were not.
+- Why a federal record stops matching near a ride's end (cause 5), and why the traffic year changes on Clarksville Road (cause 6).
+- The 69 comparisons that the earlier public receipts had set aside: 24 had no shorter ride to test, 20 no continuous result, 15 no match to the map line, 7 a failed read, and 3 were refused by the scorer. Their list was read. They were not run again.
+- Explore at zooms 13, 16 and 19. No published result changed, so there was nothing to compare.
+- How many saved rides would move.
+
+## Decisions for Derek
+
+1. Build the lookup for New Jersey, all three pieces together?
+2. On `trunk` roads in large urban areas, keep the table number instead of the neighbors? The numbers above say yes. It needs a test in other states first, because the rule is national.
+
+Fixing the federal limits lost near a ride's end is a separate repair and can go first. Other states stay on hold.
+
+## Files
+
+- [`anal-042/roads.csv`](./anal-042/roads.csv): every road, condition and disagreement, in meters. `different_speed_record_m` also counts the same limits at other distances.
+- [`anal-042/differences.csv`](./anal-042/differences.csv): each stretch of 1 m or more where a short and a full ride disagree on speed or band, with both sources.
+- [`anal-042/full-rides.csv`](./anal-042/full-rides.csv): each stretch where the complete lookup changes the full ride, with both sets of votes.
+- [`scripts/research/nearby-speed-lookup/`](../../../scripts/research/nearby-speed-lookup/README.md): the test itself.
+
+**Checks on the test.** The raw map agreed with the scorer's own map answer on all 2,043 main-road ways that the test rides read (points, shape and tags). The federal files were read in 522 boxes, none cut short. The copy of the scripts in this repo gave the same result as the original in 168 of 168 runs that were repeated.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -9718,6 +9891,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-039](../analysis/anal-039-how_deadly_at_each_speed.md) gives the first look at deaths by speed limit in North Carolina and Michigan.
 - [ANAL-040](../analysis/anal-040-what_the_crash_test_tells_us.md) tests speed, traffic and the road score in those states and compares New York City streets before and after bike lanes. No change to the score.
 - [ANAL-041](../analysis/anal-041-traffic_at_the_same_speed.md) compares three traffic curves at the same speed limit and explains why deaths per road mile cannot tell us the odds on one ride.
+- [ANAL-042](../analysis/anal-042-same_road_same_speed_new_jersey.md): why the same New Jersey road can get a different speed on a short ride and a long one, and an offline test of a complete five-mile lookup. No change to the score.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
