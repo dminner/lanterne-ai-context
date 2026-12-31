@@ -57825,7 +57825,7 @@ One decision covers only the described use. Revisit it if the words, format, aud
 
 ### Follow the Hudson Highlands
 
-- **Zoom 11 to below 14½.** [See the region](https://www.lanterne.io/explore#map-view=water.highlands). Set “Hemingway on the Hudson” where the curve has room, or “Hemingway” in a tighter space. Keep the stop search optional on the regional link so a cluster cannot cover the lettering. Tapping even the surname opens both sentences, credit, story and sources.
+- **Zoom 11 to below 14½.** [See the region](https://www.lanterne.io/explore#map-view=water.highlands). Set “Hemingway on the Hudson” where the curve has room, or “Hemingway” in a tighter space. Open this regional link with Field Notes off and no stop search. At this scale one pin can cover the name. Readers can turn either layer on. The opening and signature links still show both layers. Tapping even the surname opens both sentences, credit, story and sources.
 - **Zoom 14½ to below 16.** Set the complete first sentence and signature. Use the heading if that setting cannot be measured safely.
 - **Zoom 16 and closer.** [Begin near Breakneck Ridge](https://www.lanterne.io/explore#map-view=water.hudson). Follow both sentences downstream to [Hemingway’s name at West Point](https://www.lanterne.io/explore#map-view=water.hemingway) in the zoom 16 setting. Refit around the same anchor when zooming. A tap opens *Thirteen links*, the story of the chain that crossed to Constitution Island. Each setting replaces the last.
 
@@ -57875,7 +57875,7 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Browse the collection
 
-[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. Close links open the lettering with stops and Field Notes visible. Regional links keep Field Notes and leave the stop search to the reader. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
+[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. Close links open the lettering with stops and Field Notes visible. Regional links open with Field Notes off and leave the stop search to the reader. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
 
 ## Open a reading
 
