@@ -63352,7 +63352,7 @@ For editorial research use [SYS-013](01_system_manuals/sys-013-ultra_editorial_b
 
 ## Return visits and the shared catalog
 
-Apply `20261231113900_gem_story_catalog.sql` after the California drawings, destination checks, invitations and illustrations. Test on a disposable PostGIS database using the fixture order in `supabase/tests/gems/return-stories.sql`. The migration imports the 48 released stories with stable keys, keeps pending work hidden and preserves existing discoveries. New editions go in `hidden_gems.submissions`. Set `visibility` to `public` or `hidden` on the same approved record. Supply a reviewed `story.point` for riding and optional separate `map_art` for placement. Keep proof approval for images. An old copy already downloaded by a reader cannot be recalled. Future additions use the catalog instead of extending the old map ID constraint.
+Apply `20261231113900_gem_story_catalog.sql` after the California drawings, destination checks, invitations and illustrations. Test on a disposable PostGIS database using the fixture order in `supabase/tests/gems/return-stories.sql`. The migration imports the 48 released stories with stable keys, keeps pending work hidden and preserves existing discoveries. New editions go in `hidden_gems.submissions`. For a new Map gem use [the editor’s path](#send-a-map-gem-without-a-ride). Set `visibility` to `public` or `hidden` on the same approved record. Supply a reviewed `story.point` for riding and optional separate `map_art` for placement. Keep proof approval for images. An old copy already downloaded by a reader cannot be recalled. Future additions use the catalog instead of extending the old map ID constraint.
 
 1. Leave **Use my Gem history** off and check a familiar point. Both assistants should skip it. Switch on at /gems. A private search should still skip it.
 2. Try an earlier question, then a genuinely different subject with `allowReturn`. Expect only the second to get a receipt. Try the same place in the other assistant during the hold. Switch history off before saving and verify the save is refused.
@@ -63390,8 +63390,23 @@ Open a story to see the picture. Collect it to keep the image on the private map
 
 Deploy the single `gem-draw` function with the configured ticket check and the existing journal artist and inspector secrets. Apply `20261231042754_gem_illustrations.sql` with the owner’s approval after the story and usage migrations. Check the worker with `deno check`, the database with `bash supabase/tests/gems/run.sh` on disposable PostgreSQL and the app with `vitest run src/gems`. Verify an unauthorized request is rejected, a fresh save draws once, and the unopened page never requests the image.
 
-The initial house budget allows six starts per account and one hundred total per UTC day. Excess jobs wait for the next day. Both calls record editorial costs. Journal balances stay untouched. Monitor counts grouped by `state` in `hidden_gems.illustrations`. A claimed job with no result expires as failed. Check provider receipts before considering another paid call. Disable the cron job `hidden-gem-illustrations-v1` to pause dispatch or set `LANTERNE_GEM_DRAWING=off` to stop new claims. The journal drawing switch also has to be on.
+The initial house budget allows six starts per account and one hundred total per UTC day. [Editors’ map stories](#send-a-map-gem-without-a-ride) have their own limit. Excess jobs wait for the next day. Both calls record editorial costs. Journal balances stay untouched. Monitor counts grouped by `state` in `hidden_gems.illustrations`. A claimed job with no result expires as failed. Check provider receipts before considering another paid call. Disable the cron job `hidden-gem-illustrations-v1` to pause dispatch or set `LANTERNE_GEM_DRAWING=off` to stop new claims. The journal drawing switch also has to be on.
 
+
+## Send a Map gem without a ride
+
+An editor can send a finished public story straight to review from Claude or ChatGPT. No ride is made. The connection must belong to a staff account. Other riders never see the tool. Refresh the client’s tool list if it is missing.
+
+1. Call `submit_map_story` once per story. Give it a lasting name with a hyphen, such as `ga-ownoak`, plus the place, a public spot to stand, the title, the story, one object to draw and two to six sources from at least two sites. Add `drawing` when the picture sits somewhere other than the public spot. The name becomes the public map key, so keep anything private out of it.
+2. The story waits as a draft. Riders cannot find it, and it stays out of the rider review queue. The same `gem-draw` worker makes and checks the picture. Send the same name again to see how the drawing is doing or to change the story. Sending the same drawing words again costs nothing. New drawing words order a new picture.
+3. Open [Review contributions](https://www.lanterne.io/gems/review) and look under **Stories for the map**. Read the story, check both map links and look at the drawing. **Put it on the map** publishes exactly what is on the screen. If an assistant changed the story after you opened it, the page asks you to reload. A failed or wrong drawing can be drawn again.
+4. **Take off the map** returns the story to the drafts and keeps its number for later. Riders keep their own record of finding it. Take a story off before changing its words.
+
+An assistant can send a story and order its drawing. Only a signed-in editor can publish one. No place check is needed first. A place that already has a waiting or approved story is refused, and checked again when you publish. An editor’s own private rides do not count. The first 48 Map gems have no public spot on file, so check those by eye.
+
+Editors share 60 drawing starts per UTC day. These are counted apart from the 100 for riders, and riders’ drawings go first. A drawing over the limit waits for the next day.
+
+Apply `20261231190000_gem_editor_stories.sql` with owner approval after the story catalog and before deploying the app. The drawing worker needs no change. Test on the disposable PostGIS database after `return-stories.sql` by loading this migration and `editor-stories.sql`, then run `illustrations.sql` and `return-stories.sql` once more.
 
 ## Save unused research
 
@@ -63511,7 +63526,7 @@ Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the s
 1. Reveal from home and verify the collection stays empty. At the stop, use **Check my location** and collect while stopped. When visiting a second stop with an old fix, wait for a current reading. The illustration appears in the collection and on your personal Explore map at local zoom. Reopen the story there. Use **Move drawing** to adjust where the object sits. Its position has no bearing on access or arrival.
 2. After the ride record the miles for all its new gems together. Check a fractional distance, then try a long ride with multiple finds on a synthetic account. Reload. The counts must survive and a second submission of the same finds must fail. Keep the field trial private. No Strava access or background location permission is required.
 3. The default staff build works against the original ride database. Keep the saved ride to keep its illustration. Only mileage receipts and adjustments to drawing positions are added to this browser’s storage, scoped to your account. Clearing site data removes those local records. Deleting all Hidden Gems data clears them in this browser. The picker checks up to eight saved candidates near your current starting point and pace. Other riders retain the previous collection view.
-4. The separate account build requires explicit permission to apply the reviewed `20261230221500_gem_collections.sql` migration. Verify the private PostgreSQL contracts before enabling `VITE_GEM_ACCOUNT_COLLECTIONS=true` at build time. The migration keeps staff collection claims and future drawings independently of the original route file. It never imports browser-only mileage or placement changes. Copy down any trial totals before switching. Re-enter them once per outing on the account. Verify the review queue and sharing choices are unchanged. The picker may now try up to three nearby approved candidates after saved rides. No automatic fallback between ledgers.
+4. The separate account build requires explicit permission to apply the reviewed `20261230221500_gem_collections.sql` migration. First limit its nearby offers to `visibility='hidden'`, or public Map gems will take up the three places. Verify the private PostgreSQL contracts before enabling `VITE_GEM_ACCOUNT_COLLECTIONS=true` at build time. The migration keeps staff collection claims and future drawings independently of the original route file. It never imports browser-only mileage or placement changes. Copy down any trial totals before switching. Re-enter them once per outing on the account. Verify the review queue and sharing choices are unchanged. The picker may now try up to three nearby approved candidates after saved rides. No automatic fallback between ledgers.
 5. Test the separate account build with synthetic accounts before widening access. Verify account isolation, duplicate claims across new starts, declined and withdrawn entries, deleting an individual route and clearing the whole collection. Never post real finds or test rides to the public library for QA.
 
 ## Listening test
@@ -65111,6 +65126,8 @@ Run `npx vitest run src/lib/rwgps src/components/rwgps` and `deno check --node-m
 # SYS-013 — Ultra editorial batches and copy-ready prompts
 
 **Operating manual · 30 December 2026** · [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) · [City research and publication](sys-011-city_research_and_publication.md) · [Connector pilot](../exec-068-hidden-gem-rides.md)
+
+A finished Map gem that has passed its second read can go to an editor with [`submit_map_story`](../exec-068-hidden-gem-rides.md#send-a-map-gem-without-a-ride). It needs no ride.
 
 Ultra is an editor's research session. A person chooses the batch and starts it. The prompts work in a fresh assistant with no prior conversation, Lanterne account, repository, map tools or database. Research needs readable evidence. A missing capability limits what the assistant can verify. Everything it returns starts as a private draft.
 
