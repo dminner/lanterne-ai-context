@@ -63471,6 +63471,30 @@ We looked for through routes by excluding the first and last two kilometres of e
 
 RUSA 4452 crosses the Venetian Causeway. The two pairs farther south are for local exploration. The flamingo marks a story about a former aquarium. The turtle illustrates beach lighting. Neither marks wildlife. Open either half first, expand the story and follow the link, then check the reverse order with fresh history.
 
+### The shared North America index
+
+[Map gems](https://www.lanterne.io/gems/map) and [Waterlines](https://www.lanterne.io/waterlines) both render `src/gems/AtlasIndex.tsx`. Give it an accessible label and the same public entries as the list. Each `IndexEntry` has a unique positive `number`, a short `label`, a `place`, decimal `lat` and `lon`, and the exact public Explore `href` used in the list. Never pass rider locations, routes, Hidden Gems, account data or completion status. Opening a number only moves the camera. The drawing or lettering still opens the story.
+
+For a new Map gem, append to `artSites` to preserve numbers. For Waterlines add the reading and its public camera, then verify that the number in the waterway list matches the map. Keep any special passage link separate. Both pages supply their own numbers. The component handles crowded areas, touch targets, paper colours and the Hawaiʻi inset. A plus opens a scrollable directory. Every entry remains available in the page list.
+
+The plate uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public domain geography. Regenerate only for a geography or projection change. From the [Natural Earth GeoJSON folder](https://github.com/nvkelso/natural-earth-vector/tree/master/geojson) obtain the 50m admin 0 countries with lakes, admin 1 states and provinces with lakes and river centerlines. Run `node --experimental-strip-types scripts/atlas-index-plate.mjs /path/to/geojson`. Coastlines and points share one projection. Canada, Alaska and Puerto Rico stay in place. Only the main Hawaiian Islands use an inset. Run `src/gems/AtlasIndex.test.tsx` and check both indexes at phone and desktop widths.
+
+### Five California pairs
+
+Apply `20261231112330_california_map_gems.sql` after the 38 drawings. It only extends the identifiers accepted by the discovery table. Each pair has a first telling, a continuation in either order and a reminder after 30 days.
+
+The 3,385 active RUSA tracks from December 27 gave five promising areas with 28 through routes apiece. The Stage Road sample was in Pescadero. The store is farther north in San Gregorio. The Palomares drawing is at the canyon approach, away from the northern sample. The hat stands for a scene in Niles Canyon, with no claim about the camera position. The football represents an unbuilt stadium. These are places for illustrations, never directions to a pit, a dam, a vineyard or a film location.
+
+The table counts distinct route IDs passing within 250 metres of both final drawings, including endpoints. Order uses the first pass, with local distances measured to track segments. Across the five rows there are 79 distinct IDs. Routes can appear in several rows.
+
+| First and second drawings | Nearest track in metres | Shared IDs | First then second | Second then first | Example IDs in each order |
+| --- | --- | ---: | ---: | ---: | --- |
+| Livermore · hen and grapes | 188 and 189 | 28 | 14 | 14 | 5107 and 4701 |
+| Putah Creek · salmon and stump | 173 and 188 | 8 | 3 | 5 | 5001 and 5099 |
+| Niles Canyon and Sunol · bowler and Bosco | 186 and 138 | 10 | 4 | 6 | 422 and 6003 |
+| San Gregorio and Pescadero · groceries and pie | 188 and 187 | 22 | 6 | 16 | 4578 and 4676 |
+| Irwindale · shovel and football | 174 and 189 | 15 | 6 | 9 | 4709 and 3629 |
+
 ## Medford field trial
 
 Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
