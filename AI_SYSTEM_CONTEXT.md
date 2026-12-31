@@ -57794,13 +57794,13 @@ Living specification · December 30, 2026 · Parent [ADR-104](../../03-adrs/adr-
 
 ## Start with a person wandering around the map
 
-They might be home in another country, with five minutes between meetings. Never assume a ride, a clock, a season, a direction of travel or a view from the bank. A line should make sense before the tap. The card gives the reader something they could not already have guessed from the line. Two short paragraphs are often enough.
+They might be home in another country, with five minutes between meetings. Never assume a ride, a clock, a season, a direction of travel or a view from the bank. A line should make sense before the tap. The card gives the reader something they could not already have guessed from the line. Give the story the room it needs to make sense on a first reading.
 
 ## A quotation can be the discovery
 
 Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and permission together. A short original can work at a wider scale. Save the closest setting for a complete thought.
 
-The Hudson Highlands study is the example. Hemingway writes about knowing a country by pedaling over its hills. Follow his words around a bend. Tap and the subject changes to the iron chain that once spanned the Hudson at West Point. A rider may think of a bicycle chain. The connection can be that light. The card owes the reader a good story about this stretch of river. Never imply that the writer lived here or said the words here without evidence. The Hudson study is a design reference, separate from the published Philadelphia edition.
+The Hudson Highlands study is the example. Hemingway writes about knowing a country by pedaling over its hills. Follow his words around a bend. Tap and the subject changes to the iron chain that once spanned the Hudson at West Point. A rider may think of a bicycle chain. The connection can be that light. The card owes the reader a good story about this stretch of river. Never imply that the writer lived here or said the words here without evidence. The public [West Point bend](https://www.lanterne.io/explore#map-view=water.hudson) uses an original cycling line credited to Lanterne. The full Hemingway setting stays in the private study pending confirmation of wording and reuse permission.
 
 ### Three ways into Boathouse Row
 
@@ -57808,9 +57808,34 @@ The Hudson Highlands study is the example. Hemingway writes about knowing a coun
 2. **The opening, zoom 16 to below 18.** “Harmony, Balance, and Rhythm.” occupies the bend near Penn’s boathouse. A reader who taps here already gets the complete quotation.
 3. **The passage, zoom 18 and closer.** Follow the two sentences down the Schuylkill to George Pocock’s name. The credit sits on the same curve, in smaller, upright bold type. Leave the river quiet around it. On a phone the opening and the signature may be several pans apart.
 
-The optional card follows another thread. Pocock and Joe Burk worked out the design of a racing shell by mail. The boat hangs inside Penn’s boathouse. Keep the source of the words distinct from the boat’s location. Each scale replaces the one before it. A new zoom never adds a second copy.
+The card follows a trail from a boat in a garage to a very particular pair of hands. Keep the source of the words distinct from the boat’s location. Each scale replaces the one before it. A new zoom never adds a second copy.
 
 A Waterline can open a place-based Almanac reading. The drawing, stop, practical note, public reading and private Hidden Gem have separate purposes. Do not expose the approach, answer, evidence or arrival point of an unclaimed Gem. Opening words never records a visit or awards a find.
+
+## Write the card like a Map Gem
+
+Borrow the storytelling in [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#give-the-rider-a-reason-to-look-again) and [the Almanac voice](ds-076-cyclists_almanac_spec.md#how-the-almanac-sounds). Give someone at home the pleasure of discovering the detail a local could walk past for years. Tell the whole story on the card. The map gets its own complete thought.
+
+1. **Start close.** Give us a particular thing in a particular place. What is puzzling about thirteen links between two cannons, or a record-setting boat hanging in a garage? A reader should have a reason to want the next sentence.
+2. **Show how it worked.** Name the people, the problem and what they did about it. Introduce an unfamiliar object by what it does. Give a measurement a familiar comparison. If a document solves the mystery, tell us who wrote it, to whom, for what purpose and what was in it.
+3. **Follow the most interesting thread.** It can reach another continent or another century. The quote can be a distant cousin of the story. Resist explaining the association, paraphrasing the quotation or writing a biography to justify the pairing.
+4. **Come back to the thing.** Give the reader a detail they can now point out to a friend and explain. Finish as soon as it lands. Keep the evidence for the story and the source of the words separately identifiable under Sources.
+
+### A first reading at Penn
+
+“The letters helped its restorer” leaves the reader to supply the whole discovery. Here is the complete story the card needs to tell.
+
+> The wooden racing shell hanging in Penn’s boathouse on the Schuylkill turned up in a garage in New Jersey. In 1938, Joe Burk set a rowing record at Henley, England, that stood for 27 years. How could anyone tell if this was the boat he’d rowed that day?
+
+> Rick Stehlik was restoring the boat when a rowing historian gave him a set of letters. Burk had written them in 1938 to order a racing shell from George Pocock, a boatbuilder in Seattle. Burk rowed with an oar in each hand. On every stroke, one hand passed directly over the other. To make room, he wanted one oar support three inches higher than the other. An inch was typical.
+
+> Under the old varnish, Stehlik found Pocock’s seal. That told him who had built the boat. The two supports told him who had rowed it. Stehlik measured the difference. Three inches.
+
+Read the [restorer’s account](https://heartheboatsing.com/2023/01/10/restoration-of-the-burk-and-pocock-single/). Pocock’s mark and Burk’s measurements answer two different questions. Keep both.
+
+### Listen once before publishing
+
+Read only the body aloud to someone unfamiliar with the subject. Hide the map, heading, quote, picture and sources. Can they retell who did what, why, what changed and how we know? Ask what they would tell a friend. Stop at the first “what letters?”, “which boat?” or “why three inches?” Go back to the evidence, put the missing fact where the question first arises and read it again. Cut anything that merely repeats the opening. A reader can be anywhere, at any hour, and may never have seen another card.
 
 ## Letter the map
 
@@ -57829,7 +57854,7 @@ A Waterline can open a place-based Almanac reading. The drawing, stop, practical
 
 One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same black-tab sheet as a tap. Give the reader the line in order, a title, place, attribution, story and sources. Let them fold the tab, close with Escape and return to the same map. Do not assume permission to narrate a printed quotation.
 
-In Philadelphia this layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
+This layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
 
 ## Check a new bend before release
 
