@@ -74591,6 +74591,8 @@ An excellent discovery can put one rider home too late. A source can answer one 
 3. Capture a failed routing attempt within Lanterne only when permitted. The connector cannot observe alternatives an assistant never submits. Validate submissions, deduplicate retries and merge evidence by place **and question**. Keep provenance and withdrawal controls apart from the research export. A handoff failure must never block a ride or cause a redraw.
 4. Keep Scraps in a private queue for an editor to select for [Ultra batches](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md). A lead can become any of the four forms, remain on hold or be retired. Receiving it triggers neither publication nor paid work.
 
+The [Ultra prompts page](https://www.lanterne.io/admin/ultra) reads cleared editorial Scraps by assigned geography, lead IDs or proximity to a published course. A research location helps match the course. Public viewing, legal access and routing each require their own check. The [operator instructions](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#how-to-hand-off-a-batch) cover clearance and withdrawal. This read path gives no permission to collect rider research.
+
 Measure unique new leads per reported fresh search, including unsuccessful searches and explicit empty lists. Report missing lists separately, along with the fraction of searches that reported. Track how many complete drafts missed only on trip fit, and which leads later became approved work. Exclude library reuse and retries. Pages opened cannot tell us how many places an assistant considered.
 
 ## Medford field trial · 30 December 2026
