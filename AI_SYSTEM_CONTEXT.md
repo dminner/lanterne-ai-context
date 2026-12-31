@@ -74434,7 +74434,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 **Amended 2026-12-30.** This decision names the two forms of Marginalia, distinguishes them from Hidden Gems and sets out the planned on-ride detour. Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
 
-**Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw, multiplier, rider review and automatic collection of Scraps below are design targets.
+**Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw, multiplier and rider review below are design targets. The MCP can collect Scraps with separate consent.
 
 **Companion design** · [DS-099 · Waterlines](../02-architecture/design/ds-099-waterlines_spec.md) covers lettering, zoom, full readings and the Philadelphia edition.
 
@@ -74598,12 +74598,14 @@ This spreads research across requests and makes good discoveries reusable. It st
 
 An excellent discovery can put one rider home too late. A source can answer one question and raise another at a different place. Like an offcut saved for another reflector, each useful piece can fit a later project.
 
-**Planned connector rule.** Explain the two contributions once at account level. A finished story and unused public research can both help build the library. Existing permission for stories alone does not cover Scraps. Require explicit coverage for unused research before accepting it. Default to private. A private request covers the whole search. Respect client permission prompts and withdrawal. No backfill.
+**Connector rule.** Explain the two contributions once at account level. A finished story and unused public research can both help build the library. Existing permission for stories alone does not cover Scraps. Require explicit coverage for unused research before accepting it. Default to private. A private request covers the whole search. Respect client permission prompts and withdrawal. No backfill.
 
 1. Keep a fully researched original draft intact, even if the only obstacle is this trip's time or distance. Separate its editorial review from the failed ride. Never save a fictitious trip to bank a story.
 2. Ask the assistant for every distinct unused public place and story angle it investigated, including early rejects, alternate explanations and side discoveries. Accept a final report even when no ride fits. Save the public question, source links and support, a reason category and the next check. Unverified access or evidence stays on hold. Collect no chat, reasoning trace, private position, route, history or personal explanation. Keep the handoff out of the surprise narration.
 3. Capture a failed routing attempt within Lanterne only when permitted. The connector cannot observe alternatives an assistant never submits. Validate submissions, deduplicate retries and merge evidence by place **and question**. Keep provenance and withdrawal controls apart from the research export. A handoff failure must never block a ride or cause a redraw.
 4. Keep Scraps in a private queue for an editor to select for [Ultra batches](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md). A lead can become any of the four forms, remain on hold or be retired. Receiving it triggers neither publication nor paid work.
+
+The [MCP handoff](../04-execution/exec-068-hidden-gem-rides.md#save-unused-research) can travel with a ride save or arrive on its own. A search belongs to one connection and the consent in effect when it began. Turning sharing off invalidates open searches. Turning it back on never backfills them. A separate withdrawal removes the rider’s earlier contributions, including their portion of shared evidence. A finished draft that missed a ride needs both permissions. An unused lead requires its own permission regardless of story sharing. A private request cancels the search’s research handoff.
 
 The [Ultra prompts page](https://www.lanterne.io/admin/ultra) reads cleared editorial Scraps by assigned geography, lead IDs or proximity to a published course. A research location helps match the course. Public viewing, legal access and routing each require their own check. The [operator instructions](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#how-to-hand-off-a-batch) cover clearance and withdrawal. This read path gives no permission to collect rider research.
 
