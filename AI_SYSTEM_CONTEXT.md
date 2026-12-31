@@ -9508,7 +9508,7 @@ Use volunteer rides alongside independent bike counts on busy roads and quieter 
 
 ## Ride Journals and local knowledge
 
-Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) covers Meet the Locals interviews. [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) defines Almanac entries, Marginalia (Waterlines and Vignettes) and Hidden Gems. It also covers on-ride detours and MCP hydration. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
+Start with the [product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) for ADR-074–083 and DS-071–080. [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) covers local editions and contributor recognition. [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) covers Meet the Locals interviews. [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) defines Almanac entries, Marginalia (Waterlines and Vignettes) and Hidden Gems. It also covers random detours, collection, rider review and MCP hydration. [SYS-013](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) contains the Ultra prompts and how to reuse Scraps. **Recorded** captures the decisions for this edition. Each living spec distinguishes shipped behavior from design targets. Earlier proposals retain their own status. Changes to direction require an explicit superseding decision.
 
 For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confirmation_and_route_projection_spec.md) and its [applicability addendum for protected preview only](ds-069a-field_note_applicability_addendum.md). DS-017 covers truth resolution.
 
@@ -74379,7 +74379,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 **Amended 2026-12-30.** This decision names the two forms of Marginalia, distinguishes them from Hidden Gems and sets out the planned on-ride detour. Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
 
-**Companion DS** No companion DS required. See the [Hidden Gems pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md).
+**Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw, multiplier, rider review and automatic collection of Scraps below are design targets.
 
 ## Decision
 
@@ -74458,10 +74458,34 @@ The friend signs in, chooses a starting point and a time budget, and gets a priv
 These numbers are illustrative. “Three miles” is the ride to the gem. “Twenty minutes” is the extra time for the whole detour, including the stop and the ride back to the route.
 
 1. **Offer a reachable discovery.** When the rider has enabled nearby discoveries, use a recent position and check the public approach and return. A gem across a river can look close even when the next crossing is miles away. Estimate the ride to the gem by bike and the extra distance and time including the stop and return to the route. Respect known closures, time limits and controls. Skip the offer if the ride can’t be worked out.
-2. **Ask once at a quiet moment.** Give the approximate direction, riding distance and added time. Keep the subject a surprise. Follow [Voice and Alerts](../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). Navigation and warnings take priority. Silence or dismissal leaves the ride untouched. Let the offer pass without asking again about that gem on this ride.
-3. **On acceptance, route with Safety First.** Check the rider’s current position again. Use [Safety First](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md) for the way there and back to the route. Show where the rider rejoins, the added miles and minutes, walking and any gaps in the assessment. On a free ride, offer a return to where they accepted. Keep the [original route](adr-037-canonical_route_identity_vs_ride_envelope_containment.md) and every required control intact. On a course that requires riders to follow the entire line, return to the point of departure. If the detour can’t be routed, keep the current ride and explain why.
+2. **Ask once at a quiet moment.** Give the approximate direction, riding distance, extra miles and minutes, revised finish estimate, walking and practical restrictions. Keep the subject a surprise. Follow [Voice and Alerts](../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). Navigation and warnings take priority. Silence or dismissal leaves the ride untouched. Let the offer pass without asking again about that gem on this ride.
+3. **On acceptance, route with Safety First.** Check the rider’s current position again. Use [Safety First](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md) for the way there and back to the route. Show where the rider rejoins, the added miles and minutes, walking and any gaps in the assessment. On a free ride, preserve the intended finish and time to get home. A return to the acceptance point alone can still leave the rider stranded. Keep the [original route](adr-037-canonical_route_identity_vs_ride_envelope_containment.md) and every required control intact. On a course that requires riders to follow the entire line, return to the point of departure. If the detour can’t be routed, keep the current ride and explain why.
 4. **Let the rider follow or export the detour.** Offer GPX for the bike computer with the accepted path to the star, the return and any remaining planned ride. Keep spoilers out of the filename and waypoints. Preserve navigation and access warnings. Exporting a file and transferring it to a device are separate steps.
 5. **Let the rider feel the approach.** Optional “warmer” or “colder” cues follow meaningful changes in remaining riding distance. A bend that takes the rider away from the star as the crow flies can still be the right way there. Avoid chatter. At the stop, offer the story and the chance to collect the star. The rider can invite a friend before or after the reveal.
+
+### One draw on the remaining ride
+
+Protect the finish, then draw at random. Someone who asks for an hour has given us a deadline. Skip the detour preference menu. Use the remaining course, earlier accepted detours, pace, stop time, walking, closures, controls and return allowance to rule out trips that no longer fit. On a free ride establish the finish and available time before promising a return. Do the routing inside Lanterne. Share only the permitted general research area with the assistant.
+
+Compare two trips **from here to the same finish**. Subtract the remaining planned miles from the miles via the gem and legal rejoin. Do the same for time, including the stop. A gem five riding miles ahead could add no miles. One five miles behind could add ten. Actual detours depend on the roads. Never skip a required section to improve the estimate.
+
+- Give one eligible surprise across the app and both assistants. A repeated request returns that offer. Its cost can change as the rider moves. Recheck it before acceptance. Withdraw an offer that no longer works. Silence never changes the route.
+- A pass retires that offer for this ride. In the proposed trial, the next draw requires five miles of forward progress from the pass on the original course. Circling, restarting or switching assistants earns no redraw. After collecting, a rider can ask immediately for the next eligible discovery ahead. A friend's specific invitation remains a separate choice.
+- Settle how to measure progress on a free ride before enabling repeat draws there. A fresh request must never reset the finish or buy another try at an easier detour.
+
+### Private scoring experiment
+
+Keep three numbers distinct. Discoveries count unique first finds and their personal illustrations. Contributions track work that helps other riders. Points recognize miles ridden with new discoveries. Contribution or publication earns no multiplier and neither is required to collect.
+
+For the next trial, multiply actual completed ride miles by the number of qualifying first finds on that outing. The first earns 1×. Each additional one needs at least five riding miles since the later of the previous scoring find and the request or offer that produced the next one. Use the original request for a rider-initiated draw and the first offer for an unsolicited one. Reopening it never resets the distance. Use riding distance to the discovery, never extra detour miles. Earlier mileage cannot be banked. A closer first visit still earns its drawing. A draw intended to increase the multiplier should already meet the spacing rule. Repeat visits, copied rides and early reading earn no additional credit.
+
+Thirty miles with four qualifying finds gives 120 points. A hundred with one gives 100. If all four discoveries fall in the final mile, only the first counts toward the multiplier. Likewise, a rider who collected one early and requested three more in the final mile still earns 1×. Zero new finds gives zero. Test privately without a leaderboard, prizes, speed incentives or influence on Safety First. Keep points out of decisions about whether a detour is appropriate. The [current mileage trial](#medford-field-trial--30-december-2026) cannot enforce spacing. Test the new rules separately before replacing it.
+
+### Let the rider judge the surprise
+
+After a stopped rider has heard the story, ask whether it surprised them enough to recommend it to someone else. Keep the response optional and separate from permission to contribute. A yes can advance a contributed story into limited circulation once independent facts, public access, privacy, rights, originality, duplicate and spoiler checks pass. Hold uncertain cases for an editor. An almost or no invites one useful correction and sends the story back for improvement. Silence gives no endorsement.
+
+Check what subsequent riders say independently. Revisit repeated disappointments, investigate safety or access flags immediately and sample the stories that pass. The pilot still uses manual review. A positive reaction never publishes a private ride or supplies missing evidence. Keep satisfaction, story permission and trip fit separate. A pass because a detour is too long says nothing about the writing.
 
 ## Seed a region in batches
 
@@ -74489,6 +74513,19 @@ Hydration means filling gaps in the shared library as riders ask for trips. A ri
 7. **Reuse and maintain.** An approved story becomes available for another rider. Compute a fresh ride from their own start. Keep provenance, review date and permissions with each version, including separate art and quotation rights. Hold disputed or stale material for review. Withdrawal stops future distribution. Explain that riders who already saved a copy can keep it.
 
 This spreads research across requests and makes good discoveries reusable. It still costs time to check sources, draw, route and maintain the library. Never require a contribution, publish a draft automatically or run a paid research job on every map pan.
+
+### Save the Scraps
+
+An excellent discovery can put one rider home too late. A source can answer one question and raise another at a different place. Like an offcut saved for another reflector, each useful piece can fit a later project.
+
+**Planned connector rule.** Explain the two contributions once at account level. A finished story and unused public research can both help build the library. Existing permission for stories alone does not cover Scraps. Require explicit coverage for unused research before accepting it. Default to private. A private request covers the whole search. Respect client permission prompts and withdrawal. No backfill.
+
+1. Keep a fully researched original draft intact, even if the only obstacle is this trip's time or distance. Separate its editorial review from the failed ride. Never save a fictitious trip to bank a story.
+2. Ask the assistant for every distinct unused public place and story angle it investigated, including early rejects, alternate explanations and side discoveries. Accept a final report even when no ride fits. Save the public question, source links and support, a reason category and the next check. Unverified access or evidence stays on hold. Collect no chat, reasoning trace, private position, route, history or personal explanation. Keep the handoff out of the surprise narration.
+3. Capture a failed routing attempt within Lanterne only when permitted. The connector cannot observe alternatives an assistant never submits. Validate submissions, deduplicate retries and merge evidence by place **and question**. Keep provenance and withdrawal controls apart from the research export. A handoff failure must never block a ride or cause a redraw.
+4. Keep Scraps in a private queue for an editor to select for [Ultra batches](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md). A lead can become any of the four forms, remain on hold or be retired. Receiving it triggers neither publication nor paid work.
+
+Measure unique new leads per reported fresh search, including unsuccessful searches and explicit empty lists. Report missing lists separately, along with the fraction of searches that reported. Track how many complete drafts missed only on trip fit, and which leads later became approved work. Exclude library reuse and retries. Pages opened cannot tell us how many places an assistant considered.
 
 ## Medford field trial · 30 December 2026
 
