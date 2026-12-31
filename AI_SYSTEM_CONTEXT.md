@@ -9597,6 +9597,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-096](ds-096-order_ahead_spec.md) | Order ahead | [ADR-083](../../03-adrs/adr-083-local_shops_listing_stewardship_and_partnerships.md) | Living specification |
 | [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
 | [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Living specification |
+| [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
 
 ---
 
@@ -57783,6 +57784,50 @@ Use one namespace for each object. Partition by geography or edition for work sc
 
 ---
 
+## Source File: docs/02-architecture/design/ds-099-waterlines_spec.md
+
+# DS-099 · Waterlines
+
+Living specification · December 30, 2026 · Parent [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) · [Editorial research](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#4-waterlines)
+
+## Start with a person wandering around the map
+
+They might be home in another country, with five minutes between meetings. Never assume a ride, a clock, a season, a direction of travel or a view from the bank. A line should make sense before the tap. The card gives the reader something they could not already have guessed from the line. Two short paragraphs are often enough.
+
+## Give the words a reason to be here
+
+1. **The place.** What could a newcomer learn from the shape of this stretch of water? At Boathouse Row, a dam built for the water supply gave rowers calm water. The wider view can tell that story.
+2. **A detail within it.** Closer to Penn’s boathouse, the words of George Pocock follow the water. A racing shell he built for Joe Burk hangs inside. The physical object earns the quotation its place. Say where the words were spoken and keep the two locations distinct.
+3. **The reading.** Tell the story of the letters between the two men, the unusual design they worked out together and the record it set. Another useful depth can be a source a curious reader can follow. Never require a third zoom to finish reading.
+
+Choose whether each depth needs its own line. The broader one yields its stretch as the closer one appears. Keep the sight of a discovery rare. A parallel street, river or nearby pin by itself does not establish a connection. A passage tied to another town belongs there. Keep unplaced favorites in the editorial collection. Do not turn the examples that inspired a collection into a quota for one person.
+
+A Waterline can open a place-based Almanac reading. The drawing, stop, practical note, public reading and private Hidden Gem have separate purposes. Do not expose the approach, answer, evidence or arrival point of an unclaimed Gem. Opening words never records a visit or awards a find.
+
+## Letter the map
+
+- The type is the whole mark. Use the Atlas serif in italic and a water ink legible on that palette. No leading symbol, pin, badge, outline, halo, shadow, background, rule or extra map control. Keep a visible keyboard focus treatment.
+- Store the verified course, two named landmarks, anchor measured upstream along that course, credit, source links, rights and approved wording for each scale. A text anchor in the river is never a routing destination.
+- Start with the most generous bend near the anchor. Measure letters at the displayed size, in reading order. Allow a bank baseline on a narrow creek. Open tight spaces on the inside of a curve. Reject folded letters, awkward near-vertical runs, sharp changes in direction and ends cropped by the frame. Try another nearby position, then a shorter approved original. Never abridge a quote automatically. Omit a failed fit.
+- Keep positions in map coordinates. Panning alone must not pull a line toward the center. Zooming remeasures the setting. A busy area can have fewer readings than a quiet bend at the same scale.
+- Preserve streets, place names, bridges, warning colors, existing art, markers and credits. The Atlas can give a repeated name of the same waterway a rest under the words while preserving its space. Classic tiles contain baked lettering, so inspect each new setting against both maps.
+- Leave at least a word’s worth of space between readings. In Philadelphia, allow at most two in a narrow window and three in a wide one. The hand-set scale ranges are half-open. The Row starts at 14 and yields to Penn at 16. Smaller subjects start at 15–17. All recede at 19. These are limits on eligibility. Actual legibility decides what appears.
+
+## Open a reading
+
+One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. Enter and Space open the same black-tab sheet as a tap. Give the reader the line in order, a title, place, attribution, story and sources. Let them fold the tab, close with Escape and return to the same map. Do not assume permission to narrate a printed quotation.
+
+In Philadelphia this layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
+
+## Check a new bend before release
+
+Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Tap the lettering, a nearby marker and the map separately. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
+
+Philadelphia examples on Explore are [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn), [East Falls](https://www.lanterne.io/explore#map-view=water.east-falls) and [Wissahickon Creek](https://www.lanterne.io/explore#map-view=water.wissahickon). The [readings](../../../src/lib/atlas/waterlines/readings.json) and [course data](../../../src/lib/atlas/waterlines/courses.ts) ship together.
+
+
+---
+
 ## Source File: docs/02-architecture/design/focus-overlay-ux.md
 
 # Focus Overlay UX
@@ -74380,6 +74425,8 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 **Amended 2026-12-30.** This decision names the two forms of Marginalia, distinguishes them from Hidden Gems and sets out the planned on-ride detour. Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
 
 **Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw, multiplier, rider review and automatic collection of Scraps below are design targets.
+
+**Companion design** · [DS-099 · Waterlines](../02-architecture/design/ds-099-waterlines_spec.md) covers lettering, zoom, full readings and the Philadelphia edition.
 
 ## Decision
 
