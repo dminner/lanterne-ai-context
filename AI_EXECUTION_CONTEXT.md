@@ -63404,6 +63404,20 @@ For placement, measure the full tracks again at the actual drawing centers, sepa
 
 The milk story comes from the Ashburn marker and the Loudoun Museum. The drawing marks the creek. Accounts of the attempt on the aqueduct disagree about the officer at the lock. Use the Canal Trust’s account of the petition and distinguish it from Walker’s own report of the later drilling. The eclipse happened in Oregon. The painting belongs to Princeton. The cards link to the sources. All six drawings are original Lanterne illustrations for Explore.
 
+### Six more public drawings · December 30, 2026
+
+Apply `20261231032945_more_public_map_gems.sql` after the East Coast migration. It widens the existing ID check to 26 and keeps the same account history and permissions. All six are public Explore stories. They share the common scale, keep the 44-pixel tap target and never set a destination. The two river drawings prefer water. The pictures near homes and battlefields mark a neighborhood, so keep directions and arrival prompts out of the cards.
+
+Using the same December 27 tracks and 250 metre measure, 13 distinct RUSA permanents pass both pictures of a pair. One of them, the Civil War Tour, links the two battlefields. Riders exploring from home can follow the story in either direction even where the catalog has only one order.
+
+| Pair | Nearest track in metres | Shared IDs | First picture first | Second picture first | Example IDs in each order |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Pumpkin](https://www.lanterne.io/explore#map-view=ink.pumpkin) and [envelope](https://www.lanterne.io/explore#map-view=ink.envelope) | 108 and 99 | 7 | 1 | 6 | 4075 and 5998 |
+| [Owlet](https://www.lanterne.io/explore#map-view=ink.owl) and [pencils](https://www.lanterne.io/explore#map-view=ink.pencils) | 153 and 111 | 5 | 2 | 3 | 5179 and 1960 |
+| [Camera](https://www.lanterne.io/explore#map-view=ink.camera) and [wall](https://www.lanterne.io/explore#map-view=ink.rocks) | 141 and 174 | 1 | 1 | 0 | 710 only |
+
+Read or finish listening to the first card before following the second. Also test the reminder after 30 days and the standalone opening after clearing history. The bridge commission treats the source of the Frenchtown wreckage as a possibility. The envelope refers to Redfield’s notes. The Concord link is Anna’s house and wedding. No source establishes who made May’s pencils. The battlefield cards deal with the treatment of the dead. They link to historical photographs and use original drawings of a stereo camera and stones on the map.
+
 ## Medford field trial
 
 Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
