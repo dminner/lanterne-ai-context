@@ -57913,6 +57913,46 @@ Open the real Explore page in light and dark on a phone and a larger screen. Che
 
 [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn) and [Pocock’s full quotation](https://www.lanterne.io/explore#map-view=water.pocock) are three views of one discovery. The [twelve other river stories](https://www.lanterne.io/almanac?rivers=philly) belong to their places. Keep the [old map links](../../../src/city-guide/river-stories.ts) pointed at the specific numbered stories, including the two different readings at PAPERtrail. Verify the destinations when changing either edition.
 
+### Five more crossings · December 31, 2026
+
+Number the public list in the same order as the atlas entries. Give one number to each reading. The feature, the opening and the signature are views of a reading and never get additional numbers. Keep the numbers on the index. The words alone appear in Explore.
+
+The [reading file](../../../src/lib/atlas/waterlines/readings.json) contains the approved wording, credit, short headings, sources and card for each entry. The [courses](../../../src/lib/atlas/waterlines/courses.ts) use OpenStreetMap via OpenFreeMap, December 27, 2026. Distances start at the first point of each course. The San Antonio and Connecticut curves follow river geometry. The East River, lake and Golden Gate curves are lettering paths checked against the mapped water polygons. They describe no ferry, boat or cycling route.
+
+| No. | Reading and setting | First eligible zoom | First sentence | Full passage |
+| --- | --- | ---: | ---: | ---: |
+| 4 | [Walt Whitman](https://www.lanterne.io/explore#map-view=water.ferry) near Fulton Ferry Landing on the East River | 13½ | — | 17 |
+| 5 | [Mark Twain](https://www.lanterne.io/explore#map-view=water.twain) on the Connecticut River at Hartford | 13½ | 15½ | 17 |
+| 6 | [Pee-wee Herman](https://www.lanterne.io/explore#map-view=water.movie) on the San Antonio River just upstream of Lone Star Boulevard | 16 | — | 18 |
+| 7 | [Robin Williams](https://www.lanterne.io/explore#map-view=water.coast) in the Golden Gate below the Marin Headlands | 11½ | 14 | 16 |
+| 8 | [Frances Willard](https://www.lanterne.io/explore#map-view=water.gladys) on Lake Michigan off Evanston | 12½ | — | 16 |
+
+An eligible scale still needs room. Check the ferry labels at Brooklyn and the River Walk in San Antonio. The Texas bend is about a mile and a half south of the Alamo. The downtown bridges and River Walk labels broke up the quotation as the reader panned. Keep the opening in view on a phone and let a reader pan to the credit. Recheck the measured spans in [the public views](../../../src/lib/atlas/waterlines/views.ts) after changing letters or geometry.
+
+**Public-domain text in the United States.** Whitman’s [“Crossing Brooklyn Ferry,” section 3](https://poets.org/poem/crossing-brooklyn-ferry) supplies a complete clause, ending before the semicolon. The railing at the landing contains lines from the poem. The card makes no claim that these particular words are in the railing. Twain’s [“Taming the Bicycle”](https://www.gutenberg.org/cache/epub/70/pg70-images.html) supplies its final two sentences, first published in 1917. Willard’s [1895 account](https://www.gutenberg.org/cache/epub/60356/pg60356-images.html) supplies the clause ending in “world” before she extends the metaphor. The bicycle belongs to the Evanston collection. She learned in England.
+
+### Two short excerpts · U.S. editorial decisions, December 31, 2026
+
+The decisions below cover only the English text on the public Explore map, the same passage and byline in its accessible reading order and its tap card. The index uses original titles. Lanterne is a cycling product and can benefit commercially from attracting readers. The site is accessible internationally. These are U.S. fair-use judgments with uncertainty, without a license or assurance about other jurisdictions. Revisit objections or changes in use. No recording, film image, likeness, promotion or merchandise is covered.
+
+**Pee-wee’s Big Adventure (1985).** Use the greeting to the bicycle, between the morning greetings and the brushing sounds in the [film transcript](https://www.springfieldspringfield.co.uk/movie_script.php?movie=pee-wees-big-adventure). Credit the fictional speaker and identify the film on the card.
+
+1. The map invites a reader to follow a cyclist’s affection for a particular object into the history of [a real museum acquisition](https://www.thealamo.org/alamo-trust/pressroom/pee-wees-bike-goes-on-display-at-the-alamo-on-40th-anniversary-of-film-debut). Affection for the film is also part of the appeal.
+2. The film is published, scripted comedy, a highly creative work.
+3. One eight-word sentence establishes who is being addressed. It gives away neither the film’s central joke nor its resolution. The original card describes the tour in its own words.
+4. The text cannot substitute for the film or even its opening scene. Licensing memorable dialogue for promotional uses is a plausible market.
+
+The strongest concern is that a character’s words attract readers to a commercial product. The brevity, discussion of the actual bicycle and direct historical connection to San Antonio support this limited use. Keep the point of the story with it.
+
+**Robin Williams, Saturn Cycling Magazine (2003).** Use the two sentences from the answer about running and cycling, just before he mentions his sore feet, in [Michael Aisner’s interview as reprinted by Velo](https://velo.outsideonline.com/news/love-bicycles-2003-interview-robin-williams/?scope=anon). Preserve the initial contraction, the qualification “most” and the speaker’s pause. The short setting stops after the first sentence. The ellipsis in the longer setting represents the printed pause.
+
+1. The reader follows a climb and descent into a comparison of gravity on a bike and rising air over the very headlands Williams described riding. The card explains how local hawks climb. The humor of the interview can draw readers on its own.
+2. This published interview records a ride and a personal observation in a distinctive comic voice.
+3. The answer’s two sentences convey both the effort and the moment of release. The second supplies the sound of the joke. This memorable moment is a small part of an interview spanning many subjects.
+4. Readers still need the interview for his account of the route and the rest of the conversation. A market for licensed celebrity quotations is plausible.
+
+The strongest concern is the independent appeal of the punch line. The small excerpt, close commentary on coasting and specific geography support the use. Do not imply an endorsement or suggest Williams described the hawks.
+
 
 ---
 
