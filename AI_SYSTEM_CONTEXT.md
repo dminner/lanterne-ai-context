@@ -54620,7 +54620,7 @@ Three things are counted, and kept apart:
 - All servers share one limit: 250,000 letters a day. Before, each server had that many for Philadelphia cards alone, and shared Field Note clips had no limit. One person’s own words stop at 20,000 a day. The numbers are in `listening_limits`.
 - Anyone can ask for a public place’s clip, signed in or not. Someone who asks for enough new ones can use up the day. Then nothing new is made until midnight UTC. Saved clips still play.
 - The server asks the book before it pays. A failed request counts too. Saved clips don’t.
-- Past the limit, the phone’s own voice reads cards and notes someone pressed Play on. A note that was only tapped, and a ride warning that isn’t saved yet, stay silent.
+- Past the limit, the phone’s own voice reads Field Notes someone pressed Play on, and Weather lessons. Cards and stories say “That’s all the listening for today” and stay on the screen to read. A note that was only tapped, and a ride warning that isn’t saved yet, stay silent.
 - If the book doesn’t answer in a second, the clip is made anyway. Each server then keeps to 250,000 letters a day by itself, and those clips are missing from the cost.
 
 ### What the numbers leave out
@@ -54693,10 +54693,18 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 - On a full reading with a selected story, finish the practical note and the hours caution. Say “It earned a spot in our Cyclist’s Almanac.” Pause for 700 milliseconds, then start the title and story. Use a single shared recording for the invitation. Leave the same pause on the device. Keep Listen under the rider’s control through the gap. Leaving, stopping or a warning must prevent a delayed start. Skip the invitation for a practical note alone, Play story, subsequent page turns and automatic route calls.
 - Hours and sources stay folded on the card and are not read out. What qualifies the hours is: the day we checked, holidays, staffing, selling out. (DS-076)
 - Leaving the place or folding the card ends the reading. So does opening a page over the map, even though the card stays open there.
-- Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading, it ends. A hazard said on a ride counts as a Field Note here.
+- Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading a Weather lesson, it ends. A hazard said on a ride counts as a Field Note here.
 - Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
-- When the Lanterne voice doesn’t answer, the phone’s own voice reads that part from its start, then the rest. The card says so. It never starts while the reading is paused.
-- It is free for everyone today, signed in or not. (ADR-086, “Where things stand”)
+- When the Lanterne voice doesn’t answer, no other voice steps in. The words stay on the screen, the card says why, and the same button says Try again. Only Weather lessons still fall back to the phone’s own voice.
+- Published guide cards, Map Gems and Waterlines are free for everyone today, signed in or not. (ADR-086, “Where things stand”) Other map cards and journal stops have words we have not published, so a rider signs in to hear them. An open address would let anyone make this voice say anything.
+
+### Stories open in one tap
+
+- A tap on a Waterline or a Map Gem opens the whole story at its first line. A Hidden Gem opens the same way when it is revealed, and on a later visit. Opening a story does not mark it read.
+- All three use the same footer: Map, Speak, Sources. Speak stays at the exact center, also when a side button is missing or there is no voice yet.
+- Only one reading speaks on a page. A new one ends the last, and opening a story ends whatever a card behind it was reading. (`src/lib/read-aloud/one-voice.ts`)
+- Playback controls sit above the footer. Stop, or the × on the bar, returns to the same line. Closing the story or opening another ends the voice.
+- A Waterline’s passage is spoken only when its recorded use is covered. (DS-099)
 
 ### Weather lessons
 
@@ -54710,6 +54718,8 @@ Changing views, closing the card or hiding the legend stops the lesson. A second
 - In Of Me it starts on. Here it starts off, because it darkens the page.
 - It shows the word being spoken in large Georgia type: cream on Lanterne’s black, with the masthead’s red on one letter. That letter stays in the same spot, so the eye can rest.
 - The bar stays above the dark screen. Pause is always in reach. Taps and the keyboard can’t reach what is hidden behind it.
+- The word has its own space under the bar. It never sits behind the controls. The × ends the reading. The switch goes back to the page and leaves the voice going.
+- Speechify sometimes marks two words as one across a paragraph. Each still gets its own turn.
 - Wireless headphones play late. “Show words later” holds the words back a tenth of a second at a time.
 - It is never offered during a ride, in this tab or another. It covers the screen. When we can’t tell, we assume a ride is on.
 - It appears only when the audio came with timings. It never guesses.
@@ -54723,13 +54733,22 @@ Changing views, closing the card or hiding the legend stops the lesson. A second
 
 `GET /api/read-aloud?weather=<view>&v=<fingerprint>`
 
+`GET /api/read-aloud?atlas=<gem>&v=<fingerprint>` for the archived Map Gems
+
+`GET /api/read-aloud?gem=<gem>&part=<0, 1, …>&v=<fingerprint>` for a Map Gem added or changed since. A long one is made in parts of up to 1,400 letters and joined in the app. The server reads the live catalog and refuses any other edition.
+
+`GET /api/read-aloud?waterline=<id>&v=<fingerprint>`
+
+`POST /api/read-aloud` with a ride, a part and a fingerprint, for a Hidden Gem. The rider must be signed in. The database decides whether that story is theirs to hear. The app never sends the words. The answer is never saved or shared, and it counts toward that rider’s own 20,000 letters a day.
+
 - The app and server share the published guide cards and the invitation in `src/lib/read-aloud/city-clips.ts` and the eight lessons in `src/lib/read-aloud/weather-clips.ts`.
 - The whole address must match. Anything else is refused before Speechify is asked, so no one can run up the bill with made-up addresses.
 - A changed word makes a new address, so old audio is never played for new words. Raise `VOICE` in `city-clips.ts` when the voice or model changes.
 - The CDN keeps each clip until the next release of the site. After that it comes from the saved audio.
 - After a failure it waits a minute before asking Speechify for that clip again.
+- When a daily limit is the reason, the answer says so in words, and the card says to try again tomorrow. When Speechify itself is busy, the card says to try again in a minute.
 - It refuses requests the CDN would never answer from its cache, such as ones with a sign-in header.
-- All servers share one daily limit on what we pay for, above. Past it, the phone’s own voice reads the card.
+- All servers share one daily limit on what we pay for, above. Past it, cards and stories can be read but not heard.
 
 ### Known limits
 
@@ -57842,9 +57861,9 @@ Never imply that a writer lived here or said the words here without evidence. A 
 
 ### Why this water?
 
-Make the place connection on the first face of every place-based card. Give the reader one small, sourced discovery in the opening paragraph, with the water or place and the person, object or event that joins the two. A line of coordinates, a town after a name or a repeat of the quotation leaves the reader to guess. This is the opening of the story. Keep it in place when the reader opens **Read story** and continue from there.
+Make the place connection on the first face of every place-based card. Give the reader one small, sourced discovery in the opening paragraph, with the water or place and the person, object or event that joins the two. A line of coordinates, a town after a name or a repeat of the quotation leaves the reader to guess. This is the opening of the story. One tap opens the whole story, so the rest follows it down the page.
 
-Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link the verified ride on both the first card and the full reading. Include attribution, distance and start in the full reading. Explain whose version it is. The lettering never supplies the route.
+Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link the verified ride at the end of the story. Include attribution, distance and start there. Explain whose version it is. The lettering never supplies the route.
 
 ### Does it belong on the water?
 
@@ -57945,13 +57964,15 @@ The [Waterlines collection](https://www.lanterne.io/open/vault/waterlines) in th
 
 ## Open a reading
 
-One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same reading card as a tap. Give the reader the complete text in order, its credit, the place and the opening paragraph on the first page. **Read story** opens the account of the place. **Sources** opens the references. Escape returns to the same map. Do not assume permission to narrate a printed quotation.
+One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same reading card as a tap. One tap gives the reader the complete text in order, its credit, the place and the whole story. Only the story scrolls. **Sources** opens the references, and Back returns to the same line. **Map** and Escape return to the same map.
+
+**Speak** sits in the center of the footer, between Map and Sources. It reads the title, the place and our own story in Derek’s Speechify voice. Do not assume permission to narrate a printed quotation. The voice reads the passage and its credit only when the reading file says `"recorded": true`. Set that for public-domain words, our own words, or a decision that names recorded use. Without it the passage stays on the screen and the voice leaves it out. Never repeat a held-back passage in the story, because then the voice would read it.
 
 This layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
 
 ## Check a new bend before release
 
-Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Pan from the opening quotation mark through the signature. Check for skipped words, a disappearing line and any second reading crowding the first. Tap the lettering, a nearby marker and the map separately. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
+Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Pan from the opening quotation mark through the signature. Check for skipped words, a disappearing line and any second reading crowding the first. Tap the lettering, a nearby marker and the map separately. Press Speak and listen to the last sentence. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
 
 ### Philadelphia · December 31
 
