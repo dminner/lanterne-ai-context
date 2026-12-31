@@ -53898,7 +53898,7 @@ The code is `src/lib/field-notes/kept-route-notes.ts`, `usePublicPlaces` and `ou
 
 ## One stop card across North America
 
-Use the Philadelphia listing from the map, Route, Places, journals and Almanac. Start with the kind of stop, any warning and its name. Put the Street View icon in the upper right beside Close, with an accessible name and a 44-pixel target. Keep the rider’s way back to the route. Omit the icon without a usable point. Leave Google Maps and Almanac buttons out of the footer.
+Use the Philadelphia listing from the map, Route, Places, journals and Almanac. Start with the kind of stop, any warning and its name. Keep Map, Street View, Listen and Sources in one fixed row below a fixed divider. Only the text between the heading and that divider scrolls. Keep the same row in a stop’s story. Give each available action an accessible name and a 44-pixel target. Omit Street View without a usable point. Keep the rider’s way back to the route. Open stories from their titles in the body.
 
 1. Offer Listen on demand. Lead with what the rider can get, where to go, access limits and the local clock when the evidence supports it. Label mapped hours separately. A seasonal notice without dates stays in words. Show sources and when they were checked.
 2. Put the selected story under the practical note, with its own title, evidence and a way to play just the story. Follow [DS-082](ds-082-reading_aloud_and_author_voices_spec.md) for the spoken transition. A useful stop is complete with no story.
