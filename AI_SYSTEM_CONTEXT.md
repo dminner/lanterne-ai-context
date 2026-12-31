@@ -75264,7 +75264,7 @@ Test two private totals side by side. The number of different stories someone di
 - After the ride the rider selects all new discoveries on that outing and enters the distance actually ridden, once. A 300-mile outing with one or five discoveries earns 300 points. A 7.65-mile outing earns 7.65. No new find earns zero. Never award the length of the proposed trip just for arriving. The pilot trusts the rider to group their finds and enter the correct total. It cannot verify distance or detect a rider splitting a single outing into two groups.
 - This is a narrow exception to [the rule against points](../05-product/prod-006-anti_features.md). No comparisons between riders, prizes, unlock thresholds, bonuses for speed or changes to route scoring. There is no advantage to continuing a ride past the planned finish. These totals are separate from [credit for improving the map](adr-097-thanking_people_who_improve_the_map.md).
 
-The [field trial instructions](../04-execution/exec-068-hidden-gem-rides.md#medford-field-trial) distinguish the first device test from the account collection. The goal is for a collected illustration to outlive its ride file until the rider clears their collection.
+The [field trial instructions](../04-execution/exec-068-hidden-gem-rides.md#medford-field-trial) distinguish the first device test from the account collection. A collected illustration outlives its ride file until the rider clears their collection. The account ledger that does this is built and waits for permission to go live. It follows the scoring rule above and only offers approved Hidden Gems with a checked stop.
 
 ## What the pilot proves and what remains
 
