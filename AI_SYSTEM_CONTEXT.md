@@ -53660,6 +53660,12 @@ A number opens the reviewed quotation with a way into its paragraph, the Field N
 
 Use the [public place review](../../../scripts/journal/README.md#embedding-a-story-map) and the current edition for every marker. A held place drops out and a held quote stays off the page. The underlying drawing contains only public geography. This view provides no riding directions and never connects points across a gap. Sharing a completed ride requires a separate published route.
 
+## Journal atlas
+
+Open [Journal atlas](https://www.lanterne.io/local/everywhere/atlas) from Lanterne Local → Everywhere, Journals or a mapped passage. Use the same map, ride order, uncertainty and current bookmarks as the story. A link can select a published story by writer and slug (`sheet`) and a place (`spot`). Only offer a map while it has a visible place. A missing map falls back to the public index.
+
+[All journals](https://www.lanterne.io/local/everywhere/atlas?sheet=index) searches the published edition, including stories without maps. Count a linked passage in each story that features it, and a distinct place once across stories. Keep unpublished matches, review notes and recorded tracks off this page.
+
 
 ---
 
@@ -54137,6 +54143,8 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 **ADR parent** [ADR-079 · The Cyclist’s Almanac](../../03-adrs/adr-079-cyclists_almanac.md)
 
 [Product guide](../../05-product/prod-016-ride_journals_and_local_knowledge.md) · [Design index](design-doc-index.md)
+
+[Research starting points for markers and cycling quotations](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#research-starting-points)
 
 ## Shipped reading paths
 
@@ -57819,6 +57827,8 @@ Use one namespace for each object. Partition by geography or edition for work sc
 # DS-099 · Waterlines
 
 Living specification · December 31, 2026 · Parent [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) · [Editorial research](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#4-waterlines)
+
+[Research starting points for markers and cycling quotations](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#research-starting-points)
 
 ## Start with a person wandering around the map
 
@@ -74519,6 +74529,12 @@ Keep the six sections in their [existing order](../../src/shell/paths.ts). The f
 
 **Meet the Locals** belongs on the front page across all six sections. A visitor can read, search and switch editions without signing in, sharing a location or loading a route. Switching editions leaves a loaded map, drawing or active ride intact. Back returns the reader to the same list and position.
 
+### Everywhere
+
+The [collection](https://www.lanterne.io/local/everywhere) opens onto three more shelves. [Journal atlas](https://www.lanterne.io/local/everywhere/atlas) follows places in ride order. [Map gems](https://www.lanterne.io/local/everywhere/map-gems) and [Waterlines](https://www.lanterne.io/local/everywhere/waterlines) open their discoveries in Explore. The old addresses `/gems/map` and `/waterlines` still lead to the same indexes. Hidden Gems stay with the rider.
+
+Each map uses Explore’s atlas renderer with a separate camera. The printed edition stays available by choice and when tiles fail. Public pins follow the current catalog and published edition. Visiting these pages leaves an open ride alone and awards no discoveries. A link to a specific Explore view opens separately if a map is already underneath.
+
 ### How the hierarchy works
 
 Keep three relationships separate.
@@ -74841,6 +74857,8 @@ Prefer fresh stops. With separate, revocable permission in Hidden Gems, either a
 4. Keep personal context out of the approved public copy, Scraps, other riders’ prompts and shared recordings. Recheck consent and honor erasure before every use. The two river callbacks use reusable public recordings. They do not require a model call.
 
 ### The question behind a historical marker
+
+See the [shared research list for markers and cycling quotations](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#research-starting-points) when scouting Gem stories.
 
 Across the US, use [HMdb by region](https://www.hmdb.org/Regions.asp), state programs and local historical societies to find stories a rider can stand beside. Treat a marker as a clue. Link to the directory and seek independent evidence before writing. A photograph and a transcription of the same sign give one account. A marker location alone cannot establish access. When the visible detail points to a bigger story, close the loop by showing the rider what they can now see differently. Keep an unresolved question for research. Follow the [Ultra assignment](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#assignment) and [HMdb’s use terms](https://www.hmdb.org/Copyright.asp).
 

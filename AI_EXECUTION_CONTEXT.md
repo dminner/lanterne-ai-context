@@ -65143,6 +65143,13 @@ Example request for a fresh chat with this file attached
 
 > Run jobs 1–5 for one river crossing in a town I name below. Research both banks. Find something a local rider could pass a hundred times. Try to connect two readings in either direction. Return only what earns its place, keep the ride surprise separate and save the unused research.
 
+## Research starting points
+
+Use these leads for public Map Gems, Hidden Gems, Waterlines and Cyclist’s Almanac entries.
+
+- [Historical Marker Database by region](https://www.hmdb.org/Regions.asp) — Find a name, date or object on a local marker. Follow it into a local archive and check what the marker leaves out.
+- [AZQuotes on bicycles](https://www.azquotes.com/quotes/topics/bike.html) — Look for a writer or an unexpected connection to a ride. Trace the words back to the original book, letter, interview or recording.
+
 ## Assignment
 
 ```text
@@ -65155,6 +65162,8 @@ Use the request and attachments to fill these in. When several jobs are selected
 First look for existing work and local voices. Read nearby public cards if available. Search local names, former names and local languages. Follow a clue into archives, first-person accounts, technical drawings, oral histories, the land manager or the artist's own explanation. If the town knows the famous fact, look for the part the plaque leaves out. Open the sources. Searches, map pins and repeated versions of one press release are leads. Prefer original evidence. For each surprising link seek independent corroboration and state exactly where support runs out.
 
 When researching US places, scout historical markers by state, county and town. Start at https://www.hmdb.org/Regions.asp or a state marker program. Try the local historical society, municipal marker guide or tribal historic preservation office. Use HMdb as a directory and link to the relevant entry. Do not harvest entries, reuse images or copy marker descriptions. Never send a private route, location, history or Scraps to a directory. Repeated inscriptions and photos of the same sign are a single lead. Check the marker's sponsor and date, who is missing from its account and whether it has been moved, corrected or removed. Verify a public viewing point separately.
+
+For a cycling quotation or a writer to investigate, try https://www.azquotes.com/quotes/topics/bike.html. Treat it as a lead. Check wording, attribution and context against the original work and cite that source. Confirm the basis for publishing the words in the proposed format. If you cannot verify them, keep the clue for research and leave the quote out.
 
 Go three levels deep. First find a detail the rider can actually see. Then ask what the marker leaves unexplained. Follow a name, material, number or contradiction into a primary record and independent local reporting. Finally show how that detail connects someone here to a wider world through work, art, science, nature or history. Return to the original detail with a reason to look again. Keep the surprising question as a Scrap if the evidence runs out.
 
