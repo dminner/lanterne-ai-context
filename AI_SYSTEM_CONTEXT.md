@@ -57790,7 +57790,7 @@ Use one namespace for each object. Partition by geography or edition for work sc
 
 # DS-099 · Waterlines
 
-Living specification · December 30, 2026 · Parent [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) · [Editorial research](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#4-waterlines)
+Living specification · December 31, 2026 · Parent [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) · [Editorial research](../../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md#4-waterlines)
 
 ## Start with a person wandering around the map
 
@@ -57801,6 +57801,12 @@ They might be home in another country, with five minutes between meetings. Never
 Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and the basis for using it together. A short original can work at a wider scale. Save the closest setting for a complete thought.
 
 Never imply that a writer lived here or said the words here without evidence. A line and a story can share a thought, a turn in the landscape or something as small as a bicycle chain.
+
+### Does it belong on the water?
+
+Cover the card and read the lettering. If the reader needs the tap to get the whole idea, put the story at its subject in the [Cyclist’s Almanac](ds-076-cyclists_almanac_spec.md). “Who rides last?” makes a fine start to a story at a bike café. The question by itself gives someone wandering along the creek very little. A name or a short opening at a wider zoom can introduce a complete passage on that same bend.
+
+Give a quotation a reason to be on this water. Keep the location of the writing, the subject of the story and the curve chosen for the letters separate. If a reading has no particular place yet, leave it in the collection. Leave the water blank until the right line comes along.
 
 ## Decide whether to publish the words
 
@@ -57879,7 +57885,7 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Open a reading
 
-One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same black-tab sheet as a tap. Give the reader the line in order, a title, place, attribution, story and sources. Let them fold the tab, close with Escape and return to the same map. Do not assume permission to narrate a printed quotation.
+One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same reading card as a tap. Give the reader the complete text in order and its credit on the first page. **Read story** opens the account of the place. **Sources** opens the references. Escape returns to the same map. Do not assume permission to narrate a printed quotation.
 
 This layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
 
@@ -57887,7 +57893,9 @@ This layer belongs to public Explore. No account, location permission, visit, un
 
 Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Pan from the opening quotation mark through the signature. Check for skipped words, a disappearing line and any second reading crowding the first. Tap the lettering, a nearby marker and the map separately. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
 
-Philadelphia examples on Explore are [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn), [the full Pocock passage](https://www.lanterne.io/explore#map-view=water.pocock), [East Falls](https://www.lanterne.io/explore#map-view=water.east-falls) and [Wissahickon Creek](https://www.lanterne.io/explore#map-view=water.wissahickon). The [readings](../../../src/lib/atlas/waterlines/readings.json) and [course data](../../../src/lib/atlas/waterlines/courses.ts) ship together.
+### Philadelphia · December 31
+
+[Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn) and [Pocock’s full quotation](https://www.lanterne.io/explore#map-view=water.pocock) are three views of one discovery. The [twelve other river stories](https://www.lanterne.io/almanac?rivers=philly) belong to their places. Keep the [old map links](../../../src/city-guide/river-stories.ts) pointed at the specific numbered stories, including the two different readings at PAPERtrail. Verify the destinations when changing either edition.
 
 
 ---
