@@ -63454,6 +63454,23 @@ Using the same December 27 tracks and 250 metre measure, 13 distinct RUSA perman
 
 Read or finish listening to the first card before following the second. Also test the reminder after 30 days and the standalone opening after clearing history. The bridge commission treats the source of the Frenchtown wreckage as a possibility. The envelope refers to Redfield’s notes. The Concord link is Anna’s house and wedding. No source establishes who made May’s pencils. The battlefield cards deal with the treatment of the dead. They link to historical photographs and use original drawings of a stereo camera and stones on the map.
 
+### Miami and three western pairs · December 31, 2026
+
+Apply `20261231052422_crossing_map_gems.sql` after the 26 public drawings. It widens just the ID check to 38. The same reader, private completion history, 30-day reminder, narrator and print sizing apply to all twelve additions. These drawings open during map exploration. None requires a ride, GPS proximity or a visit to a particular building, animal or beach.
+
+We looked for through routes by excluding the first and last two kilometres of each December 27 track, counting distinct IDs within 250 metres at each sample and looking beyond 35 km from existing drawings. The busiest new sample was on Colorado 66 west of Longmont (55). Others included the approach to Carter Lake (36), Italy in Texas (31) and Point Reyes Station (29). For the table we measured the full tracks against the final drawing anchors, including the ends, once per ID. The first pass within 250 metres determines order. Overlap counts describe the catalog. They give no measure of rider numbers or access.
+
+| Pair | Nearest track in metres | Shared IDs | First picture first | Second picture first | Example IDs in each order |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Curtain](https://www.lanterne.io/explore#map-view=ink.curtain) and [hatchling](https://www.lanterne.io/explore#map-view=ink.hatchling) | Outside 250 m | 0 | 0 | 0 | Local only |
+| [Claw](https://www.lanterne.io/explore#map-view=ink.claw) and [flamingo](https://www.lanterne.io/explore#map-view=ink.flamingo) | Outside 250 m | 0 | 0 | 0 | Local only |
+| [Rosie](https://www.lanterne.io/explore#map-view=ink.rosie) and [orange blossoms](https://www.lanterne.io/explore#map-view=ink.blossom) | 93 and 124 | 1 | 1 | 0 | 4452 only |
+| [Snowflake](https://www.lanterne.io/explore#map-view=ink.snow) and [light bulb](https://www.lanterne.io/explore#map-view=ink.bulb) | 204 and 211 | 9 | 8 | 1 | 5901 and 4069 |
+| [Bruco](https://www.lanterne.io/explore#map-view=ink.bruco) and [basketball](https://www.lanterne.io/explore#map-view=ink.basketball) | 143 and 185 | 17 | 16 | 1 | 2185 and 4005 |
+| [Box camera](https://www.lanterne.io/explore#map-view=ink.kodak) and [fence](https://www.lanterne.io/explore#map-view=ink.fence) | 32 and 41 | 23 | 6 | 17 | 4245 and 6029 |
+
+RUSA 4452 crosses the Venetian Causeway. The two pairs farther south are for local exploration. The flamingo marks a story about a former aquarium. The turtle illustrates beach lighting. Neither marks wildlife. Open either half first, expand the story and follow the link, then check the reverse order with fresh history.
+
 ## Medford field trial
 
 Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
