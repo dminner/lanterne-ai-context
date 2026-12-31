@@ -57794,13 +57794,19 @@ Living specification · December 30, 2026 · Parent [ADR-104](../../03-adrs/adr-
 
 They might be home in another country, with five minutes between meetings. Never assume a ride, a clock, a season, a direction of travel or a view from the bank. A line should make sense before the tap. The card gives the reader something they could not already have guessed from the line. Two short paragraphs are often enough.
 
-## Give the words a reason to be here
+## A quotation can be the discovery
 
-1. **The place.** What could a newcomer learn from the shape of this stretch of water? At Boathouse Row, a dam built for the water supply gave rowers calm water. The wider view can tell that story.
-2. **A detail within it.** Closer to Penn’s boathouse, the words of George Pocock follow the water. A racing shell he built for Joe Burk hangs inside. The physical object earns the quotation its place. Say where the words were spoken and keep the two locations distinct.
-3. **The reading.** Tell the story of the letters between the two men, the unusual design they worked out together and the record it set. Another useful depth can be a source a curious reader can follow. Never require a third zoom to finish reading.
+Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and permission together. A short original can work at a wider scale. Save the closest setting for a complete thought.
 
-Choose whether each depth needs its own line. The broader one yields its stretch as the closer one appears. Keep the sight of a discovery rare. A parallel street, river or nearby pin by itself does not establish a connection. A passage tied to another town belongs there. Keep unplaced favorites in the editorial collection. Do not turn the examples that inspired a collection into a quota for one person.
+The Hudson Highlands study is the example. Hemingway writes about knowing a country by pedaling over its hills. Follow his words around a bend. Tap and the subject changes to the iron chain that once spanned the Hudson at West Point. A rider may think of a bicycle chain. The connection can be that light. The card owes the reader a good story about this stretch of river. Never imply that the writer lived here or said the words here without evidence. The Hudson study is a design reference, separate from the published Philadelphia edition.
+
+### Three ways into Boathouse Row
+
+1. **The place, zoom 14 to below 16.** “Still water” opens the story of how a dam built for Philadelphia’s water supply gave rowers a long stretch of calm water.
+2. **The opening, zoom 16 to below 18.** “Harmony, Balance, and Rhythm.” occupies the bend near Penn’s boathouse. A reader who taps here already gets the complete quotation.
+3. **The passage, zoom 18 and closer.** Follow the two sentences down the Schuylkill to George Pocock’s name. The credit sits on the same curve, in smaller, upright bold type. Leave the river quiet around it. On a phone the opening and the signature may be several pans apart.
+
+The optional card follows another thread. Pocock and Joe Burk worked out the design of a racing shell by mail. The boat hangs inside Penn’s boathouse. Keep the source of the words distinct from the boat’s location. Each scale replaces the one before it. A new zoom never adds a second copy.
 
 A Waterline can open a place-based Almanac reading. The drawing, stop, practical note, public reading and private Hidden Gem have separate purposes. Do not expose the approach, answer, evidence or arrival point of an unclaimed Gem. Opening words never records a visit or awards a find.
 
@@ -57808,22 +57814,26 @@ A Waterline can open a place-based Almanac reading. The drawing, stop, practical
 
 - The type is the whole mark. Use the Atlas serif in italic and a water ink legible on that palette. No leading symbol, pin, badge, outline, halo, shadow, background, rule or extra map control. Keep a visible keyboard focus treatment.
 - Store the verified course, two named landmarks, anchor measured upstream along that course, credit, source links, rights and approved wording for each scale. A text anchor in the river is never a routing destination.
-- Start with the most generous bend near the anchor. Measure letters at the displayed size, in reading order. Allow a bank baseline on a narrow creek. Open tight spaces on the inside of a curve. Reject folded letters, awkward near-vertical runs, sharp changes in direction and ends cropped by the frame. Try another nearby position, then a shorter approved original. Never abridge a quote automatically. Omit a failed fit.
+- Start with the most generous bend near the anchor. Measure letters at the displayed size, in reading order. Allow a bank baseline on a narrow creek. Open tight spaces on the inside of a curve. Reject folded letters, awkward near-vertical runs and sharp changes in direction. Fit a short setting entirely in the frame. Try a gentler nearby stretch, then a shorter approved original. Omit a failed fit. A long passage can cross the edge of the screen. Lay out the whole thing in map coordinates before showing any of it. Never cut a quotation to fit.
 - Keep positions in map coordinates. Panning alone must not pull a line toward the center. Zooming remeasures the setting. A busy area can have fewer readings than a quiet bend at the same scale.
 - Preserve streets, place names, bridges, warning colors, existing art, markers and credits. The Atlas can give a repeated name of the same waterway a rest under the words while preserving its space. Classic tiles contain baked lettering, so inspect each new setting against both maps.
-- Leave at least a word’s worth of space between readings. In Philadelphia, allow at most two in a narrow window and three in a wide one. The hand-set scale ranges are half-open. The Row starts at 14 and yields to Penn at 16. Smaller subjects start at 15–17. All recede at 19. These are limits on eligibility. Actual legibility decides what appears.
+- Let one long passage have the whole view. For short settings, allow one below 960 pixels of viewport width and at most two on wider maps. Leave at least 480 screen pixels of empty space between their letters and 600 metres between anchors on the same waterway. When two compete, favor the one nearer the center. Ordinary settings recede at zoom 19. An approved passage can continue through the closest scale.
+
+## Browse the collection
+
+[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. A link opens the actual lettering with stops and Field Notes visible. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
 
 ## Open a reading
 
-One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. Enter and Space open the same black-tab sheet as a tap. Give the reader the line in order, a title, place, attribution, story and sources. Let them fold the tab, close with Escape and return to the same map. Do not assume permission to narrate a printed quotation.
+One transparent touch area follows the letters, at least 44 pixels across. Leave wheel, drag and pinch available. While a passage is in view, dragging the water pans the map. The stops circle can still be moved by its edge. Enter and Space open the same black-tab sheet as a tap. Give the reader the line in order, a title, place, attribution, story and sources. Let them fold the tab, close with Escape and return to the same map. Do not assume permission to narrate a printed quotation.
 
 In Philadelphia this layer belongs to public Explore. No account, location permission, visit, unlock, time window or route is required. Leave active and paused rides, editing, route views, high contrast and satellite imagery clear. Use the ordinary layer settings and keep the saved map style intact when opening a direct link.
 
 ## Check a new bend before release
 
-Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Tap the lettering, a nearby marker and the map separately. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
+Open the real Explore page in light and dark on a phone and a larger screen. Check the level below, the intended scales and the level above. Pan across tile boundaries. Turn on stops and Field Notes. Pan from the opening quotation mark through the signature. Check for skipped words, a disappearing line and any second reading crowding the first. Tap the lettering, a nearby marker and the map separately. Verify the card text, attribution and links, keyboard focus, return to the map and suppression during a ride. Check a busy view and an empty one. Keep a blank stretch whenever the alternative is a compromised reading.
 
-Philadelphia examples on Explore are [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn), [East Falls](https://www.lanterne.io/explore#map-view=water.east-falls) and [Wissahickon Creek](https://www.lanterne.io/explore#map-view=water.wissahickon). The [readings](../../../src/lib/atlas/waterlines/readings.json) and [course data](../../../src/lib/atlas/waterlines/courses.ts) ship together.
+Philadelphia examples on Explore are [Boathouse Row](https://www.lanterne.io/explore#map-view=water.row), [Penn](https://www.lanterne.io/explore#map-view=water.penn), [the full Pocock passage](https://www.lanterne.io/explore#map-view=water.pocock), [East Falls](https://www.lanterne.io/explore#map-view=water.east-falls) and [Wissahickon Creek](https://www.lanterne.io/explore#map-view=water.wissahickon). The [readings](../../../src/lib/atlas/waterlines/readings.json) and [course data](../../../src/lib/atlas/waterlines/courses.ts) ship together.
 
 
 ---
