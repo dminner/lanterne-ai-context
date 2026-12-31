@@ -53791,6 +53791,7 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 17. **Call it what it is.** A Chevron is a gas station, maybe with a convenience store. It isn't "a store".
 18. **No steepness numbers.** Say "steep". The map does the measuring.
 19. **No holidays and no one-time dates.** "Closed December 24 to 26" is old news in a week, and it makes the rest of the note look old too. Keep those dates in the data. A closed road is different: say until when, if somebody has said.
+20. **Give riders the facts about access.** Say where they can enter when it's confirmed. Leave unknown access unstated. Keep specific restrictions and closures. Save safety language for the Safety Score and known hazards. This goes for the buttons, captions and footers around a note too.
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
 
@@ -53988,7 +53989,7 @@ Then run `npx vitest run src/lib/field-notes/picked-views.test.ts`. It checks th
 **Rules for the app.**
 
 - A saved view belongs to the place. These cards open the same view: the guide, the Almanac, a Ride Journal place that names the guide place, and a linked pin on a route, unless that pin has its own line. Other stops on the map, such as cafés and shops, keep the automatic link.
-- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today. The guide says Google may show an older image or a nearby street only when the link is automatic. It always says that a pin doesn't establish an entrance.
+- A saved view beats the automatic link and the note's direction of travel. With no saved view, the link works as it does today. The guide says Google may show an older image or a nearby street only when the link is automatic.
 - A saved view only changes the link. It never moves the pin or changes a distance, a route, a score or which direction a note applies to. Never put the camera's direction in `bearingDeg`, which decides whether a note applies to a rider's direction.
 - If any part is missing or out of range, use the automatic link.
 
