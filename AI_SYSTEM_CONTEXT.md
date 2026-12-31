@@ -57798,9 +57798,36 @@ They might be home in another country, with five minutes between meetings. Never
 
 ## A quotation can be the discovery
 
-Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and permission together. A short original can work at a wider scale. Save the closest setting for a complete thought.
+Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and the basis for using it together. A short original can work at a wider scale. Save the closest setting for a complete thought.
 
-The Hudson Highlands study is the example. Hemingway writes about knowing a country by pedaling over its hills. Follow his words around a bend. Tap and the subject changes to the iron chain that once spanned the Hudson at West Point. A rider may think of a bicycle chain. The connection can be that light. The card owes the reader a good story about this stretch of river. Never imply that the writer lived here or said the words here without evidence. The public [West Point bend](https://www.lanterne.io/explore#map-view=water.hudson) uses an original cycling line credited to Lanterne. The full Hemingway setting stays in the private study pending confirmation of wording and reuse permission.
+Never imply that a writer lived here or said the words here without evidence. A line and a story can share a thought, a turn in the landscape or something as small as a bicycle chain.
+
+## Decide whether to publish the words
+
+Record the basis for this specific use. It can be original writing, public domain, a license, permission or a documented U.S. fair-use decision. Keep the exact text, shorter approved settings, attribution, source and location within it, surface, territory, date and editorial decision with the reading. Separate the map, tap card and screen-reader text from recorded narration, advertising, merchandise, exports or republication elsewhere.
+
+For [fair use under 17 U.S.C. §107](https://www.copyright.gov/title17/92chap1.html#107), explain all four factors in ordinary language. What does the map do with these particular words, including any commercial purpose? How factual, creative and previously published is the source? How much is needed and how central is it to the source? Could the use replace the original or a plausible license for the excerpt? Record the strongest objection and why the editor still accepts or declines the use. [The Copyright Office](https://www.copyright.gov/fair-use/more-info.html) provides guidance. Credit, links and a word count alone cannot settle the question.
+
+One decision covers only the described use. Revisit it if the words, format, audience or rights information change. U.S. fair use is a judgment with uncertainty and gives no assurance about other countries. Hold disputed or unresolved uses and keep the source pointer for review. An original can take the place of a held excerpt.
+
+### Hemingway on the Hudson
+
+**Editorial decision · December 30, 2026.** Derek Minner approved publication on the basis of U.S. fair use. The exact text and credit live in the [Hudson reading](../../../src/lib/atlas/waterlines/readings.json). Public Explore shows a name or heading, one complete sentence or two, a byline, and a tap card with the same two sentences in reading order, including accessible text. The index uses Lanterne’s heading. This decision covers that English-language web display only. The site is accessible internationally. No license, public-domain claim or recording rights are assumed.
+
+**Source.** Ernest Hemingway, [“Battle for Paris,” *Collier’s*, September 30, 1944](https://www.billdownscbs.com/2014/12/1944-battle-for-paris-by-ernest.html). The two consecutive sentences follow the description of roads near Rambouillet and Versailles and precede the cyclists at the outpost. Preserve “can coast” and “motorcar” from this transcription. [Renewal R514206](https://www.gutenberg.org/cache/epub/11844/pg11844-images.html#:~:text=R514206) records Mary Hemingway’s 1971 renewal of the dispatch.
+
+1. **Purpose.** The reader traces the terrain at different scales. The card considers why a wartime reporter pauses to describe remembering gradients by bicycle, then turns to a bend that figured in another war. The passage also gives pleasure as literature and helps attract readers to a cycling product. Those uses weigh against relying on a new purpose alone.
+2. **Nature.** This is published reporting on a military campaign. The personal observation and distinctive prose are creative.
+3. **Amount.** The 66 words are a small part of the dispatch. The climb and descent explain how the rider learns. The second sentence explains what remains in memory and contrasts it with driving. Both complete the observation. It is a memorable passage, though the dispatch’s central subject is the advance on Paris.
+4. **Market.** The map does not supply the campaign narrative or replace reading the article. The source link invites readers to continue. A license for the memorable passage itself is a plausible market, and a standalone display could displace one.
+
+**Balance.** The limited selection, geographic reading and direct commentary support this use despite the value of the excerpt on its own. Reassess if the context is stripped out or a rights holder raises a concern.
+
+### Follow the Hudson Highlands
+
+- **Zoom 11 to below 14½.** [See the region](https://www.lanterne.io/explore#map-view=water.highlands). Set “Hemingway on the Hudson” where the curve has room, or “Hemingway” in a tighter space. Keep the stop search optional on the regional link so a cluster cannot cover the lettering. Tapping even the surname opens both sentences, credit, story and sources.
+- **Zoom 14½ to below 16.** Set the complete first sentence and signature. Use the heading if that setting cannot be measured safely.
+- **Zoom 16 and closer.** [Begin near Breakneck Ridge](https://www.lanterne.io/explore#map-view=water.hudson). Follow both sentences downstream to [Hemingway’s name at West Point](https://www.lanterne.io/explore#map-view=water.hemingway) in the zoom 16 setting. Refit around the same anchor when zooming. A tap opens *Thirteen links*, the story of the chain that crossed to Constitution Island. Each setting replaces the last.
 
 ### Three ways into Boathouse Row
 
@@ -57848,7 +57875,7 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Browse the collection
 
-[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. A link opens the actual lettering with stops and Field Notes visible. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
+[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. Close links open the lettering with stops and Field Notes visible. Regional links keep Field Notes and leave the stop search to the reader. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
 
 ## Open a reading
 
@@ -74525,7 +74552,7 @@ Draw Vignettes in the black-and-white book illustration style of the Almanac. Le
 
 With each new batch scan the whole catalog on Classic and Atlas, in both palettes, from town to street. Include every half step from 11 through 19. One tap on the map zoom button changes the level by 0.5. Measure the visible ink separately from the touch target. Tap each one. Check both directions of a zoom and check names and a loaded route. Include the Haddonfield dinosaur, the Willimantic frogs, the Bemidji axe and Mothman at the same scale. A pin that vanishes for a zoom in the middle deserves investigation even when its shared link works.
 
-Set a Waterline along an actual curve in a river, shoreline, road or climb. Store the text, author, source, permission to reproduce it, feature and the stretch it follows. Keep the words upright. Measure the letters on screen, try another stretch if the bend is tight and leave the line out when letters would collide. A short “Allez, allez!” might fit a switchback where a sentence never will. Offer the full text and attribution in reading order on tap and to screen readers.
+Set a Waterline along an actual curve in a river, shoreline, road or climb. Store the text, author, source, basis for reproduction, feature and the stretch it follows. That basis may include a use-specific [fair-use decision under DS-099](../02-architecture/design/ds-099-waterlines_spec.md#decide-whether-to-publish-the-words). Assess narration separately. Keep the words upright. Measure the letters on screen, try another stretch if the bend is tight and leave the line out when letters would collide. A short “Allez, allez!” might fit a switchback where a sentence never will. Offer the full text and attribution in reading order on tap and to screen readers.
 
 “Always visible” means no GPS, route, visit, account, points or unlock requirement. At the right scale anyone can see the same work. Ordinary zoom and legibility rules still apply. Protect the route line, turns, hazards, safety colors, street names and map credits first. Leave some paper blank. Keep the anchor steady when panning. Use a distinct public viewing point for a ride if the artwork sits on water or private land.
 
