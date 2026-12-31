@@ -63368,9 +63368,23 @@ The invitation opens the exact gem without naming it. After signing in, the frie
 
 ## Public Map gems
 
-Apply the reviewed `20261231005251_public_map_gems.sql` independently. It only adds private map reading history, with no dependency on account mileage or the staff trial. [Map gems](https://www.lanterne.io/gems/map) opens without sign-in. Choose an illustration, then tap the actual drawing in Explore. Verify the eight in ordinary Classic map views too, with no special link. Check that each stays clear of the route and does not demand location.
+Apply the reviewed `20261231005251_public_map_gems.sql` independently. It only adds private map reading history, with no dependency on account mileage or the staff trial. [Map gems](https://www.lanterne.io/gems/map) opens without sign-in. Choose an illustration, then tap the actual drawing in Explore. Verify every drawing in ordinary Classic map views too, with no special link. Check that each stays clear of the route and does not demand location.
 
 Run `bash supabase/tests/gems/run.sh` and the tests in `src/gems` and `src/lib/atlas`. Check a quick look, reading, audio completion, a second device, a six-month gap, signing out, account switching and clearing map history. Never backfill discoveries from old per-tab timestamps. [Inventory their gem history](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#inventory-their-gem-history) is planned. No MCP scope has been added.
+
+### Three more pairs · December 30, 2026
+
+Apply `20261231013734_paired_map_gems.sql` after the initial Map gems migration. It adds six IDs to the existing constraint. It leaves the original eight finds, timestamps and permissions intact. Check each link below in both directions. Opening the second drawing after just glancing at the first should still give a standalone story.
+
+We checked the 3,385 active permanent tracks in the December 27 catalog. Count each route ID once if a segment passes within 250 metres of **both** drawing centers. The two counts for order use the first pass at each site. Distances below are approximate straight-line distances to the nearest track. They measure placement, never an arrival or a reason to navigate off the route.
+
+| Pair in map order | Nearest track in metres | Routes near both | First drawing first | Second drawing first | Example route IDs, one each way |
+| --- | --- | --- | --- | --- | --- |
+| [Foghorn](https://www.lanterne.io/explore#map-view=ink.horn) and [west wind](https://www.lanterne.io/explore#map-view=ink.wind) | 190 and 137 | 33 | 29 | 4 | 4071 and 5920 |
+| [Glass disks](https://www.lanterne.io/explore#map-view=ink.glass) and [Arcturus](https://www.lanterne.io/explore#map-view=ink.star) | 160 and 191 | 21 | 3 | 18 | 5698 and 5309 |
+| [Woven bottle](https://www.lanterne.io/explore#map-view=ink.bottle) and [Swordfish](https://www.lanterne.io/explore#map-view=ink.swordfish) | 121 and 179 | 12 | 6 | 6 | 5986 and 5496 |
+
+Original Lanterne atlas illustrations. The horn is a symbolic trumpet and the cloud is a cartographer’s personification of the wind. The Chicago drawings mark the two fairgrounds, with the star over the lake. The basket and fish represent a weaving technique and the name of a canoe. None identifies an exact artifact, launch point or sighting. Each card links to its historical sources. The public drawings stay in Explore, outside active and paused rides.
 
 ## Medford field trial
 
