@@ -58037,7 +58037,7 @@ Never imply that a writer lived here or said the words here without evidence. A 
 
 Make the place connection on the first face of every place-based card. Give the reader one small, sourced discovery in the opening paragraph, with the water or place and the person, object or event that joins the two. A line of coordinates, a town after a name or a repeat of the quotation leaves the reader to guess. This is the opening of the story. One tap opens the whole story, so the rest follows it down the page.
 
-Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link the verified ride at the end of the story. Include attribution, distance and start there. Explain whose version it is. The lettering never supplies the route.
+Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link the verified ride twice: a few words under the place at the top, and again at the end of the story with its distance, start and author. Explain whose version it is. The lettering never supplies the route.
 
 ### Does it belong on the water?
 
@@ -58121,9 +58121,19 @@ At [Tiburon](https://www.lanterne.io/explore#map-view=water.coast) the text foll
 
 ### Open a ride from the card
 
-The [Waterlines collection](https://www.lanterne.io/open/vault/waterlines) in the Library gives each ride one route ID. Put that ID on the reading. Use the same Lanterne address from the card, full story, Library and search. Back returns a reader to the Waterline. A rider can open the route without an account. Keep external references in Sources.
+The [Waterlines collection](https://www.lanterne.io/open/vault/waterlines) in the Library gives each ride one route ID. Put that ID on the reading. Use the same Lanterne address from the card, Library and search. Back returns a reader to the Waterline. A rider can open the route without an account. Keep external references in Sources.
 
-[Paradise Loop](https://www.lanterne.io/vault/waterlines/paradise-loop) follows Marin Cyclists’ public 21-mile course from Corte Madera Town Park. The club’s track and Williams’s ride are distinct. Keep the source link on the card. The [registration](../../../src/domain/vault/waterlines-routes.ts) carries a simplified map preview. Only opening the ride loads the [public track](../../../src/domain/vault/paradise-loop.json) with 3,145 points and 35 cues, projected from catalog source 19535544. Refresh the preview, track, counts and metadata together. Preserve the route fingerprint and source attribution. Keep the raw archive private. Do not infer a safety score from collection membership.
+[RES-015](../../research/res-015-waterline_rides.md) records every cycling Waterline: the ride, who mapped it, how it joins the words, and why three have none. Read it first and keep it current.
+
+**Choose the ride.** Look first for the ride in the story, then a historic one, then one local riders love, then one the place itself suggests. Leave the card alone when nothing belongs. A ride nearby can be a good companion, but never let the card suggest that the person rode it. Say what is known and what is still a puzzle.
+
+**Say why in a sentence or two.** The last lines of the story join the words, the person, the place and the ride. Add one small discovery. Make no promise about safety or today’s conditions. Name a season when the ride depends on one, such as a ferry.
+
+**Add the track.** Run [ride.ts](../../../scripts/waterlines/ride.ts) with a ride ID, the public Ride with GPS number and a name. It writes the [track](../../../src/domain/vault/waterline-rides) with every point and cue, and the map preview, together. Then add the ride to the [registration](../../../src/domain/vault/waterlines-routes.ts), with its Waterline’s number. Author descriptions and place notes stay on Ride with GPS. Each track is a plain file that loads only when someone opens the ride. Refresh the track, preview and words together. Keep the raw archive private. Do not infer a safety score from collection membership.
+
+**Draw one only when a source describes it and no one has mapped it.** [Drawn.ts](../../../scripts/waterlines/drawn.ts) holds the places, the page that proves them and each turn. Such a ride has no Ride with GPS number. Its credit says Lanterne drew it, from what, and that the streets are today’s. The first follows [Wilbur Wright’s letter of September 18, 1892](https://www.lanterne.io/vault/waterlines/wrights-miamisburg).
+
+[Paradise Loop](https://www.lanterne.io/vault/waterlines/paradise-loop) was the first ride. It follows Marin Cyclists’ public 21-mile course from Corte Madera Town Park. The club’s track and Williams’s ride are distinct.
 
 - The type is the whole mark. Use the Atlas serif in italic and a water ink legible on that palette. No leading symbol, pin, badge, outline, halo, shadow, background, rule or extra map control. Keep a visible keyboard focus treatment.
 - Store the verified course, two named landmarks, anchor measured upstream along that course, credit, source links, rights and approved wording for each scale. A text anchor in the river is never a routing destination.
