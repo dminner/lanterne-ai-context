@@ -23750,7 +23750,7 @@ That is the path out of recurring seam drift.
 
 **Status:** Draft  
 **ADR Parent(s):** ADR-027, ADR-029, ADR-030  
-**Last Updated:** 2026-04-21
+**Last Updated:** 2026-12-31
 
 ---
 
@@ -23786,6 +23786,14 @@ This prevents map/navigation shortcuts from stealing keystrokes from search boxe
 URL fields, or future text-entry surfaces.
 
 ---
+
+## Local phone Lantern keys
+
+With focus on the phone Lantern, Enter, Space or an arrow opens the shortcut
+guide at center (ADR-027). Use arrows along the two axes or Tab between choices.
+Enter or Space selects a focused destination. Escape returns to the opener.
+These keys belong to the guide while open and never pan the map or close a
+panel underneath it. Desktop and guided lessons keep their own input behavior.
 
 ## Canonical Shortcut Map
 
@@ -61123,7 +61131,7 @@ ADR-027 — Lantern Screen Model
 Status: Accepted
 Date: 2026
 Revision: 2026-11-09 — two-axis selector decision
-Revision: 2026-12-06 — mobile-first plain hold opens the big menu
+Revision: 2026-12-31 — Derek approved the phone shortcut guide, replacing the December 6 tile menu
 
 Companion specs: DS-011 (Ride-Time Situational Awareness Interface),
                  DS-012 (Ride Computer Tile System)
@@ -61192,25 +61200,25 @@ gear. Upward movement previews the shared layer order and commits on release; th
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
 
-**Mobile-first plain hold (Derek, decided 2026-12-05; amendment 2026-12-06).** In the
-mobile-first look ("Lanterne, mobile first", screen 10: "Changing mode … Holding the
-Lantern opens one menu of big tiles … and the drag shortcuts still work"), a long hold
-whose finger lifts in place, without having driven the chooser, closes the two-axis
-chooser and opens the big-tile menu of modes, layers, Account and help, and the
-walkie-talkie. Tapping the mode name opens the same menu. The contract:
+**Phone shortcut guide (Derek, 2026-12-31).** On the phone map outside a tour,
+the following decision replaces the two-axis and plain-hold rules above. The
+desktop and tour retain their own controls.
 
-	•	Scope: only while the mobile-first look is active (phone-sized viewport, shared
-		bottom sheet presentation, no tour lesson running). Everywhere else the accepted
-		long-hold behaviour above is unchanged.
-	•	A hold that moves keeps the two-axis chooser exactly as above: its release ends
-		finger control, commits nothing, and the rider confirms by tapping.
-	•	Only a release opens the menu. A hold abandoned by pointer cancellation, lost
-		pointer capture, window blur, the page being hidden, or a new gesture opens
-		nothing and changes no selection.
-	•	The short-gesture path (horizontal functions, upward layers, downward
-		Walkie-talkie) and the keyboard keys are unchanged.
-	•	Choosing in the menu selects through the same function and screen actions as the
-		Lantern; dismissing it returns focus to the control that opened it.
+- A still hold shows the guide. Lift in place to leave it open, tap a choice,
+  or slide and release to choose. Pulling before the hold uses the same targets.
+  Returning to center, interruption and lost capture commit nothing.
+- Up travels through Hazards, Stops, Weather, Field notes and Layers. Open the
+  actual Layers strip at that page with its settings unchanged. Back goes up
+  one level. Normal Layers tap still hides or restores the rider's layers.
+- Left reaches Analyze then Route. Right reaches Plan then Ride. Use the same
+  actions and route requirements as the fixed mode strip. Center keeps the mode.
+- Pull down to dismiss an open card first. From rest, down opens Walkie-talkie.
+  Opening it neither records audio nor submits a note.
+- The current mode button also opens the guide. Keep the Ride hold shortcut.
+  Account, Help and Admin remain in the map menu with normal access rules.
+- Closing by ×, tapping outside or pressing Escape returns focus and preserves
+  the suspended panel, its scroll position and edits. The guide owns the local
+  keyboard commands in DS-026.
 
 ### Screen content
 
