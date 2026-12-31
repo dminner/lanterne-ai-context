@@ -9873,6 +9873,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
 | [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Living specification |
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
+| [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Built behind a switch, not live |
 
 ---
 
@@ -58448,6 +58449,86 @@ NASA quotes this one retrospective sentence without establishing ownership of th
 **30 · [Carl Sagan · Cosmos · As quoted by NASA](https://www.nasa.gov/general/how-are-we-made-of-star-stuff-we-asked-a-nasa-expert-episode-58/)**
 
 Three short sentences, in order as quoted by NASA, bring a published, expressive science explanation back to the human scale. The card translates a measured installation into one step. This is a famous sequence and a possible quotation license. The argument, illustrations and audiovisual presentation are not reproduced.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-100-one_ride_history_spec.md
+
+# DS-100 — One ride history, and points from the ride itself
+
+**Status** Built behind a switch, not live · 2026-12-31
+
+**Follows** [ADR-104 · Hidden Gems](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md), [ADR-101 · Radar and Ride with GPS](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) and [EXEC-068](../../04-execution/exec-068-hidden-gem-rides.md)
+
+## Why
+
+After the first real Gem ride, December 31, 2026, Derek asked for three things. The ride itself should give the points, not typed miles. The history has to take rides recorded in Lanterne as well as Ride with GPS. Recording should come back for people exploring nearby. It is not meant to compete with a bike computer or Strava.
+
+He also decided that a Gem ride starts inside Lanterne, with Claude and ChatGPT as extra ways in. The Gem screens and the reveal are not in this document. They wait for a talk about strategy.
+
+## One ride, one row
+
+| Source | What we keep | How it gets here |
+| --- | --- | --- |
+| Lanterne | Start, end, distance and the line | Saved when the rider taps **Stop** |
+| Ride with GPS | Start, end and distance | The connection already saves the 20 newest rides after each change. A database trigger copies them. |
+
+- **Two records of one ride count once.** Nobody is on two rides at once. If two records share more than half of the shorter one, they are the same ride. The one with more miles is shown and scored.
+- **The rider can take a ride out.** **Remove** in the history takes every record of it. **Delete** on the ride strip takes only that recording, because it may be two minutes of a long ride. A Lanterne record is deleted with its line. A Ride with GPS record is hidden here, so the next refresh can’t bring it back. If Ride with GPS sends the ride for the first time after that, or the rider disconnects and connects again, it shows up. With no signal, a delete waits on the phone and goes later. A ride deleted at Ride with GPS leaves too, when they tell us. If that notice never arrives, the ride stays until the rider removes it. Disconnecting takes out all Ride with GPS rides.
+- **Points stay** when a ride is removed.
+- Another source needs a new `source` value and a way to call `ride_history.credit`. Strava needs its own decision first.
+
+## How a ride earns points
+
+1. A Gem is found when the rider collects it at the stop. That time is already saved.
+2. When a ride arrives, the database looks for finds from two minutes before its start to ten minutes after its end.
+3. It measures how far along the line the rider was when they asked for each Gem and when they collected it. It never measures across a pause or a lost signal. That share is applied to the ride’s own distance.
+4. The scoring rule in `hidden_gems.multiplier` has not changed. The first find counts at any distance. Each extra one needs five riding miles since the later of the last credited find and the request.
+5. The longest record gives the miles, whatever order the records come in. Each count remembers when its ride was, so a later copy is recognized even if the first record was deleted. Miles are never added twice, and extra credit measured on one record stands when another arrives. A corrected record can lower its own count.
+6. A Gem collected after **Stop** goes to the ride that was just saved, using the line we kept.
+
+For Ride with GPS, the server reads the track of a ride only if a Gem is waiting for it. It reads at most two tracks per refresh, uses each and keeps none. One that fails goes behind the others. A track that isn’t there yet gets a day to arrive, so it can be read more than once. One that won’t open for any other reason gets a week. The wait starts when the ride first reaches the history. After that, or if the ride never had one, we use the phone’s own line of the same ride. With neither, the ride counts once at its full distance.
+
+Nobody types miles. A Gem with no ride waits, and the collection says so.
+
+## Recording in Lanterne
+
+- With no route on the map, **Ride** offers **Just ride** first. It opens the strip with **Start**.
+- While recording, the line is noted on the phone every 30 seconds and when the app is put away. If the phone drops the page, the parts are joined at **Stop**. The time away is a gap, not a straight line.
+- When the page comes back after a drop, the ride is paused and **Resume** is on screen.
+- The line is also noted when the ride is paused and when the rider leaves the map for another page.
+- **Stop** keeps the finished ride on the phone, then sends it. The ride ends at **Stop**, or 30 minutes after the last movement if the rider forgot. With no signal it goes later, when the app is open and online.
+- The ride strip says what happened, shows any points, and leaves only **Done**, **File** and **Delete**. **File** saves a copy for a bike computer or another app. **Done** puts the strip away.
+- A ride nobody finished is saved a day after its last point.
+- If the account can’t take a ride, it stays on the phone and the rest still go. The history says so, and offers a file or a delete.
+- The map can be open in two tabs with one ride. The longest copy of the recording is kept.
+- An account can add 50 recorded rides a day. A line of more than 100,000 points is thinned before it is sent.
+- A ride recorded signed out stays on the phone until the rider says it’s theirs.
+- **On the website, a phone stops giving locations when it locks or the rider switches apps.** The iPhone and Android apps have a background recorder. It has not been tried on a real phone for this.
+
+**Ride history** is at `/rides`, from Account, Profile.
+
+## Privacy
+
+The tables are in the private schema `ride_history`. A rider reaches only their own rides, through `public.ride_history`. The line is personal. It is never shown to another rider, an assistant or a public page. Deleting the account deletes everything here. Deleting Hidden Gems data deletes the finds and points and leaves the rides.
+
+## Turning it on
+
+This needs Derek’s yes. Until then nothing here is live, and Stop works as before.
+
+**Before saying yes, know this:** the second migration starts keeping rides for everyone already connected to Ride with GPS, starting with their 20 newest. Before, only the 20 newest were kept. The Ride with GPS page tells them once step 3 is out, so do all the steps together.
+
+1. Apply `20261231201500_gem_account_ledger.sql`, then `20261231233000_ride_history.sql`.
+2. Deploy `rwgps-connect` and `rwgps-webhook`. They must come after step 1.
+3. Build with `VITE_GEM_ACCOUNT_COLLECTIONS=true`.
+4. Refresh the Ride with GPS page once. A Gem already collected on a recent ride gets its points then.
+
+Old typed points stay in the browser they were typed in until the rider clears them. They are not copied.
+
+## Checks
+
+`supabase/tests/gems/ride-history.sql` runs after `account-ledger.sql` and the two Ride with GPS files, on a throwaway database. Also run `src/lib/ride/history.test.ts`, `src/pages/RideHistory.test.tsx` and `src/lib/rwgps`.
 
 
 ---
