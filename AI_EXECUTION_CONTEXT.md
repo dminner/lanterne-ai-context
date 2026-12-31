@@ -64998,6 +64998,8 @@ Ultra is an editor's research session. A person chooses the batch and starts it.
 
 ## How to hand off a batch
 
+Administrators can open [Ultra prompts](https://www.lanterne.io/admin/ultra) beside Journals. Choose a job and enter a public place, route or lead IDs. Copy the preview or save a text file, then give it to an assistant. Leaving the page clears the draft. The page uses the assignment and numbered text blocks below at build time. Keep their headings and input lines in sync with the [prompt builder](../../../src/components/admin/sections/ultra-prompts.ts).
+
 Give the assistant the **assignment** block plus the block for the job. For a complete edition use the assignment and jobs 1–5 together. For a second reading give a fresh assistant the assignment, job 6 and the private draft with its evidence. To attach this entire file instead, name the jobs to run in your message. Only the selected blocks are instructions for the research assignment.
 
 | I have… | Use |
