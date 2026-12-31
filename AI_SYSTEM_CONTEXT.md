@@ -18949,6 +18949,17 @@ Rules:
 
 Two things the switches leave alone. An open card still marks the whole road it is about, also the pieces that are hidden, because the card measures the whole road. And the roads shown ahead of a rider are not part of the lightbulb.
 
+### 15.7 New Jersey road risk from published route results
+
+For detailed New Jersey roads, information flows from the scorer to Explore only. Each calculation is limited to the continuous road component. Turns, crossings and route-specific curve contributions stay with the ride.
+
+- A current accepted route gives its own receipt on a verified visit. Keep it local to the current account and route generation. A repeated visit with competing values cannot be resolved by picking one.
+- For independent public graph rides the scorer can publish both directions on the exact common interval where a longer ride and a shorter ride agree within each direction. Use the higher of the two for the undirected map and allow both receipts to be inspected. A solid line confirms a scorer result. The receipt still labels estimated inputs.
+- A dotted gray part means the runs disagreed. Do not silently replace it with an estimate or an earlier publication. An untested part can still get a dashed estimate. A dashed value has no authority over route analysis.
+- Only the final paint and receipt depend on the camera. They must use the same way, bounds, direction and release. Never send a published answer or an estimate back into evidence selection.
+
+See [the public comparison procedure](../../../scripts/road-risk/README.md). Expansion requires a separate decision after resolving remaining discrepancies in the scorer.
+
 ## 16. When the road server is busy
 
 The public OpenStreetMap servers block an address that asks again right after a busy answer, and every request during the block makes it longer. That happened on 25 December 2026: the map asked for one tile after another and didn't stop at the first refusal.
