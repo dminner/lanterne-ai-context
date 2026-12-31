@@ -57836,7 +57836,7 @@ They might be home in another country, with five minutes between meetings. Never
 
 ## A quotation can be the discovery
 
-Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and the basis for using it together. A short original can work at a wider scale. Save the closest setting for a complete thought.
+Choose a passage someone could enjoy in full without ever opening a card. Imagine a reader seeing it for the first time with no headline, photo or narrator. Does the thought stand on its own? Would they want to follow the water to the last word? Set the author’s name on the river too. Keep the author, exact source, approved text and the basis for using it together. On a wide view, keep as much of that thought on the water as the curve can carry.
 
 Never imply that a writer lived here or said the words here without evidence. A line and a story can share a thought, a turn in the landscape or something as small as a bicycle chain.
 
@@ -57844,11 +57844,11 @@ Never imply that a writer lived here or said the words here without evidence. A 
 
 Make the place connection on the first face of every place-based card. Give the reader one small, sourced discovery in the opening paragraph, with the water or place and the person, object or event that joins the two. A line of coordinates, a town after a name or a repeat of the quotation leaves the reader to guess. This is the opening of the story. Keep it in place when the reader opens **Read story** and continue from there.
 
-Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link a verified public route in the full reading with attribution, distance and start. Explain whose version it is. The lettering never supplies the route.
+Distinguish where someone lived, where they rode and where the words were spoken. A story about the place can carry words written elsewhere. On the Hudson, Hemingway was remembering French roads. At Tiburon, Robin Williams answered a fan online. His home and a ride people saw him take put his words here. Leave a private address out of it. If the story offers a ride, link the verified ride on both the first card and the full reading. Include attribution, distance and start in the full reading. Explain whose version it is. The lettering never supplies the route.
 
 ### Does it belong on the water?
 
-Cover the card and read the lettering. If the reader needs the tap to get the whole idea, put the story at its subject in the [Cyclist’s Almanac](ds-076-cyclists_almanac_spec.md). “Who rides last?” makes a fine start to a story at a bike café. The question by itself gives someone wandering along the creek very little. A name or a short opening at a wider zoom can introduce a complete passage on that same bend.
+Cover the card and read the lettering. If the reader needs the tap to get the whole idea, put the story at its subject in the [Cyclist’s Almanac](ds-076-cyclists_almanac_spec.md). “Who rides last?” makes a fine start to a story at a bike café. The question by itself gives someone wandering along the creek very little. An excerpt can draw the eye at a wider zoom. Choose it for the pleasure of the words themselves.
 
 Give a quotation a reason to be on this water. Keep the location of the writing, the subject of the story and the curve chosen for the letters separate. If a reading has no particular place yet, leave it in the collection. Leave the water blank until the right line comes along.
 
@@ -57875,8 +57875,8 @@ One decision covers only the described use. Revisit it if the words, format, aud
 
 ### Follow the Hudson Highlands
 
-- **Zoom 11 to below 14½.** [See the region](https://www.lanterne.io/explore#map-view=water.highlands). Set “Hemingway on the Hudson” where the curve has room, or “Hemingway” in a tighter space. Open this regional link with Field Notes off and no stop search. At this scale one pin can cover the name. Readers can turn either layer on. The opening and signature links still show both layers. Tapping even the surname opens both sentences, credit, story and sources.
-- **Zoom 14½ to below 16.** Set the complete first sentence and signature. Use the heading if that setting cannot be measured safely.
+- **Zoom 11 to below 14½.** [See the region](https://www.lanterne.io/explore#map-view=water.highlands). Start with “riding a bicycle…” and at 12½ set “sweat up the hills and can coast down them.” Leave room for the words by opening this regional link with Field Notes and the stop search off. Readers can turn either layer on.
+- **Zoom 14½ to below 16.** Set the complete first sentence and signature. Use the excerpt if that setting cannot be measured safely.
 - **Zoom 16 and closer.** [Begin near Breakneck Ridge](https://www.lanterne.io/explore#map-view=water.hudson). Follow both sentences downstream to [Hemingway’s name at West Point](https://www.lanterne.io/explore#map-view=water.hemingway) in the zoom 16 setting. Refit around the same anchor when zooming. A tap opens *Thirteen links*, the story of the chain that crossed to Constitution Island. Each setting replaces the last.
 
 ### Three ways into Boathouse Row
@@ -57916,6 +57916,22 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Letter the map
 
+### Keep the author’s words as the reader zooms out
+
+Keep the full quotation and the smaller byline together. Reduce the type as the reader zooms out. The closest view can grow to 22 CSS pixels. Stop shrinking at 13 for the text and 11 for the credit. Measure each half step on the actual bend, including the bridge spans and the space that nearby labels need.
+
+**fromZoom** is the camera setting for the full reading. **fullZoom** is the widest verified setting for the entire quotation. If the complete passage can no longer fit, a signed opening sentence may appear down to **openingZoom**. For a shorter stretch choose **longExcerpt** or **excerpt** from the approved words. Keep their order, quote them and add an ellipsis where the thought trails off. Never leave the byline by itself or substitute the index headline. The tap always opens the full passage and source. Original writing such as the first Boathouse Row setting can stand on its own.
+
+Keep complete thoughts together whenever an excerpt changes the sense. In Santa Monica Bay, Butler’s second sentence changes how the reader understands her first. Set both with the byline at zoom 14 or closer. Omit **excerpt**, **longExcerpt** and **openingZoom** for a reading like this. If the whole passage cannot fit, leave the water quiet.
+
+At [Tiburon](https://www.lanterne.io/explore#map-view=water.coast) the text follows the bay side of the peninsula. Keep the names of Paradise Cay and Paradise Cove legible beside it. At zoom 14 the complete thought is set at 16 pixels. At 13½ it runs at 13 pixels. At 13 keep the first sentence with Williams’s name. At 12 and 12½ leave “My favorite thing…” on the water.
+
+### Open a ride from the card
+
+The [Waterlines collection](https://www.lanterne.io/open/vault/waterlines) in the Library gives each ride one route ID. Put that ID on the reading. Use the same Lanterne address from the card, full story, Library and search. Back returns a reader to the Waterline. A rider can open the route without an account. Keep external references in Sources.
+
+[Paradise Loop](https://www.lanterne.io/vault/waterlines/paradise-loop) follows Marin Cyclists’ public 21-mile course from Corte Madera Town Park. The club’s track and Williams’s ride are distinct. Keep the source link on the card. The [registration](../../../src/domain/vault/waterlines-routes.ts) carries a simplified map preview. Only opening the ride loads the [public track](../../../src/domain/vault/paradise-loop.json) with 3,145 points and 35 cues, projected from catalog source 19535544. Refresh the preview, track, counts and metadata together. Preserve the route fingerprint and source attribution. Keep the raw archive private. Do not infer a safety score from collection membership.
+
 - The type is the whole mark. Use the Atlas serif in italic and a water ink legible on that palette. No leading symbol, pin, badge, outline, halo, shadow, background, rule or extra map control. Keep a visible keyboard focus treatment.
 - Store the verified course, two named landmarks, anchor measured upstream along that course, credit, source links, rights and approved wording for each scale. A text anchor in the river is never a routing destination.
 - Start with the most generous bend near the anchor. Measure letters at the displayed size, in reading order. Allow a bank baseline on a narrow creek. Open tight spaces on the inside of a curve. Reject folded letters, awkward near-vertical runs and sharp changes in direction. Fit a short setting entirely in the frame. Try a gentler nearby stretch, then a shorter approved original. Omit a failed fit. A long passage can cross the edge of the screen. Lay out the whole thing in map coordinates before showing any of it. Never cut a quotation to fit.
@@ -57925,7 +57941,7 @@ Read only the body aloud to someone unfamiliar with the subject. Hide the map, h
 
 ## Browse the collection
 
-[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. Close links open the lettering with stops and Field Notes visible. Regional links open with Field Notes off and leave the stop search to the reader. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
+[Waterlines](https://www.lanterne.io/waterlines) is a public index alongside [Map gems](https://www.lanterne.io/gems/map). Group readings by waterway. Close links open the lettering with stops and Field Notes visible. Leave the stop search to the reader at zoom 14 and wider, so the radius ring stays off the lettering. Below zoom 14 also leave Field Notes off on entry. A large screen can frame a complete quotation. On a smaller screen begin near its opening mark so a reader can follow the river. Keep the index and reading free of check-ins, scores and claims on private Gem history.
 
 ## Open a reading
 
@@ -57945,15 +57961,15 @@ Open the real Explore page in light and dark on a phone and a larger screen. Che
 
 Number the public list in the same order as the atlas entries. Give one number to each reading. The feature, the opening and the signature are views of a reading and never get additional numbers. Keep the numbers on the index. The words alone appear in Explore.
 
-The [reading file](../../../src/lib/atlas/waterlines/readings.json) contains the approved wording, credit, short headings, sources and card for each entry. The [courses](../../../src/lib/atlas/waterlines/courses.ts) use OpenStreetMap via OpenFreeMap, December 27, 2026. Distances start at the first point of each course. The San Antonio and Connecticut curves follow river geometry. The East River, lake and Tiburon curves are lettering paths checked against the mapped water polygons. They describe no ferry, boat or cycling route.
+The [reading file](../../../src/lib/atlas/waterlines/readings.json) contains the approved wording, credit, excerpts, sources and card for each entry. The [courses](../../../src/lib/atlas/waterlines/courses.ts) use OpenStreetMap via OpenFreeMap, December 27, 2026. Distances start at the first point of each course. The San Antonio and Connecticut curves follow river geometry. The East River, lake and Tiburon curves are lettering paths checked against the mapped water polygons. They describe no ferry, boat or cycling route.
 
-| No. | Reading and setting | First eligible zoom | First sentence | Full passage |
+| No. | Reading and setting | First eligible zoom | First sentence | Full passage from |
 | --- | --- | ---: | ---: | ---: |
-| 4 | [Walt Whitman](https://www.lanterne.io/explore#map-view=water.ferry) near Fulton Ferry Landing on the East River | 13½ | — | 17 |
-| 5 | [Mark Twain](https://www.lanterne.io/explore#map-view=water.twain) on the Connecticut River at Hartford | 13½ | 15½ | 17 |
-| 6 | [Pee-wee Herman](https://www.lanterne.io/explore#map-view=water.movie) on the San Antonio River just upstream of Lone Star Boulevard | 16 | — | 18 |
-| 7 | [Robin Williams](https://www.lanterne.io/explore#map-view=water.coast) around Point Tiburon in San Francisco Bay | 12½ | 15 | 16 |
-| 8 | [Frances Willard](https://www.lanterne.io/explore#map-view=water.gladys) on Lake Michigan off Evanston | 12½ | — | 16 |
+| 4 | [Walt Whitman](https://www.lanterne.io/explore#map-view=water.ferry) near Fulton Ferry Landing on the East River | 13.5 | — | 16 |
+| 5 | [Mark Twain](https://www.lanterne.io/explore#map-view=water.twain) on the Connecticut River at Hartford | 14.5 | 15.5 | 17 |
+| 6 | [Pee-wee Herman](https://www.lanterne.io/explore#map-view=water.movie) on the San Antonio River just upstream of Lone Star Boulevard | 16 | — | 17.5 |
+| 7 | [Robin Williams](https://www.lanterne.io/explore#map-view=water.coast) along the east shore of Tiburon past Paradise Cay and Paradise Cove | 12 | 13 | 13.5 |
+| 8 | [Frances Willard](https://www.lanterne.io/explore#map-view=water.gladys) on Lake Michigan off Evanston | 12.5 | — | 15.5 |
 
 An eligible scale still needs room. Check the ferry labels at Brooklyn and the River Walk in San Antonio. The Texas bend is about a mile and a half south of the Alamo. The downtown bridges and River Walk labels broke up the quotation as the reader panned. Keep the opening in view on a phone and let a reader pan to the credit. Recheck the measured spans in [the public views](../../../src/lib/atlas/waterlines/views.ts) after changing letters or geometry.
 
@@ -57978,36 +57994,36 @@ Number 7 keeps the original public link. Retire the Hawk Hill passage and the ol
 
 For each entry, use the exact **quote**, **passage.author**, **credit**, **sources** and **lead** in the [public readings](../../../src/lib/atlas/waterlines/readings.json). A catalog ID can point to a place or a subject that led to a different passage in the source. Treat quotation indexes such as [A-Z Quotes](https://www.azquotes.com/quotes/topics/bike.html) as leads. For Conan Doyle use the wording from the 1895 magazine, including “good spin.” A quoted clause may start with a capital. Preserve the words and reading order when setting verse on a continuous path. Use typographic quotation marks and apostrophes.
 
-The [courses](../../../src/lib/atlas/waterlines/courses.ts) follow OpenStreetMap water from the December 27, 2026 OpenFreeMap tiles. On open water use a curve inside the shore. On rivers check the actual line through the water and clear bridges. Space out separate readings even where the overview has to group their numbers. At the first eligible scale, try the title and shorter name. A whole first sentence can appear at the optional middle scale in the reading file. If there is no clean fit, leave the water empty. Keep the bilingual names of the Grand River and Rio Grande elsewhere on the map. Only a repetition of the same river can give up its space to the passage.
+The [courses](../../../src/lib/atlas/waterlines/courses.ts) follow OpenStreetMap water from the December 27, 2026 OpenFreeMap tiles. On open water use a curve inside the shore. On rivers check the actual line through the water and clear bridges. Space out separate readings even where the overview has to group their numbers. At the first eligible scale, use words from the quotation itself. A whole first sentence can appear at the optional middle scale in the reading file. If there is no clean fit, leave the water empty. Keep the bilingual names of the Grand River and Rio Grande elsewhere on the map. Only a repetition of the same river can give up its space to the passage.
 
-| No. | Explore | Catalog lead | Water | First eligible zoom | Full quote |
+| No. | Explore | Catalog lead | Water | First eligible zoom | Full quote from |
 | --- | --- | --- | --- | ---: | ---: |
-| 7 | [Robin Williams around Tiburon](https://www.lanterne.io/explore#map-view=water.coast) | W001 | San Francisco Bay | 12.5 | 16 |
-| 9 | [Susan B. Anthony on two wheels](https://www.lanterne.io/explore#map-view=water.anthony) | Q004 | Genesee River | 14 | 18 |
-| 10 | [Major Taylor on George Street](https://www.lanterne.io/explore#map-view=water.major) | Q006 | Lake Quinsigamond | 15.5 | 18 |
-| 11 | [A Valentine on two wheels](https://www.lanterne.io/explore#map-view=water.valentine) | V28 | Lake Washington | 13.5 | 17 |
-| 12 | [One shot at the finish](https://www.lanterne.io/explore#map-view=water.homer) | V02 | Kachemak Bay | 11.5 | 15 |
-| 13 | [Clara Hughes rides again](https://www.lanterne.io/explore#map-view=water.blades) | F068 | Red River | 13.5 | 17 |
-| 14 | [The Wrights’ third wheel](https://www.lanterne.io/explore#map-view=water.wings) | F036 | Great Miami River | 14.5 | 19 |
-| 15 | [A ten-speed on summer vacation](https://www.lanterne.io/explore#map-view=water.july) | Q008 · F076 | Rio Grande | 16.5 | 19 |
-| 16 | [Off course with Daniel White](https://www.lanterne.io/explore#map-view=water.mobile) | V10 | Mobile Bay | 12 | 16 |
-| 17 | [Rebecca Gross keeps riding](https://www.lanterne.io/explore#map-view=water.cross) | V06 | Ohio River | 12.5 | 16 |
-| 18 | [Freedom on a bike](https://www.lanterne.io/explore#map-view=water.butler) | V09 | Santa Monica Bay | 11.5 | 15 |
-| 19 | [The bicycle that beat the train](https://www.lanterne.io/explore#map-view=water.whistle) | W011 | Animas River | 16 | 19 |
-| 20 | [A week to cross Iowa](https://www.lanterne.io/explore#map-view=water.iowa) | W003 · F003 | Missouri River | 13.5 | 17 |
-| 21 | [A bicycle corps sets out](https://www.lanterne.io/explore#map-view=water.spokes) | F067 | Bitterroot River | 15 | 18 |
-| 22 | [A spin across Lake Champlain](https://www.lanterne.io/explore#map-view=water.cut) | W045 · F045 · A-Z Quotes | Lake Champlain | 13.5 | 17 |
-| 23 | [Butch Cassidy and the bicycle](https://www.lanterne.io/explore#map-view=water.butch) | M004 | Virgin River | 16 | 19 |
-| 24 | [A few hundred feet of childhood](https://www.lanterne.io/explore#map-view=water.hands) | V13 | Taunton River | 13.5 | 17 |
-| 25 | [The song of a paddle](https://www.lanterne.io/explore#map-view=water.paddle) | Q025 · Q026 | Grand River | 15.5 | 19 |
-| 26 | [Anne makes a case for October](https://www.lanterne.io/explore#map-view=water.october) | Q027 | Gulf of St. Lawrence | 11 | 15 |
-| 27 | [A poem on the back of an envelope](https://www.lanterne.io/explore#map-view=water.rivers) | Q022 | Mississippi River | 14.5 | 18 |
-| 28 | [Time to see a flower](https://www.lanterne.io/explore#map-view=water.painter) | Q031 | Abiquiu Lake | 15 | 18 |
-| 29 | [The Earth comes into view](https://www.lanterne.io/explore#map-view=water.earthrise) | Q066 | Atlantic Ocean | 11 | 15 |
-| 30 | [The cosmos in Ithaca](https://www.lanterne.io/explore#map-view=water.stars) | Q063 · Q064 | Cayuga Lake | 12 | 16 |
-| 31 | [Where do the boats go?](https://www.lanterne.io/explore#map-view=water.boats) | Q046 | Māmala Bay | 12.5 | 16 |
-| 32 | [The sound of Yosemite Creek](https://www.lanterne.io/explore#map-view=water.mountains) | Q062 | Merced River | 16.5 | 19 |
-| 33 | [A million veins in the marsh](https://www.lanterne.io/explore#map-view=water.marsh) | L0258 · Sidney Lanier | Brunswick River | 14.5 | 18 |
+| 7 | [Robin Williams around Tiburon](https://www.lanterne.io/explore#map-view=water.coast) | W001 | San Francisco Bay | 12 | 13.5 |
+| 9 | [Susan B. Anthony on two wheels](https://www.lanterne.io/explore#map-view=water.anthony) | Q004 | Genesee River | 14 | 16.5 |
+| 10 | [Major Taylor on George Street](https://www.lanterne.io/explore#map-view=water.major) | Q006 | Lake Quinsigamond | 15.5 | 17.5 |
+| 11 | [A Valentine on two wheels](https://www.lanterne.io/explore#map-view=water.valentine) | V28 | Lake Washington | 13.5 | 16 |
+| 12 | [One shot at the finish](https://www.lanterne.io/explore#map-view=water.homer) | V02 | Kachemak Bay | 11.5 | 14.5 |
+| 13 | [Clara Hughes rides again](https://www.lanterne.io/explore#map-view=water.blades) | F068 | Red River | 13.5 | 16.5 |
+| 14 | [The Wrights’ third wheel](https://www.lanterne.io/explore#map-view=water.wings) | F036 | Great Miami River | 14.5 | 18.5 |
+| 15 | [A ten-speed on summer vacation](https://www.lanterne.io/explore#map-view=water.july) | Q008 · F076 | Rio Grande | 16.5 | 18.5 |
+| 16 | [Off course with Daniel White](https://www.lanterne.io/explore#map-view=water.mobile) | V10 | Mobile Bay | 12 | 14.5 |
+| 17 | [Rebecca Gross keeps riding](https://www.lanterne.io/explore#map-view=water.cross) | V06 | Ohio River | 12.5 | 15 |
+| 18 | [Freedom on a bike](https://www.lanterne.io/explore#map-view=water.butler) | V09 | Santa Monica Bay | 14 | 14 |
+| 19 | [The bicycle that beat the train](https://www.lanterne.io/explore#map-view=water.whistle) | W011 | Animas River | 16 | 17.5 |
+| 20 | [A week to cross Iowa](https://www.lanterne.io/explore#map-view=water.iowa) | W003 · F003 | Missouri River | 13.5 | 16.5 |
+| 21 | [A bicycle corps sets out](https://www.lanterne.io/explore#map-view=water.spokes) | F067 | Bitterroot River | 15 | 16 |
+| 22 | [A spin across Lake Champlain](https://www.lanterne.io/explore#map-view=water.cut) | W045 · F045 · A-Z Quotes | Lake Champlain | 13.5 | 16.5 |
+| 23 | [Butch Cassidy and the bicycle](https://www.lanterne.io/explore#map-view=water.butch) | M004 | Virgin River | 16 | 18.5 |
+| 24 | [A few hundred feet of childhood](https://www.lanterne.io/explore#map-view=water.hands) | V13 | Taunton River | 13.5 | 16.5 |
+| 25 | [The song of a paddle](https://www.lanterne.io/explore#map-view=water.paddle) | Q025 · Q026 | Grand River | 15.5 | 18.5 |
+| 26 | [Anne makes a case for October](https://www.lanterne.io/explore#map-view=water.october) | Q027 | Gulf of St. Lawrence | 11 | 14.5 |
+| 27 | [A poem on the back of an envelope](https://www.lanterne.io/explore#map-view=water.rivers) | Q022 | Mississippi River | 14.5 | 17.5 |
+| 28 | [Time to see a flower](https://www.lanterne.io/explore#map-view=water.painter) | Q031 | Abiquiu Lake | 15 | 16.5 |
+| 29 | [The Earth comes into view](https://www.lanterne.io/explore#map-view=water.earthrise) | Q066 | Atlantic Ocean | 11 | 14 |
+| 30 | [The cosmos in Ithaca](https://www.lanterne.io/explore#map-view=water.stars) | Q063 · Q064 | Cayuga Lake | 12 | 15 |
+| 31 | [Where do the boats go?](https://www.lanterne.io/explore#map-view=water.boats) | Q046 | Māmala Bay | 12.5 | 15 |
+| 32 | [The sound of Yosemite Creek](https://www.lanterne.io/explore#map-view=water.mountains) | Q062 | Merced River | 16.5 | 16.5 |
+| 33 | [A million veins in the marsh](https://www.lanterne.io/explore#map-view=water.marsh) | L0258 · Sidney Lanier | Brunswick River | 14.5 | 17 |
 
 #### Public-domain texts in the United States
 
@@ -58015,7 +58031,7 @@ The sources on each card identify the edition and the local account separately. 
 
 #### U.S. editorial decisions for the other passages
 
-Each decision below applies only to the identified English passage and byline on the public Explore map, in its accessible text and on the same tap card. The optional first sentence uses the same words. The title and story are original. No narration, performance, music, film still, advertising, merchandise, export or general republication is included. The site can be read abroad. These are use-specific judgments with uncertainty under [the U.S. factors](https://www.copyright.gov/fair-use/more-info.html), without assurance for another territory.
+Each decision below applies only to the identified English passage and byline, including the shorter settings recorded in the reading file on the public Explore map, in its accessible text and on the same tap card. The optional first sentence uses the same words. The title and story are original. No narration, performance, music, film still, advertising, merchandise, export or general republication is included. The site can be read abroad. These are use-specific judgments with uncertainty under [the U.S. factors](https://www.copyright.gov/fair-use/more-info.html), without assurance for another territory.
 
 For each of these uses, a commercial cycling product also benefits from the independent pleasure of reading the line. That weighs against relying on commentary alone. The original speakers’ phrasing is expressive even in a factual account. The strongest contrary consideration is that publishers may license the standalone quotation itself and the map can fill that demand. Accept the limited text for the specific geographic reading and commentary below. The decisions balance that objection against what the reader learns here and how little of the source is reproduced. Review any changed use or objection.
 
