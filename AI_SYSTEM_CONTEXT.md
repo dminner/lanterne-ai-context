@@ -74383,7 +74383,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 ## Decision
 
-**The Almanac rewards looking something up. Marginalia rewards looking around. Hidden Gems reward going somewhere.** Use these names in the map, editorial guidance and ride experience. Reserve **Gem** for **Hidden Gem**.
+**The Almanac rewards looking something up. Marginalia rewards looking around. Hidden Gems reward going somewhere.** Use these names in the map, editorial guidance and ride experience. A **Map gem** is a public drawing someone can discover in Explore. A **Hidden Gem** has an arrival and a separate claim.
 
 ### A Cyclist’s Almanac entry
 
@@ -74395,6 +74395,16 @@ Words and pictures drawn into the geography of the atlas. Anyone browsing at a r
 
 - **Waterlines** are words that follow a feature. A quotation can wind along a river, a passage can trace a shoreline, and “Allez, allez!” can follow a switchback. Tap for the complete text in reading order, its credit and any related story.
 - **Vignettes** are illustrations anchored to a place. A dinosaur in a marl pit, a racing boat at a bend or a legendary creature in a lake can catch your eye. Tap to open the public reading and its sources. The drawing can sit offshore. Its position alone says nothing about where to ride.
+
+### Map gems and rider history · 30 December 2026
+
+Public Vignettes are the first Map gems. Anyone can spot them while exploring the map at home. The [index](https://www.lanterne.io/gems/map) offers the eight locations and a camera for each. Showing an illustration, browsing the index, opening a map link or passing a place earns nothing. Opening the drawing finds the gem. Keep the public drawing on the map for everyone after discovery. The rider’s dates and progress are private.
+
+For a signed-in rider, keep one record per stable gem ID across devices. Remember first discovery, first reading and first completed playback separately. Reading is inferred from reaching the end of the text, following the river, or seeing the entire short piece for 15 seconds. A glance alone gives the reader a find but never licenses a callback. A finished story can be recalled years later. The two Sammamish stories work in either order. After 30 days give the rider a little more of the original scene to help them remember it. Printed text and audio use the same edition.
+
+No GPS, nearby rider, saved start, route, admin role, assistant, points or location permission is involved. No account history appears on a shared map. Guests get continuity on the current map only and their reads never transfer to the next person who signs in. Map gems have their own clear-history control. Keep Hidden Gem arrivals, points, ride miles and private surprises independent.
+
+For placement, work back from actual RUSA routes first. Where none fits, look on the edge of the relevant town by a path or a street riders use. Check the footprint in both Classic and the Almanac at neighboring zooms. The Boss belongs on Banff’s side of the highway and Mothman near Point Pleasant. Neither drawing purports to mark an encounter.
 
 ### A Hidden Gem
 
@@ -74513,6 +74523,15 @@ Hydration means filling gaps in the shared library as riders ask for trips. A ri
 7. **Reuse and maintain.** An approved story becomes available for another rider. Compute a fresh ride from their own start. Keep provenance, review date and permissions with each version, including separate art and quotation rights. Hold disputed or stale material for review. Withdrawal stops future distribution. Explain that riders who already saved a copy can keep it.
 
 This spreads research across requests and makes good discoveries reusable. It still costs time to check sources, draw, route and maintain the library. Never require a contribution, publish a draft automatically or run a paid research job on every map pan.
+
+### Inventory their gem history
+
+**Planned MCP step.** Let the rider’s own connected assistant do the research and writing. The history table does not grant assistants access. Add a separate, revocable permission to use personal history when finding a gem. Existing connections and permission to contribute public research do not imply consent. A rider declining still gets a first-rate find.
+
+1. Before the next find, request a bounded inventory for the authenticated rider. Lanterne resolves ownership and filters server-side. Include stable story IDs, public subjects, coarse regions, whether found, read, heard or claimed, and broad recency. Include a short callback cue only for a completed reading or listening. Never send GPS, exact times, starts, tracks, fellow riders, an unclaimed surprise or someone else’s history.
+2. Use finds to avoid repeats. Use completed stories to look for an earned connection. A drawing spotted on the map says nothing about where someone has ridden. For a ride discovery, keep an early reading distinct from a physical claim. If history is empty, unavailable or withheld, write a standalone story.
+3. Research the new place and check the connection. Supply the independent reading and an optional lead-in keyed to the earlier story. Let Lanterne select the version at reveal time against the rider’s current history. Keep the search reply, directions, invitation and route name free of spoilers.
+4. Keep personal context out of the approved public copy, Scraps, other riders’ prompts and shared recordings. Recheck consent and honor erasure before every use. The two river callbacks use reusable public recordings. They do not require a model call.
 
 ### Save the Scraps
 

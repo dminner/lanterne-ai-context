@@ -63366,6 +63366,12 @@ On a ride to an approved gem, use **Invite a friend** before the reveal or after
 
 The invitation opens the exact gem without naming it. After signing in, the friend can use their own start or change it to a public meeting spot. They can save a round trip in their own time budget. The route, pace, safety review, reveal and collection are theirs. Following a link alone saves nothing. The friend can pass on the same invitation.
 
+## Public Map gems
+
+Apply the reviewed `20261231005251_public_map_gems.sql` independently. It only adds private map reading history, with no dependency on account mileage or the staff trial. [Map gems](https://www.lanterne.io/gems/map) opens without sign-in. Choose an illustration, then tap the actual drawing in Explore. Verify the eight in ordinary Classic map views too, with no special link. Check that each stays clear of the route and does not demand location.
+
+Run `bash supabase/tests/gems/run.sh` and the tests in `src/gems` and `src/lib/atlas`. Check a quick look, reading, audio completion, a second device, a six-month gap, signing out, account switching and clearing map history. Never backfill discoveries from old per-tab timestamps. [Inventory their gem history](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#inventory-their-gem-history) is planned. No MCP scope has been added.
+
 ## Medford field trial
 
 Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
@@ -65073,7 +65079,7 @@ Request an upright line in the atlas palette that follows the real feature. Meas
 ## 5. Vignettes
 
 ```text
-Find a public map illustration worth discovering while wandering the atlas at home. Look for a distinctive object, animal, machine, local legend or fantastical creature that belongs in this landscape. Research why it belongs here, who told the story and which details a local would recognize. Identify documented events, attributed folklore and your own visual invention separately. Never turn a drawing into evidence of a sighting. Keep personal collection art and Hidden Gem clues out of it.
+Find a public map illustration worth discovering while wandering the atlas at home. These are Map gems. Favor open ground beside a RUSA track or, where that does not fit, the edge of a nearby town where people ride. State what you checked and the distance. Test ordinary Explore as well as the Almanac, including a phone view centered on the town. Opening the drawing finds it from anywhere. Look for a distinctive object, animal, machine, local legend or fantastical creature that belongs in this landscape. Research why it belongs here, who told the story and which details a local would recognize. Identify documented events, attributed folklore and your own visual invention separately. Never turn a drawing into evidence of a sighting. Keep personal collection art and Hidden Gem clues out of it.
 
 Return a title, place, complete public tap-to-read story with a memorable local detail, sources, public credit and literal alt text. Supply a ready-to-use illustrator prompt naming the subject, pose, scale, silhouette, viewpoint, a few diagnostic details, references and deliberate omissions. Specify original black-and-white book illustration, clear outlines, restrained hatching, open negative space, no background wash, clutter or stray lettering. Respect image rights. Omit faces unless specifically cleared and reviewed. Do not claim to have made or inspected an image you cannot see.
 
