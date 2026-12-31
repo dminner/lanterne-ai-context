@@ -57924,7 +57924,7 @@ Keep the full quotation and the smaller byline together. Reduce the type as the 
 
 Keep complete thoughts together whenever an excerpt changes the sense. In Santa Monica Bay, Butler’s second sentence changes how the reader understands her first. Set both with the byline at zoom 14 or closer. Omit **excerpt**, **longExcerpt** and **openingZoom** for a reading like this. If the whole passage cannot fit, leave the water quiet.
 
-At [Tiburon](https://www.lanterne.io/explore#map-view=water.coast) the text follows the bay side of the peninsula. Keep the names of Paradise Cay and Paradise Cove legible beside it. At zoom 14 the complete thought is set at 16 pixels. At 13½ it runs at 13 pixels. At 13 keep the first sentence with Williams’s name. At 12 and 12½ leave “My favorite thing…” on the water.
+At [Tiburon](https://www.lanterne.io/explore#map-view=water.coast) the text follows the bay side of the peninsula. Keep the names of Paradise Cay and Paradise Cove legible beside it. At zoom 14 the complete thought is set at 16 pixels. At 13½ it runs at 13 pixels. At 13 keep the first sentence with Williams’s name. At 12 and 12½ set “My favorite thing…” 18 pixels farther out on the bay so the Paradise Beach Park Field Note stays clear. Check any such offset against the shoreline and the public layers at every zoom where it applies.
 
 ### Open a ride from the card
 
