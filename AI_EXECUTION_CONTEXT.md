@@ -63350,6 +63350,15 @@ The session resilience contract remains in force. View recovery is optional and 
 
 For editorial research use [SYS-013](01_system_manuals/sys-013-ultra_editorial_batches.md). The connector can bank [unused public research](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#save-the-scraps) independently of a ride. Both sharing choices start off.
 
+## Return visits and the shared catalog
+
+Apply `20261231113900_gem_story_catalog.sql` after the California drawings, destination checks, invitations and illustrations. Test on a disposable PostGIS database using the fixture order in `supabase/tests/gems/return-stories.sql`. The migration imports the 48 released stories with stable keys, keeps pending work hidden and preserves existing discoveries. New editions go in `hidden_gems.submissions`. Set `visibility` to `public` or `hidden` on the same approved record. Supply a reviewed `story.point` for riding and optional separate `map_art` for placement. Keep proof approval for images. An old copy already downloaded by a reader cannot be recalled. Future additions use the catalog instead of extending the old map ID constraint.
+
+1. Leave **Use my Gem history** off and check a familiar point. Both assistants should skip it. Switch on at /gems. A private search should still skip it.
+2. Try an earlier question, then a genuinely different subject with `allowReturn`. Expect only the second to get a receipt. Try the same place in the other assistant during the hold. Switch history off before saving and verify the save is refused.
+3. Try an offer, a collection and a completed reading separately. Confirm the notice is generic for an offer and names the place for a collection. Check the earlier title stays out of the new ride reply, approval queue, illustrations and invitations.
+4. Check a two-mile trip and a thirty-mile trip with finds at miles 1, 6, 11 and 16, planned before leaving. Staff trial totals should be 2 and 120. Requesting the last at mile 15 changes the second total to 90. A rider without mile markers keeps 1×.
+
 ## First ride
 
 1. Sign into https://www.lanterne.io/gems. Pick a public start on a road or path, name the general area you are willing to share with your assistant, and check your pace.
