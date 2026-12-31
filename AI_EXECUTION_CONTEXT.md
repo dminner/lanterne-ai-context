@@ -63386,6 +63386,24 @@ We checked the 3,385 active permanent tracks in the December 27 catalog. Count e
 
 Original Lanterne atlas illustrations. The horn is a symbolic trumpet and the cloud is a cartographer’s personification of the wind. The Chicago drawings mark the two fairgrounds, with the star over the lake. The basket and fish represent a weaving technique and the name of a canoe. None identifies an exact artifact, launch point or sighting. Each card links to its historical sources. The public drawings stay in Explore, outside active and paused rides.
 
+### East Coast routes and a common scale · December 30, 2026
+
+Apply `20261231024642_east_map_gems.sql` after the first two Map gems migrations. It extends the public ID check to 20. Rider ownership, the read and heard timestamps, clear history and private ride discoveries keep their existing rules.
+
+The December 27 catalog has 3,385 active permanent tracks. Of those, 1,033 track bounds touched the eastern survey window (24–48° N, 85–66° W). At points every 0.00125° latitude and 0.0016° longitude, count distinct IDs with a segment within 250 metres. To avoid ranking a busy starting lot above a long shared stretch, repeat without the first and last two kilometres of every track. Keep the strongest point within 15 km of its neighbors. These are sampled local peaks. They measure route choices, not rider traffic.
+
+West of Leesburg led the trimmed count with 21. Barlow had 19, Dickerson 18, and the Sharpsburg approach to Shepherdstown, Kingston and the Delaware Canal near Byram tied at 17 each. Including the ends puts New Egypt first with 22. Only seven pass that same spot after trimming.
+
+For placement, measure the full tracks again at the actual drawing centers, separately from the area ranking. A route counts in both directions only once, by which drawing it passes first. Test both readings, their reminders after 30 days, and the matching recordings.
+
+| Two drawings | Nearest track in metres | Shared IDs | First drawing first | Second drawing first | Example IDs in each order |
+| --- | --- | ---: | ---: | ---: | --- |
+| [Milk can](https://www.lanterne.io/explore#map-view=ink.milk) and [spring water](https://www.lanterne.io/explore#map-view=ink.spring) | 141 and 150 | 11 | 9 | 2 | 726 and 1671 |
+| [Petition](https://www.lanterne.io/explore#map-view=ink.quill) and [canal mule](https://www.lanterne.io/explore#map-view=ink.mule) | 180 and 204 | 8 | 5 | 3 | 5302 and 5243 |
+| [Palette](https://www.lanterne.io/explore#map-view=ink.palette) and [eclipse](https://www.lanterne.io/explore#map-view=ink.eclipse) | 125 and 101 | 5 | 1 | 4 | 3537 and 5987 |
+
+The milk story comes from the Ashburn marker and the Loudoun Museum. The drawing marks the creek. Accounts of the attempt on the aqueduct disagree about the officer at the lock. Use the Canal Trust’s account of the petition and distinguish it from Walker’s own report of the later drilling. The eclipse happened in Oregon. The painting belongs to Princeton. The cards link to the sources. All six drawings are original Lanterne illustrations for Explore.
+
 ## Medford field trial
 
 Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
