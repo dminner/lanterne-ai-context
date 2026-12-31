@@ -63360,6 +63360,19 @@ For editorial research use [SYS-013](01_system_manuals/sys-013-ultra_editorial_b
 
 The assistant can pass `keepPrivate: true` to honor a private-only request. Refresh the client’s tool list if it predates that option. Only the rider can enable sharing in Lanterne. The save response reports `storyReview` separately from the private ride. The assistant should never request a sharing decision on each save. The client may still ask permission to run a tool.
 
+## Illustrate the saved discovery
+
+The assistant supplies `discovery.drawingDescription` for every new story. Describe a single object in 12 to 320 characters. Pick the detail that changes what the rider sees after hearing the ending. Give its shape, material and one visual clue from the sources. Use plain words. Leave out names, numbers, directions, links, people and private details. Keep the subject out of chat. Older clients can still save without a picture. Refresh the tools if the client lacks the field.
+
+Only a successful save queues a new drawing. A ticket goes to `gem-draw` from the database once a minute when work is waiting. OpenAI receives the object description with Lanterne’s pen and ink instructions. The journal inspector checks the result with Claude using only that object and image. It supplies the accessible description. A missing inspection, lettering, face, bicycle parts or a rejected picture leaves the ride intact without the new art. No story, GPS data, Scraps or assistant account goes to either provider through the drawing job.
+
+Open a story to see the picture. Collect it to keep the image on the private map. Reviewers can approve the story alone or approve it with the loaded drawing and description. Approving the story alone keeps even a later drawing private. A saved copy of an approved library gem reads the same illustration while the contribution remains available. Withdrawal cuts off that access. The original belongs to the ride and goes away with it. The existing field trial still governs who sees drawings in Explore and who can reposition them.
+
+Deploy the single `gem-draw` function with the configured ticket check and the existing journal artist and inspector secrets. Apply `20261231042754_gem_illustrations.sql` with the owner’s approval after the story and usage migrations. Check the worker with `deno check`, the database with `bash supabase/tests/gems/run.sh` on disposable PostgreSQL and the app with `vitest run src/gems`. Verify an unauthorized request is rejected, a fresh save draws once, and the unopened page never requests the image.
+
+The initial house budget allows six starts per account and one hundred total per UTC day. Excess jobs wait for the next day. Both calls record editorial costs. Journal balances stay untouched. Monitor counts grouped by `state` in `hidden_gems.illustrations`. A claimed job with no result expires as failed. Check provider receipts before considering another paid call. Disable the cron job `hidden-gem-illustrations-v1` to pause dispatch or set `LANTERNE_GEM_DRAWING=off` to stop new claims. The journal drawing switch also has to be on.
+
+
 ## Save unused research
 
 Existing riders can turn on **Share unused research** at [Hidden Gems](https://www.lanterne.io/gems). A rider who already shares finished stories still has to choose. Cancelling sign-in changes nothing. If the assistant still shows only two tools, refresh its Lanterne connection. Do not infer consent from chat, a URL or the permission to save stories.

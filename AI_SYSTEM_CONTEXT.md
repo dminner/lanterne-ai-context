@@ -74621,6 +74621,12 @@ This spreads research across requests and makes good discoveries reusable. It st
 3. Research the new place and check the connection. Supply the independent reading and an optional lead-in keyed to the earlier story. Let Lanterne select the version at reveal time against the rider’s current history. Keep the search reply, directions, invitation and route name free of spoilers.
 4. Keep personal context out of the approved public copy, Scraps, other riders’ prompts and shared recordings. Recheck consent and honor erasure before every use. The two river callbacks use reusable public recordings. They do not require a model call.
 
+### Draw the object that gives the story away
+
+The assistant that researched the story chooses the object. Lanterne draws it. Every new MCP discovery carries a short description of one physical detail. Choose something a rider could recognize after the ending. Omit the location and the rider. Lanterne sends the description to its OpenAI artist and checks the engraving with the journal inspector. This gives both assistants the same black ink, white interiors and transparent silhouette. Lanterne pays for this illustration. The rider keeps their journal drawing allowance.
+
+Queue the picture only after saving a new ride. Keep it out of assistant replies, previews, invitations and GPX. A rider may reveal it with the story or collect it on the road. Reviewers can inspect contributed art. Approved copies reuse the original. A failed drawing never costs the rider their route or story. The [drawing procedure](../04-execution/exec-068-hidden-gem-rides.md#illustrate-the-saved-discovery) covers privacy, budgets and retries.
+
 ### Save the Scraps
 
 An excellent discovery can put one rider home too late. A source can answer one question and raise another at a different place. Like an offcut saved for another reflector, each useful piece can fit a later project.
