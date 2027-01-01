@@ -75357,6 +75357,8 @@ Of the 93 public drawings, 37 became diamonds. Two more are local but stay publi
 
 Choose before writing a new one. Ask whether a stranger would care about it.
 
+The Map gems page lists them by state, US territory and Canadian province (Derek, 1 January 2027). The place line decides where a gem goes, so end it with the full name: “Talofofo, Guam”. The territories are the five where people live; RUSA’s American Explorer award counts them, and it counts Washington, DC. Guam, the Northern Marianas and American Samoa have small maps of their own, because they would stretch the big one around the world.
+
 ## Diamonds on the map
 
 Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). It has no name, no hint and no story. The card says how far off the route it is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
