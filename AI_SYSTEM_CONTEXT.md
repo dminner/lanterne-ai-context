@@ -54192,7 +54192,7 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 17. **Call it what it is.** A Chevron is a gas station, maybe with a convenience store. It isn't "a store".
 18. **No steepness numbers.** Say "steep". The map does the measuring.
 19. **No holidays and no one-time dates.** "Closed December 24 to 26" is old news in a week, and it makes the rest of the note look old too. Keep those dates in the data. A closed road is different: say until when, if somebody has said.
-20. **Give riders the facts about access.** Say where they can enter when it's confirmed. Leave unknown access unstated. Keep specific restrictions and closures. Save safety language for the Safety Score and known hazards. This goes for the buttons, captions and footers around a note too.
+20. **Give riders the facts about access.** Say where they can enter when it's confirmed. Leave unknown access unstated. Keep specific restrictions and closures. Save safety language for the Safety Score and known hazards. This goes for the buttons, captions and footers around a note too. A Hidden Gem is heard while standing at the stop, so if the stop needs a word, it comes first and sounds like a friend: “Pull all the way off the road for this one. The land behind the sign is somebody’s, so stay out here.” Say only what’s confirmed. Derek asked for this on January 1, 2027. The example is ours.
 
 Read aloud, a wink disappears and paragraphs become pauses. A paragraph break shows on the page.
 
@@ -75229,7 +75229,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 **Amended 2026-12-31 by Derek.** Collecting is open to every signed-in rider, with the rules in [Points and drawings](#points-and-drawings). He also set this direction, which is being built and overrides older text here where they differ:
 
-- The 48 public Map gems stay public and keep their drawings on the map. They show people what Lanterne is.
+- The public Map gems keep their drawings on the map. They show people what Lanterne is. On 1 January 2027 Derek chose which ones those are. See [Public or local](#public-or-local).
 - New Gems appear as small diamonds with no name and no hint of the story. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
 - Press and hold on the map in Explore offers **Draw route** or **Request Gem**. A rider can make a requested Gem with their own AI, or leave it with us for free. There is no charge per Gem and no paid fast lane.
 - A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose. See [Several Gems on one ride](#several-gems-on-one-ride).
@@ -75333,11 +75333,21 @@ A rider can ask an assistant for “a ride with three Gems” and get one connec
 - **No names early.** Stops are numbered. A title appears only after that Gem is collected.
 - **One surprise stays one.** “Find me a gem” in the app never opens a ride that still has several, and no reply says which diamond on the map a ride leads to.
 
+## Public or local
+
+Decided by Derek on 1 January 2027. **A public Map gem interests someone who has never been there.** Lore, national history, science, celebrity and famous landmarks belong here. Mothman and the Salt Lake gulls are examples. **A story that means most to people nearby is a Hidden Gem.** They find it on a ride.
+
+Of the 93 public drawings, 37 became diamonds. Two more are local but stay public until they have a good place to stop: Raider Crater has been filled in, and the road beside Bruco may be private. Each of the 37 has a public place to stop that was checked for this, because a drawing can sit on water or private land and a rider can’t. Where the stop needs a word, such as where to pull over or what’s private, the story now says it first, out loud and in plain talk. The stories themselves did not change, apart from one line that mentioned a drawing the rider hasn’t seen yet, and a visit gives the rider the same drawing that used to be on the map. An editor can put one back at `/gems/review`.
+
+**Public Map gems are samples.** They show everyone what a Hidden Gem will reveal, and nobody is expected to ride to one, so the drawing only has to sit in about the right place. **Only a Hidden Gem needs an exact stop** (Derek, 1 January 2027). Put it on a public path or sidewalk, off school grounds, out of driving lanes and not inside a building. Measure the pin against the map. A name on the map is not enough.
+
+Choose before writing a new one. Ask whether a stranger would care about it.
+
 ## Diamonds on the map
 
-Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a small gold diamond. It has no name, no hint and no story. The card says how far off the route it is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
+Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). It has no name, no hint and no story. The card says how far off the route it is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
 
-- **The open drawings stay open.** The Map gems anyone can read remain as they are. New Gems start as diamonds.
+- **The open drawings stay open.** The Map gems anyone can read remain as they are, apart from the local ones above. New Gems start as diamonds.
 - **A layer like the others.** Riders switch Hidden Gems on or off and choose how far from the route to look, from on the route to ten miles.
 - **Anyone sees diamonds. Signed-in riders open them.** The map sends only an id and a point. A rider’s own finds are left out.
 - **Arrival is the rider’s word.** The phone checks the location and never sends it. Reading early is allowed. It earns nothing, and the diamond stays.
