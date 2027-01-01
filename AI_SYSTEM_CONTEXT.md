@@ -54228,13 +54228,13 @@ Each note is saved with these parts. Leave out what doesn't apply.
 | `kind` | What is there, by its Ride with GPS kind, such as `convenience_store`. Only for a note whose main pin is a control, a start or a finish, or has no kind |
 | `hazard`, `directionMatters` | The kinds of hazard, and whether it depends on which way you ride |
 | `hours`, `dates`, `timeZone`, `hoursSource`, `hoursChecked` | Opening hours as data, days that differ, where they came from and when we checked |
-| `more` | Second-layer stories, each with its own sources and a name, so no ride repeats one |
+| `more` | Second-layer stories, each with an `id`, a title, its words and its own sources, so no ride repeats one. Riders see them as [stories at a stop](#stories-at-a-stop) |
 | `careful`, `history` | Whether the note limits something, and whether it tells a story |
 | `sources` | Each source's name and link |
 | `notConfirmed` | What we couldn't find out, for us and not the rider |
 | `was`, `direct` | The hash of the author's words, as described below. Without a match our note never shows |
 
-Today riders see the title, the text and the sources, and a note with `hazard` shows as a hazard too. The app also uses `directionMatters`, `careful`, `history` and the hashes. A written note can show a folded local timetable from a cited, published schedule. Pass only the check date, service label, weekdays and opening and closing minutes. Keep the whole timetable folded away from the public response if any row is uncertain, qualified, seasonal or malformed, if the note is a warning or if the words have changed. Preserve the caveats in the note. Never infer access, an arrival prediction or a recommendation from these rows. Keep the rest of the research private. Keep the warning in the note's words, because those words are what the hazard shows, and mark the note `careful`.
+Today riders see the title, the text and the sources, and a note with `hazard` shows as a hazard too. The app also uses `directionMatters`, `careful`, `history` and the hashes. A written note can show a folded local timetable from a cited, published schedule. Pass only the check date, service label, weekdays and opening and closing minutes. Keep the whole timetable folded away from the public response if any row is uncertain, qualified, seasonal or malformed, if the note is a warning or if the words have changed. Preserve the caveats in the note. Never infer access, an arrival prediction or a recommendation from these rows. Its stories show too. Keep the rest of the research private. Keep the warning in the note's words, because those words are what the hazard shows, and mark the note `careful`.
 
 These notes live in the database, not in the app, so a state can go live without a release. There is one for each place, with a list of the authors' pins that stand there on any route: [`20261224110000_lanterne_route_notes.sql`](../../../supabase/migrations/20261224110000_lanterne_route_notes.sql).
 
@@ -54251,6 +54251,18 @@ These notes live in the database, not in the app, so a state can go live without
 - **Taking one back.** `select public.show_lanterne_route_notes('CA', null, false);` takes a state off, and `true` brings it back. Give a list of main pins in place of `null` for just those. Nothing is deleted, and publishing again never brings one back.
 - **Derek's changes.** He edits these in place like any other note. A change stays until the words in the database change under it.
 - **Keeping them current.** Every three months we read what RUSA authors changed, write new notes for it, and look again at closures and old hours. Derek said yes to that on December 24, 2026. Two agents read every note, and most go live without Derek. Derek sees the few that look weak, or that could do harm if we got them wrong, and those wait for an answer. While one waits, our older note shows only over the author's older words. [How a run goes](../../runbooks/rusa-notes-each-quarter.md).
+
+### Stories at a stop
+
+A stop on a route shows its stories the way the guide does (Derek, January 1, 2027). The stop's own note comes first, with any warning. Under it is a row for each story: “Almanac”, then its title.
+
+- **Where.** On the map's card, both on its first page and under the full note, and in the Library. A tap opens the story on a page of its own, with Back, Sources and Listen. Sources there are the story's, never the note's. With more than one story there are arrows. In the Route list a story unfolds under its row.
+- **What the server sends.** `read_rwgps_compendium_places` adds `stories` inside `written`: `id`, `title`, `text` and `sources`, at most four, in the order they were written. It sends nothing else from `more`. A story with no source, or with any part missing, is left out by itself. The database checks that, and the app checks it again. ([`20270101000500_route_note_stories.sql`](../../../supabase/migrations/20270101000500_route_note_stories.sql))
+- **A warning stays one.** A note marked `careful` or `hazard` can have a story. It never comes before the warning or changes it. When the card's first page can't show the whole note, or shows what the route asks for instead, the stories wait under “Full note”.
+- **Out loud.** Listen on the story's page reads that story and nothing else, for a signed-in rider. A tap on the pin and an announcement on a ride never include it.
+- **With no signal.** Stories are kept with the route's other notes.
+- **Derek's changes.** A change to a story shows at every stop that has it, such as every branch of a chain. It's kept under the part `note`, with `story:` and the story's `id` ([DS-089](ds-089-derek_teaches_the_writers_spec.md)).
+- **History button.** A story doesn't mark a note as `history`. Most are about a chain, and the button is for places with a past of their own.
 
 ### History on the map
 
@@ -55080,7 +55092,7 @@ Settings, “My voice”. `api/author-voice.ts`, tables `author_voices` and `aut
 - Field Notes speak first. A reading pauses when one starts, even in another tab or on the map under the page (DS-081). Each tab shows when its ride is on and when a note speaks or waits (`src/lib/field-notes/other-tabs.ts`). A card on the map follows its own notes directly. Nothing starts until the other tabs have been checked. If the phone’s own voice is reading a Weather lesson, it ends. A hazard said on a ride counts as a Field Note here.
 - Listen and Play take over from a note someone tapped. They never cut off a note a ride announces, or one with an announcement waiting behind it. They wait, and the card says why.
 - When the Lanterne voice doesn’t answer, no other voice steps in. The words stay on the screen, the card says why, and the same button says Try again. Only Weather lessons still fall back to the phone’s own voice.
-- Published guide cards, Map Gems and Waterlines are free for everyone today, signed in or not. (ADR-086, “Where things stand”) Other map cards and journal stops have words we have not published, so a rider signs in to hear them. An open address would let anyone make this voice say anything.
+- Published guide cards, Map Gems and Waterlines are free for everyone today, signed in or not. (ADR-086, “Where things stand”) Other map cards and journal stops have words we have not published, so a rider signs in to hear them. That includes a [story at a stop](ds-074-official_stops_and_practical_field_notes_spec.md#stories-at-a-stop), for now: everyone can read one. An open address would let anyone make this voice say anything.
 
 ### Stories open in one tap
 
@@ -56351,6 +56363,7 @@ Derek changes a line where it stands. It is live at once. With one tap it also g
 | `ride` | A group ride’s note | The place and the group, like `bok nomadic` |
 | `source` | What we say about a publication | Its address |
 | `note` | The title and words of a Field Note we wrote, in `written-notes.json` or on the server | Its `rwgps:poi:` ID. A note that stands on several routes has several IDs. A change is kept under the first, and shows on all of them |
+| `note` | The title and words of a [story at a stop](ds-074-official_stops_and_practical_field_notes_spec.md#stories-at-a-stop) | `story:` and the story’s `id`, like `story:wawa/wings`. Every stop with that story shows the change |
 
 Riders’ words, journals, imported notes and the stock lines the importer builds are not here. Neither are the plain sentences the server has for places without a note of ours.
 
@@ -56391,7 +56404,7 @@ Before writing words riders will read, run `node scripts/tasks.mjs edits`. In Ch
 | `guide` | `src/city-guide/philadelphia.json` is built by `scripts/city-guide/philadelphia.py`. Put the change in a new edition script beside it, or the next build loses it |
 | `ride` | `src/city-guide/ride-times.json`, `changes`. The older notes are in the built file above |
 | `source` | `publications` in `src/city-guide/edition.ts` |
-| `note` | `src/lib/field-notes/written-notes.json`, under every ID with the same words. Leave `was` and `direct` alone: they are the author’s, not ours. A note from the server lives in its state’s file: put the change there and [publish it](../../../scripts/rwgps-place-notes/facts.md) |
+| `note` | `src/lib/field-notes/written-notes.json`, under every ID with the same words. Leave `was` and `direct` alone: they are the author’s, not ours. A note from the server lives in its state’s file: put the change there and [publish it](../../../scripts/rwgps-place-notes/facts.md). For a `story:` line, change that story in every note whose `more` has its `id`, in every state |
 
 The words before a change are always ours, since only our own lines can be changed. The words after it are Derek’s.
 
