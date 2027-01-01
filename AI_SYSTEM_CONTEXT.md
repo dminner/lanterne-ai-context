@@ -9990,6 +9990,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
 | [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are open to every signed-in rider |
 | [DS-101](ds-101-road_tour_spec.md) | The road tour | [ADR-105](../../03-adrs/adr-105-one_design_for_phone_and_computer.md) | Living specification |
+| [DS-102](ds-102-read_and_hide_stories_spec.md) | Read every story, and hide any of them | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Living specification |
 
 ---
 
@@ -58698,6 +58699,60 @@ They follow the tour's rules, and these:
 3. **When the words don't fit, the lesson still asks for the move,** in words without the number. Kilometers, a changed number, or a button that shows another picture all count.
 4. **A lesson is not the tour.** An account doesn't count it as the tour, so a new rider is still offered the tour. It never starts by itself after a lesson. Use of the lessons isn't counted yet.
 5. **Two approved sentences were left out, because the app does something else.** Auto follows the phone, and then the sun once the map knows where the rider is; the words said only the phone. A tap on Layers hides the stops, hazards, notes and weather, but not Hidden Gems; the words said all of them.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-102-read_and_hide_stories_spec.md
+
+# DS-102 — Read every story, and hide any of them
+
+**Status** Living specification
+
+**Follows** [DS-074 · Official stops and practical Field Notes](ds-074-official_stops_and_practical_field_notes_spec.md) and [DS-089 · Derek teaches the writers](ds-089-derek_teaches_the_writers_spec.md)
+
+## Why
+
+On January 1, 2027, Derek asked for one place to read what Lanterne wrote and hide anything he wants. Before this, each kind of story lived on its own screen, and most could only be taken off by changing the app.
+
+## The page
+
+**Admin, Stories.** It opens on what Derek hasn't read. **Looks good** marks a story as read. **Hide** takes it off for every rider, and **Show again** brings it back.
+
+| Kind | Where its words are | What hiding does |
+| --- | --- | --- |
+| Almanac | In the app | The story goes. Its place stays. |
+| Stories at stops | Database | The story goes from every stop that tells it. The stop's note stays. |
+| Waterlines | In the app | The line goes from the map and the list. Its old link opens the same spot without it. |
+| Map gems | Database | The gem goes from the map and every list. It stays with riders who already found it. |
+| Hidden Gems | Database | The same. Only the state shows until Derek taps **Read it**, because he wants to find them himself. |
+| Ghost bikes | In the app | The pin goes, and so does a route author's pin for the same bike. |
+| Notes in the app | In the app | Our note goes. The line we had before it shows. |
+| Notes with history | Database | Our note goes, with its stories. The plain line we had before it shows. |
+
+A note asks once more before it is hidden if it warns riders about something or has stories.
+
+## Rules
+
+- **Read means these exact words.** A mark keeps the first 16 letters of the SHA-256 of the title and the text. If either changes, the story is unread again. `story_mark_of` and `markOf` have to agree.
+- **The page shows the words riders get**, with Derek's own changes in them (DS-089).
+- **A hidden note stays hidden.** If the same words come in for another branch, that one starts off too.
+- **A hidden Gem doesn't hold its place.** If another Gem takes it, the first one can't come back while that one is there.
+- **Hiding never deletes.** The words, the sources and the collections riders made stay.
+- **A story keeps its number.** Links, drawings, recordings and Derek's changes all use the story's place in the full list. Hiding the first story doesn't renumber the second. Never delete or reorder a guide story in the file. Hide it, or add the new one at the end.
+- **The database hides what it serves.** The app is told only about stories that come with the app. `stories_hidden()` gives those names and nothing else, so nobody can read the list of hidden stops, notes or Gems.
+- **Only an admin** can read the page or change it. The check is in the database.
+
+## Limits
+
+- The words of Almanac stories, Waterlines and ghost bikes are in the app's files. Someone who reads those files can still find a hidden one. To remove the words themselves, change the file.
+- The app asks for the list when it opens, and again when someone comes back to it ten minutes later or more. Without an answer it keeps the last list it got.
+- A recording that someone already has the address of still plays. Nothing links to it.
+- Ride journals aren't here. Their writers take them down in the journal.
+
+## Where it is
+
+`supabase/migrations/20270101190000_story_review.sql`, `src/writing/hidden.ts`, `src/components/admin/stories/story-list.ts` and `src/components/admin/sections/StoriesSection.tsx`.
 
 
 ---
