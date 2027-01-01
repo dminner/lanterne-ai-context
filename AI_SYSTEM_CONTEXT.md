@@ -58671,16 +58671,33 @@ Medford Batsto, RUSA permanent 4880. It has one red road (Trenton Road) and one 
 
 ## Code
 
-- `src/lib/tour/tour.ts`: the steps, the two spots, and what the drawing must say.
+- `src/lib/tour/tour.ts`: the steps, the lessons, the two spots, and what the drawing must say.
 - `src/components/tour/RoadTour.tsx`: the voice, the words, the ring and the bar.
 - `src/components/onboarding/GuidanceProvider.tsx`: whether the tour runs, and what an account remembers.
 - `src/pages/Index.tsx`: clears the map when the tour starts, and `endRoadTour` gives it back.
 
 An account still remembers only "started" and "paused". Step names from the old tour stay readable, because old accounts have them.
 
-## Not built
+## Short lessons
 
-Extra lessons after the main eight: where a number came from, Street View, fixing a road, bike lanes, layers, Light or Dark.
+Six more, each on its own, in the list under "Guided tour" in Help and the map menu. Each has its own address, such as https://www.lanterne.io/roadtutorial?lesson=fix. Derek approved the words on January 1, 2027.
+
+| Lesson | Name in the address | What the rider does |
+| --- | --- | --- |
+| Where numbers come from | `source` | Taps the 4 on Trenton Road |
+| Street View | `street` | Taps the three dots |
+| Fix a road | `fix` | Taps the 50 and picks a sign |
+| Bike lanes | `bikes` | Taps the bike, in Center City Philadelphia |
+| Layers | `layers` | Holds the layers button |
+| Light or Dark | `look` | Holds the light and dark button |
+
+They follow the tour's rules, and these:
+
+1. **Practice is never sent.** In "Fix a road", everything on the road card and its pages is off, except the speed sign and the ways out. So no correction, take-back or thumbs-up can leave. The line says so.
+2. **A lesson rests at its end.** "Take your time" stays until the rider taps Done, so the map isn't pulled away while they try something.
+3. **When the words don't fit, the lesson still asks for the move,** in words without the number. Kilometers, a changed number, or a button that shows another picture all count.
+4. **A lesson is not the tour.** An account doesn't count it as the tour, so a new rider is still offered the tour. It never starts by itself after a lesson. Use of the lessons isn't counted yet.
+5. **Two approved sentences were left out, because the app does something else.** Auto follows the phone, and then the sun once the map knows where the rider is; the words said only the phone. A tap on Layers hides the stops, hazards, notes and weather, but not Hidden Gems; the words said all of them.
 
 
 ---
