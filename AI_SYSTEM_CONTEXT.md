@@ -55201,6 +55201,7 @@ Derek listened to six sets of sounds and picked these on 23 December 2026.
 | Typing | Faint keys, 3 of 10 | `ui-sounds.ts` |
 | Send or save | A bike bell, ding-ding. A search is a tap. | `ui-sounds.ts` |
 | An error message, or a form that will not go | Two dull knocks. They stop the bell. | `ui-sounds.ts` |
+| A Gem’s diamond turns into its drawing | A bike chain slowing to a stop, one sharp click for each tooth of the gear. All of it is bright metal, nothing low, and there is no big last clunk. It has its own speaker button. | `src/gems/reveal-sound.ts` |
 | DonutMaker is open and an agent has news | The same bell. His comments do not ring it, and neither do changes made in that window. | `task-data.ts` |
 
 `SoundEffectsLifecycle.tsx` listens to the whole page and picks the sound. Gear sounds and the flap sound keep their own switches, off.
@@ -75418,13 +75419,13 @@ Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut dia
 - **A saved ride comes first.** While one is being restored, the layer asks for nothing until the rider touches the map or the ride is ready.
 - **Their drawings change size by one steady step.** A rider’s own drawing is 12 pixels at zoom 11, like the open ones. Each zoom in makes it 1.4 times as big and each zoom out as much smaller, until it is under 2 pixels and gone. A dinosaur-shaped drawing is about 33 pixels at 14, 65 at 16 and 127 at 18, and never more than 60% of the screen. Shapes keep the dinosaur’s rule. The open drawings follow the same one.
 - **A drawing stands at its Gem.** Lanterne never uses the rider’s location for it. Until 1 January 2027 every drawing started 111 metres to the side, to stay off the route, and some landed on the next street. Those that nobody had moved went back to their Gem.
-- **The rider can move it and change its size.** Press and hold the drawing, drag it, and save. It stays within 290 metres of the Gem, enough for the front yard, the field or the woods behind. The size goes from half to double. Nothing moves during a ride. The Gem, its route and everyone else’s drawing stay where they are.
+- **The rider can move it and change its size.** Press and hold the drawing, drag it, and save. It stays within 290 metres of the Gem, enough for the front yard, the field or the woods behind. The size goes from half to double. Nothing moves during a ride, except a drawing they just unlocked. The Gem, its route and everyone else’s drawing stay where they are.
 - **Where riders are sent and where the drawing stands are two places.** The first is the Gem’s own point, a public spot with a checked way to get there. Only an editor changes it. The second can be the pond behind it. A rider who has been there knows that one best, so the card asks when they move a drawing: “Suggest this as the place everyone sees it.” It asks only if other riders could have the Gem too, which includes a story still waiting for review.
 - **One rider is enough.** Derek, 1 January 2027: a suggestion counts at once, and the last one stands. Every drawing of that Gem that its rider hasn’t moved goes there, and so does the next rider’s. One that a rider moved by hand stays. An editor can turn this off at `/gems/review`, “Use every suggestion right away”. Then each suggestion waits there on a map with both places, and an editor’s own still counts at once. The list never says who sent it. Moving a drawing without the suggestion says nothing about anyone else’s.
 - **One setting for how strong drawings look.** In Layers, under Hidden Gems, for all of them at once, from 25% to solid. It is kept on the device.
 - **A tap on the drawing in a story shows it full screen,** on paper, with only Back. Pinch, double-tap, scroll or press + to come up to five times closer, past the picture’s own pixels on any phone, and drag to look around.
 - **No leaderboards.** Surprise me stays separate and never says which diamond it picked.
-- **The opening is different each time.** Two in a row are never the same. Sound can be switched off, and reduced motion is respected.
+- **The opening is always the same.** Derek, 1 January 2027: the diamond turns in the gear from the Lantern’s old hold menu, to the sound of a bike chain. He turned down a freehub that slowed click by click, because it sounded like a prize wheel. The four other openings and the bells are gone. Sound can be switched off, and reduced motion is respected.
 
 ### Drawings riders can share
 
@@ -75447,8 +75448,8 @@ Press and hold the map, or use **Ask for a Gem** in Layers, and say what you won
 Derek, 1 January 2027: don’t show the drawing until after they listen. “Diamond turns into illustration.” Its arrival is part of the reveal, and then it settles on the map to keep.
 
 1. At the Gem, the story opens first. There is no drawing on the page and no word of one.
-2. When the voice ends, the diamond appears whole and turns into the drawing by itself. **I’ve read it** or closing the story does the same, for riders who read.
-3. **Put it on my map** sends the drawing to the diamond’s place. It stays there, and from then on it sits beside the story too.
+2. When the voice ends, the diamond appears whole in the Lantern’s old gear. They turn together, one tooth for each click of a bike chain, slower and slower. The facets spin away, the drawing inks itself onto the gear, and the gear leaves as it stops. Then it says **You Bagged A Gem**. **I’ve read it** or closing the story starts the same thing, for riders who read.
+3. **Put it on my map** sends the drawing to the diamond’s place, and it is still in the rider’s hand. They drag it where they like, change its size and tap **Set it here**. The × leaves it at the Gem. From then on it sits beside the story too. On a ride’s own page there is no map to set it on, so it waits at its Gem, and **Move or resize it on the map** in the collection does the same.
 
 This goes for every way in: a diamond on the map, a request, and a ride an assistant made. Reading ahead never shows the drawing or asks for it. A rider who leaves halfway keeps the Gem they collected, so its drawing will be on their map next time. The public Map gems still show theirs, because they are samples.
 
