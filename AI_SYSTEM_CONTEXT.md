@@ -73908,6 +73908,8 @@ The illustration makes a personal essay feel like part of Lanterne. The photogra
 
 ## Decision
 
+**Illustration color (Derek, January 1, 2027).** Keep Lanterne’s drawings in black and white on the map, in the Almanac, stories, Waterlines and Ride Journals, and in Hidden Gems. Collecting a Gem still plays the celebration and leaves the drawing in its original ink. Reserve color accents on illustrations for separate promotional materials. Keep original photographs in their original colors.
+
 Pair each approved journal image that has a photograph with its own original view. Tap or activate the artwork to turn it over in place, then turn it back. Keep the passage and photo identity fixed. Give the illustration a literal accessible description. The visible caption adds a detail from the writer’s world in their voice. Signal imagined scenes through the drawing and wording, without a recurring prefix. Preserve the photo description and credits on the reverse. Offer a gallery that leads back into the story at each picture. Use a separate drawing for an illustrated front. When only the original is available, show it directly.
 
 The photograph can say “I was here.” The illustration can show what the rider saw, remembered or imagined there. Look past the parked bicycle. The edge of a wheel or the tips of the bars can put the reader in the saddle while the eye goes to the gorge, house or street beyond. The drawing can also leave the bike out entirely. A memory from the passage belongs to the writer and does not establish a fact about the place.
