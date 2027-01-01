@@ -24411,6 +24411,18 @@ Related:
 
 Stops includes Controls and Connect alongside the six service categories. Turning Stops off preserves child choices. Controls hides numbers, leader lines and selection rings together while the cue sheet keeps each visit and its times. Connect covers Sightseeing, Nature, History, Tourism and Ghost bikes. A place with a service keeps its service category. Rider tips uses a compass and its own switch. A caution belongs with hazards. Use existing place metadata and keep the original note and its actions.
 
+## What the Stops line may say, January 1, 2027
+
+"No stops found" is a claim about the road. It needs a finished lookup of every kind the rider chose (`stopsStatusLine` in `src/lib/presentation/stops-status.ts`).
+
+- A lookup that failed says "Stops didn’t load". So does one where the stored stops answered for no part of the road. One that failed in part, or stopped early, says "Some stops may be missing".
+- The line says "Searching…" until every chosen kind has an answer for this ride. A kind or a wider distance chosen a moment ago has none yet.
+- A stop the rider already added counts as found.
+- When stops were found but a limit leaves them out, the line names the limit: "None in this stretch" or "None within your detour".
+- With no kind chosen, nothing is looked up. The line then says "Choose a kind of stop".
+- Opening Stops on a ride always starts a lookup: the rider's last kinds, or stores and drinking water. A ride's controls keep the layer on, but they never stand in for the lookup.
+- "On route" means within 25 meters of the line, for Stops and Field Notes alike. A place set back from the road shows under "Near route". When the lookup found stops only there, and the rider's other limits would keep them, the line says "None on route. Try Near route". With a stretch set, it says "None on this stretch. Try Near route".
+
 ## 1. Purpose
 
 This document defines the canonical architecture for POIs in Lanterne.
