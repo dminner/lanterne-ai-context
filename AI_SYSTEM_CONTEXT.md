@@ -21048,6 +21048,27 @@ The implementation should prefer:
 
 GraphHopper is the preferred future direction, but this spec is written so the policy layer stays valid even if the underlying engine changes.
 
+---
+
+## 9. Route with stops (2026-12-31)
+
+Derek, 31 Dec 2026: Route here should go to a series of places, from stop A to stop B to stop C, on the Direct bike route or with Safety First.
+
+**The list.** A rider can choose up to eight stops, a start, and **Back to start**. The app suggests the order with the fewest straight-line miles, until the rider moves a stop. The place chosen first is where the ride ends, unless it goes back to the start. Route here to one place works as before; **Add more stops** sits under its starting points. Places within about 50 feet of each other are one stop, and that is settled before the count to eight. The list says how many were joined, how many didn't fit, and when a place is already in it. Any screen can open the list with `openStopRoute(stops)` (`src/lib/route-stops/open-stop-route.ts`). A stop's label is shown as given and never looked up, so a Gem can be "Gem 1". The list is not stored, and it goes when the rider signs out.
+
+**Direct** is one request to the bicycle router through every stop. The rider gets off at a stop, so the line may turn around there. A stop more than a quarter mile from the line, or with no bike route to it, ends the request with that stop's name. A router that can't be reached is never called a stop with no route. A start more than a tenth of a mile from the nearest road is allowed, and the rider is told how far it is.
+
+**Safety First** starts from that Direct line and uses the same search, limits and comparison as Draw (`src/lib/routing-engine/safety-first-preview.ts`).
+
+- Legs are checked one at a time. Where Direct rides straight through a stop, the road just accepted goes into the next search, so both sides meet on one road. Where it turns at a stop, each side starts and ends there, as it does for a Gem.
+- A leg changes only when its risk is lower and both ways have a score and climbing to compare. A leg that couldn't be checked, or is over 40 km in a straight line, stays Direct and says so. When one of a leg's two searches failed, the leg says it couldn't be fully checked, also when the other search found lower risk.
+- Then the whole ride is compared with Direct. If it is no safer in all, the route stays Direct. If it can't be compared, it says so.
+- The rider sees every leg's answer and chooses. Safety First never replaces Direct by itself.
+
+**The router's limit stays as it is:** 3 searches at once and 8 a minute for one rider, 12 a minute for everyone. A leg is up to two searches, so a five-stop loop is up to 12, and waits about a minute in all for its turn. Eight stops and back is up to 18, and waits about two. A search that is turned away waits as long as the router asks and goes again. One route may start searches for 4 minutes in all (`MOST_CHECK_MIN`). The legs it didn't get to stay Direct as not checked. **Cancel** stops everything at once.
+
+**On the made route,** each stop is one of the rider's own stops ([DS-090](./ds-090-food_and_water_for_a_ride_spec.md), "Stops on the route"): on the map, in the cue sheet and in the Garmin file.
+
 
 ---
 
@@ -56442,7 +56463,7 @@ A stop in the list is two buttons.
 - **The stop itself** shows it on the map. A full panel comes down to half, the map goes to the place in the part the panel leaves showing, and the place's card opens. The Pre-Ride Review stands aside while that card is open. Moving the map away from the place closes the card. Closing the card leaves the rider back on the list, at the row they tapped.
 - **Add to route** keeps it with the route, and turns into **Remove**. **Add all 3 to route** adds every place the plan picked, and shows while two or more are left.
 
-The card of any stop on the map has the same button, once a route is open. It adds the time past the place the rider asked for, or else the next one ahead.
+The card of any stop on the map has the same button, once a route is open. It adds the time past the place the rider asked for, or else the next one ahead. A route made through a list of stops has those stops from the start (DS-021, section 9).
 
 **What adding does.** The line, its miles and its safety score stay as they are. The stop goes in three places:
 
