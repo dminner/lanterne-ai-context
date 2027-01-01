@@ -13492,7 +13492,7 @@ It is already pre-decided as an Inspect action.
 
 The current policy layer lives in:
 
-- [src/lib/ux-interaction-policy.ts](../../src/lib/ux-interaction-policy.ts)
+- `src/lib/ux-interaction-policy.ts` (removed January 1, 2027, [ADR-105](../03-adrs/adr-105-one_design_for_phone_and_computer.md))
 
 It only knows:
 

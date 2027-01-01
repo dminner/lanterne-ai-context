@@ -24262,13 +24262,13 @@ URL fields, or future text-entry surfaces.
 
 ---
 
-## Local phone Lantern keys
+## Local Lantern keys
 
-With focus on the phone Lantern, Enter, Space or an arrow opens the shortcut
+With focus on the Lantern, Enter, Space or an arrow opens the shortcut
 guide at center (ADR-027). Use arrows along the two axes or Tab between choices.
 Enter or Space selects a focused destination. Escape returns to the opener.
 These keys belong to the guide while open and never pan the map or close a
-panel underneath it. Desktop and guided lessons keep their own input behavior.
+panel underneath it. Guided lessons keep their own input behavior.
 
 ## Canonical Shortcut Map
 
@@ -61921,9 +61921,9 @@ gear. Upward movement previews the shared layer order and commits on release; th
 downward quick action is Walkie-talkie. In the long-hold chooser, horizontal and
 vertical movement instead control the four-mode gear and shared layer axis together.
 
-**Phone shortcut guide (Derek, 2026-12-31).** On the phone map outside a tour,
-the following decision replaces the two-axis and plain-hold rules above. The
-desktop and tour retain their own controls.
+**Shortcut guide (Derek, 2026-12-31; every screen since 2027-01-01, ADR-105).**
+On the map outside a tour, the following decision replaces the two-axis and
+plain-hold rules above. The tour retains its own controls.
 
 - A still hold shows the guide. Lift in place to leave it open, tap a choice,
   or slide and release to choose. Pulling before the hold uses the same targets.
@@ -75531,4 +75531,38 @@ We should be able to demonstrate these outcomes before widening the pilot.
 - Another rider can reuse an approved story without seeing the first rider’s trip. A declined or withdrawn story disappears from future offers.
 
 For the planned detour, try a gem across a river. With no legal crossing, there’s no offer. With a crossing, the estimate follows the roads. Ignore the offer on one ride and check that the route stays put. Accept on another and check that the GPX follows the same path through the stop and back onto the course without skipping a control or giving away the story.
+
+
+---
+
+## Source File: docs/03-adrs/adr-105-one_design_for_phone_and_computer.md
+
+# ADR-105 — One design for phone and computer
+
+**Status** Decided by Derek · 2027-01-01
+
+**Changes** [ADR-027 · Lantern screen model](adr-027-lantern_screen_model.md) and [DS-026 · Keyboard shortcuts](../02-architecture/design/ds-026-keyboard_shortcuts_and_map_input_spec.md), which let the computer keep its own controls.
+
+## Context
+
+Since December 2026 the phone had its own sheets, quick buttons and peeks, in Light and Dark. A computer kept the older drawers and a dark look. Every change had to be made twice, and the two drifted apart. Derek, January 1, 2027:
+
+> i think we need to stop having desk top be separate from mobile. they should all be on the same standard not different peek looks, dark vs light, etc.
+
+> it should all be dark/light responsive so apply light settings to the sheets on a computer, Inspect, and the full Stem notes page
+
+## Decision
+
+**The map has one layout. A phone, a tablet and a computer show the same buttons, peeks, sheets and cards.**
+
+- **Width is the only difference.** A bottom sheet is as wide as the screen, up to `--sheet-width` (760 px), and sits in the middle. The map on both sides of it stays in view and keeps working. A full page puts its words in a column of the same width.
+- **Everything follows Auto, Light or Dark.** A sheet carries `data-sheet-day` always, never only on a phone. A new sheet needs colors for both looks.
+- **A mouse and a keyboard are extra ways in,** never another design. Keys stay as DS-026 lists them.
+- **No screen-width switch may choose a different control, sheet or look.** Spacing and columns may still adapt.
+
+## What stays as it was
+
+- The guided tour still teaches the older six controls, and its own cards are dark. Each lesson picks Light or Dark for the map and the sheets it opens. It needs a new script before it can move.
+- The opening film and the night scene while a route loads are dark on purpose.
+- The separate admin pages keep their wide tables.
 
