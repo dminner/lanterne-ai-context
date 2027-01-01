@@ -63390,14 +63390,14 @@ The database does the last check. `gem_mcp` has two more actions, `journey` to r
 
 ## Diamonds, shared drawings and requests
 
-The rules are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#diamonds-on-the-map). Apply `20270101000200_map_diamonds.sql`, then `20270101000300_gem_requests.sql`, after `20270101000100_gem_rides_with_several_stops.sql` and before the site goes out. The old site keeps working with both. On a throwaway database run `supabase/tests/gems/map-diamonds.sql` and `gem-requests.sql` after them.
+The rules are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#diamonds-on-the-map). Apply `20270101000200_map_diamonds.sql`, then `20270101000300_gem_requests.sql`, after `20270101000100_gem_rides_with_several_stops.sql` and before the site goes out. The old site keeps working with both. On a throwaway database run `supabase/tests/gems/map-diamonds.sql` and `gem-requests.sql` after them. The teasers need `20270101150000_gem_teasers.sql` and then `20270101150100_first_teasers.sql`, after `20270101130000_gem_spot_for_everyone.sql`. Database first here too: the old one would keep a teaser inside the rider’s saved story. Their test is `teasers.sql`.
 
-- **Put a story on the map as a diamond.** At /gems/review choose **Hide it as a diamond** instead of **Put it on the map**. An approved ride story is a diamond too.
+- **Put a story on the map as a diamond.** At /gems/review read the teaser against the story, change it if it gives anything away, then choose **Hide it as a diamond** instead of **Put it on the map**. An approved ride story is a diamond too, so it needs a teaser as well. To change one later, open **Teaser** next to the story in the list.
 - **Answer a request.** They are listed at /gems/review. An editor’s own assistant reads them with `read_gem_requests` and answers with `save_requested_gem`. The rider gets the message at once, and the story also waits for review before anyone else can find it. Choose **Nothing we can prove** to tell the rider so.
 - **Shared drawings** are rows in `hidden_gems.drawings`. The list starts empty. Until it has some, every story gets its own drawing as before.
 
 1. Turn on **Hidden Gems** in Layers. With a route open, change the distance and check that diamonds further away go.
-2. Open a diamond away from the place. Expect no name. **Read it now** opens the story and leaves the diamond.
+2. Open a diamond away from the place. Expect a teaser and nothing that gives the story away. Without a reviewed teaser, expect the line about treasure in your own backyard. **Read it now** opens the story and leaves the diamond.
 3. Stand at one and choose **I’m here**. Expect the opening, the story, then the drawing settling on the map. Reload and check that the drawing is there and the diamond is gone.
 4. Press and hold the map. **Draw Route** works as before. Choose **Request Gem**, copy the message into an assistant, and wait for **Your gem is ready** at the bottom of the map.
 
@@ -63429,7 +63429,7 @@ The initial house budget allows six starts per account and one hundred total per
 
 An editor can send a finished public story straight to review from Claude or ChatGPT. No ride is made. The connection must belong to a staff account. Other riders never see the tool. Refresh the client’s tool list if it is missing.
 
-1. Call `submit_map_story` once per story. Give it a lasting name with a hyphen, such as `ga-ownoak`, plus the place, a public spot to stand, the title, the story, one object to draw and two to six sources from at least two sites. Add `drawing` when the picture sits somewhere other than the public spot. The name becomes the public map key, so keep anything private out of it.
+1. Call `submit_map_story` once per story. Give it a lasting name with a hyphen, such as `ga-ownoak`, plus the place, a public spot to stand, the title, the story, a teaser that gives nothing away, one object to draw and two to six sources from at least two sites. Add `drawing` when the picture sits somewhere other than the public spot. The name becomes the public map key, so keep anything private out of it.
 2. The story waits as a draft. Riders cannot find it, and it stays out of the rider review queue. The same `gem-draw` worker makes and checks the picture. Send the same name again to see how the drawing is doing or to change the story. Sending the same drawing words again costs nothing. New drawing words order a new picture.
 3. Open [Review contributions](https://www.lanterne.io/gems/review) and look under **Stories for the map**. Read the story, check both map links and look at the drawing. **Put it on the map** publishes exactly what is on the screen. If an assistant changed the story after you opened it, the page asks you to reload. A failed or wrong drawing can be drawn again.
 4. **Take off the map** returns the story to the drafts and keeps its number for later. Riders keep their own record of finding it. Take a story off before changing its words.

@@ -75245,7 +75245,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 **Amended 2026-12-31 by Derek.** Collecting is open to every signed-in rider, with the rules in [Points and drawings](#points-and-drawings). He also set this direction, which is being built and overrides older text here where they differ:
 
 - The public Map gems keep their drawings on the map. They show people what Lanterne is. On 1 January 2027 Derek chose which ones those are. See [Public or local](#public-or-local).
-- New Gems appear as small diamonds with no name and no hint of the story. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
+- New Gems appear as small diamonds. Tap one and it shows a [teaser](#a-teaser-on-every-diamond), a few words that make you curious and give nothing away. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
 - Press and hold on the map in Explore offers **Draw route** or **Request Gem**. A rider can make a requested Gem with their own AI, or leave it with us for free. There is no charge per Gem and no paid fast lane.
 - A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose. See [Several Gems on one ride](#several-gems-on-one-ride).
 - An AI looks through the drawings we have before asking for a new one. The same picture never goes to one rider twice.
@@ -75362,11 +75362,12 @@ The Map gems page lists them by state, US territory and Canadian province (Derek
 
 ## Diamonds on the map
 
-Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). It has no name, no hint and no story. The card says how far off the route it is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
+Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). Its card has a teaser and nothing else about the story. It is the same card a stop or a Field Note uses. It says how far off the route the Gem is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
 
 - **The open drawings stay open.** The Map gems anyone can read remain as they are, apart from the local ones above. New Gems start as diamonds.
 - **A layer like the others.** Riders switch Hidden Gems on or off and choose how far from the route to look, from on the route to ten miles.
-- **Anyone sees diamonds. Signed-in riders open them.** The map sends only an id and a point. A rider’s own finds are left out.
+- **Anyone sees diamonds. Signed-in riders open them.** The map sends an id, a point and the reviewed teaser. A rider’s own finds are left out.
+- **The teaser is the one exception to “no hint”.** See below. Nothing else about the story reaches the map before the rider opens it.
 - **Arrival is the rider’s word.** The phone checks the location and never sends it. Reading early is allowed. It earns nothing, and the diamond stays.
 - **A saved ride comes first.** While one is being restored, the layer asks for nothing until the rider touches the map or the ride is ready.
 - **Their drawings change size by one steady step.** A rider’s own drawing is 12 pixels at zoom 11, like the open ones. Each zoom in makes it 1.4 times as big and each zoom out as much smaller, until it is under 2 pixels and gone. A dinosaur-shaped drawing is about 33 pixels at 14, 65 at 16 and 127 at 18, and never more than 60% of the screen. Shapes keep the dinosaur’s rule. The open drawings follow the same one.
@@ -75394,6 +75395,20 @@ Press and hold the map, or use **Ask for a Gem** in Layers, and say what you won
 - A story must stand on sources like any other, at a public place within a mile. If nothing can be proved, the rider is told so.
 - A Gem asked for on the spot counts for the ride the rider was on, even when they hear it at home.
 - **Your gem is ready** waits at the bottom of the map until the rider opens it. Messages are saved with the account, so closing the app loses nothing.
+
+## A teaser on every diamond
+
+Decided by Derek on 1 January 2027. This narrows the rule that a diamond gives no hint. Picture someone at home, looking at a map of the streets around them. They tap a diamond and think, “What could possibly be there? I’ve lived here for twenty years.”
+
+- **Each one is written for its own story.** A headline and one or two short sentences. Funny, strange, tender or puzzling, whatever the story is. It could not sit on any other diamond.
+- **It gives nothing away.** No subject, no answer, no object, no name, no date, nothing to look up. A local sees the exact spot on the map, so judge the words and the pin together. It never misleads, either.
+- **Access comes along in plain words.** If the story opens with advice about stopping there, the card says it too. Safety comes before the surprise. “Don’t stop on the bridge” stays, even if it names a bridge.
+- **It invites a ride.** With no route open, **Ride there and find out** starts one in Route with stops. With a route, **Add to my ride** adds it. Opening the card earns nothing and asks the server nothing.
+- **It is kept apart from the story.** Teasers live in `hidden_gems.teasers`. The map sends the words with the diamond, never the title, the story, the picture, the sound or a link. Deleting the story deletes its teaser.
+- **It is written once.** The assistant that finishes a story sends a teaser with it. An editor reads it against the story, can change it and saves it with the approval. Nobody’s tap ever calls an AI.
+- **Until an editor has read it, nobody sees it.** The card then says: “There’s treasure in your own backyard. You just have to pedal a little to find it.”
+
+The first 37 were written and read against their stories by a second editor the same day. Derek wants to find them on the map himself. Don’t list them next to their stories for him.
 
 ## Hot and cold on a ride
 
