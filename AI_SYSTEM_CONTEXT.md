@@ -75329,7 +75329,12 @@ Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a small g
 - **Anyone sees diamonds. Signed-in riders open them.** The map sends only an id and a point. A rider’s own finds are left out.
 - **Arrival is the rider’s word.** The phone checks the location and never sends it. Reading early is allowed. It earns nothing, and the diamond stays.
 - **A saved ride comes first.** While one is being restored, the layer asks for nothing until the rider touches the map or the ride is ready.
-- **Their drawings use the same scale.** From zoom 12 in, a rider’s own drawing is never bigger than the Haddonfield dinosaur. Further out it keeps that small size down to zoom 8, so a collection doesn’t vanish.
+- **Their drawings change size by one steady step.** A rider’s own drawing is 12 pixels at zoom 11, like the open ones. Each zoom in makes it 1.4 times as big and each zoom out as much smaller, until it is under 2 pixels and gone. A dinosaur-shaped drawing is about 33 pixels at 14, 65 at 16 and 127 at 18, and never more than 60% of the screen. Shapes keep the dinosaur’s rule. The open drawings keep their own steps for now.
+- **A drawing stands at its Gem.** Lanterne never uses the rider’s location for it. Until 1 January 2027 every drawing started 111 metres to the side, to stay off the route, and some landed on the next street. Those that nobody had moved went back to their Gem.
+- **The rider can move it and change its size.** Press and hold the drawing, drag it, and save. It stays within 290 metres of the Gem, enough for the front yard, the field or the woods behind. The size goes from half to double. Nothing moves during a ride. The Gem, its route and everyone else’s drawing stay where they are.
+- **Where riders put it teaches the map.** When at least three riders, and two thirds of those who moved it, chose spots within 40 metres of each other, the next rider’s drawing starts at the average of those spots, to about a meter. Only a real move counts, and a move back to the Gem counts too. Changing the size does not. Nobody learns whose spots they were. A Gem itself is moved only by an editor.
+- **One setting for how strong drawings look.** In Layers, under Hidden Gems, for all of them at once, from 25% to solid. It is kept on the device.
+- **A tap on the drawing in a story shows it full screen,** on paper, with only Back.
 - **No leaderboards.** Surprise me stays separate and never says which diamond it picked.
 - **The opening is different each time.** Two in a row are never the same. Sound can be switched off, and reduced motion is respected.
 
