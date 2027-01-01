@@ -37879,13 +37879,13 @@ It covers:
 - Collection Card presentation contract
 - selected-collection browser behavior
 - shared filter/sort capability registry
-- collection-specific filter profiles
+- one set of filters and sorts for every collection
 - route catalog/search facts
 - collection-route membership facts
 - proximity/access facts
 - master filter and sort capability catalog
 - query and URL-state contracts
-- initial RUSA Permanents and RUSA Events profiles
+- the fact that each filter and sort reads
 
 The core product grammar is:
 
@@ -37906,7 +37906,7 @@ Vault -> Collection -> Matching Routes
 | Matching Routes | The route results inside a selected collection after filters/sorts are applied. |
 | Filter capability | A reusable filter primitive such as distance range, states touched, or date range. |
 | Sort capability | A reusable ordering primitive such as soonest first, safest first, or closest airport. |
-| Collection profile | A curated selection of filter/sort/route-row capabilities for one kind of collection. |
+| Collection profile | The order one kind of collection starts in. Filters and sorts are the same for all (section 8). |
 | Route family | Internal taxonomy/comparative language only. Not rider-facing Vault copy. |
 | Cohort | Analytics/modeling context only. Not rider-facing Vault copy. |
 
@@ -38188,7 +38188,7 @@ Every filter capability declares:
 - supported operators
 - unit
 - default value
-- profile visibility
+- visibility
 - coverage requirement
 - query mapper
 - URL serializer
@@ -38218,7 +38218,7 @@ Source families:
 
 Coverage behavior:
 
-- hide capability if the profile marks it hidden
+- hide capability if the shared list marks it hidden
 - hide or disable capability if required facts are not present
 - show unavailable state only when it helps rider trust
 - never expose a precise-looking control backed by weak coverage
@@ -38245,116 +38245,35 @@ Safety sort should appear as "Safest first" or "Safety score" in rider-facing UI
 
 ---
 
-## 8. Initial Profiles
+## 8. One set of filters and sorts
 
-### 8.1 `default_route_collection_v1`
+Changed December 31, 2026. Before, each kind of collection had its own list, and the lists drifted apart.
 
-Primary filters:
+Every collection uses the same filters and the same sorts, in the same order: `VAULT_COLLECTION_FILTERS` and `VAULT_COLLECTION_SORTS` in `src/domain/vault/registries.ts`. No collection has a list of its own.
 
-- name includes
-- distance
-- climbing
-- start state
-- states touched
+- **A filter shows when at least one route in the collection carries its fact.** A sort follows the same rule. `src/domain/vault/collection-facts.ts` holds the fact for each one. So permanents show no event date, and a collection with no climbing figures shows no climbing filter.
+- **A new collection needs no filter setup.** Give its routes their facts, and the filters appear.
+- **A new filter is added once**, to the one list, with the fact it reads. Every collection that has the fact gets it.
+- **While routes load**, every filter that any route can have already shows. Event date and club wait for the events. Sorts by score stay until the scores have loaded.
+- A filter or sort that is already on, from a shared link, stays on the screen so a rider can clear it. A date that is not a day is dropped.
+- A start or finish must be a place. A group name or a file name is not one.
+- An unpaved distance worked out from a rounded share shows with a "~".
+- A route without the fact never matches a filter on it. It stays in the list while that filter is off.
+- What still differs is the order a collection starts in: permanents by lowest risk, events by soonest.
+- Every route's row is built the same way. An event's row also shows its date, start time and club page.
 
-Sorts:
-
-- collection default
-- name
-- distance shortest
-- distance longest
-- climbing least
-- climbing most
-
-Route row metrics:
-
-- start/end
-- distance
-- climbing
-- states touched
-
-### 8.2 `rusa_permanent_v1`
-
-Primary filters:
-
-- starting location
-- ending location
-- distance
-- climbing
-- shape
-- within or through states
-- contains unpaved
-- name includes
-- distance from address
-
-Initial shape values:
-
-- loop
-- out and back
-- point-to-point
-- unknown
-
-Sorts:
-
-- starting location
-- distance shortest
-- distance longest
-- climbing least
-- climbing most
-- safest first, when coverage allows
-- most unpaved
-- most states included
-- distance from major airport
-
-Route row metrics:
-
-- permanent ID
-- start/end
-- distance
-- climbing
-- shape
-- states touched
-- unpaved distance, when present
-- safety score, when coverage allows
-
-State filtering rule:
-
-- "within or through" maps to `states_touched` contains any selected state
-- "all selected states" is deferred but should be supported by the query mapper later
-
-### 8.3 `rusa_event_v1`
-
-Primary filters:
-
-- date range
-- starting location
-- distance
-- states touched
-- event distance class
-- name includes
-- distance from address
-
-Sorts:
-
-- soonest first
-- latest first
-- starting location
-- distance shortest
-- distance longest
-- safest first, when coverage allows
-- distance from major airport
-
-Route row metrics:
-
-- event date
-- event type or distance class
-- start location
-- distance
-- climbing
-- states touched
-- linked/schedule-only state
-
-Event date is a collection membership fact. The same route geometry can appear in multiple event instances.
+| Filter | The fact it reads |
+| --- | --- |
+| Event date | The day of the event. A calendar takes a first and a last day, and a dot marks a day with an event. The last day can stay open. |
+| Club | The club that runs it. The choices come from the routes. |
+| Starting location | Where it starts |
+| Ending location | Where it finishes. A loop or out and back finishes where it starts. |
+| Distance | Miles |
+| Climbing | Feet |
+| Shape | Loop, out and back, or point to point |
+| States | Every state it passes through. A route matches when it touches any state chosen. |
+| Unpaved surface | Whether any is recorded |
+| Route name | Always there |
 
 ---
 
@@ -38778,8 +38697,8 @@ The first production-ready Vault browser is done when:
 
 - the Vault overview shows Collection Cards, not route-file groups
 - selecting a collection collapses the card grid and opens Matching Routes
-- RUSA Permanents has the initial filter/sort profile
-- RUSA Events has the initial date-first profile
+- every collection uses the one shared list of filters and sorts
+- RUSA Events starts with the soonest event
 - active filters and sort are URL-serializable
 - Matching Routes can be reviewed as a list and, where preview geometry exists, as lightweight map polylines
 - large collections are paginated or virtualized
