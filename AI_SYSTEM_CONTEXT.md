@@ -24421,6 +24421,7 @@ Stops includes Controls and Connect alongside the six service categories. Turnin
 - A stop the rider already added counts as found.
 - When stops were found but a limit leaves them out, the line names the limit: "None in this stretch" or "None within your detour".
 - With no kind chosen, nothing is looked up. The line then says "Choose a kind of stop".
+- Bike shops are a kind of Aid. A café mapped as a bike shop too is one stop: it stays a café and shows under both switches. A bike shop has its own pin, a wrench, because the rest of Aid wears a hospital cross.
 - Opening Stops on a ride always starts a lookup: the rider's last kinds, or stores and drinking water. A ride's controls keep the layer on, but they never stand in for the lookup.
 - "On route" means within 25 meters of the line, for Stops and Field Notes alike. A place set back from the road shows under "Near route". When the lookup found stops only there, and the rider's other limits would keep them, the line says "None on route. Try Near route". With a stretch set, it says "None on this stretch. Try Near route".
 

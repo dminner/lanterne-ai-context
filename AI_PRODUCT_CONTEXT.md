@@ -2415,6 +2415,7 @@ Examples surfaced here may include:
 - police stations
 - urgen care facitlies
 - fire departments
+- bike shops (added January 1, 2027)
 
 ---
 
@@ -2445,17 +2446,17 @@ Suggested launch registry:
 | lodging | Lodging | Rest | Motel / hotel / inn |
 | shelter | Shelter | Rest | Only when clearly tagged and truly useful |
 | post_office | Post office | Rest | Logistics anchor |
+| bike_shop | Bike shop | Aid | Bikes and parts, and often repairs. Comes from OpenStreetMap, so a shop can be missing or closed |
 
 ### Deferred from launch
 
 | Subcategory ID | Reason deferred |
 |---|---|
-| bike_shop | OSM quality too unreliable for rider trust |
 | repair_station | Tag coverage inconsistent; evaluate later |
 | pharmacy | Useful, but not essential to v1 stop taxonomy |
 | laundromat | Useful for expedition use, but not a launch-critical stop type |
 
-Bike shops should not be shipped as a first-class stop layer until Lanterne has a better registry and confidence approach.
+Bike shops were held back at launch because OpenStreetMap misses some and keeps some that have closed. Derek decided on January 1, 2027 to show them under Aid. The same is true of every other kind of stop, and a rider with a broken bike is better off with a list to call than with none.
 
 ---
 
@@ -2779,7 +2780,7 @@ That future observational layer should strengthen confidence without polluting t
 
 This spec does not require:
 
-- bike shops at launch
+- bike shops at launch (added later, on January 1, 2027)
 - perfect OSM completeness
 - a new independent profile system for POIs
 - server-side POI preference logic before local persistence exists
@@ -2804,7 +2805,7 @@ Key launch decisions:
 - cafes remain canonical to Food and also appear in Boost
 - showers belong in Bio
 - hostels and post offices belong in Rest
-- bike shops are deferred until data quality improves
+- bike shops waited at launch, and are in Aid since January 1, 2027
 
 POI defaults are mode-aware.
 Those defaults derive from the main application mode system.
