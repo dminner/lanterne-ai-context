@@ -55716,7 +55716,7 @@ What Lanterne’s own map holds beside a push. It is looked up only when the rid
 | Water | A tap, or a shop that sells it. A stream and a tap marked not for drinking do not. |
 | Food | Restaurants, cafés, bakeries and shops |
 | Toilets | A public one, or a café marked as having one |
-| Beds | Hotels, hostels and campsites, up to 3 miles off the route |
+| Beds | Hotels, motels, hostels, B&Bs, inns and campsites, up to 3 miles off the route |
 
 A place marked private, closed to the public or by permit is no water, food or toilet.
 

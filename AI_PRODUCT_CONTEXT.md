@@ -2380,6 +2380,8 @@ Use for sleep, recovery, shelter, and practical logistics during long rides.
 Examples surfaced here may include:
 
 - hostels
+- motels
+- B&Bs, inns and guest houses
 - lodging
 - shelters where clearly relevant
 - post offices
@@ -2442,6 +2444,7 @@ Suggested launch registry:
 | dessert | Dessert / ice cream | Boost | Psychological lift / sugar stop |
 | public_restroom | Restroom | Bio | Core bodily support |
 | shower | Shower | Bio | Hygiene / recovery |
+| guest_house | B&B or inn | Rest | B&Bs, inns and guest houses; most are small and need booking |
 | hostel | Hostel | Rest, Bio | Rest anchor; may imply shower but should not auto-assume |
 | lodging | Lodging | Rest | Motel / hotel / inn |
 | shelter | Shelter | Rest | Only when clearly tagged and truly useful |
