@@ -75245,7 +75245,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 **Amended 2026-12-31 by Derek.** Collecting is open to every signed-in rider, with the rules in [Points and drawings](#points-and-drawings). He also set this direction, which is being built and overrides older text here where they differ:
 
 - The public Map gems keep their drawings on the map. They show people what Lanterne is. On 1 January 2027 Derek chose which ones those are. See [Public or local](#public-or-local).
-- New Gems appear as small diamonds. Tap one and it shows a [teaser](#a-teaser-on-every-diamond), a few words that make you curious and give nothing away. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
+- New Gems appear as small diamonds. Tap one and it shows a [teaser](#a-teaser-on-every-diamond), a few words that make you curious and give nothing away. Visit it, hear its story, and the diamond [turns into that Gem’s drawing](#the-drawing-is-the-end-of-the-story) on the rider’s own map.
 - Press and hold on the map in Explore offers **Draw route** or **Request Gem**. A rider can make a requested Gem with their own AI, or leave it with us for free. There is no charge per Gem and no paid fast lane.
 - A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose. See [Several Gems on one ride](#several-gems-on-one-ride).
 - An AI looks through the drawings we have before asking for a new one. The same picture never goes to one rider twice.
@@ -75362,7 +75362,7 @@ The Map gems page lists them by state, US territory and Canadian province (Derek
 
 ## Diamonds on the map
 
-Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). Its card has a teaser and nothing else about the story. It is the same card a stop or a Field Note uses. It says how far off the route the Gem is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
+Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a cut diamond in the same round disc as the Field Note compass, in Light and in Dark (Derek, 1 January 2027; it was a small gold diamond before). Its card has a teaser and nothing else about the story. It is the same card a stop or a Field Note uses. It says how far off the route the Gem is and about how long the detour takes. When the rider visits, the story is told, and then the diamond turns into a pen and ink drawing on their own map. That drawing is permanent, even if the story is withdrawn later.
 
 - **The open drawings stay open.** The Map gems anyone can read remain as they are, apart from the local ones above. New Gems start as diamonds.
 - **A layer like the others.** Riders switch Hidden Gems on or off and choose how far from the route to look, from on the route to ten miles.
@@ -75395,6 +75395,16 @@ Press and hold the map, or use **Ask for a Gem** in Layers, and say what you won
 - A story must stand on sources like any other, at a public place within a mile. If nothing can be proved, the rider is told so.
 - A Gem asked for on the spot counts for the ride the rider was on, even when they hear it at home.
 - **Your gem is ready** waits at the bottom of the map until the rider opens it. Messages are saved with the account, so closing the app loses nothing.
+
+## The drawing is the end of the story
+
+Derek, 1 January 2027: don’t show the drawing until after they listen. “Diamond turns into illustration.” Its arrival is part of the reveal, and then it settles on the map to keep.
+
+1. At the Gem, the story opens first. There is no drawing on the page and no word of one.
+2. When the voice ends, the diamond appears whole and turns into the drawing by itself. **I’ve read it** or closing the story does the same, for riders who read.
+3. **Put it on my map** sends the drawing to the diamond’s place. It stays there, and from then on it sits beside the story too.
+
+This goes for every way in: a diamond on the map, a request, and a ride an assistant made. Reading ahead never shows the drawing or asks for it. A rider who leaves halfway keeps the Gem they collected, so its drawing will be on their map next time. The public Map gems still show theirs, because they are samples.
 
 ## A teaser on every diamond
 
@@ -75508,7 +75518,7 @@ Across the US, use [HMdb by region](https://www.hmdb.org/Regions.asp), state pro
 
 The assistant that researched the story chooses the object. Lanterne draws it. Every new MCP discovery carries a short description of one physical detail. Choose something a rider could recognize after the ending. Omit the location and the rider. Lanterne sends the description to its OpenAI artist and checks the engraving with the journal inspector. This gives both assistants the same black ink, white interiors and transparent silhouette. Lanterne pays for this illustration. The rider keeps their journal drawing allowance.
 
-Queue the picture only after saving a new ride. Keep it out of assistant replies, previews, invitations and GPX. A rider may reveal it with the story or collect it on the road. Reviewers can inspect contributed art. Approved copies reuse the original. A failed drawing never costs the rider their route or story. The [drawing procedure](../04-execution/exec-068-hidden-gem-rides.md#illustrate-the-saved-discovery) covers privacy, budgets and retries.
+Queue the picture only after saving a new ride. Keep it out of assistant replies, previews, invitations and GPX. A rider sees it after they collect the Gem and hear its story. Reading ahead shows words only. Reviewers can inspect contributed art. Approved copies reuse the original. A failed drawing never costs the rider their route or story. The [drawing procedure](../04-execution/exec-068-hidden-gem-rides.md#illustrate-the-saved-discovery) covers privacy, budgets and retries.
 
 ### Save the Scraps
 

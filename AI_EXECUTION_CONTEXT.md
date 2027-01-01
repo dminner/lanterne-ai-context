@@ -63398,7 +63398,7 @@ The rules are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydrat
 
 1. Turn on **Hidden Gems** in Layers. With a route open, change the distance and check that diamonds further away go.
 2. Open a diamond away from the place. Expect a teaser and nothing that gives the story away. Without a reviewed teaser, expect the line about treasure in your own backyard. **Read it now** opens the story and leaves the diamond.
-3. Stand at one and choose **I’m here**. Expect the opening, the story, then the drawing settling on the map. Reload and check that the drawing is there and the diamond is gone.
+3. Stand at one and choose **I’m here**. Expect the story first, with no picture. Let it finish, or choose **I’ve read it**. Expect the diamond to turn into the drawing, and the drawing to settle on the map. Reload and check that the drawing is there and the diamond is gone.
 4. Press and hold the map. **Draw Route** works as before. Choose **Request Gem**, copy the message into an assistant, and wait for **Your gem is ready** at the bottom of the map.
 
 ## Check a destination before writing
@@ -63418,7 +63418,7 @@ The assistant supplies `discovery.drawingDescription` for every new story. Descr
 
 Only a successful save queues a new drawing. A ticket goes to `gem-draw` from the database once a minute when work is waiting. OpenAI receives the object description with Lanterne’s pen and ink instructions. The journal inspector checks the result with Claude using only that object and image. It supplies the accessible description. A missing inspection, lettering, face, bicycle parts or a rejected picture leaves the ride intact without the new art. No story, GPS data, Scraps or assistant account goes to either provider through the drawing job.
 
-Open a story to see the picture. Collect it to keep the image on the private map. Reviewers can approve the story alone or approve it with the loaded drawing and description. Approving the story alone keeps even a later drawing private. A saved copy of an approved library gem reads the same illustration while the contribution remains available. Withdrawal cuts off that access. The original belongs to the ride and goes away with it. A rider who already collected it keeps their own copy.
+Collect a Gem and hear its story to see the picture, and to keep it on the private map. Reading ahead shows words only. Reviewers can approve the story alone or approve it with the loaded drawing and description. Approving the story alone keeps even a later drawing private. A saved copy of an approved library gem reads the same illustration while the contribution remains available. Withdrawal cuts off that access. The original belongs to the ride and goes away with it. A rider who already collected it keeps their own copy.
 
 Deploy the single `gem-draw` function with the configured ticket check and the existing journal artist and inspector secrets. Apply `20261231042754_gem_illustrations.sql` with the owner’s approval after the story and usage migrations. Check the worker with `deno check`, the database with `bash supabase/tests/gems/run.sh` on disposable PostgreSQL and the app with `vitest run src/gems`. Verify an unauthorized request is rejected, a fresh save draws once, and the unopened page never requests the image.
 
