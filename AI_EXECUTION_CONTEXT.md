@@ -63369,6 +63369,25 @@ Apply `20261231113900_gem_story_catalog.sql` after the California drawings, dest
 
 The assistant can pass `keepPrivate: true` to honor a private-only request. Refresh the client’s tool list if it predates that option. Only the rider can enable sharing in Lanterne. The save response reports `storyReview` separately from the private ride. The assistant should never request a sharing decision on each save. The client may still ask permission to run a tool.
 
+## Several Gems on one ride
+
+The rules are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#several-gems-on-one-ride). Connector version 1.6.0. Apply `20270101000100_gem_rides_with_several_stops.sql` after `20261231235000_gems_for_every_rider.sql` and before the new server. The old server keeps working with the new database. With the old database, the new server still saves one Gem. Only the several-Gem requests fail, and they change nothing.
+
+The assistant has two ways. Both use `make_hidden_gem_ride`.
+
+- **One at a time.** Save the first Gem as usual. Send each further one with `addTo`, the `rideId` from the last save. With several Gems that is the id of the whole ride, so it still works after the rider deletes any one stop. This works for a reviewed option or a new discovery, which still needs its own place check, sources and drawing description.
+- **All at once.** Send two to five reviewed options as `libraryIds`.
+
+`find_hidden_gem` takes an optional `gems` count. It then returns up to ten reviewed options with the ones that sit close together first, and says when the time is too short for that many.
+
+The database does the last check. `gem_mcp` has two more actions, `journey` to read a ride’s stops and `save_journey` to save the new line on every stop at once. Both look only at rides the connected rider owns. Someone else’s ride gets the same answer as no ride. If two assistants add to one ride at the same moment, the second is told to send its request again, because its line was drawn without the other’s stop.
+
+1. Ask each assistant for “a two hour ride with three Gems”. Expect one link, one distance and one time, with how many Gems are on it. No names or places.
+2. Ask for more than the time allows. Expect the ride with the Gems that fit, and the number.
+3. On the ride page, check the numbered stars, the list of stops and the links between them. Collect at each star. A title shows only after that. Safety First compares each leg on its own. A choice lasts until you leave the page or open another stop. The GPX is the whole route.
+4. Delete one stop from **Your rides**. The others keep the same route.
+5. Run `supabase/tests/gems/several-stops.sql` on a throwaway database after `ride-history.sql`.
+
 ## Check a destination before writing
 
 Refresh the tool list in each assistant. Use a reviewed ID from `find_hidden_gem` if it fits. For a fresh discovery, locate one public landmark and call `check_hidden_gem_place` before researching the full story or choosing the illustration. Use the public name without directions, plus latitude, longitude and the same privacy choice. Leave the start and story out. For US leads try [HMdb’s regional index](https://www.hmdb.org/Regions.asp), [Pennsylvania](https://share.phmc.pa.gov/markers/) or [Virginia](https://www.dhr.virginia.gov/programs/highway-markers/). Follow the marker’s question into independent records such as a [National Register nomination](https://www.nps.gov/subjects/nationalregister/database-research.htm).
@@ -63537,8 +63556,8 @@ Listen once without the title. Could you explain the part even a local might hav
 
 ## Boundaries
 
-- find_hidden_gem gives the assistant the typed area, a rough search radius and approved IDs. No Strava access. The exact start stays inside Lanterne. Distances and repeated searches could still give clues, so use a public start. make_hidden_gem_ride creates one private round trip. Two different HTTPS source hosts are a format check. The assistant and reviewer still have to read the sources.
-- The owned bicycle graph routes each leg in its own direction. The estimate allows ten minutes beyond travel, counts walking at up to 3 mph and rejects a total above the budget. This is an estimate. It cannot guarantee access, conditions or a return time.
+- find_hidden_gem gives the assistant the typed area, a rough search radius and approved IDs. No Strava access. The exact start stays inside Lanterne. Distances and repeated searches could still give clues, so use a public start. make_hidden_gem_ride creates one private round trip, to one stop or several. Two different HTTPS source hosts are a format check. The assistant and reviewer still have to read the sources.
+- The owned bicycle graph routes each leg in its own direction. The estimate allows ten minutes beyond travel for each stop, counts walking at up to 3 mph and rejects a total above the budget. This is an estimate. It cannot guarantee access, conditions or a return time.
 - When available, the existing Safety First tool can compare one leg at a time on the ride page. A change applies to the current map and GPX. Reopening the ride restores the original. Walking routes get no comparison. The initial route has no risk ranking.
 - Arrival is a foreground device check followed by a rider claim. No attendance proof, prizes, background tracking or automatic audio. You can disconnect, remove a ride or delete all Hidden Gems data in /gems.
 - Keep OAuth discovery scoped to /api/gems. The root endpoints belong to DonutMaker. Only the server can call gem_mcp. gem_rider uses the signed-in account. Do not log bearer tokens, codes, ride lines or start coordinates.

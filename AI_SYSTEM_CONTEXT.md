@@ -75141,7 +75141,7 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 - The 48 public Map gems stay public and keep their drawings on the map. They show people what Lanterne is.
 - New Gems appear as small diamonds with no name and no hint of the story. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
 - Press and hold on the map in Explore offers **Draw route** or **Request Gem**. A rider can make a requested Gem with their own AI, or leave it with us for free. There is no charge per Gem and no paid fast lane.
-- A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose.
+- A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose. See [Several Gems on one ride](#several-gems-on-one-ride).
 - An AI looks through the drawings we have before asking for a new one. The same picture never goes to one rider twice.
 
 **Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw and rider review remain design targets. The MCP can collect Scraps with separate consent.
@@ -75229,6 +75229,18 @@ Give navigation and warnings the floor. Defer optional audio through a tricky ju
 A rider can pass along a lead as soon as a public library gem is offered, before riding or after finding it. The invitation takes a friend straight to that gem, skipping the usual search. It contains only the library identifier. It gives away neither the story nor the sender’s ride. Inviting a friend has no effect on contribution settings, publication, arrival or stars.
 
 The friend signs in, chooses a starting point and a time budget, and gets a private ride to the same public stop. They can agree on a meeting point and go together. The friend needs no assistant connection. Reopen an existing ride for the same gem and start settings when possible. If there is no route in budget, keep the original invitation and let them try a different start or time. Never choose a substitute. A withdrawn gem stops accepting invitations, including links sent earlier. A ride already saved by a friend stays theirs.
+
+## Several Gems on one ride
+
+A rider can ask an assistant for “a ride with three Gems” and get one connected route, home to home, past each star.
+
+- **Each Gem stays its own.** It keeps its own saved ride record, story, drawing, star and delete button. Records on one ride share a `journey` and the same line. Each knows its own stop, where the line reaches it and the miles to it. Everything that works for one Gem works unchanged for each of several. Points are still the whole ride’s miles times the Gems found on it.
+- **Lanterne picks the order.** At most five stops. The shortest loop in straight lines decides the order, then the bike graph draws the real route. A loop is as long in either direction, so we take the one that reaches the stars sooner. The assistant never learns where the stops are.
+- **Ten spare minutes for every stop.** The whole ride has to fit the rider’s time. If one more Gem won’t fit or connect, nothing changes and the saved ride stands. The assistant says how many fit.
+- **A ride that has begun keeps its route.** Once one Gem is collected, or the rider’s start or pace changes, a new Gem needs a new ride. The assistant hears only that the ride can’t take another Gem, never why.
+- **Deleting one stop leaves the others and the route.** The next Gem added draws a new route without it.
+- **No names early.** Stops are numbered. A title appears only after that Gem is collected.
+- **One surprise stays one.** “Find me a gem” in the app never opens a ride that still has several, and no reply says which diamond on the map a ride leads to.
 
 ## Hot and cold on a ride
 
