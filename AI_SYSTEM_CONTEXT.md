@@ -9873,7 +9873,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
 | [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Living specification |
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
-| [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Built behind a switch, not live |
+| [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are staff only |
 
 ---
 
@@ -58457,7 +58457,7 @@ Three short sentences, in order as quoted by NASA, bring a published, expressive
 
 # DS-100 — One ride history, and points from the ride itself
 
-**Status** Built behind a switch, not live · 2026-12-31
+**Status** Live since 2026-12-31. Gem collections are staff only
 
 **Follows** [ADR-104 · Hidden Gems](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md), [ADR-101 · Radar and Ride with GPS](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) and [EXEC-068](../../04-execution/exec-068-hidden-gem-rides.md)
 
@@ -58515,14 +58515,16 @@ The tables are in the private schema `ride_history`. A rider reaches only their 
 
 ## Turning it on
 
-This needs Derek’s yes. Until then nothing here is live, and Stop works as before.
+Derek said yes on December 31, 2026. Steps 1 and 2 were done that evening. Step 3 is the line in `.env.production`, and it goes out with the [privacy policy](../../../public/privacy.html) that describes it. A Vercel setting with the same name wins over that line, so check the live site.
 
-**Before saying yes, know this:** the second migration starts keeping rides for everyone already connected to Ride with GPS, starting with their 20 newest. Before, only the 20 newest were kept. The Ride with GPS page tells them once step 3 is out, so do all the steps together.
+The second migration keeps rides for everyone connected to Ride with GPS, starting with their 20 newest. Before, only the 20 newest were kept.
 
 1. Apply `20261231201500_gem_account_ledger.sql`, then `20261231233000_ride_history.sql`.
 2. Deploy `rwgps-connect` and `rwgps-webhook`. They must come after step 1.
 3. Build with `VITE_GEM_ACCOUNT_COLLECTIONS=true`.
 4. Refresh the Ride with GPS page once. A Gem already collected on a recent ride gets its points then.
+
+To turn it off, take the line out and release. That hides the history but deletes nothing. The database still keeps new Ride with GPS rides, the privacy policy would need to change back, and a ride waiting on a phone isn’t sent.
 
 Old typed points stay in the browser they were typed in until the rider clears them. They are not copied.
 
