@@ -9873,7 +9873,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-097](ds-097-quick_looks_on_a_ride_spec.md) | Quick looks on a ride | [ADR-087](../../03-adrs/adr-087-lanterne_is_a_digital_multi_tool.md) | Living specification |
 | [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Living specification |
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
-| [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are staff only |
+| [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are open to every signed-in rider |
 
 ---
 
@@ -58457,7 +58457,7 @@ Three short sentences, in order as quoted by NASA, bring a published, expressive
 
 # DS-100 — One ride history, and points from the ride itself
 
-**Status** Live since 2026-12-31. Gem collections are staff only
+**Status** Live since 2026-12-31. Gem collections are open to every signed-in rider
 
 **Follows** [ADR-104 · Hidden Gems](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md), [ADR-101 · Radar and Ride with GPS](../../03-adrs/adr-101-bluetooth_radar_and_ride_with_gps.md) and [EXEC-068](../../04-execution/exec-068-hidden-gem-rides.md)
 
@@ -58474,7 +58474,7 @@ He also decided that a Gem ride starts inside Lanterne, with Claude and ChatGPT 
 | Lanterne | Start, end, distance and the line | Saved when the rider taps **Stop** |
 | Ride with GPS | Start, end and distance | The connection already saves the 20 newest rides after each change. A database trigger copies them. |
 
-- **Two records of one ride count once.** Nobody is on two rides at once. If two records share more than half of the shorter one, they are the same ride. The one with more miles is shown and scored.
+- **Two records of one ride count once.** Nobody is on two rides at once. If two records share more than half of the shorter one, they are the same ride. The one with more miles is shown and counted.
 - **The rider can take a ride out.** **Remove** in the history takes every record of it. **Delete** on the ride strip takes only that recording, because it may be two minutes of a long ride. A Lanterne record is deleted with its line. A Ride with GPS record is hidden here, so the next refresh can’t bring it back. If Ride with GPS sends the ride for the first time after that, or the rider disconnects and connects again, it shows up. With no signal, a delete waits on the phone and goes later. A ride deleted at Ride with GPS leaves too, when they tell us. If that notice never arrives, the ride stays until the rider removes it. Disconnecting takes out all Ride with GPS rides.
 - **Points stay** when a ride is removed.
 - Another source needs a new `source` value and a way to call `ride_history.credit`. Strava needs its own decision first.
@@ -58482,13 +58482,12 @@ He also decided that a Gem ride starts inside Lanterne, with Claude and ChatGPT 
 ## How a ride earns points
 
 1. A Gem is found when the rider collects it at the stop. That time is already saved.
-2. When a ride arrives, the database looks for finds from two minutes before its start to ten minutes after its end.
-3. It measures how far along the line the rider was when they asked for each Gem and when they collected it. It never measures across a pause or a lost signal. That share is applied to the ride’s own distance.
-4. The scoring rule in `hidden_gems.multiplier` has not changed. The first find counts at any distance. Each extra one needs five riding miles since the later of the last credited find and the request.
-5. The longest record gives the miles, whatever order the records come in. Each count remembers when its ride was, so a later copy is recognized even if the first record was deleted. Miles are never added twice, and extra credit measured on one record stands when another arrives. A corrected record can lower its own count.
-6. A Gem collected after **Stop** goes to the ride that was just saved, using the line we kept.
+2. When a ride arrives, the database looks for finds from two minutes before its start to ten minutes after its end. If another ride was under way at that moment, the find is that ride’s.
+3. **The points are the ride’s miles times those finds.** How close together they were doesn’t matter. The rule is Derek’s, in [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#points-and-drawings).
+4. The longest record gives the miles, whatever order the records come in. Each count remembers when its ride was, so a later copy is recognized even if the first record was deleted. Miles are never added twice. A corrected record corrects its count.
+5. A Gem collected after **Stop** goes to the ride that was just saved.
 
-For Ride with GPS, the server reads the track of a ride only if a Gem is waiting for it. It reads at most two tracks per refresh, uses each and keeps none. One that fails goes behind the others. A track that isn’t there yet gets a day to arrive, so it can be read more than once. One that won’t open for any other reason gets a week. The wait starts when the ride first reaches the history. After that, or if the ride never had one, we use the phone’s own line of the same ride. With neither, the ride counts once at its full distance.
+A ride from Ride with GPS counts as soon as it is on the saved list. Nothing reads its track for points. If counting fails, the list is still saved and the next refresh counts the ride.
 
 Nobody types miles. A Gem with no ride waits, and the collection says so.
 
@@ -58522,7 +58521,7 @@ The second migration keeps rides for everyone connected to Ride with GPS, starti
 1. Apply `20261231201500_gem_account_ledger.sql`, then `20261231233000_ride_history.sql`.
 2. Deploy `rwgps-connect` and `rwgps-webhook`. They must come after step 1.
 3. Build with `VITE_GEM_ACCOUNT_COLLECTIONS=true`.
-4. Refresh the Ride with GPS page once. A Gem already collected on a recent ride gets its points then.
+4. `20261231235000_gems_for_every_rider.sql` opened collections to everyone, removed the five-mile rule and counted the rides that were waiting. Deploy `rwgps-connect` and `rwgps-webhook` again after it. Until then the older version asks for a function that is gone, gets an error and keeps the rider’s list as before.
 
 To turn it off, take the line out and release. That hides the history but deletes nothing. The database still keeps new Ride with GPS rides, the privacy policy would need to change back, and a ride waiting on a phone isn’t sent.
 
@@ -58530,7 +58529,7 @@ Old typed points stay in the browser they were typed in until the rider clears t
 
 ## Checks
 
-`supabase/tests/gems/ride-history.sql` runs after `account-ledger.sql` and the two Ride with GPS files, on a throwaway database. Also run `src/lib/ride/history.test.ts`, `src/pages/RideHistory.test.tsx` and `src/lib/rwgps`.
+`supabase/tests/gems/ride-history.sql` and `account-ledger.sql` say what to load first, on a throwaway database. Also run `src/lib/ride/history.test.ts`, `src/pages/RideHistory.test.tsx` and `src/lib/rwgps`.
 
 
 ---
@@ -75137,7 +75136,15 @@ Recorded questions limit what the journalist can ask. They let both people hear 
 
 **Amended 2026-12-30.** This decision names the two forms of Marginalia, distinguishes them from Hidden Gems and sets out the planned on-ride detour. Riders choose once when connecting their first assistant. This replaces the pilot’s offer to contribute after each collection.
 
-**Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw and rider review remain design targets. Staff can try the multiplier with self-reported mile markers. The MCP can collect Scraps with separate consent.
+**Amended 2026-12-31 by Derek.** Collecting is open to every signed-in rider, with the rules in [Points and drawings](#points-and-drawings). He also set this direction, which is being built and overrides older text here where they differ:
+
+- The 48 public Map gems stay public and keep their drawings on the map. They show people what Lanterne is.
+- New Gems appear as small diamonds with no name and no hint of the story. After a visit the diamond becomes that Gem’s drawing on the rider’s own map.
+- Press and hold on the map in Explore offers **Draw route** or **Request Gem**. A rider can make a requested Gem with their own AI, or leave it with us for free. There is no charge per Gem and no paid fast lane.
+- A rider can pick several Gems for one connected ride. “Surprise me” stays separate and never says which diamond it chose.
+- An AI looks through the drawings we have before asking for a new one. The same picture never goes to one rider twice.
+
+**Editorial workflow · 2026-12-30.** [SYS-013 · Ultra batches and copy-ready prompts](../04-execution/01_system_manuals/sys-013-ultra_editorial_batches.md) applies these decisions to all four forms. The [pilot and release checks](../04-execution/exec-068-hidden-gem-rides.md) describe the running system. The random draw and rider review remain design targets. The MCP can collect Scraps with separate consent.
 
 **Companion design** · [DS-099 · Waterlines](../02-architecture/design/ds-099-waterlines_spec.md) covers lettering, zoom, full readings and the Philadelphia edition.
 
@@ -75247,15 +75254,17 @@ Compare two trips **from here to the same finish**. Subtract the remaining plann
 - A pass retires that offer for this ride. In the proposed trial, the next draw requires five miles of forward progress from the pass on the original course. Circling, restarting or switching assistants earns no redraw. After collecting, a rider can ask immediately for the next eligible discovery ahead. A friend's specific invitation remains a separate choice.
 - Settle how to measure progress on a free ride before enabling repeat draws there. A fresh request must never reset the finish or buy another try at an easier detour.
 
-### Private scoring experiment
+### Points and drawings
 
-Keep three numbers distinct. Discoveries count unique first finds and their personal illustrations. Contributions track work that helps other riders. Points recognize miles ridden with new discoveries. Contribution or publication earns no multiplier and neither is required to collect.
+**Decided by Derek, 31 December 2026.** This replaces the staff trial with its five-mile spacing rule.
 
-A standalone ride has no five-mile minimum. Under five miles can be a whole adventure. The first qualifying discovery counts at any positive distance. The time budget is a ceiling, so keep the natural route. The five-mile test applies only to each extra scoring opportunity. A closer discovery still gets its illustration.
+Keep two numbers apart. **Gems** are the places a rider has visited and the drawings they earned there. **Points** say how far the rider explored. Contributing or publishing a story earns neither.
 
-In the staff trial, multiply actual completed ride miles by the number of qualifying first finds on that outing. The first earns 1×. Each additional one needs at least five riding miles since the later of the previous scoring find and the request or offer that produced the next one. Use the original request for a rider-initiated draw and the first offer for an unsolicited one. Reopening it never resets the distance. Use riding distance to the discovery, never extra detour miles. Earlier mileage cannot be banked. A closer first visit still earns its drawing. A draw intended to increase the multiplier should already meet the spacing rule. Repeat visits, copied rides and early reading earn no additional credit.
+**A ride’s points are its miles times the Gems found on it.** Thirty miles with four Gems is 120 points. There is no shortest ride and no distance to keep between two Gems. Only a first visit counts. A repeat visit, a copied ride, or reading early or at home adds nothing. Miles come from the finished ride, as [DS-100](../02-architecture/design/ds-100-one_ride_history_spec.md) describes. A ride with no Gem has no points.
 
-Thirty miles with four qualifying finds gives 120 points. A hundred with one gives 100. If all four discoveries fall in the final mile, only the first counts toward the multiplier. Likewise, a rider who collected one early and requested three more in the final mile still earns 1×. Zero new finds gives zero. Test privately without a leaderboard, prizes, speed incentives or influence on Safety First. Keep points out of decisions about whether a detour is appropriate. The device trial uses rider-entered odometer readings, in order. Without them, including for existing receipts, count the ride once. It stores the multiplier and discards the mile markers. Route progress verification and random offers remain separate future work.
+**A drawing is permanent.** The find keeps its own copy. Deleting the ride, withdrawing the story or redrawing the picture changes nothing for a rider who already earned it. Only the rider can delete it, with all their Hidden Gems data.
+
+Points are private. No leaderboard, prizes, streaks, speed or time comparison, and no influence on Safety First or on whether a detour is a good idea.
 
 ### Let the rider judge the surprise
 
@@ -75340,14 +75349,9 @@ Measure unique new leads per reported fresh search, including unsuccessful searc
 
 ## Medford field trial · 30 December 2026
 
-Test two private totals side by side. The number of different stories someone discovers tells them how many illustrations they have. Ride points tell them how far they rode on the outings when they found something new. A five-mile ride and a three-hundred-mile ride each earn the same drawing for a particular discovery.
+The staff trial asked the rider to type their miles and kept them in one browser. It ended on 31 December 2026, when points began to come from the ride itself and collections opened to every signed-in rider. [Points and drawings](#points-and-drawings) holds the rules now, and the [collection notes](../04-execution/exec-068-hidden-gem-rides.md#collections) say how to check them.
 
-- Open Hidden Gems and give Lanterne a time budget. Try an uncollected ride from the rider’s own saved start first. The account version can also try an approved invitation using the bike graph for the round trip. Keep the story closed until arrival unless the rider chooses to read ahead. Reading ahead earns nothing. As in the original pilot, arrival is a rider claim with a foreground location check on the device.
-- At the first collection, add a book illustration to the rider’s personal map. In Explore, zoom in to see it. Tap it to read or listen again. Suggest a nearby position off the approach line and let the rider nudge it off the street. The drawing has its own map coordinates. Moving it never moves the stop, route, GPX or another person’s illustration. This is private collection art. Public Vignettes remain open to everyone.
-- After the ride the rider selects all new discoveries on that outing and enters the distance actually ridden, once. A 300-mile outing with one or five discoveries earns 300 points. A 7.65-mile outing earns 7.65. No new find earns zero. Never award the length of the proposed trip just for arriving. The pilot trusts the rider to group their finds and enter the correct total. It cannot verify distance or detect a rider splitting a single outing into two groups.
-- This is a narrow exception to [the rule against points](../05-product/prod-006-anti_features.md). No comparisons between riders, prizes, unlock thresholds, bonuses for speed or changes to route scoring. There is no advantage to continuing a ride past the planned finish. These totals are separate from [credit for improving the map](adr-097-thanking_people_who_improve_the_map.md).
-
-The [field trial instructions](../04-execution/exec-068-hidden-gem-rides.md#medford-field-trial) distinguish the first device test from the account collection. A collected illustration outlives its ride file until the rider clears their collection. The account ledger that does this is built and waits for permission to go live. It follows the scoring rule above and only offers approved Hidden Gems with a checked stop.
+These parts of the trial stay. A drawing has its own map coordinates, and moving it never moves the stop, the route, the GPX or another rider’s drawing. Reading ahead earns nothing. Arrival is the rider’s word with a location check on their device. Points stay apart from [credit for improving the map](adr-097-thanking_people_who_improve_the_map.md).
 
 ## What the pilot proves and what remains
 

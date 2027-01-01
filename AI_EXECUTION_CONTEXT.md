@@ -63357,7 +63357,7 @@ Apply `20261231113900_gem_story_catalog.sql` after the California drawings, dest
 1. Leave **Use my Gem history** off and check a familiar point. Both assistants should skip it. Switch on at /gems. A private search should still skip it.
 2. Try an earlier question, then a genuinely different subject with `allowReturn`. Expect only the second to get a receipt. Try the same place in the other assistant during the hold. Switch history off before saving and verify the save is refused.
 3. Try an offer, a collection and a completed reading separately. Confirm the notice is generic for an offer and names the place for a collection. Check the earlier title stays out of the new ride reply, approval queue, illustrations and invitations.
-4. Check a two-mile trip and a thirty-mile trip with finds at miles 1, 6, 11 and 16, planned before leaving. Staff trial totals should be 2 and 120. Requesting the last at mile 15 changes the second total to 90. A rider without mile markers keeps 1×.
+4. Check a two-mile trip and a thirty-mile trip with four Gems. With one Gem the short ride earns 2 points, and the long one earns 120.
 
 ## First ride
 
@@ -63386,7 +63386,7 @@ The assistant supplies `discovery.drawingDescription` for every new story. Descr
 
 Only a successful save queues a new drawing. A ticket goes to `gem-draw` from the database once a minute when work is waiting. OpenAI receives the object description with Lanterne’s pen and ink instructions. The journal inspector checks the result with Claude using only that object and image. It supplies the accessible description. A missing inspection, lettering, face, bicycle parts or a rejected picture leaves the ride intact without the new art. No story, GPS data, Scraps or assistant account goes to either provider through the drawing job.
 
-Open a story to see the picture. Collect it to keep the image on the private map. Reviewers can approve the story alone or approve it with the loaded drawing and description. Approving the story alone keeps even a later drawing private. A saved copy of an approved library gem reads the same illustration while the contribution remains available. Withdrawal cuts off that access. The original belongs to the ride and goes away with it. The existing field trial still governs who sees drawings in Explore and who can reposition them.
+Open a story to see the picture. Collect it to keep the image on the private map. Reviewers can approve the story alone or approve it with the loaded drawing and description. Approving the story alone keeps even a later drawing private. A saved copy of an approved library gem reads the same illustration while the contribution remains available. Withdrawal cuts off that access. The original belongs to the ride and goes away with it. A rider who already collected it keeps their own copy.
 
 Deploy the single `gem-draw` function with the configured ticket check and the existing journal artist and inspector secrets. Apply `20261231042754_gem_illustrations.sql` with the owner’s approval after the story and usage migrations. Check the worker with `deno check`, the database with `bash supabase/tests/gems/run.sh` on disposable PostgreSQL and the app with `vitest run src/gems`. Verify an unauthorized request is rejected, a fresh save draws once, and the unopened page never requests the image.
 
@@ -63519,24 +63519,17 @@ The table counts distinct route IDs passing within 250 metres of both final draw
 | San Gregorio and Pescadero · groceries and pie | 188 and 187 | 22 | 6 | 16 | 4578 and 4676 |
 | Irwindale · shovel and football | 174 and 189 | 15 | 6 | 9 | 4709 and 3629 |
 
-## Medford field trial
+## Collections
 
-Sign in with a staff account at [/gems](https://www.lanterne.io/gems). Use the saved start and pace for the test rides. At 60 minutes the 56-minute ride fits. At 90 both that ride and the 64-minute one fit. The picker tries the longer eligible ride first. These are estimates. Check the line and the Safety First section before riding. The on-road detour offer remains separate future work.
+Every signed-in rider has one, at [/gems](https://www.lanterne.io/gems), since 31 December 2026. The rules for points and drawings are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#points-and-drawings). Miles come from the ride, as [DS-100](../02-architecture/design/ds-100-one_ride_history_spec.md) describes.
 
-1. Reveal from home and verify the collection stays empty. At the stop, use **Check my location** and collect while stopped. When visiting a second stop with an old fix, wait for a current reading. The illustration appears in the collection and on your personal Explore map at local zoom. Reopen the story there. Use **Move drawing** to adjust where the object sits. Its position has no bearing on access or arrival.
-2. After the ride record the miles for all its new gems together. Check a fractional distance, then try a long ride with multiple finds on a synthetic account. Reload. The counts must survive and a second submission of the same finds must fail. Keep the field trial private. No Strava access or background location permission is required.
-3. The earlier beta build worked against the original ride database. Keep the saved ride to keep its illustration. Only mileage receipts and adjustments to drawing positions are added to this browser’s storage, scoped to your account. Clearing site data removes those local records. Deleting all Hidden Gems data clears them in this browser. The picker checks up to eight saved candidates near your current starting point and pace. Other riders retain the previous collection view.
-4. The account build is the live one since December 31, 2026, with Derek’s permission. `20261231201500_gem_account_ledger.sql` is applied. For another database apply that file alone. It replaces `20261230221500_gem_collections.sql`, which was written before public Map gems and the multiplier. On the current catalog the older file can offer public artwork as a surprise and drops extra credit. Never apply it to the live database. Once the ledger is in, the older file stops with an error. A clean install runs both in order.
-   - Before applying, run the fixture order in `supabase/tests/gems/return-stories.sql`, then the ledger and `supabase/tests/gems/account-ledger.sql`. Run it with and without the older file.
-   - `VITE_GEM_ACCOUNT_COLLECTIONS` is `true` in `.env.production`. Anywhere else, leave it unset until the migration is in and checked with made-up accounts. The two ledgers never fall back to each other.
-   - Beta mileage and moved drawings stay in the browser that saved them. The account build shows them and copies nothing. A ride that reaches the ride history earns its points there.
-   - The ledger starts keeping finds as soon as the migration is in, whatever the build says. Until the account build is out, the delete message still tells staff the collection pin goes with the ride. Release the two together.
-   - Collected Gems come across from the saved rides, with the first collection time. Drawings start at the suggested spot.
-   - Nobody types miles in the account build. Points come from the finished ride, as [DS-100](../02-architecture/design/ds-100-one_ride_history_spec.md) describes. Apply `20261231233000_ride_history.sql` right after the ledger, and release them together.
-   - Deleting a ride keeps its find, points, the rider’s own finished drawing and its place on the map. A drawing still in progress is lost with the ride. A library drawing closes when its story is withdrawn. Narration needs the saved ride, so after that the story can be read but not played.
+1. Reveal from home and check that the collection stays empty. At the stop, use **Check my location** and collect while stopped. At a second stop, wait for a current reading. The drawing appears in the collection and on your own map in Explore when you zoom in. **Move drawing** changes where it sits. Its position says nothing about access or arrival.
+2. Apply these in order on another database: `20261231201500_gem_account_ledger.sql`, `20261231233000_ride_history.sql`, `20261231235000_gems_for_every_rider.sql`. The first replaces `20261230221500_gem_collections.sql`. Never apply that older file to the live database. A clean install runs them all.
+3. Before changing any of this, run `supabase/tests/gems/account-ledger.sql` and `ride-history.sql` on a throwaway database. The top of each file lists what to load first. `gems-for-every-rider-before.sql` and `-after.sql` check the move from the old rules.
+   - Typed miles and moved drawings from the beta stay in the browser that saved them. Nothing is copied. The rider can clear them.
+   - Deleting a ride keeps its find, points, drawing and place on the map. A drawing that isn’t finished yet is lost with its ride. Narration needs the saved ride, so after that the story can be read but not played.
    - A collected stop stays familiar to both assistants after its ride is deleted. Clearing all Hidden Gems data removes that too.
-   - The ledger is still for staff. Before opening it to everyone, bank the finds other riders have already collected.
-5. Test the separate account build with synthetic accounts before widening access. Verify account isolation, duplicate claims across new starts, declined and withdrawn entries, deleting an individual route and clearing the whole collection. Never post real finds or test rides to the public library for QA.
+4. Use made-up accounts for account isolation, double claims, withdrawn stories and deleting everything. Never post real finds or test rides to the public library.
 
 ## Listening test
 
