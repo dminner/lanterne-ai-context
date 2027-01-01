@@ -24424,6 +24424,7 @@ Stops includes Controls and Connect alongside the six service categories. Turnin
 - Bike shops are a kind of Aid. A café mapped as a bike shop too is one stop: it stays a café and shows under both switches. A bike shop has its own pin, a wrench, because the rest of Aid wears a hospital cross.
 - Opening Stops on a ride always starts a lookup: the rider's last kinds, or stores and drinking water. A ride's controls keep the layer on, but they never stand in for the lookup.
 - "On route" means within 25 meters of the line, for Stops and Field Notes alike. A place set back from the road shows under "Near route". When the lookup found stops only there, and the rider's other limits would keep them, the line says "None on route. Try Near route". With a stretch set, it says "None on this stretch. Try Near route".
+- The distance a rider picks for Stops, hazards or Field Notes belongs to the ride's line (`src/hooks/useRouteLayerRadii.ts`). It survives a reload and Back, except on a shared ride, which opens clean. A different line, an edit, a turned-round ride, or a rider signing in or out starts at "On route".
 
 ## 1. Purpose
 
