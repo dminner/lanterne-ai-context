@@ -9658,7 +9658,7 @@ Fixing the federal limits lost near a ride's end is a separate repair and can go
 
 # ANAL-043 · One prepared guess for each New Jersey road: before and after
 
-**December 31, 2026 · New Jersey only · The rule is in [DS-022 §8.6](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md).** Built and **switched off**. No live score, saved ride or map has changed.
+**December 31, 2026 · New Jersey only · The rule is in [DS-022 §8.6](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md).** Switched on for scores and the map together on December 31, 2026. This page is the comparison from before that day. How the map was matched is in [ANAL-044](anal-044-map_and_ride_agree_new_jersey.md).
 
 ## The answer
 
@@ -9735,7 +9735,7 @@ Ten public brevets, drawn at random from the 112 that lie mostly in New Jersey, 
 
 A `trunk` road in a large urban area is a highway such as US 1. On those, the limits nearby were more than 5 mph too low on 33% of the miles and showed only 77% of the risk. The fixed 50 was too low on 1% and showed 101% (ANAL-042). So the built rule keeps 50 there, and only a sign on the same road goes before it.
 
-The choice matters less than it sounds. It covers 294 miles of map pieces without a readable limit, but 285 of those miles have a federal limit on at least half their length, and a federal limit comes first. So it decides about 9 miles, plus the places where a ride can't prove the federal record. This is my recommendation, **not yet Derek's decision**. The other choice is to use the limits nearby there as well, as today.
+The choice matters less than it sounds. It covers 294 miles of map pieces without a readable limit, but 285 of those miles have a federal limit on at least half their length, and a federal limit comes first. So it decides about 9 miles, plus the places where a ride can't prove the federal record. It went live this way. Derek can still choose the other way: use the limits nearby there as well, as before.
 
 ## What is in the files
 
@@ -9748,10 +9748,83 @@ The choice matters less than it sounds. It covers 294 miles of map pieces withou
 
 ## Not settled
 
-- **The map.** Its look-up still works the old way, so once this is live the map and a new score can differ on these roads. The map has to take the same rows first or at the same time.
+- **The map** takes the same rows since the day this went live (DS-092 §4.9).
 - **Saved rides keep their score** until someone opens one of their own again. As with every new version, it is then scored again. This holds in every state, but only roads in New Jersey can change.
 - **Road signs** were not checked, and neither were other states.
 - **A new map release** needs new files. A road whose class or length changed since goes back to the old way until then.
+
+
+---
+
+## Source File: docs/02-architecture/analysis/anal-044-map_and_ride_agree_new_jersey.md
+
+# ANAL-044 · New Jersey: the map and a new ride give one answer
+
+**December 31, 2026 · New Jersey only · The rules are in [DS-022 §8.6](../design/ds-022-speed_prior_and_area_baseline_policy_spec.md) and [DS-092 §4.9](../design/ds-092-speed_on_every_road_of_the_map_spec.md).**
+
+## The answer
+
+With the prepared guess switched on, the same stretch of a New Jersey road has the same speed in five places: the speed map, the risk map, the road card, the receipt of the calculation, and a newly analyzed ride. That holds on 99.9% of the test miles, in both directions. On every stretch with a published risk answer it is all of them.
+
+| | Before | Now |
+| --- | ---: | ---: |
+| Test rides: the speed map has the speed of the ride | 89% | **99.9%** |
+| Published risk answers (162 roads) | 220.5 km | **231.0 km** |
+| Gray stretches, where two rides gave different answers | 11.5 km | **0.9 km** |
+
+The gray stretches shrank because most of them came from the very problem that the lookup solves: a short and a long ride guessing another speed for one road.
+
+## The five places
+
+Meters, each direction counted by itself. The rides are the 75 recorded test roads of ANAL-042 and 043, short and full, scored by the real engine with the switch on. The map's side is the app's own code on the public files. For the card and the receipt the check taps the middle of each stretch.
+
+| | Ahead | Back |
+| --- | ---: | ---: |
+| **Published answers**, solid | 231,007 | 231,007 |
+| … speed map, risk map and card have its speed | 231,007 | 231,007 |
+| … the risk per mile is the same | 231,007 | 231,007 |
+| … the receipt opens with the same numbers | 230,967 | 230,967 |
+| **Test rides**, without the gray stretches | 218,857 | 197,866 |
+| … speed map and card have its speed | 218,816 | 197,843 |
+| … risk map has its speed | 218,805 | 197,832 |
+| … the receipt opens with its speed | 218,757 | 197,797 |
+
+**The receipts that don't open** lie on pieces of a few meters. A tap within 35 cm of a border could mean either side, so it opens none. That is the old rule.
+
+**What is left: 260 m.**
+
+- Macopin Road, 147 m, and Madison Avenue, 5 m: the limit is only in the federal file of 2020, and the map reads 2024.
+- Center Street, 90 m, and Willow Grove Street, 2 m: the ride carries a limit along from its own road. The map shows the guess.
+- Marlton Pike, 16 m: near the end of a short ride the federal record stops matching.
+
+## Dashed and gray
+
+- **Dashed stays dashed.** An estimate on the risk map isn't a ride's answer. On the test rides 46.1 km are dashed: 27.4 km have exactly the risk of the ride, and 18.7 km have its speed and another traffic count, mostly because the ride takes a federal count that the map's estimate can't claim there.
+- **Gray stays gray.** Where two test rides still disagree, on 0.9 km, the map gives no risk. No estimate fills it.
+- **An older solid score from a saved ride doesn't say which speed rule it used.** In New Jersey it now shows only where the speed is a posted limit. Where the speed is a guess, the map shows its own dashed estimate.
+
+## The old risk answers
+
+All of them were made again under the new rule, from the public map alone. The plan has 234 test roads. 24 of them have fewer than two pieces of road, so there is no ride to test, and 3 gave no result. That leaves 207, each as a whole and in shorter parts, in both directions. 162 have an answer, the same ones as before. Of the stretches that are solid before and after, 33.2 of 220.5 km got another speed. The file names its speed rule now. Under any other rule the app refuses it, so old answers can't come back with a later change.
+
+45 test roads are still without an answer, because the analysis didn't finish on a part of them. On the 162 roads 7.8 km were ridden in too few ways to compare. Both show an estimate, as before.
+
+## Only New Jersey
+
+- The speed of 74,561 roads in Pennsylvania, New York and Delaware was worked out with the switch off and on. Six differ. All six are New Jersey roads within 100 m of the state line, where the map leaves the state open. They got the limit that New Jersey filed for them.
+- Every one of the 7,918 roads in the map's new file lies in New Jersey. Ten of them cross the line with their last points.
+
+## Where a limit became a guess
+
+On 1,221 roads, 42.8 km, the map showed a federal limit and now shows a guess. The older files gave a federal limit to a whole road. A new score takes it only where the federal line lies along the road, and the map now does the same. On Pennsylvania Avenue in Kearny that is almost nowhere: the map says ~30 and a scored ride says the same. Only a few such roads are in the test: two in the rides and three among the published answers, 6.8 km with each direction counted. There the score has the guess everywhere but on 1 m.
+
+## What this doesn't show
+
+- These are the roads the lookup was built and repaired on, so this isn't an independent test. It shows that the places agree and not that the speed is right. ANAL-042 has the test with hidden limits.
+- On published stretches the map takes its federal limits from the published answer itself. There they agree by design.
+- No sign was checked on the road.
+
+**Repeat it:** `scripts/road-guesses/README.md`, "Hold the map against scored rides".
 
 
 ---
@@ -9995,7 +10068,8 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-040](../analysis/anal-040-what_the_crash_test_tells_us.md) tests speed, traffic and the road score in those states and compares New York City streets before and after bike lanes. No change to the score.
 - [ANAL-041](../analysis/anal-041-traffic_at_the_same_speed.md) compares three traffic curves at the same speed limit and explains why deaths per road mile cannot tell us the odds on one ride.
 - [ANAL-042](../analysis/anal-042-same_road_same_speed_new_jersey.md): why the same New Jersey road can get a different speed on a short ride and a long one, and an offline test of a complete five-mile lookup. No change to the score.
-- [ANAL-043](../analysis/anal-043-prepared_guess_new_jersey.md): the prepared guess for New Jersey roads without a limit, before and after. Built and switched off.
+- [ANAL-043](../analysis/anal-043-prepared_guess_new_jersey.md): the prepared guess for New Jersey roads without a limit, before and after. Live since December 31, 2026.
+- [ANAL-044](../analysis/anal-044-map_and_ride_agree_new_jersey.md): the speed map, the risk map, the card, the receipt and a new ride against each other in New Jersey, in both directions.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -22274,11 +22348,12 @@ Use the same connected-way pass on the map, in the scoring service, on the ridde
 - One unclassified way can take the speed class of a directly touching main road of the same name. Do this only when the class is unambiguous. It cannot pass that class on, extend a limit using it or change another road property.
 - Use a distance-weighted median of the local predictions along the gap, higher on an even split. Keep the chosen prediction's actual contributors. A shared answer must come from a real prediction. Where none exists the class lookup still applies. The selected sources, color changes and limitations are in [ANAL-036](../analysis/anal-036-one_road_one_color.md).
 
-### 8.6 A guess prepared for the road (New Jersey, built and switched off)
+### 8.6 A guess prepared for the road (New Jersey)
 
-**Status: switched off.** `ROAD_GUESS_FILES_LIVE` in `src/lib/road-guesses/road-guesses-live.ts` is `false`, so the live policy is still `live-crosswalk.v50`
-with `connected.v13`. No file is loaded and no score changes. Derek decides, after the before and after in
-[ANAL-043](../analysis/anal-043-prepared_guess_new_jersey.md). Other states are on hold.
+**Status: live since December 31, 2026**, for new scores and the map together (Derek). `ROAD_GUESS_FILES_LIVE` in
+`src/lib/road-guesses/road-guesses-live.ts` is the switch. Off, no file is loaded and every analysis works as in `live-crosswalk.v50` with `connected.v13`.
+The before and after is in [ANAL-043](../analysis/anal-043-prepared_guess_new_jersey.md), the check of the map against scored rides in
+[ANAL-044](../analysis/anal-044-map_and_ride_agree_new_jersey.md). Other states are on hold.
 
 **Why.** §8.3 uses the limits that the ride happened to load. A long ride loads more than a short one, so one road could get two speeds
 ([ANAL-042](../analysis/anal-042-same_road_same_speed_new_jersey.md)). A guess says something about the road, so it is worked out once for the road.
@@ -22316,7 +22391,11 @@ both sources. They are part of the score: if a listed file can't be read whole, 
 `scripts/road-guesses/build-road-guesses.ts` from the map release and the federal records. Nothing from Explore, the map's own display files or a published score
 goes into them. Build them again with every new map release.
 
-**When it goes live** the map must use the same rows for New Jersey. Until then the map and a new score can differ on these roads (DS-092 §4.7).
+**The map reads the same rows** and never writes one (DS-092 §4.9). The published risk answers of the map come from this scorer. They name the speed policy
+they were made with, and the app refuses them under another one. So with every change of this policy, or of its switch, make them again
+(`scripts/road-risk/README.md`).
+
+**Saved rides** keep their score until their owner opens one again, as with every new version. Only New Jersey roads can change. The scoring service for published rides is a separate install and isn't changed by this.
 
 ## 9. Provenance requirements
 
@@ -28336,10 +28415,10 @@ New analyses use v50. Older policies replay 0.50. Preserve the factor and arithm
 | Policy `traffic-selection.track-low-exposure.v6` | historical. A rollback uses it on the rider's own roads |
 | Table `traffic-lane-volume-by-class.v2`: v1 plus two chosen rows for small country streets (§L.4.4) | live |
 | Speed policy `long-roads.v12` | From runtime v45. Territory uses the state, area and class of a small road after the city step. Save the v1 source `lanterne_speed_on_small_roads_by_state` only for the matching table row (DS-022 §6.4). |
-| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policy `live-crosswalk.v50` | live on the rider's own roads. It is `v9` with table v2 |
-| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policy `live-crosswalk.v50` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
-| Runtime policy `live-crosswalk.v51` | Built and switched off. v50 with speed policy `prepared-guess.v14`: a New Jersey road without a limit takes a guess prepared for the road itself, the same on every ride (DS-022 §8.6) |
-| Runtime policy `live-crosswalk.v50` | Protected on-road lanes count at 0.40 (DS-015 §8.5, S197). Retain v49 speed and traffic selection. |
+| Policy `traffic-selection.official-volume-ladder.v11`, inside runtime policies `live-crosswalk.v50` and `v51` | live on the rider's own roads. It is `v9` with table v2 |
+| Policy `traffic-selection.official-volume-ladder.v10`, with runtime policies `live-crosswalk.v50` and `v51` | live beside a sidewalk or cycleway and on crossed roads. It is `v8` with table v2, so without carried counts |
+| Runtime policy `live-crosswalk.v51` | Live since December 31, 2026. v50 with speed policy `prepared-guess.v14`: a New Jersey road without a limit takes a guess prepared for the road itself, the same on every ride (DS-022 §8.6) |
+| Runtime policy `live-crosswalk.v50` | Historical from v51. Protected on-road lanes count at 0.40 (DS-015 §8.5, S197). Retain v49 speed and traffic selection. |
 | Runtime policy `live-crosswalk.v49` | Historical from v50. Protected lanes still count at 0.50. Speed policy `connected.v13` shares a prediction on a connected road and admits bounded extensions from a mapped limit (DS-022 §8) |
 | Runtime policy `live-crosswalk.v48` | historical from v49, before the connected speed pass |
 | Runtime policy `live-crosswalk.v47` | historical from `v48` on, before the first official count within 25 m of a turn onto that same road (DS-022 §4.0) |
@@ -56858,6 +56937,20 @@ The speed files answer by way ID. Ordinary Explore and the lightbulb around an o
 - Use one source per view. On a failed, late, out-of-budget or mismatched read, release the whole batch to the previous source. Traffic reuses these whole roads and reads counts from its authorized frame (DS-018 §15.6). Explicit source choices, the common reader opt-in and Risk retain their own selection. On an unavailable or empty read, try the earlier Philadelphia or Hawaii files where they cover the entire view. A confirmed source change disqualifies both sets of files. Published bike lanes keep priority when road files fill gaps.
 - Rebuild and publish from the selected shared extract with [the national exporter](../../../scripts/road-speeds/national/README.md). Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Only the new directory ships in the application.
 
+### 4.9 New Jersey: the map takes what a new score takes
+
+Since December 31, 2026 the map and a new score read the same prepared guess for a New Jersey road without a limit (DS-022 §8.6). The map only reads. Nothing it works out goes to a score.
+
+- **The order** is the one of a score on a listed road: a posted limit, a rider's correction, the prepared connected answer where state, area and class fit, the prepared limits nearby, then city, state and table. On such a road the connection files of §4.7 and the nearby limits of §4 are not asked. A road whose class or length has changed since, and every road outside New Jersey, goes on as before.
+- **A road can have more than one speed.** A score cuts a road where a federal limit begins or ends, and where the kind of area changes the guess. The map used to give the whole road one number. Now one small file, `public/road-risk/nj-speed-parts-….v1.bin`, says where New Jersey's roads are cut, in meters from the first point. It holds 7,918 roads and about 100 KB. It is read once, and only when the map shows a square of a quarter degree with New Jersey roads in it. So a road just across the state line can load it too, and changes nothing there.
+- **What a rider sees.** Each part has its own color, and is dashed if it is a guess. The card, the risk line and its receipt say what holds at the tapped place. A correction there is compared with the limit there. A rider's number covers every part where it counts.
+- **Where the limits come from.** From the intervals that the risk view already had, and for the sides of a divided highway from the 2024 federal records, within 12 m and 14 degrees for at least 50 m. Where the risk view has a published answer, that answer says how far a score took a federal limit, so the two views can't differ there.
+- **Which published answers.** `speed-parts.nj.json` names them, and a test compares it. After new answers, build the parts again (`scripts/road-guesses/README.md`).
+- **Where a file can't be read,** the road keeps the speed it had before, and is asked for again after 30 seconds.
+- **An older solid risk score** from a saved ride doesn't name its speed rule. In New Jersey the risk view shows it only where the speed is a posted limit (`road-risk/display.ts`). Once those scores name the rule, this can go.
+- **A rider's correction** is judged part by part, as at a tap. One that waits against a limit doesn't count on that part (DS-093).
+- **What can still differ** is in §6.
+
 ## 5. When the rule or the data changes
 
 A file never changes. Its name holds its checksum, and the list of files belongs to one version of the app.
@@ -56907,10 +57000,12 @@ The guess was also compared on every main road without a mapped limit near all t
 
 One example to look at: Poor House Road (SR 642) in Virginia, at 36.874, −77.835. A route gives it ~45 (Virginia Territory Baseline), the map ~55 (Predicted).
 
-The version explains none of these differences. To end them:
+**In New Jersey this is over since December 31, 2026** (§4.9). Against 75 scored test roads, in both directions, the map has the speed of the ride on 99.9% of the length ([ANAL-044](../analysis/anal-044-map_and_ride_agree_new_jersey.md)). What is left, 260 m: a limit that only the federal file of 2020 has, a limit that a ride carries from its own road, and a record that stops matching near the end of a short ride. An area border can also lie up to 50 m elsewhere on another ride.
+
+The version explains none of the differences elsewhere. To end them:
 
 - **The copy:** the map and the routes get the newer copy, or the files are made from theirs. Of 88,528 pieces of main road near the recorded rides, 91% are the same in that copy and in the newest one. 4% have another limit, 4% another length, and 1.5% another kind or no longer the same id.
-- **The guess:** let the route take the guess from the file too. This changes scores, so it needs its own version, its own comparison and its own review. The map may go live before that. **Until then the map and a new route can differ on about 1 mile in 4 of the main roads without a limit,** and the card of each says where its number comes from.
+- **The guess:** let the route take the guess from the file too. This changes scores, so it needs its own version, its own comparison and its own review. The map may go live before that. **Until then, outside New Jersey, the map and a new route can differ on about 1 mile in 4 of the main roads without a limit,** and the card of each says where its number comes from.
 
 ## 7. What an admin sees
 
