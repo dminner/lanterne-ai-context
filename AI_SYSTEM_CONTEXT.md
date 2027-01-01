@@ -9977,6 +9977,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [ADR-102](../../03-adrs/adr-102-lanterne_local_editions_and_meet_the_locals.md) | Lanterne Local editions and Meet the Locals | Recorded 2026-12-28, rollout proposed | Self-contained |
 | [ADR-103](../../03-adrs/adr-103-meet_the_locals_interviews.md) | Meet the Locals interviews | Recorded 2026-12-28, pilot proposed | Self-contained |
 | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | The Cyclist’s Almanac, Marginalia, Hidden Gems and MCP hydration | Recorded 2026-12-29, amended 2026-12-30, pilot and design targets | Self-contained |
+| [ADR-106](../../03-adrs/adr-106-keep_the_lantern_lit.md) | Keep the Lantern Lit | Proposed 2027-01-01, web sandbox only | Self-contained |
 | [DS-089](ds-089-derek_teaches_the_writers_spec.md) | Derek teaches the writers | None | Living specification |
 | [DS-090](ds-090-food_and_water_for_a_ride_spec.md) | Food and water for a ride | [ADR-025](../../03-adrs/adr-025-fatigue_index_as_extensible.md) | Living specification |
 | [DS-091](ds-091-closed_roads_spec.md) | Closed roads | [ADR-040](../../03-adrs/adr-040-user-observations-as-overlay-evidence-not-canonical-truth.md) | Living specification |
@@ -75565,4 +75566,49 @@ Since December 2026 the phone had its own sheets, quick buttons and peeks, in Li
 - The guided tour still teaches the older six controls, and its own cards are dark. Each lesson picks Light or Dark for the map and the sheets it opens. It needs a new script before it can move.
 - The opening film and the night scene while a route loads are dark on purpose.
 - The separate admin pages keep their wide tables.
+
+
+---
+
+## Source File: docs/03-adrs/adr-106-keep_the_lantern_lit.md
+
+# ADR-106 · Keep the Lantern Lit
+
+**2027-01-01 · Proposed for Derek’s review.** No companion DS required.
+Related decisions include ADR-080, ADR-085, ADR-086, ADR-091, ADR-097, ADR-102 and ADR-104.
+
+## Why
+
+A cyclist can believe in this project before riding a mile. Derek tells his own stories in the first person. “We” means people who ride. The invitations belong where a reader is curious and has time to stop.
+
+## Where
+
+| Invitation | Story |
+| --- | --- |
+| Map menu when off a ride, About, direct visits | /support |
+| The app letter and standalone road help | /support/roads |
+| Lanterne Local and Everywhere | /support/local |
+| Philadelphia | /support/philly |
+| Local editions directory | /support/city |
+| Hidden Gems introduction and library | /support/gems |
+| Cyclist’s Almanac | /support/almanac |
+| Meet the Locals | /support/community |
+
+Use the reading shell to preserve the open map. Keep the illustrations separate from real map evidence and undiscovered Gems. Omit invitations from native builds, ride controls, reporting, scoring, discovery and consent steps. Native payments require a separate store rules review. Anyone can write about a city without paying. Support gives no launch date, priority, access, recognition, influence over safety reports or earmark. It is voluntary support for the whole product, separate from subscriptions, usage billing and map credit.
+
+## What gets recorded
+
+A short allowlisted invitation code follows the reader between stories. The codes describe placement, never a rider or a particular shared route. Stripe Checkout records a guest initiation with the original invitation, source, edition when applicable, final story, one-time mode and USD amount. No account lookup, rider ID, arbitrary referrer, coordinates, private note or separate donor database. City mail goes directly to Derek. Do not associate it with a payment.
+
+Only the server can record success. Validate the signature on the untouched body, the event type, mode, program, paid state, amount, currency and context. Write a deterministic verification marker to that session’s PaymentIntent. Count unique marked intents once, even if an event is retried. There is no incremental counter. Stripe holds transactional details. Keep receipts separate from the personal thanks. A return fragment alone proves nothing. The page checks the corresponding Stripe record and waits for the marker before showing the story’s thank-you. Closing checkout leaves the original tab intact.
+
+## Release boundary
+
+Ship the stories with money off. The test server accepts only sandbox credentials and test events, never production. Try $5, $15, $30 or $1–$1,000 of the reader’s choosing in USD. Start with one-time support. A later, separately selected monthly option could offer $5 or $10, show the next payment date and link directly to Stripe’s billing portal for cancellation before renewal. No enrollment by default. Get Derek’s approval for the amounts, renewal policy and live launch before adding any live path. Confirm the public merchant identity, descriptor, receipts, cancellation and replay behavior first.
+
+## Rehearse the flow
+
+Use an isolated Stripe sandbox. Run `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:5271/api/lantern` in its test profile. Pass the same sandbox’s key as `LANTERN_TEST_KEY` and the listener’s signing secret as `LANTERN_TEST_WEBHOOK_SECRET` to `npm run dev:lantern` in the process environment. Keep both out of the client and source control. Open `http://127.0.0.1:5271/support`. The ordinary dev server and production builds have no checkout handler.
+
+Follow a Philly link, read a second story, cancel from Checkout, then repeat with a Stripe test card. Check the original invitation, final page, amount and verification marker on the single paid intent. Retry delivery and compare the same intent. Run `npm test -- src/support scripts/lantern` for the invalid signature, delayed confirmation and failure cases. The support illustrations belong only on these promotional pages. Leave the ink on the map, Almanac and Gems alone.
 
