@@ -9989,6 +9989,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-098](ds-098-traffic_imports_across_countries_spec.md) | Traffic imports across countries and Canadian source inventory | [ADR-084](../../03-adrs/adr-084-shared-international-osm-source-and-release.md) | Living specification |
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
 | [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are open to every signed-in rider |
+| [DS-101](ds-101-road_tour_spec.md) | The road tour | [ADR-105](../../03-adrs/adr-105-one_design_for_phone_and_computer.md) | Living specification |
 
 ---
 
@@ -58636,6 +58637,49 @@ Old typed points stay in the browser they were typed in until the rider clears t
 ## Checks
 
 `supabase/tests/gems/ride-history.sql` and `account-ledger.sql` say what to load first, on a throwaway database. Also run `src/lib/ride/history.test.ts`, `src/pages/RideHistory.test.tsx` and `src/lib/rwgps`.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-101-road_tour_spec.md
+
+# DS-101: The road tour
+
+**Status:** Built January 1, 2027. Derek approved the words that day.
+**Where:** https://www.lanterne.io/roadtutorial, "Start tour" in Help, and the map menu.
+
+## What it is
+
+Eight short steps on one real ride, about a minute of talking in Derek's voice. The real map stays in view. Each word shows over it in the one-word reader's grey, and the grey lifts when it is the rider's turn to tap.
+
+It replaced a 17-step tour that showed pictures of an older app.
+
+## The ride
+
+Medford Batsto, RUSA permanent 4880. It has one red road (Trenton Road) and one long orange one (Green Bank Chatsworth Road). Both have a 50 mph limit, and the traffic is very different. Both are easy to tap on a phone.
+
+## Rules
+
+1. **The words are Derek's.** They live in `src/lib/tour/narration-script.json`. To change one, change it there and record it again with `scripts/onboarding/render-voice-clip.py`. A test fails when the recording and the script differ.
+2. **The tour never says a number the rider can't see.** The ride's numbers can change one day. Before words about a road, the tour goes to one exact spot on it and reads the drawing. If the drawing says something else, those words are left out. Riders who use kilometers see other numbers, so the words with miles are left out for them, also at the light bulb.
+3. **The tour only watches.** It never draws its own map, card or button. It reads what is on the screen, so a step ends when the real thing happened.
+4. **A rider can always go on.** Next makes the tap for them. A wrong road is named, and the step waits. If the browser blocks sound, one button starts it. If a recording fails, the words are there to read.
+5. **The tour never saves its ride.** The app keeps one ride per rider, and this one must not replace it. The rider's own ride comes back when the tour ends. A reload starts the tour again. Leaving the ride's page, by Back or by opening something else, ends it. From Help, a rider whose map is in use (a ride, a drawing, a ride still loading) gets the tour in a new tab.
+6. **Only two roads matter.** Stop signs, pins and the corner buttons are hidden while it runs.
+7. **It starts by itself only for a new account on an empty map.** That is decided once, when the account is first known: no ride, drawing, search or open panel. Everyone else new is asked, once.
+
+## Code
+
+- `src/lib/tour/tour.ts`: the steps, the two spots, and what the drawing must say.
+- `src/components/tour/RoadTour.tsx`: the voice, the words, the ring and the bar.
+- `src/components/onboarding/GuidanceProvider.tsx`: whether the tour runs, and what an account remembers.
+- `src/pages/Index.tsx`: clears the map when the tour starts, and `endRoadTour` gives it back.
+
+An account still remembers only "started" and "paused". Step names from the old tour stay readable, because old accounts have them.
+
+## Not built
+
+Extra lessons after the main eight: where a number came from, Street View, fixing a road, bike lanes, layers, Light or Dark.
 
 
 ---
