@@ -9829,6 +9829,47 @@ On 1,221 roads, 42.8 km, the map showed a federal limit and now shows a guess. T
 
 ---
 
+## Source File: docs/02-architecture/analysis/anal-045-how_many_gem_drawings.md
+
+# ANAL-045: How many drawings do Hidden Gems need?
+
+**Date:** 31 December 2026
+**Answer:** About 40 subjects cover nearly every story. Draw about 100 pictures to start, at ~10 cents each, so ~$10. Nothing has been drawn.
+
+## The question
+
+Hidden Gems share a library of pen and ink drawings, and no rider gets the same one twice ([ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#drawings-riders-can-share)). The first guess was 60 subjects with three drawings each: 180 drawings, ~$18.
+
+## What we did
+
+We took the 3,500 RUSA Field Notes marked as history, in every state. They are the closest thing we have to a large pile of future Gem stories. A short word list sorted each note into 64 subjects. “Depot” counts as a train, and “gristmill” as a mill.
+
+## What we found
+
+| Subjects | Notes with at least one of them |
+| --- | --- |
+| 10 | 86% |
+| 20 | 94% |
+| 30 | 96% |
+| 40 | 97% |
+| 50 | 98% |
+
+- The last 20 subjects add about one note in a hundred.
+- A few subjects come up again and again: a store, a train, a meal, a river, a mountain, a house, a lake, a farm, an inn, a bridge, a church and a grave. A rider who collects ten Gems could meet trains three times. These need more versions, not more subjects.
+
+## What to draw first
+
+Twelve common subjects with four versions each, and 28 others with two each: 104 drawings, ~$10. After that, a new version is drawn only when a rider has seen them all, and it joins the library.
+
+## What this can’t tell us
+
+- A word list is rough. It finds “river” in a story about a murder. Nobody read the 3,500 notes for this, so the shares are best guesses and probably a little high.
+- Field Notes mention more stores and meals than good Gem stories will.
+- The price per drawing comes from our earlier drawings, not from a new test.
+
+
+---
+
 ## Source File: docs/02-architecture/design/design-doc-index.md
 
 # Lanterne Design Document Index
@@ -10070,6 +10111,7 @@ More records of tests, from December 26, 2026. None of them holds a rule:
 - [ANAL-042](../analysis/anal-042-same_road_same_speed_new_jersey.md): why the same New Jersey road can get a different speed on a short ride and a long one, and an offline test of a complete five-mile lookup. No change to the score.
 - [ANAL-043](../analysis/anal-043-prepared_guess_new_jersey.md): the prepared guess for New Jersey roads without a limit, before and after. Live since December 31, 2026.
 - [ANAL-044](../analysis/anal-044-map_and_ride_agree_new_jersey.md): the speed map, the risk map, the card, the receipt and a new ride against each other in New Jersey, in both directions.
+- [ANAL-045](../analysis/anal-045-how_many_gem_drawings.md): how many shared drawings Hidden Gems need. About 40 subjects and 100 drawings. Nothing drawn yet.
 
 [ANAL-009](../analysis/anal-009-curves.md) records the tests of the curve model: why it never worked, the check against Kentucky's curves, Derek's look at 42 places, and the new rules. By Derek's decision ordinary curves don't count, and only switchbacks may one day. The rule stays in DS-015 §8.4.
 
@@ -75277,6 +75319,35 @@ A rider can ask an assistant for “a ride with three Gems” and get one connec
 - **Deleting one stop leaves the others and the route.** The next Gem added draws a new route without it.
 - **No names early.** Stops are numbered. A title appears only after that Gem is collected.
 - **One surprise stays one.** “Find me a gem” in the app never opens a ride that still has several, and no reply says which diamond on the map a ride leads to.
+
+## Diamonds on the map
+
+Decided by Derek on 31 December 2026. A Hidden Gem shows on the map as a small gold diamond. It has no name, no hint and no story. The card says how far off the route it is and about how long the detour takes. When the rider visits, the diamond opens, the story is told, and a pen and ink drawing takes its place on their own map. That drawing is permanent, even if the story is withdrawn later.
+
+- **The open drawings stay open.** The Map gems anyone can read remain as they are. New Gems start as diamonds.
+- **A layer like the others.** Riders switch Hidden Gems on or off and choose how far from the route to look, from on the route to ten miles.
+- **Anyone sees diamonds. Signed-in riders open them.** The map sends only an id and a point. A rider’s own finds are left out.
+- **Arrival is the rider’s word.** The phone checks the location and never sends it. Reading early is allowed. It earns nothing, and the diamond stays.
+- **A saved ride comes first.** While one is being restored, the layer asks for nothing until the rider touches the map or the ride is ready.
+- **Their drawings use the same scale.** From zoom 12 in, a rider’s own drawing is never bigger than the Haddonfield dinosaur. Further out it keeps that small size down to zoom 8, so a collection doesn’t vanish.
+- **No leaderboards.** Surprise me stays separate and never says which diamond it picked.
+- **The opening is different each time.** Two in a row are never the same. Sound can be switched off, and reduced motion is respected.
+
+### Drawings riders can share
+
+An assistant looks at the drawings that exist before it asks for a new one. A story names up to three subjects, best first. The rider gets the first drawing they don’t have yet. If they have them all, Lanterne draws a new version and it joins the library. The same drawing never appears twice for one rider. A drawing made for one story counts too, once it is in the library. An odd subject still gets its own drawing.
+
+### Asking for a Gem
+
+Press and hold the map, or use **Ask for a Gem** in Layers, and say what you wonder about. Lanterne saves the spot and the words first. Then the rider’s own assistant answers it with a short code, or the rider leaves it to Lanterne.
+
+- Three requests can wait at a time. A Gem already there is shown first.
+- The editor sees the spot and the words, never who asked. Lanterne promises no date.
+- The rider’s assistant can read a request only with its code. Once it is answered, the spot and the words are deleted.
+- A story Lanterne wrote goes to review, and it stays on the map if the rider later deletes their copy. A story the rider’s own assistant wrote goes to review only when they share stories.
+- A story must stand on sources like any other, at a public place within a mile. If nothing can be proved, the rider is told so.
+- A Gem asked for on the spot counts for the ride the rider was on, even when they hear it at home.
+- **Your gem is ready** waits at the bottom of the map until the rider opens it. Messages are saved with the account, so closing the app loses nothing.
 
 ## Hot and cold on a ride
 

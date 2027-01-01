@@ -63388,6 +63388,19 @@ The database does the last check. `gem_mcp` has two more actions, `journey` to r
 4. Delete one stop from **Your rides**. The others keep the same route.
 5. Run `supabase/tests/gems/several-stops.sql` on a throwaway database after `ride-history.sql`.
 
+## Diamonds, shared drawings and requests
+
+The rules are in [ADR-104](../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md#diamonds-on-the-map). Apply `20270101000200_map_diamonds.sql`, then `20270101000300_gem_requests.sql`, after `20270101000100_gem_rides_with_several_stops.sql` and before the site goes out. The old site keeps working with both. On a throwaway database run `supabase/tests/gems/map-diamonds.sql` and `gem-requests.sql` after them.
+
+- **Put a story on the map as a diamond.** At /gems/review choose **Hide it as a diamond** instead of **Put it on the map**. An approved ride story is a diamond too.
+- **Answer a request.** They are listed at /gems/review. An editor’s own assistant reads them with `read_gem_requests` and answers with `save_requested_gem`. The rider gets the message at once, and the story also waits for review before anyone else can find it. Choose **Nothing we can prove** to tell the rider so.
+- **Shared drawings** are rows in `hidden_gems.drawings`. The list starts empty. Until it has some, every story gets its own drawing as before.
+
+1. Turn on **Hidden Gems** in Layers. With a route open, change the distance and check that diamonds further away go.
+2. Open a diamond away from the place. Expect no name. **Read it now** opens the story and leaves the diamond.
+3. Stand at one and choose **I’m here**. Expect the opening, the story, then the drawing settling on the map. Reload and check that the drawing is there and the diamond is gone.
+4. Press and hold the map. **Draw Route** works as before. Choose **Request Gem**, copy the message into an assistant, and wait for **Your gem is ready** at the bottom of the map.
+
 ## Check a destination before writing
 
 Refresh the tool list in each assistant. Use a reviewed ID from `find_hidden_gem` if it fits. For a fresh discovery, locate one public landmark and call `check_hidden_gem_place` before researching the full story or choosing the illustration. Use the public name without directions, plus latitude, longitude and the same privacy choice. Leave the start and story out. For US leads try [HMdb’s regional index](https://www.hmdb.org/Regions.asp), [Pennsylvania](https://share.phmc.pa.gov/markers/) or [Virginia](https://www.dhr.virginia.gov/programs/highway-markers/). Follow the marker’s question into independent records such as a [National Register nomination](https://www.nps.gov/subjects/nationalregister/database-research.htm).
