@@ -72129,6 +72129,11 @@ bundle validators fail closed before that point.
    (proposed values, gate-settable): at most 8 gap runs per route; each run at most 100 m of route
    axis; at most 250 m of gap in total. A refused run longer than the per-run bound is unexplained
    and fails the route as today. A route that yields only gaps fails.
+   **Amended January 1, 2027 (Derek):** all three limits are off. Gaps no longer stop a route,
+   whatever their length or number. They stay unscored and receipted, like any other unscored
+   distance, which never had such a limit: Gatorland 500k has a verified score with 62.9 miles
+   unscored. A route that yields only gaps still fails, and the limits on map windows, requests,
+   bytes and time still apply.
 3. **Every gap is carried as a receipt bound to the service's own refusal:** route-point window,
    segment length, reason codes and details, `sourceRevisionId`, `queryDigest` and the
    `requestAuthority` echoed by the control response, sealed by a gap digest. The receipt travels in
