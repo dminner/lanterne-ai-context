@@ -72401,6 +72401,9 @@ as it was, although Derek had asked to "get 2020 not to fail".
 This is for an analysis in the app. The compiler of published routes keeps its own rules: no new tries for a failed request, and
 no route without complete counts.
 
+One exception since 2 January 2027: the separate build for the last 49 RUSA routes tries a failed request again, twice, as the app does. Derek
+wants a fresh score on every one of them, and one slow answer held a ride that needs 218. Every other compile still asks once.
+
 1. **Three tries.** The shared scheduler repeats a failed request after 0.5 seconds and again after 2 seconds. It stays the only
    retrier. A try has failed when there is no answer, an error, no answer in 15 seconds, an answer that does not say what
    was read (DS-067 §18.2), or an answer "too many requests" after its own three pauses. "Split this window" is not a failure.
