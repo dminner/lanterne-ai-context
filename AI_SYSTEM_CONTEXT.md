@@ -75728,7 +75728,7 @@ Since December 2026 the phone had its own sheets, quick buttons and peeks, in Li
 
 # ADR-106 · Keep the Lantern Lit
 
-**2027-01-01 · Proposed for Derek’s review.** No companion DS required.
+**2027-01-01 · Accepted for one-time support on the web.** No companion DS required.
 Related decisions include ADR-080, ADR-085, ADR-086, ADR-091, ADR-097, ADR-102 and ADR-104.
 
 ## Why
@@ -75754,15 +75754,17 @@ Use the reading shell to preserve the open map. Keep the illustrations separate 
 
 A short allowlisted invitation code follows the reader between stories. The codes describe placement, never a rider or a particular shared route. Stripe Checkout records a guest initiation with the original invitation, source, edition when applicable, final story, one-time mode and USD amount. No account lookup, rider ID, arbitrary referrer, coordinates, private note or separate donor database. City mail goes directly to Derek. Do not associate it with a payment.
 
-Only the server can record success. Validate the signature on the untouched body, the event type, mode, program, paid state, amount, currency and context. Write a deterministic verification marker to that session’s PaymentIntent. Count unique marked intents once, even if an event is retried. There is no incremental counter. Stripe holds transactional details. Keep receipts separate from the personal thanks. A return fragment alone proves nothing. The page checks the corresponding Stripe record and waits for the marker before showing the story’s thank-you. Closing checkout leaves the original tab intact.
+Only the server can record success. Validate the signature on the untouched body, the event type, mode, program, paid state, amount, currency and context. Write a deterministic verification marker to that session’s PaymentIntent. Count unique marked intents once, even if an event is retried. There is no incremental counter. Stripe holds transactional details. Keep receipts separate from the personal thanks. A return fragment alone proves nothing. The page checks the corresponding Stripe record and waits for the marker before showing the story’s thank-you. Stripe’s Payment Element opens inside the letter after the reader chooses an amount. Card details go to Stripe. Closing the form leaves the reader in place. A verified thank-you replaces the form. A bank may require authentication.
 
 ## Release boundary
 
-Ship the stories with money off. The test server accepts only sandbox credentials and test events, never production. Try $5, $15, $30 or $1–$1,000 of the reader’s choosing in USD. Start with one-time support. A later, separately selected monthly option could offer $5 or $10, show the next payment date and link directly to Stripe’s billing portal for cancellation before renewal. No enrollment by default. Get Derek’s approval for the amounts, renewal policy and live launch before adding any live path. Confirm the public merchant identity, descriptor, receipts, cancellation and replay behavior first.
+Derek approved $5, $15, $30 or a custom $1–$1,000 USD on all eight web letters. One payment only. Any recurring option needs a separate decision. Apple Pay and Google Pay depend on device and domain eligibility.
+
+Only www.lanterne.io on Vercel production serves live payments. Store LANTERN_STRIPE_KEY (Checkout Sessions and Payment Intents write), LANTERN_PUBLISHABLE_KEY and LANTERN_WEBHOOK_SECRET as production secrets. Point Stripe’s checkout.session.completed and checkout.session.async_payment_succeeded events to https://www.lanterne.io/api/lantern. The API checks the signed raw body before processing. Test and live sessions stay separate. Removing the production key and redeploying hides the form. Keep the letter and contact link available even if checkout cannot load.
 
 ## Rehearse the flow
 
-Use an isolated Stripe sandbox. Run `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:5271/api/lantern` in its test profile. Pass the same sandbox’s key as `LANTERN_TEST_KEY` and the listener’s signing secret as `LANTERN_TEST_WEBHOOK_SECRET` to `npm run dev:lantern` in the process environment. Keep both out of the client and source control. Open `http://127.0.0.1:5271/support`. The ordinary dev server and production builds have no checkout handler.
+Use an isolated Stripe sandbox. Run `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:5271/api/lantern` in its test profile. Pass the same sandbox’s secret key as `LANTERN_TEST_KEY`, publishable key as `LANTERN_TEST_PUBLISHABLE_KEY` and the listener’s signing secret as `LANTERN_TEST_WEBHOOK_SECRET` to `npm run dev:lantern` in the process environment. Keep both out of the client and source control. Open `http://127.0.0.1:5271/support`. Only this local preview accepts sandbox keys.
 
 Follow a Philly link, read a second story, cancel from Checkout, then repeat with a Stripe test card. Check the original invitation, final page, amount and verification marker on the single paid intent. Retry delivery and compare the same intent. Run `npm test -- src/support scripts/lantern` for the invalid signature, delayed confirmation and failure cases. The support illustrations belong only on these promotional pages. Leave the ink on the map, Almanac and Gems alone.
 
