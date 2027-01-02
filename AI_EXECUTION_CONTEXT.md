@@ -65382,17 +65382,23 @@ curl -s 127.0.0.1:49160/health
 journalctl -u lanterne-safest-path -n 50 -o cat
 ```
 
-Each search logs one line: kilometers, how long each part took, and `withoutFacts`, the share of nearby road that had no facts.
+Each search logs one line: kilometers, how long each part took, and `withoutFacts`, the share of nearby road that had no facts. A line with `firm` is the sand check for Most direct, and `dirtM` is the sand it found there.
+
+## How many riders
+
+Every new route asks once about sand, and a safest path asks again while it waits. Measured on a Mac with the New Jersey graph in memory: 100 riders at the same moment, each with a ride of their own, all had an answer within 7 seconds. The same ride asked again takes a few milliseconds.
+
+The limits are well above that, and only stop a runaway page: 3,000 requests a minute for everybody and 40 for one rider (`api/draw-connector.ts`, `deploy/nginx-zones.conf`), 300 waiting at once (`deploy/nginx-location.conf`), 150 rides in line (`service.ts`). The service may use four processor cores and 5 GB of memory. The first search in a new area also waits for the disk.
 
 ## Put in a new version
 
-1. Run `routing/safest-path/deploy/install.sh`. Its first lines say what it needs. It builds from your checkout, copies a release to `/srv/lanterne-graphhopper/safest-path/<release>` and prints the command that switches to it. Nothing changes until you run that.
-2. Run the command it prints, then look at the health answer. The switch takes about ten seconds. Riders who were waiting ask again by themselves.
+1. Run `routing/safest-path/deploy/install.sh`. Its first lines say what it needs. It builds from your checkout, takes the map's own files in `public/` along, copies a release to `/srv/lanterne-graphhopper/safest-path/<release>` and prints the command that switches to it. Nothing changes until you run that.
+2. Run the command it prints, then look at the health answer. The switch takes about ten seconds. When the app and the service both change, switch the service first. It also answers pages that were opened before. Riders who were waiting ask again by themselves.
 3. To go back, run the same command with the older release.
 
 A new version makes its own road prices, since kept prices belong to the exact code and lists that made them. The first searches in each area take longer for a while. Old prices go by themselves when space is needed.
 
-The first time, also copy `deploy/nginx-zones.conf` to `/etc/nginx/conf.d/lanterne-safest-path.conf` and `deploy/nginx-location.conf` to `/etc/nginx/snippets/lanterne-safest-path.conf`. Include the second one right after `lanterne-draw-safety-first-a180.conf`, run `nginx -t`, and reload.
+The first time, and when one of these two files has changed, also copy `deploy/nginx-zones.conf` to `/etc/nginx/conf.d/lanterne-safest-path.conf` and `deploy/nginx-location.conf` to `/etc/nginx/snippets/lanterne-safest-path.conf`. Include the second one right after `lanterne-draw-safety-first-a180.conf`, run `nginx -t`, and reload.
 
 ## Turn it off
 

@@ -21106,14 +21106,13 @@ Derek, 31 Dec 2026: Route here should go to a series of places, from stop A to s
 **Most direct or Safest path (2027-01-02).** Derek, 1 Jan 2027: every place a rider asks for a new route asks one question with two buttons, Most direct and Safest path. It replaces the Direct and Safety First switch and the leg-by-leg check below wherever `VITE_SAFEST_PATH` is on. With it off, the older flow below is unchanged.
 
 - It is asked after a start is chosen for a place from search, Home or a pin; at the bottom of the stop list, which is also where a Gem on the map leads; and on a Hidden Gem ride's own page.
-- **Most direct** makes the Direct line and nothing else.
-- **Safest path** puts the Direct line on the map at once and says so, and that the safest path will take a minute. The search starts from that line's stops. Direct's score runs at the same time. Direct can be used all the while.
-- When both scores are in, the detour line's blue dots show only where the safest path leaves Direct, and a table gives distance, climbing, risk per mile, total risk, time and arrival for both. Time uses the rider's pace ([ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md)); a Gem ride uses its own speed and stop time. The rider takes one or the other. Nothing changes by itself.
-- **Total risk** counts the whole length, and risk per mile is that total over the miles. Road with no score counts as road with cars, at the average of that line's scored road; paths are left out of the average. For the Safest path it counts at the higher of the two lines' averages, so missing road never makes it look safer. A bike path beside a road that has no score counts at half that average. When only one of the two scores is complete, every bike path beside a road counts as zero in both, as in a complete score.
-- “~” marks a best guess: more than a meter with no score, a crossing we couldn't score or a crosswalk we couldn't place, or a path scored under other assumptions. A best guess that would read 0.00 shows a dash ([DS-067 §18.7](ds-067-single_route_truth_and_score_ledger_pipeline_spec.md)).
+- **Most direct** makes the Direct line and checks it for sand and dirt ([DS-104](ds-104-safest_path_search_spec.md)). When it has some and firm roads get there too, the line on firm roads is the one the rider sees. No word in eight seconds leaves the line as it was. Once we know there is sand, we wait up to 45 seconds for a way around it.
+- **Safest path** puts the Direct line on the map at once and says so, and that we’re working out the safest path. The search starts from that line's stops. Direct can be used all the while.
+- When the search is done, the detour line's blue dots show only where the safest path leaves Direct, and a table gives distance, climbing, risk per mile, total risk, time and arrival for both. Time uses the rider's pace ([ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md)); a Gem ride uses its own speed and stop time. The rider takes one or the other. Nothing changes by itself.
+- **Both risks come with the search,** counted from the map's own road files (DS-104). Nothing here waits for a live score (Derek, 2 Jan 2027).
+- **Total risk** counts the whole length, and risk per mile is that total over the miles. Road we don't know counts as road with cars, at the average of that line's own roads; paths are left out of the average. For the Safest path it counts at the higher of the two lines' averages, so unknown road never makes it look safer.
+- Every risk here carries “~”, since the full score of a saved ride knows more. One that would read 0.00 shows a dash ([DS-067 §18.7](ds-067-single_route_truth_and_score_ledger_pipeline_spec.md)).
 - **It is offered when its total is lower.** If it is no lower, is the same roads, or there is no other way, we say Direct is the best we found.
-- **A missing piece never holds back the answer** (Derek, 2 Jan 2027, after a ride was turned down for one crossing with no score). A crossing, a stretch of road or a traffic count we don't have leaves a “~” on the numbers, as on the map. There is no smallest share that must have a score. Draw and detours keep their own, stricter comparison.
-- The road-data server turns a score away when it is busy. A score that comes back empty goes again, alone, after 3 and then 6 seconds. Empty three times counts as a search that didn't finish.
 - If the search doesn't finish, Direct stays, we say so, and the rider can try again, unless the same search would end the same way. An unknown number says Unknown.
 - **The map's Share button shares the comparison** while both are shown. The link keeps both lines and the numbers as they were, so nothing is searched or scored again. It opens with the same dots and table under the heading Shared comparison, to read and close. While search or a place card is open, the small “Shared route view” label stands in for it. It never holds the rider's pace: time and arrival use the pace of whoever opens it. Code: `src/lib/map-search/shared-comparison.ts`. The Hidden Gem page has no map Share button, so it has no such link.
 - Another route, drawing, editing, riding, clearing the route, or leaving the page ends the search.
@@ -52755,7 +52754,6 @@ A selector added later must record its causes the same way. That includes the mo
 | Resume, recovery, cancelled or replaced run | Never starts a refresh, and never begins a save |
 | Retry by the rider | One new analysis (§11.2). An analysis that ended without a score saved nothing |
 | Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
-| Most direct or Safest path ([DS-021 §9](ds-021-profile_based_routing_and_alternate_route_policy_spec.md), 2027-01-02) | Takes the estimate for both lines and marks it “~”. On its last try it also takes one that leaves out a stretch of §18.10 |
 | Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
 | Older complete score in the saved-routes list | See §18.6 |
 | Collections | The member is listed as provisional, with `~` before its number. A member with a stretch whose counts did not load has no number and is checked again (§18.10) |
@@ -58964,7 +58962,7 @@ A road's price is its DS-015 road risk: miles × traffic × protection × should
 | Fact | From |
 | --- | --- |
 | Shape, tags, one-way | the map's stored road files |
-| Speed | the map's road speeds, in DS-022's order; a limit for one direction counts for that direction |
+| Speed | the map's road speeds, in DS-022's order, with its connected roads and New Jersey's own guesses; a limit for one direction counts for that direction |
 | Traffic and lanes | the federal counts; without one, the usual traffic for the kind of road and place |
 | Shoulder | OpenStreetMap, then the federal record |
 
@@ -58976,31 +58974,49 @@ These are not part of the score. They keep a ride off bad ground and settle ties
 | --- | --- |
 | Everywhere | .02 |
 | Crushed stone | .5 |
-| Gravel, unpaved, or a track with no surface tag | 2 |
-| Dirt, sand, grass, very rough, or a mountain bike trail | 15 |
+| Gravel, an unpaved street, or a track graded firm or marked for bicycles | 2 |
+| Dirt, sand, grass, very rough, a mountain bike trail, or a track or path with no surface tag | 1,000 |
 
-**A road without facts** gets a price for its kind, on the high side. Most are driveways, alleys and car park lanes, which the map leaves out. We never treat an unknown road as free.
+A paved surface tag wins over the kind of road. The last row is far above any risk, so a ride goes there only when nothing else gets there.
 
-The price leaves out what only the full score knows: riders' corrections, New Jersey's own speed evidence, and left-side shoulders. That is why the score has the last word.
+**A street that is likely dirt** is in the last row too. It is a small country road that nobody has checked since the 2007 census import (`tiger:reviewed=no`), with no surface, lanes, speed limit or federal count, and it carries on from a dirt track with the same name. Good Luck Road is one.
+
+**A road without facts** gets a price for its kind, on the high side. Most are driveways, alleys and car park lanes, which the map leaves out. We never treat an unknown road as free. A track, path or bridleway without facts counts as dirt. A service road without facts may be unpaved, and the road graph doesn't hold the surface, so it costs 25 a mile: fine for a short link, never for a long shortcut. Before that, on 3 of 19 New Jersey rides the safest path gained more than half a mile of such road.
+
+The price leaves out what only the full score knows: riders' reports and corrections, and left-side shoulders.
+
+## The risk of a finished line
+
+`score.ts` adds up Direct and the other way by the same rules, from the same prices. It follows each line along the mapped roads within 12 m, so it works for a line from another router too. It leaves out the ground prices above. It adds what the search can't see ahead of time: crossing a road that has an arm on both sides of the ride. Two halves of a divided road are one crossing.
+
+Each answer has the line's length, the length on roads we know, the part of it with cars, road risk, crossing risk, and the length on sand or on nothing we know for 100 m or more.
+
+## Keeping Most direct off sand
+
+With `firm` in the request, the service looks at Direct first. Under 150 m of sand or unknown ground it answers 204, and Direct stays. Otherwise it searches for the shortest ride on firm roads, with .03 of a mile added for each point of risk, so that of two short ways the calmer one wins. That ride may be a quarter longer than Direct, with one to five miles to spend. It is used only when it has at least 150 m less sand, and adds no more than five meters for each meter of sand it avoids.
+
+Stop lists and the route to a place use this. Draw and detours don't.
 
 ## The search
 
 1. Each stop goes to the nearest legal road within 100 m that joins at least 1,000 other junctions. A cut-off path doesn't count.
 2. The shortest legal ride gives the limit. Every junction that lies on some ride within that limit is kept. Nothing else can be part of the answer.
-3. The roads between them get their prices. The prices of each map square are kept on disk under the checksum of its road file, in a folder named for the exact code and lists that made them. A change to either starts a new folder. A price that misses one of its files is never kept: the search fails and can be tried again.
+3. The roads between them get their prices. The prices of each map square are kept on disk under the checksum of its road file, in a folder named for the exact code and lists that made them. A change to either starts a new folder. A price that misses one of its files is never kept: the search fails, and works again within a minute after the file is back.
+
+   At most eight squares are priced and four pairs of lines added up at the same time, for all riders together. The rest wait their turn. Each holds its roads in memory, and with no limit about 90 rides in 90 places ran the service out of it.
 4. The exact search runs on those roads.
 
-A search takes 1 to 5 seconds where somebody has looked before, and up to about 20 where nobody has.
+A search takes 1 to 5 seconds where somebody has looked before. Where nobody has, it takes up to about 20, and a long ride on a cold disk can take longer.
 
 ## Asking and answering
 
-The app sends the stops, as points of the Direct line, and Direct's length. A search that isn't done in 20 seconds answers 202. The app sends the same request again and gets the finished ride. It stops after three minutes. Answers are kept for ten minutes in memory and never written to disk. The log has times and counts, never a place.
+The app sends the stops, as points of the Direct line, Direct's length, and the line itself. The line must start and end at the stops and be as long as it says. A page opened before 2 January 2027 sends no line and gets a ride without risks. A search that isn't done in 20 seconds answers 202. The app sends the same request again and gets the finished ride. It stops after three minutes. Answers are kept for ten minutes in memory and never written to disk. The log has times and counts, never a place.
 
 | Answer | Meaning |
 | --- | --- |
-| 200 | The ride: its points, map road ids, road keys and where the stops are |
-| 202 | Still searching |
-| 204 | No other way within the limit. A 404 never means this: it is a missing service |
+| 200 | The ride: its points, map road ids, road keys, where the stops are, and the risk of both lines |
+| 202 | Still searching. With `firm` it also means that Direct has sand |
+| 204 | No other way within the limit, or no sand to avoid. A 404 never means this: it is a missing service |
 | 422 | No answer is possible, so the app doesn't ask again: a stop too far from a road, too large an area, or a search that took over 40 seconds |
 | 429, 503 | Busy or down; the app tries twice more |
 
@@ -59010,7 +59026,8 @@ The app checks the ride itself before it uses it: an unbroken line, the right le
 
 - `java-tests/SearchChecks.java` compares the search with a list of every legal ride on thousands of small maps.
 - The first version matched an older, slower search on 50 real rides and on 7,663 small maps.
-- `src/lib/routing-engine/safest-path*.test.ts` covers the prices, the request and the reply.
+- `src/lib/routing-engine/safest-path*.test.ts` covers the prices, sand, the risk of a line, the request and the reply.
+- On 24 New Jersey and Pennsylvania rides, these risks and the full score picked the same winner on 23.
 
 
 ---
@@ -76071,20 +76088,28 @@ Follows [ADR-006](adr-006-safety_definition.md) and [ADR-068](adr-068-safety_fir
 
 Wherever a rider asks for a new route, the app asks one thing: **Most direct** or **Safest path**.
 
-- Most direct makes the Direct line, as before.
-- Safest path makes the Direct line too and shows it right away. Behind it, one search looks for the lowest-risk legal ride through the same stops. When both have a score, the rider sees where they differ and by how much, and picks one.
+- Most direct makes the Direct line, as before, and then checks it for sand and dirt. When it has some and firm roads get there too, the rider gets the shortest ride on firm roads.
+- Safest path makes the Direct line too and shows it right away. Behind it, one search looks for the lowest-risk legal ride through the same stops. The same service adds up the risk of both lines. The rider sees where they differ and by how much, and picks one.
+- Neither way uses sand or dirt unless nothing else gets there.
 
 The search is exact: within its rules, its prices and its length limit, no ride has less risk. It works out every road's price when it's asked, from the speed, traffic, lane, shoulder and path files that the map already reads. Nothing is priced ahead of time.
+
+**Both risks come from those same files** (2 January 2027). No live request for traffic counts or road shapes is part of it. Until that day both lines got the app's full score, which asks for live data. It could take a minute, or not finish. Derek: “use the fucking road cache”.
 
 ## Why
 
 Derek, 1 January 2027: “20 minutes is infeasible for a routing tool, so C it is.” Option D tied C on the test rides and took 20 minutes. C's search was rewritten and takes seconds.
 
+The same day's second finding, also Derek's: on a ride to the shore, Most direct went down sand paths such as Good Luck Road. The public bicycle router takes a dirt track for a street. Our own search was no better: sand has no cars, so it looked safe and cost little.
+
 The older Safety First looked for detours around one leg at a time. It could miss a quieter way that leaves Direct for most of the ride.
 
 ## What we gave up
 
-- The search's prices are close to the score, not the score itself. So both finished lines get the app's own score, with “~” when a part is missing, and we never call a ride safer on the search's word alone.
+- The numbers are close to the full score, not the score itself: they leave out riders' own reports and corrections. So they always carry “~”. On 24 test rides they picked the same winner as the full score on 23.
+- Most direct waits for the sand check, mostly under a second and never over eight, or 45 once we know there is sand. When the service is down, the rider gets the line unchecked.
+- On some dirt roads the map doesn't say that they are dirt. We catch those that carry on from a dirt track with the same name. Others get through.
+- Staying off sand can mean more traffic. From Medford to Batsto, the router's line had 8.7 miles of sand. On firm roads it is 26 miles instead of 22, with twice the risk. Safest path then finds 29 miles with a fifth less risk, also on firm roads.
 - A ride over 150 miles, or one that needs over 1.5 million junctions, has no safest path.
 - The ride may be at most a tenth longer than Direct, with at least a mile and at most five miles to spend. A safer way that is longer than that isn't shown.
 
