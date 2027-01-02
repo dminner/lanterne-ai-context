@@ -9990,6 +9990,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
 | [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are open to every signed-in rider |
 | [DS-101](ds-101-road_tour_spec.md) | The road tour | [ADR-105](../../03-adrs/adr-105-one_design_for_phone_and_computer.md) | Living specification |
+| [DS-103](ds-103-stories_about_people_spec.md) | A story is about people, or it isn't a story | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Living specification |
 | [DS-102](ds-102-read_and_hide_stories_spec.md) | Read every story, and hide any of them | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Living specification |
 
 ---
@@ -54193,6 +54194,8 @@ Derek settled this on December 24, 2026, by marking up real notes. The readers a
 
 **There is one voice.** "They're all field notes," Derek said the same day. "We need to have one voice." So these rules hold for every note Lanterne writes: guide listings, Almanac cards, and the notes on RUSA, Greenway, Pine Barrens and every other route. This section is the only place the rules live. A thread that writes notes follows it, and changes it here when Derek settles something new.
 
+**A story needs more than these rules.** A line or two about the past is still a note. Once it's a card of its own, or 100 words of history, it's a story, and [DS-103](ds-103-stories_about_people_spec.md) decides whether it's any good: who everybody is, what they wanted, what turns, and what bigger thing it reaches. A story without that isn't published.
+
 
 1. **As long as it needs.** A simple stop gets a line or two: "Groceries. Bring a quarter for the cart." Real rules get room, because half a train rule strands somebody. Say which clock a train rule goes by: when the train reaches the city, or when it stops here. Vary the length from note to note.
 2. **Normal hours first, then the exception.** "Open every day but Wednesday. Sundays they close at 3."
@@ -54569,9 +54572,11 @@ The December edition records a winter closure at [Bartram’s Garden restrooms, 
 
 ## Editorial procedure
 
+Start with [DS-103](ds-103-stories_about_people_spec.md). A card that lists what happened in order is a failed card, even when every fact is right. Hand writers and readers the briefs printed by `node scripts/stories/brief.mjs`, never a retyped one.
+
 1. Finish the practical research. Read the warning as if you needed that stop now. A fountain artwork does not establish drinking water.
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
-3. Say what happened, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
+3. Say who it happened to, what they wanted, what turned, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
 5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). A reader starts the sound. Turning pages continues that reading until the reader stops or leaves the place.
 
@@ -58757,6 +58762,129 @@ A note asks once more before it is hidden if it warns riders about something or 
 ## Where it is
 
 `supabase/migrations/20270101190000_story_review.sql`, `src/writing/hidden.ts`, `src/components/admin/stories/story-list.ts` and `src/components/admin/sections/StoriesSection.tsx`.
+
+
+---
+
+## Source File: docs/02-architecture/design/ds-103-stories_about_people_spec.md
+
+# DS-103 — A story is about people, or it isn't a story
+
+**Status** Living specification
+
+**Follows** [DS-074 · The voice](ds-074-official_stops_and_practical_field_notes_spec.md#the-voice), [DS-076 · Almanac cards](ds-076-cyclists_almanac_spec.md) and [ADR-104 · Hidden Gems](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md)
+
+**Applies to** every story Lanterne writes: Hidden Gems, Map gems, Almanac cards, guide stories, Waterlines, and the story cards on stops and route notes. A plain Field Note about water or hours isn't a story.
+
+## Why this page exists
+
+On January 1, 2027, Derek read 18 finished stories. Every fact in them had been checked. He said:
+
+> i do have an issue with hidden gems that are written like a sequence of facts. this doesn't ever leave level 1 which is sad. like...who the fuck was john parke and what money did he have? who the fuck is joseph carter to them? without these details (which should be super easy to find if you actually try) this story is worthless
+
+> write like i do.
+
+> i have willingness to cover dark topics, human topics, be vulnerable, establish connection with the reader, and dig in deeper than most would on certain descriptive traits
+
+> and find humor in things and ultimately try to lift people and humanity up while broadening their perspective
+
+The rule to go three levels deep was already written down in six places. The editor had read it. Then the editor wrote the writers a new brief by hand, and that brief asked for "what happened in order". The checkers got seven questions about facts and copying, and none about people. So eighteen stories passed, and thirteen of them were lists.
+
+Two things changed because of that. Nobody writes their own brief any more: **one command prints it**. And **a story can't be published without a sheet** that shows it did the work.
+
+## The three levels
+
+1. **Somebody.** One person who wants something or is afraid of something. Everyone else comes in by what they are to that person: the rich uncle, the niece's husband, the boss who said no. If you can't find out who somebody was, look harder. If you still can't, leave them out.
+2. **The turn.** The fact that changes what we thought we were hearing. It's usually one page past where the first source stops. Look for what the plaque leaves out: who paid, who profited, who was wrong, who was kind, what happened to everybody afterward.
+3. **Something much bigger.** A documented link, through a person or a thing in this story, to something a stranger already cares about. A mood or a comparison isn't a link.
+
+## How it sounds
+
+Derek writes long, easy sentences that explain, and then a short blunt one. "That was the evidence. A dream." Do that.
+
+- **Talk to one person.** "You have to like her." It's fine to react. Never lend the narrator a memory or a life.
+- **Slow down for the moment that matters.** Twenty years can go by in one sentence. Ten seconds can take a paragraph.
+- **Pick one trait and dig.** The man who wouldn't go out after dark unless the hired boy came with him. One like that is worth five adjectives.
+- **Go to the dark part and say it plainly.** Then find the person in it. Nobody's suffering is ever the joke.
+- **Find what's funny.** It's in the record: the note she wouldn't ask for, the dream that got a man arrested. Report it straight. Never make one up.
+- **Say what we don't know once, like a person.** "We don't know."
+- **Leave people bigger than they came in.** Somebody went home, paid it back, or told the truth when it cost them. Look for it. If it isn't there, don't pretend, and don't add a moral.
+- **End on a fact that lands.** No lesson, no summary.
+
+Every rule in [the voice](ds-074-official_stops_and_practical_field_notes_spec.md#the-voice) still holds, and so does the one about inventing: no motives, scenes, words or links that a source doesn't give.
+
+## Before and after
+
+Both versions are about a murder case near Changewater, New Jersey. Every fact in the first one is true.
+
+> John Parke was the one with money, and people thought that was the reason. It took two years to try everybody. […] John Parke's brother Abner was tried twice and let go. Joseph Carter and his cousin Peter Parke were found guilty, and they were hanged at Belvidere in 1845.
+
+Who is anybody? What money? Two searches found a page called "The Cast", and it had all of this:
+
+> John Parke was the rich uncle. He owned farms around Changewater, New Jersey, and in 1843 he was sixty-one and kept thousands of dollars hidden in his house. His sister Maria lived there too, with her three kids and her husband, John Castner, who ran the farm. All that money made Castner a nervous man. He wouldn't go out after dark unless the hired boy came along, and he wouldn't go out unarmed.
+
+**The turn:** the man who helped put up the reward was the father of one of the men they hanged for it. **The bigger thing:** in the country, before there were state police, a reward was how you caught a killer. **The end:** a six-year-old slept through it in a back room. He grew up, moved back into that house and raised four kids there. He died in 1920, and New Jersey started its state police the next year.
+
+## The brief
+
+Don't retype this. Print it with `node scripts/stories/brief.mjs writer` and hand it over whole, then add the places.
+
+```text writer
+You're writing stories for Lanterne, a cycling atlas. Somebody has just stopped their bike and is going to hear this once, out loud, with no picture and no headline. Read DS-103, DS-074 "The voice" and DS-076 in the Lanterne repo first.
+
+A list of facts in the order they happened is a failed story, even if every fact is right. Before you write, find out:
+- WHO. Everyone you'll name: age, work, money, family, what people thought of them, and what they are to each other.
+- WHY. What somebody wanted or was afraid of, from a source.
+- THE TURN. The fact that changes what we thought we were hearing. It's usually one page past where the first source stops. Who paid? Who profited? Who was wrong? Who was kind? What happened to everybody afterward?
+- SOMETHING BIGGER. A documented link, through a person or a thing in this story, to something a stranger already cares about. A mood or a comparison isn't a link.
+- ONE TRAIT worth digging into, and what's funny, if anything is.
+Search every name and its spellings. Open local newspapers, court opinions, county histories, family histories and obituaries. Stop only when you have all of it. If you can't get there, say where you looked and hold the story. Don't send a thin one.
+
+Write it the way Derek writes: long easy sentences that explain, then a short blunt one. Talk to one person. Introduce people by what they are to somebody else. Go to the dark part and say it plainly, and never make anybody's suffering the joke. Let the humor come from the record. Look for what shows people at their best, and don't preach about it. Say "We don't know" once when we don't. End on a fact that lands, with no lesson. No dashes as punctuation. Keep only the names that matter.
+Never invent a motive, a scene, a quotation, a feeling or a link. Two independent sources for anything surprising.
+
+Hand in with each story a sheet. why, turn and wider are copied word for word from your story, from three different places in it:
+{"people":[{"name":"Peter Parke","who":"the story's own words that say who he is to somebody"}],"why":"…","turn":"…","wider":"…","widerSource":"https://… one of the story's sources"}
+Leave the reader's part out. Somebody else fills it in.
+```
+
+```text reader
+You didn't write these stories. Read each one once, as if you were hearing it at the side of the road, before you look at its sheet, its sources or its title. Then answer in your own words, in a few words each:
+- who: who is it about, and who are the others to them?
+- why: what did somebody want, or what were they afraid of?
+- turn: what changed what you thought you were hearing?
+- wider: what does it reach that's bigger than this place?
+- strangers: every name or group you couldn't place. [] if none.
+- reads: "story", "facts", or "small" for a joke or oddity of 70 words or less that works as it is. Say "facts" if things happen in order and nobody wants anything, if you'd never tell it to a friend, or if it could be a paragraph in an encyclopedia.
+Don't be kind and don't fill gaps from what you know. "I can't tell" is an answer, and then the story goes back.
+After that, open the sources and check every fact, the link to the bigger thing most of all. Then read it against "How it sounds" in DS-103. Does it talk like Derek or like a plaque? Is anything invented, preached or cute? Is there something here that lets you think better of people?
+Give back for each story: {"mark":"from `node scripts/stories/check.mjs mark`","who":"…","why":"…","turn":"…","wider":"…","strangers":[],"reads":"story"} and a list of what to fix.
+```
+
+## The check
+
+`src/writing/story-depth.ts` reads the sheet. The sheet has to point at the story's own words, so it can't claim something the story never says. The reader's answers belong to those exact words. Change one and somebody has to read it again.
+
+| Where a story comes in | What stops it |
+| --- | --- |
+| Cards on stops and route notes, and a note with 100 words or more of history | `run-publish-notes.mjs` refuses the note. The sheet is the `sheet` of the card or the note. It stays on our computer. |
+| Guide stories, Almanac stories and Waterlines in the app | `story-sheets.test.ts` fails, and so does the **Stories** check on the pull request. Sheets are in `scripts/stories/sheets.json`, by mark. |
+| Map gems and requested Gems sent by an assistant | `submit_map_story` and `save_requested_gem` refuse it. The reader's part isn't asked for. |
+| Hidden Gems and anything put in by a script | The database refuses to put it on the map. An editor who has read the story can still publish it from the review page. |
+| Anything else | `node scripts/stories/check.mjs <file>` |
+
+**A short joke can be a short joke.** When a card is 70 words or less and its reader marks it `small`, it only has to say who it's about. Gems are never small: nobody should ride ten miles for one.
+
+Stories that were live before January 2, 2027 are in `scripts/stories/before.txt`, by their mark. They stay up. The first time someone changes one, it needs a sheet. Never add to that list. It only gets shorter.
+
+## What it doesn't catch
+
+- The check can't tell whether a story is good. It can tell that somebody looked, that the story says it, and that somebody else heard it.
+- The database wants the quotes letter for letter, and it counts characters where the other checks count words. It also takes the reader's word for it, even "I can't tell". The reader's page is where that gets caught.
+- It can't find a name the sheet leaves out. The reader's `strangers` is there for that.
+- A Gem that a rider's own assistant makes for that rider alone isn't checked. It gets the same instructions. An editor reads it before anybody else can see it.
+- Shorter notes with some history, ghost bikes and notes in the app's files aren't checked. Their writers still follow this page.
+- GitHub would still let you merge while the **Stories** check is red. AGENTS.md says not to.
 
 
 ---
@@ -75448,6 +75576,8 @@ Set a Waterline along an actual curve in a river, shoreline, road or climb. Stor
 - **Say it once, then finish.** Remove repeated facts and explanations. A return to the opening earns its place only when it changes what the rider sees; a recap does not.
 - **Draw the insight.** Choose the distinctive sourced object that carries this story. A cemetery does not default to a tombstone or a doctor's story to a house. An uncertain kitchen-fire story must not become an illustration of an established event.
 - **Preview and collection stay explicit.** Reading ahead earns no drawing. The card says so and explains how to collect. A temporary location timeout keeps checking and can recover; permission denial stops it. All arrival thresholds remain unchanged, and eligibility is rechecked at the collection tap.
+
+**These layers are checked, not only asked for.** Since January 2, 2027 a Gem can't be put on the map by a script, or sent for review by an assistant, without the sheet in [DS-103](../02-architecture/design/ds-103-stories_about_people_spec.md): who everybody is to each other, what somebody wanted, the turn and the bigger thing, in the story's own words.
 
 The MCP instructions and the Ultra assignment and independent-reading prompts carry these rules. Editorial reviewers check them before release; factual, access and privacy checks remain separate.
 
