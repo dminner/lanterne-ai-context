@@ -75437,6 +75437,16 @@ Set a Waterline along an actual curve in a river, shoreline, road or climb. Stor
 
 “Always visible” means no GPS, route, visit, account, points or unlock requirement. At the right scale anyone can see the same work. Ordinary zoom and legibility rules still apply. Protect the route line, turns, hazards, safety colors, street names and map credits first. Leave some paper blank. Keep the anchor steady when panning. Use a distinct public viewing point for a ride if the artwork sits on water or private land.
 
+## Field-tested creation rules · 1 January 2027
+
+- **One discovery per place and question.** Check coordinates, aliases and neighboring stories together. Machinery and the mill that used it normally belong in one story even when pins sit across a road. Merge overlapping accounts with their evidence. This does not remove the consent and eligibility rules for a genuinely different return story.
+- **Three connected layers.** Tell a vivid human story in simple spoken language, connect it to the wider world, and give the listener a personal way in through a concrete detail. Let them supply the feeling. Never borrow private memories or invent scenes or a moral.
+- **Say it once, then finish.** Remove repeated facts and explanations. A return to the opening earns its place only when it changes what the rider sees; a recap does not.
+- **Draw the insight.** Choose the distinctive sourced object that carries this story. A cemetery does not default to a tombstone or a doctor's story to a house. An uncertain kitchen-fire story must not become an illustration of an established event.
+- **Preview and collection stay explicit.** Reading ahead earns no drawing. The card says so and explains how to collect. A temporary location timeout keeps checking and can recover; permission denial stops it. All arrival thresholds remain unchanged, and eligibility is rechecked at the collection tap.
+
+The MCP instructions and the Ultra assignment and independent-reading prompts carry these rules. Editorial reviewers check them before release; factual, access and privacy checks remain separate.
+
 ## Give the rider a reason to look again
 
 1. **Start with what is there.** What did they just pass, hear or feel? Give them the question they already have, like why a road through the woods led into an enormous abandoned tunnel.

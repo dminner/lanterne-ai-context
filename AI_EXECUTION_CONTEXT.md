@@ -63581,6 +63581,14 @@ Run the focused Vitest suite in src/gems, the PostgreSQL contract in supabase/te
 
 For invitations, apply the reviewed `20261230202500_gem_invitations.sql` before deploying the client. Check the same invitation before and after collection, a signed-out friend returning through sign-in, a saved start, a first start, a time budget too small, a repeated visit and a withdrawn gem. Verify no sender information, location or story in the invitation. A library copy must never go back to editorial review.
 
+## Arrival recovery and preview checks · January 2027
+
+The two arrival controls share `useArrival`. A timeout or temporarily unavailable fix clears the previous eligibility and keeps the location watch alive; the next accurate, fresh stopped fix can restore collection. Permission denial ends the check. Recheck eligibility at the collection tap, including a fix that expired since the last render. Keep the 15-second age, 35-metre accuracy, 55-metre distance and stopped-speed gates unchanged. No GPS trace goes to the server.
+
+Test map cards and saved-ride claims for timeout then recovery, permission denial, stale fixes and unmount cleanup. Reading without collecting must leave the diamond and explain the collection steps. These regressions establish code behavior, not the exact cause of a past phone failure or locked-phone support.
+
+A manual collection repair must use the rider's explicit visit report, retain the story's sources and permanent illustration, and record the timestamp basis. A duplicate merge preserves the surviving find's chosen placement, size and reading history, and reconciles outing counts. Replacing an illustration does not automatically replace a permanent earned copy; update only the requesting rider's copy after inspecting the new art. Keep a private before/after receipt and verify the resulting collection through the rider-facing functions.
+
 
 ---
 
@@ -65216,6 +65224,10 @@ When researching US places, scout historical markers by state, county and town. 
 
 For a cycling quotation or a writer to investigate, try https://www.azquotes.com/quotes/topics/bike.html. Treat it as a lead. Check wording, attribution and context against the original work and cite that source. Confirm the basis for publishing the words in the proposed format. If you cannot verify them, keep the clue for research and leave the quote out.
 
+Field-test rules: one meaningful discovery per place and question. Compare nearby coordinates, aliases and overlapping accounts before writing; a mill and its machinery across the road usually belong in one story. Keep the evidence when merging. A genuinely different question can remain a separate research lead and follows the existing return-visit rules before being offered again.
+
+Write a vivid human story in simple spoken language, connect it to the wider world, then give the listener a personal way into it through something they can see or recognize. Let them supply the feeling. Do not invent memories, scenes or morals. Tell each fact once and remove a closing recap when the story has already landed. The illustration must carry the distinctive insight; a cemetery is not a reason to default to a tombstone.
+
 Go three levels deep. First find a detail the rider can actually see. Then ask what the marker leaves unexplained. Follow a name, material, number or contradiction into a primary record and independent local reporting. Finally show how that detail connects someone here to a wider world through work, art, science, nature or history. Return to the original detail with a reason to look again. Keep the surprising question as a Scrap if the evidence runs out.
 
 Keep four purposes straight. An Almanac entry works at home. A Hidden Gem needs a particular arrival. A Waterline puts words along a feature. A Vignette puts a drawing in the landscape. Both map forms are public at a readable zoom. A Field Note gives practical information someone needs to decide whether to go. Give that information up front even if it costs a surprise. Keep hidden titles, answers, locations, artwork and revealing sources out of public copy, credits, filenames, alt text and previews. If the public version gives away a discovery, change or hold the discovery.
@@ -65264,6 +65276,8 @@ Open at least two independent reliable sources. Verify the exact public observat
 
 Before drafting, compare the landmark, nearby aliases and proposed story with supplied existing and pending work. Mark prior coverage and keep a genuinely different question as a Scrap. For editorial batches, record any library checks you could not do. The rider's MCP check is for an actual requested ride only.
 
+Read neighboring candidates together before returning them. Merge accounts that retell the same discovery at one site, including different pins across a road. Compare possible illustration subjects and choose a documented detail unique to this story; do not illustrate an uncertain scene as fact.
+
 Return three parts per finalist.
 A. A short spoiler-free offer. Give practical limitations before acceptance. Omit the title, answer, subject, revealing links and exact destination from the teaser. If a warning would spoil it, keep the warning.
 B. A private reveal with title, place, viewing instructions, sources and a complete original spoken story. Start with what the rider sees or just experienced. Explain the odd local detail. Follow it somewhere larger through documented history, nature, art, science or another person's life. Come back to that first object so the rider looks again. Take a minute or two when the details earn it. End sooner when done. For related stops supply a standalone version and a short optional callback for either order, used only if the earlier piece was heard.
@@ -65302,6 +65316,8 @@ Specify a map anchor, placement evidence, proposed ground width in metres, aspec
 
 ```text
 Review the supplied packet as a fresh editor. Do not treat an earlier verdict or a rider's enthusiasm as verification. First read each finished piece without the headline, picture, adjacent cards or notes. Say what you think happened, who did it and why it belongs here. Name the exact sentence where a listener would get lost. If a revision removes the best detail, restore it with the explanation it needs.
+
+Check the field-test rules explicitly: overlapping nearby stops, book-report prose, a missing wider or personal connection, repeated facts and generic site-type illustrations are reasons to revise or merge. Explain any genuinely distinct question that earns a second story at one place.
 
 Then reopen the decisive sources. Check identity, place, dates, claims and the steps between them, credit and the documented basis for reuse. Separate current access from historical evidence. Check practical warnings without the story. For a Hidden Gem check the public approach, reason to arrive, independent evidence and every spoiler surface. Test standalone and callback versions in both directions. For a Waterline check words against the original, rights and curve fit. For a Vignette check local grounding, mechanical credibility, alt text, scale and the distinction between a drawing and a destination. Mark unavailable checks pending.
 
