@@ -53751,6 +53751,15 @@ The original plan below is retained as provenance, not a claim that all phases a
 - **The paid line that fits ADR-068:** read-aloud and enhanced cue-sheet delivery ahead of a note, spoken social offers, notes in Plan rows and arrival times, and offline packs for a whole route. The hazard record and core visual warning remain free; entitlement copy must describe speech/cue-sheet delivery as convenience rather than imply that free riders lack safety information.
 
 
+## Field-test follow-up — 1 January 2027
+
+Expanded My Notes lends its private pins to the map through the Layers Library. Map pointer presses, pinch starts, pan starts and zoom-button presses must preserve that active Library. The old outside-dismiss handler closed it on the first map press and its cleanup removed the pin, independently of zoom. Explicit Close, Back and choosing another control still release it.
+
+Walkie continues to capture privately. For a toilet report, a rider may open **My notes**, read the complete note, choose **Share with riders**, and confirm **I’ve checked the words. Share this note**. That per-note action accepts the exact displayed transcript as the rider’s words and records new review consent. It never opts in other recordings or future notes. General public-note browsing is not implemented; this release offers new sharing only for toilet reports, with withdrawal still available for any already-public note. Publication still requires the existing exact-text review, current media, moderation and home-privacy gates. A pending review is called pending. **Make private** withdraws the words and the shared stop projection. Neither public projection returns the author’s identity or audio.
+
+Reviewed, explicitly shared toilet reports also feed Stops through a bounded public projection. The private recording remains the author’s receipt. The saved category and full words travel to Stops; reclassifying an eight-word display title must never lose a porta-potty. A shared report is rider evidence, not an OSM edit, a verified availability claim or a score input.
+
+
 ---
 
 ## Source File: docs/02-architecture/design/ds-069a-field_note_applicability_addendum.md
@@ -75820,6 +75829,15 @@ We should be able to demonstrate these outcomes before widening the pilot.
 - Another rider can reuse an approved story without seeing the first rider’s trip. A declined or withdrawn story disappears from future offers.
 
 For the planned detour, try a gem across a river. With no legal crossing, there’s no offer. With a crossing, the estimate follows the roads. Ignore the offer on one ride and check that the route stays put. Accept on another and check that the GPX follows the same path through the stop and back onto the course without skipping a control or giving away the story.
+
+
+## Captions keep the drawing connected to its story
+
+Derek, 1 January 2027: small captions under Gem images, with the journal caption voice, so an unfamiliar turbine does not lose its meaning after the ride.
+
+Use the journal image reader and DS-077’s caption rules. Look at the actual drawing and the story. Write one short line, at most 90 characters, that naturally identifies an unfamiliar object and adds the connection the picture cannot show. No invented facts, memories or feelings, and no stock lesson. Keep the literal accessible description separate. The caption appears with revealed artwork, never on the unopened diamond or in a teaser.
+
+New drawings receive their caption during the existing inspection. Existing illustrations receive one metered caption-only pass, without a redraw, behind a one-time ticket and fenced lease. Keep ready art visible during the pass. Allow at most six concurrent jobs and 200 starts per UTC day. An ambiguous provider outcome is not automatically retried. Bind completion to the same proof and narration hash. Store captions with permanent finds, including after the ride is deleted, and review changed image/caption/story combinations together.
 
 
 ---
