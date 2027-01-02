@@ -21103,6 +21103,8 @@ Derek, 31 Dec 2026: Route here should go to a series of places, from stop A to s
 
 **The list.** Add a stop opens the map. Riders can keep picking Gems, named stops and ordinary points until they choose Done. There is no fixed stop count. Search is also available. Map picks follow tap order. The rider can choose a start on the map and can ask to return to the start. For a list of up to eight stops, the suggested order uses the fewest straight-line miles and keeps the original destination last unless the ride is a loop. Longer lists keep their order. Stops within about 50 feet count once. Labels are shown as given, so a Gem can be “Gem 1”. The draft lasts for this visit and clears on sign-out.
 
+**Set to/from.** A rider can type a destination first. Before the results open, choose Start from Current location, Home when set, Address or Map point. Keep the typed search. A result goes straight into the route. Extra points are optional and go between Start and To. Add them by search, a map pin, or the Stops and Gems pickers, which show those places without changing the rider's saved Layers choices. The route uses the same stop list and routing choices as Route with stops.
+
 **Most direct or Safest path (2027-01-02).** Derek, 1 Jan 2027: every place a rider asks for a new route asks one question with two buttons, Most direct and Safest path. It replaces the Direct and Safety First switch and the leg-by-leg check below wherever `VITE_SAFEST_PATH` is on. With it off, the older flow below is unchanged.
 
 - It is asked after a start is chosen for a place from search, Home or a pin; at the bottom of the stop list, which is also where a Gem on the map leads; and on a Hidden Gem ride's own page.
