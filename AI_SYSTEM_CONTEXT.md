@@ -9990,6 +9990,7 @@ For Field Notes see the [DS-069 planning draft](ds-069-field_notes_schema_confir
 | [DS-099](ds-099-waterlines_spec.md) | Waterlines | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Living specification |
 | [DS-100](ds-100-one_ride_history_spec.md) | One ride history, and points from the ride itself | [ADR-104](../../03-adrs/adr-104-hidden_gems_map_art_and_mcp_hydration.md) | Live since 2026-12-31. Gem collections are open to every signed-in rider |
 | [DS-101](ds-101-road_tour_spec.md) | The road tour | [ADR-105](../../03-adrs/adr-105-one_design_for_phone_and_computer.md) | Living specification |
+| [DS-104](ds-104-safest_path_search_spec.md) | How the safest path is found | [ADR-107](../../03-adrs/adr-107-direct_or_safest_path.md) | Living specification |
 | [DS-103](ds-103-stories_about_people_spec.md) | A story is about people, or it isn't a story | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Living specification |
 | [DS-102](ds-102-read_and_hide_stories_spec.md) | Read every story, and hide any of them | [DS-074](ds-074-official_stops_and_practical_field_notes_spec.md) | Living specification |
 
@@ -21102,9 +21103,25 @@ Derek, 31 Dec 2026: Route here should go to a series of places, from stop A to s
 
 **The list.** Add a stop opens the map. Riders can keep picking Gems, named stops and ordinary points until they choose Done. There is no fixed stop count. Search is also available. Map picks follow tap order. The rider can choose a start on the map and can ask to return to the start. For a list of up to eight stops, the suggested order uses the fewest straight-line miles and keeps the original destination last unless the ride is a loop. Longer lists keep their order. Stops within about 50 feet count once. Labels are shown as given, so a Gem can be “Gem 1”. The draft lasts for this visit and clears on sign-out.
 
+**Most direct or Safest path (2027-01-02).** Derek, 1 Jan 2027: every place a rider asks for a new route asks one question with two buttons, Most direct and Safest path. It replaces the Direct and Safety First switch and the leg-by-leg check below wherever `VITE_SAFEST_PATH` is on. With it off, the older flow below is unchanged.
+
+- It is asked after a start is chosen for a place from search, Home or a pin; at the bottom of the stop list, which is also where a Gem on the map leads; and on a Hidden Gem ride's own page.
+- **Most direct** makes the Direct line and nothing else.
+- **Safest path** puts the Direct line on the map at once and says so, and that the safest path will take a minute. The search starts from that line's stops. Direct's score runs at the same time. Direct can be used all the while.
+- When both scores are in, the detour line's blue dots show only where the safest path leaves Direct, and a table gives distance, climbing, risk per mile, total risk, time and arrival for both. Time uses the rider's pace ([ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md)); a Gem ride uses its own speed and stop time. The rider takes one or the other. Nothing changes by itself.
+- **Total risk** is risk per mile times the whole length, so road with no score counts at that line's own average. “~” marks a best guess: more than a meter with no score, a crossing we couldn't score, or a path scored under other assumptions.
+- **It is offered only when its total is lower,** also after its extra unscored road is counted at the higher of the two rates. If it is no lower, is the same roads, or there is no other way, we say Direct is the best we found. If the two scores are of different kinds, or under 80% of either line has a score, we say we can't tell. This is looser than Draw's comparison on purpose: Derek wants both shown with their numbers. Draw keeps its own.
+- The road-data server turns a score away when it is busy. A score that comes back empty goes once more, alone, after 3 seconds. Empty twice means we can't tell.
+- If the search doesn't finish, Direct stays, we say so, and the rider can try again, unless the same search would end the same way. An unknown number says Unknown.
+- **The map's Share button shares the comparison** while both are shown. The link keeps both lines and the numbers as they were, so nothing is searched or scored again. It opens with the same dots and table under the heading Shared comparison, to read and close. While search or a place card is open, the small “Shared route view” label stands in for it. It never holds the rider's pace: time and arrival use the pace of whoever opens it. Code: `src/lib/map-search/shared-comparison.ts`. The Hidden Gem page has no map Share button, so it has no such link.
+- Another route, drawing, editing, riding, clearing the route, or leaving the page ends the search.
+- On a Gem ride every star keeps its place, and its miles and the ride's time follow the new line. A way that takes longer than the rider's time is shown but can't be taken. A ride with walking isn't searched.
+
+Code: `src/lib/routing-engine/compare-safest.ts` (the comparison), `src/hooks/useSafestPath.ts` (one search at a time), `src/components/route-stops/SafestPath.tsx` (the question, note and table).
+
 **Direct** uses the bicycle router through every stop. Longer lists travel in batches that repeat one leg. Both answers must give that leg the same geometry and road nodes. The rider gets off at a stop, so the line may turn around there. A stop more than a quarter mile from the line, or with no bike route to it, ends the request with that stop's name. A router that can't be reached is never called a stop with no route. A start more than a tenth of a mile from the nearest road is allowed, and the rider is told how far it is.
 
-**Safety First** starts from that Direct line and uses the same search, limits and comparison as Draw (`src/lib/routing-engine/safety-first-preview.ts`).
+**Safety First** (only where Safest path is off) starts from that Direct line and uses the same search, limits and comparison as Draw (`src/lib/routing-engine/safety-first-preview.ts`).
 
 - Legs are checked one at a time. Where Direct rides straight through a stop, the road just accepted goes into the next search, so both sides meet on one road. Where it turns at a stop, each side starts and ends there, as it does for a Gem.
 - A leg changes only when its risk is lower and both ways have a score and climbing to compare. A leg that couldn't be checked, or is over 40 km in a straight line, stays Direct and says so. When one of a leg's two searches failed, the leg says it couldn't be fully checked, also when the other search found lower risk.
@@ -58898,6 +58915,84 @@ Stories that were live before January 2, 2027 are in `scripts/stories/before.txt
 
 ---
 
+## Source File: docs/02-architecture/design/ds-104-safest_path_search_spec.md
+
+# DS-104 — How the safest path is found
+
+**Status** Living specification
+
+**Follows** [ADR-107](../../03-adrs/adr-107-direct_or_safest_path.md), [DS-015](ds-015-safety_scoring_model.md), [DS-022](ds-022-speed_prior_and_area_baseline_policy_spec.md)
+
+The screens are in [DS-021 §9](ds-021-profile_based_routing_and_alternate_route_policy_spec.md). The code is in [`routing/safest-path/`](../../../routing/safest-path/README.md).
+
+## What it promises
+
+One ride through the stops in order that
+
+- a bicycle may legally ride, by the same rules as Draw: no motorway or Interstate, no road or junction that a policy closes, no forbidden turn,
+- is at most a tenth longer than Direct, with at least one mile and at most five to spend, and
+- has the lowest price of all such rides. When time runs out first, it may return the best ride so far. It then says `proved: false`.
+
+Between two stops the ride visits no junction twice. It may turn around only at a stop.
+
+## What a road costs
+
+A road's price is its DS-015 road risk: miles × traffic × protection × shoulder × speed. It is worked out for both directions from
+
+| Fact | From |
+| --- | --- |
+| Shape, tags, one-way | the map's stored road files |
+| Speed | the map's road speeds, in DS-022's order; a limit for one direction counts for that direction |
+| Traffic and lanes | the federal counts; without one, the usual traffic for the kind of road and place |
+| Shoulder | OpenStreetMap, then the federal record |
+
+Crossings follow DS-015 section 9. A signal or a stop sign on the rider's own road costs its charge, and a stop sign only for the way it faces. A left turn of more than 45° onto another road costs that road's charge. Any turn onto another road costs .05 more, so that a tie goes to the simpler ride.
+
+These are not part of the score. They keep a ride off bad ground and settle ties:
+
+| Ground | Added per mile |
+| --- | --- |
+| Everywhere | .02 |
+| Crushed stone | .5 |
+| Gravel, unpaved, or a track with no surface tag | 2 |
+| Dirt, sand, grass, very rough, or a mountain bike trail | 15 |
+
+**A road without facts** gets a price for its kind, on the high side. Most are driveways, alleys and car park lanes, which the map leaves out. We never treat an unknown road as free.
+
+The price leaves out what only the full score knows: riders' corrections, New Jersey's own speed evidence, and left-side shoulders. That is why the score has the last word.
+
+## The search
+
+1. Each stop goes to the nearest legal road within 100 m that joins at least 1,000 other junctions. A cut-off path doesn't count.
+2. The shortest legal ride gives the limit. Every junction that lies on some ride within that limit is kept. Nothing else can be part of the answer.
+3. The roads between them get their prices. The prices of each map square are kept on disk under the checksum of its road file, in a folder named for the exact code and lists that made them. A change to either starts a new folder. A price that misses one of its files is never kept: the search fails and can be tried again.
+4. The exact search runs on those roads.
+
+A search takes 1 to 5 seconds where somebody has looked before, and up to about 20 where nobody has.
+
+## Asking and answering
+
+The app sends the stops, as points of the Direct line, and Direct's length. A search that isn't done in 20 seconds answers 202. The app sends the same request again and gets the finished ride. It stops after three minutes. Answers are kept for ten minutes in memory and never written to disk. The log has times and counts, never a place.
+
+| Answer | Meaning |
+| --- | --- |
+| 200 | The ride: its points, map road ids, road keys and where the stops are |
+| 202 | Still searching |
+| 204 | No other way within the limit. A 404 never means this: it is a missing service |
+| 422 | No answer is possible, so the app doesn't ask again: a stop too far from a road, too large an area, or a search that took over 40 seconds |
+| 429, 503 | Busy or down; the app tries twice more |
+
+The app checks the ride itself before it uses it: an unbroken line, the right length, every stop within 110 m.
+
+## How we know it's right
+
+- `java-tests/SearchChecks.java` compares the search with a list of every legal ride on thousands of small maps.
+- The first version matched an older, slower search on 50 real rides and on 7,663 small maps.
+- `src/lib/routing-engine/safest-path*.test.ts` covers the prices, the request and the reply.
+
+
+---
+
 ## Source File: docs/02-architecture/design/focus-overlay-ux.md
 
 # Focus Overlay UX
@@ -75919,4 +76014,39 @@ Only www.lanterne.io on Vercel production serves live payments. Store LANTERN_ST
 Use an isolated Stripe sandbox. Run `stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded --forward-to http://127.0.0.1:5271/api/lantern` in its test profile. Pass the same sandbox’s secret key as `LANTERN_TEST_KEY`, publishable key as `LANTERN_TEST_PUBLISHABLE_KEY` and the listener’s signing secret as `LANTERN_TEST_WEBHOOK_SECRET` to `npm run dev:lantern` in the process environment. Keep both out of the client and source control. Open `http://127.0.0.1:5271/support`. Only this local preview accepts sandbox keys.
 
 Follow a Philly link, read a second story, cancel from Checkout, then repeat with a Stripe test card. Check the original invitation, final page, amount and verification marker on the single paid intent. Retry delivery and compare the same intent. Run `npm test -- src/support scripts/lantern` for the invalid signature, delayed confirmation and failure cases. The support illustrations belong only on these promotional pages. Leave the ink on the map, Almanac and Gems alone.
+
+
+---
+
+## Source File: docs/03-adrs/adr-107-direct_or_safest_path.md
+
+# ADR-107 · Most direct, or the safest path
+
+**2027-01-02 · Accepted.** How it works: [DS-104](../02-architecture/design/ds-104-safest_path_search_spec.md). On screen: [DS-021 §9](../02-architecture/design/ds-021-profile_based_routing_and_alternate_route_policy_spec.md). Running it: [SYS-014](../04-execution/01_system_manuals/sys-014-safest_path_service.md).
+Follows [ADR-006](adr-006-safety_definition.md) and [ADR-068](adr-068-safety_first_positioning_everyday_default_and_in_between_layer.md).
+
+## Decision
+
+Wherever a rider asks for a new route, the app asks one thing: **Most direct** or **Safest path**.
+
+- Most direct makes the Direct line, as before.
+- Safest path makes the Direct line too and shows it right away. Behind it, one search looks for the lowest-risk legal ride through the same stops. When both have a full score, the rider sees where they differ and by how much, and picks one.
+
+The search is exact: within its rules, its prices and its length limit, no ride has less risk. It works out every road's price when it's asked, from the speed, traffic, lane, shoulder and path files that the map already reads. Nothing is priced ahead of time.
+
+## Why
+
+Derek, 1 January 2027: “20 minutes is infeasible for a routing tool, so C it is.” Option D tied C on the test rides and took 20 minutes. C's search was rewritten and takes seconds.
+
+The older Safety First looked for detours around one leg at a time. It could miss a quieter way that leaves Direct for most of the ride.
+
+## What we gave up
+
+- The search's prices are close to the score, not the score itself. So both finished lines get the app's full score, and we never call a ride safer on the search's word alone.
+- A ride over 150 miles, or one that needs over 1.5 million junctions, has no safest path.
+- The ride may be at most a tenth longer than Direct, with at least a mile and at most five miles to spend. A safer way that is longer than that isn't shown.
+
+## Going back
+
+Set `VITE_SAFEST_PATH` in `.env.production` to anything but `true` and deploy. The app goes back to the Direct and Safety First choice. Saved rides don't depend on it.
 

@@ -65362,6 +65362,54 @@ The test `supabase/tests/rider_safety_waiver_local.sql` uses a disposable Postgr
 
 ---
 
+## Source File: docs/04-execution/01_system_manuals/sys-014-safest_path_service.md
+
+# SYS-014 — The safest-path service
+
+**Operating manual · 2 January 2027** · [DS-104](../../02-architecture/design/ds-104-safest_path_search_spec.md) · [Code](../../../routing/safest-path/README.md)
+
+One service on the Nuremberg server, `lanterne-safest-path`, answers on 127.0.0.1:49160. Nginx passes `/internal/draw-safety-first/v1-safest` to it, with the same key as Safety First. The app reaches it through `/api/draw-connector`, which adds `-safest` to `DRAW_SAFETY_FIRST_ROUTE_URL`. There is no new secret.
+
+It only reads the live road graph and map files. It writes price files to `/mnt/lanterne-osm-migration-temp/lanterne-safest-path-prices` and keeps them under 40 GB by itself. That folder can be emptied at any time.
+
+## Look at it
+
+```bash
+curl -s 127.0.0.1:49160/health
+```
+
+```bash
+journalctl -u lanterne-safest-path -n 50 -o cat
+```
+
+Each search logs one line: kilometers, how long each part took, and `withoutFacts`, the share of nearby road that had no facts.
+
+## Put in a new version
+
+1. Run `routing/safest-path/deploy/install.sh`. Its first lines say what it needs. It builds from your checkout, copies a release to `/srv/lanterne-graphhopper/safest-path/<release>` and prints the command that switches to it. Nothing changes until you run that.
+2. Run the command it prints, then look at the health answer. The switch takes about ten seconds. Riders who were waiting ask again by themselves.
+3. To go back, run the same command with the older release.
+
+A new version makes its own road prices, since kept prices belong to the exact code and lists that made them. The first searches in each area take longer for a while. Old prices go by themselves when space is needed.
+
+The first time, also copy `deploy/nginx-zones.conf` to `/etc/nginx/conf.d/lanterne-safest-path.conf` and `deploy/nginx-location.conf` to `/etc/nginx/snippets/lanterne-safest-path.conf`. Include the second one right after `lanterne-draw-safety-first-a180.conf`, run `nginx -t`, and reload.
+
+## Turn it off
+
+For riders: set `VITE_SAFEST_PATH` to `false` in `.env.production` and deploy. For the server: `systemctl disable --now lanterne-safest-path`. Direct keeps working either way, and the app says it couldn't work out the safest path.
+
+## A new map
+
+The graph, the road files, and the signals must come from one snapshot. For a new graph:
+
+1. Make the signals with `controls.py` and the blocked roads with `BlockedEdges`. Their first lines say how. Blocked roads take about two minutes.
+2. Put both in a folder on the server, change the paths and `release` in `deploy/settings.json` and the paths in the service file, and install.
+
+The service won't start when the blocked roads or the turn policy belong to another graph.
+
+
+---
+
 ## Source File: docs/04-execution/02_infrastructure_projects/infra-001-canonical_schema_completion.md
 
 # Project Manual — Canonical Schema Completion
