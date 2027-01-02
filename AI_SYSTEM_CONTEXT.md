@@ -21109,9 +21109,11 @@ Derek, 31 Dec 2026: Route here should go to a series of places, from stop A to s
 - **Most direct** makes the Direct line and nothing else.
 - **Safest path** puts the Direct line on the map at once and says so, and that the safest path will take a minute. The search starts from that line's stops. Direct's score runs at the same time. Direct can be used all the while.
 - When both scores are in, the detour line's blue dots show only where the safest path leaves Direct, and a table gives distance, climbing, risk per mile, total risk, time and arrival for both. Time uses the rider's pace ([ADR-096](../../03-adrs/adr-096-one_pace_for_every_screen.md)); a Gem ride uses its own speed and stop time. The rider takes one or the other. Nothing changes by itself.
-- **Total risk** is risk per mile times the whole length, so road with no score counts at that line's own average. “~” marks a best guess: more than a meter with no score, a crossing we couldn't score, or a path scored under other assumptions.
-- **It is offered only when its total is lower,** also after its extra unscored road is counted at the higher of the two rates. If it is no lower, is the same roads, or there is no other way, we say Direct is the best we found. If the two scores are of different kinds, or under 80% of either line has a score, we say we can't tell. This is looser than Draw's comparison on purpose: Derek wants both shown with their numbers. Draw keeps its own.
-- The road-data server turns a score away when it is busy. A score that comes back empty goes once more, alone, after 3 seconds. Empty twice means we can't tell.
+- **Total risk** counts the whole length, and risk per mile is that total over the miles. Road with no score counts as road with cars, at the average of that line's scored road; paths are left out of the average. For the Safest path it counts at the higher of the two lines' averages, so missing road never makes it look safer. A bike path beside a road that has no score counts at half that average. When only one of the two scores is complete, every bike path beside a road counts as zero in both, as in a complete score.
+- “~” marks a best guess: more than a meter with no score, a crossing we couldn't score or a crosswalk we couldn't place, or a path scored under other assumptions. A best guess that would read 0.00 shows a dash ([DS-067 §18.7](ds-067-single_route_truth_and_score_ledger_pipeline_spec.md)).
+- **It is offered when its total is lower.** If it is no lower, is the same roads, or there is no other way, we say Direct is the best we found.
+- **A missing piece never holds back the answer** (Derek, 2 Jan 2027, after a ride was turned down for one crossing with no score). A crossing, a stretch of road or a traffic count we don't have leaves a “~” on the numbers, as on the map. There is no smallest share that must have a score. Draw and detours keep their own, stricter comparison.
+- The road-data server turns a score away when it is busy. A score that comes back empty goes again, alone, after 3 and then 6 seconds. Empty three times counts as a search that didn't finish.
 - If the search doesn't finish, Direct stays, we say so, and the rider can try again, unless the same search would end the same way. An unknown number says Unknown.
 - **The map's Share button shares the comparison** while both are shown. The link keeps both lines and the numbers as they were, so nothing is searched or scored again. It opens with the same dots and table under the heading Shared comparison, to read and close. While search or a place card is open, the small “Shared route view” label stands in for it. It never holds the rider's pace: time and arrival use the pace of whoever opens it. Code: `src/lib/map-search/shared-comparison.ts`. The Hidden Gem page has no map Share button, so it has no such link.
 - Another route, drawing, editing, riding, clearing the route, or leaving the page ends the search.
@@ -52753,6 +52755,7 @@ A selector added later must record its causes the same way. That includes the mo
 | Resume, recovery, cancelled or replaced run | Never starts a refresh, and never begins a save |
 | Retry by the rider | One new analysis (§11.2). An analysis that ended without a score saved nothing |
 | Detour check and saved detours | Unchanged. A detour piece with an unscored crossing still reports incomplete coverage, and saved detours are not refreshed on open |
+| Most direct or Safest path ([DS-021 §9](ds-021-profile_based_routing_and_alternate_route_policy_spec.md), 2027-01-02) | Takes the estimate for both lines and marks it “~”. On its last try it also takes one that leaves out a stretch of §18.10 |
 | Row that still holds a complete score in its score columns | Not overwritten. The save is refused, as today |
 | Older complete score in the saved-routes list | See §18.6 |
 | Collections | The member is listed as provisional, with `~` before its number. A member with a stretch whose counts did not load has no number and is checked again (§18.10) |
@@ -76054,7 +76057,7 @@ Follows [ADR-006](adr-006-safety_definition.md) and [ADR-068](adr-068-safety_fir
 Wherever a rider asks for a new route, the app asks one thing: **Most direct** or **Safest path**.
 
 - Most direct makes the Direct line, as before.
-- Safest path makes the Direct line too and shows it right away. Behind it, one search looks for the lowest-risk legal ride through the same stops. When both have a full score, the rider sees where they differ and by how much, and picks one.
+- Safest path makes the Direct line too and shows it right away. Behind it, one search looks for the lowest-risk legal ride through the same stops. When both have a score, the rider sees where they differ and by how much, and picks one.
 
 The search is exact: within its rules, its prices and its length limit, no ride has less risk. It works out every road's price when it's asked, from the speed, traffic, lane, shoulder and path files that the map already reads. Nothing is priced ahead of time.
 
@@ -76066,7 +76069,7 @@ The older Safety First looked for detours around one leg at a time. It could mis
 
 ## What we gave up
 
-- The search's prices are close to the score, not the score itself. So both finished lines get the app's full score, and we never call a ride safer on the search's word alone.
+- The search's prices are close to the score, not the score itself. So both finished lines get the app's own score, with “~” when a part is missing, and we never call a ride safer on the search's word alone.
 - A ride over 150 miles, or one that needs over 1.5 million junctions, has no safest path.
 - The ride may be at most a tenth longer than Direct, with at least a mile and at most five miles to spend. A safer way that is longer than that isn't shown.
 
