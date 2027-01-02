@@ -75656,7 +75656,7 @@ Words and pictures drawn into the geography of the atlas. Anyone browsing at a r
 
 ### Map gems and rider history · 30 December 2026
 
-Public Vignettes are the first Map gems. Anyone can spot them while exploring the map at home. The [index](https://www.lanterne.io/gems/map) opens a map view for each drawing. On the index map every gem has its own plain red circle, with no number and no count. Showing an illustration, browsing the index, opening a map link or passing a place earns nothing. Opening the drawing finds the gem. Keep the public drawing on the map for everyone after discovery. The rider’s dates and progress are private.
+Public Vignettes are the first Map gems. Anyone can spot them while exploring the map at home. The [index](https://www.lanterne.io/gems/map) shows each drawing as [a tile](#the-picture-grid). On the index map every gem has its own plain red circle, with no number and no count. Showing an illustration, browsing the index, opening a map link or passing a place earns nothing. Opening the drawing finds the gem. Keep the public drawing on the map for everyone after discovery. The rider’s dates and progress are private.
 
 For a signed-in rider, keep one record per stable gem ID across devices. Remember first discovery, first reading and first completed playback separately. Reading is inferred from reaching the end of the text, following a link to the companion drawing, or seeing the entire short piece for 15 seconds. A glance alone gives the reader a find but never licenses a callback. A finished story can be recalled years later. Every pair works in either order. Both drawings may fit on the same screen, as on the Golden Gate Bridge. Keep each one independently tappable and leave the route clear. After 30 days give the rider a little more of the original scene to help them remember it. Printed text and audio use the same edition.
 
@@ -75755,7 +75755,19 @@ Of the 93 public drawings, 37 became diamonds. Two more are local but stay publi
 
 Choose before writing a new one. Ask whether a stranger would care about it.
 
-The Map gems page lists them by state, US territory and Canadian province (Derek, 1 January 2027). The place line decides where a gem goes, so end it with the full name: “Talofofo, Guam”. The territories are the five where people live; RUSA’s American Explorer award counts them, and it counts Washington, DC. Guam, the Northern Marianas and American Samoa have small maps of their own, because they would stretch the big one around the world.
+### The picture grid
+
+Derek, 2 January 2027. Every public Map gem is a tile with its drawing and no words on it. One component, `src/gems/MapGems.tsx`, shows it in two places: under the map on [Lanterne Local](https://www.lanterne.io/local/everywhere/map-gems), and on the whole screen at [/gems/map](https://www.lanterne.io/gems/map), which **Map gems** in the app’s menu opens.
+
+- **Black on paper by day, white on black at night.** Local goes by the phone, like the pages beside it. The full screen keeps the look the rider chose in the app.
+- **A tile flips once its story has been told,** by ear or by eye. By day it turns black and at night it turns to paper. There is no checkmark. Opening a story and leaving it flips nothing. A signed-in rider keeps it on every device. A guest’s lasts for the visit and never goes to an account.
+- **Every drawing carries the same weight.** It is trimmed to its ink and given an equal share of the tile. Look-alikes stay apart, in the order in `src/gems/tile-order.ts`.
+- **A tap opens the story right there,** in the same card the map uses. Its Map button goes to the drawing’s spot. A story stays open if the catalog changes or can’t be reached.
+- **What a gem is** stays at the top of Local. In the app the same words come up from the bottom on a card like a stop’s, once each time the page opens, until the rider turns on **Don’t show again**. That choice stays on the device.
+- **Only public Map gems are here.** A Hidden Gem’s drawing is never shown before its story.
+- **Nothing around the map but its credits.** They fit on one line. If the live map fails, the printed one takes its place with **Try again**.
+
+**By place** on the Map gems page lists them by state, US territory and Canadian province (Derek, 1 January 2027). The place line decides where a gem goes, so end it with the full name: “Talofofo, Guam”. The territories are the five where people live; RUSA’s American Explorer award counts them, and it counts Washington, DC. Guam, the Northern Marianas and American Samoa have small maps of their own, because they would stretch the big one around the world.
 
 ## Diamonds on the map
 
