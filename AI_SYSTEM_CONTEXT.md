@@ -53665,6 +53665,10 @@ Voice is the primary capture on the bike. **Record and submit**, not live dictat
 
 Live dictation (the phone's own keyboard) stays available in the form for riders off the bike.
 
+**Field-test repair, 2027-01-01:** portable-toilet triggers must recognise spaced, joined and hyphenated forms, including typographic hyphens. A note locating a porta-potty in a gravel parking lot has overlapping keyword triggers; rules must leave its kind below acceptance confidence so the model can resolve the actual subject. Do not change the first-confident-answer policy or publication/privacy gates. A rider correction overrides the category with rider provenance while retaining the original transcript, audio, point and auto-review receipt.
+
+Field Note marker reconciliation must remove obsolete markers from their owning Leaflet group as well as the map. A view update must restore an unchanged cached marker if it was detached. Zoom/cluster churn must leave only the current markers in that group; private notes retain their author-only visibility and are never promoted to official stops by this display repair.
+
 ### 7.1a Universal pull-down recorder (owner revision, 2026-10-24)
 
 > "To record them, it should be as easy as hitting the lantern … pull the lantern down and it's record … you can even have a setting. People that know what they're doing, they just pull the lantern down and it starts recording."
