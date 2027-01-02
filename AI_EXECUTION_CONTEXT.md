@@ -65339,6 +65339,29 @@ Return one row per ID with separate evidence and comprehension verdicts, any acc
 
 ---
 
+## Source File: docs/04-execution/01_system_manuals/sys-014-rider_safety_waiver.md
+
+# Rider safety waiver
+
+New riders must type their name and explicitly agree to the current waiver before creating a verified email account. The registration page loads the current version from Supabase and shows the full terms. Declining or leaving the form before submitting creates no account.
+
+The Supabase Before User Created hook returns the web registration address when an old client tries to create an account without assent. The database trigger also requires the current waiver on Auth identity creation and conversion from an anonymous identity. A rider using an old build can create their account at [lanterne.io/register](https://www.lanterne.io/register), confirm their email, then sign in from the app. Existing riders continue to sign in as before. Email is the supported new-account method while this policy is active. Any future signup provider needs a way to deliver the rider’s assent before Auth creates the identity.
+
+When the rider signs, the server stages their assent privately and issues a one-use ticket that expires after ten minutes. Auth receives only that ticket. The trigger consumes it and saves the exact text shown, waiver version, typed name, account ID, registration email and server time in the same transaction that creates the Auth user. A scheduled job clears expired preparations. The rider can download their signed copy from Profile after confirming their email. A repeat signup never replaces the first receipt. Routine account deletion removes the receipt with the Auth user. Handle any required legal preservation under the existing account deletion policy. Keep names, addresses and signed copies out of operational logs and DonutMaker.
+
+## Rollout
+
+1. Apply only the two rider safety waiver migrations. They install the receipt storage, public read-only agreement endpoint, signup hook and enforcement trigger. The agreement starts inactive, so this step keeps registration open.
+2. Deploy both the main app and Notes bundle, including the `/register` web entry. Verify that page and the current terms endpoint.
+3. In the production Auth service config, enable the Before User Created hook at `pg-functions://postgres/rider_safety/before_user_created`. Change only the hook fields. Check for accounts awaiting initial email confirmation before starting the reviewed version. In one transaction, lock the Auth users table for writes, confirm no preexisting unconfirmed or anonymous identity can complete registration without assent, and set `rider_safety.waivers.starts_at` to the rollout time.
+4. Check that an email signup request shaped like an older client receives the web registration address and creates no Auth row. Complete a synthetic signup with explicit assent and verify the matching private receipt, exact wording, account metadata and downloadable copy. Check known existing-account behavior separately.
+5. To pause enforcement, set `starts_at` back to null on the active version. Confirm the public endpoint reports that signing is paused. Signed receipts survive a pause. Issue a new version to change the wording.
+
+The test `supabase/tests/rider_safety_waiver_local.sql` uses a disposable Postgres database. It exercises both Auth enforcement points, validates the signed text and email status, checks failed-creation rollback, verifies receipt isolation, and checks account deletion.
+
+
+---
+
 ## Source File: docs/04-execution/02_infrastructure_projects/infra-001-canonical_schema_completion.md
 
 # Project Manual — Canonical Schema Completion
