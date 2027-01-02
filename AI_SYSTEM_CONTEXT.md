@@ -54585,6 +54585,16 @@ A toilet open from 08:00 until 17:00 has a window of [480, 1020) local minutes. 
 
 The December edition records a winter closure at [Bartram’s Garden restrooms, P038](https://www.lanterne.io/philly?place=P038) with a planned January 15 reopening. A January 6, 2027 website check is an early check only. An explicit future announcement updates the plan. Affirmative current evidence can resolve the closure after review. Otherwise schedule at most two retries around and after the expected date, then flag **Needs community confirmation**. A newer closure notice supersedes the old dates. The bike racks at P037 are unaffected. This example schedules no job.
 
+## Stop cards and arrivals
+
+The guide registry keeps each public identity. The tables in [the guide migration](../../../supabase/migrations/20270102042955_guide_place_services.sql) hold listing details, stable story numbers, service evidence and the weekly windows and exceptions. The public reader and narration resolve active records through `guide_edition`. The old research files are import and comparison inputs only. A missing schedule, outdoor place, posted closing time and confirmed closure are different answers. Never turn a paragraph or the venue’s schedule into hours for a different service.
+
+The rider’s added stop keeps the requested service and stay against its existing account, route and pass. Cue-only reminders add no time. The pass reader adds earlier stays in riding order. The preview estimates arrival using the outbound connection. The accepted line then supplies the riding distance. Estimates use the place’s time zone. The posting at the estimated arrival controls inclusion in the arrival filter even if the uncertainty window crosses closing. A stay that will overrun closing is called out on the listing and in Plan.
+
+### Cutover and recovery
+
+Apply only this migration in one transaction before publishing the first consumer. Compare the anonymous response to the original edition with `npx vite-node scripts/city-guide/verify-listings.ts < reply.json`. Compare registry, vote, comment, bookmark and rider stop counts before and after. Check a single-place read as well. Keep the previous web deployment available until the live checks pass. A rollback restores that deployment and leaves the additive tables and contribution fields intact. Never rerun the seed over later edits or remove rider answers to undo a web release.
+
 
 ---
 
@@ -54612,7 +54622,7 @@ Start with [DS-103](ds-103-stories_about_people_spec.md). A card that lists what
 2. Look for one thing a passing rider could easily miss. Try a municipal archive, the artist, an operator, a university collection or a first-person ride account. Record the specific source and date for each claim. Distinguish documented fact, attributed recollection and folklore.
 3. Say who it happened to, what they wanted, what turned, why it matters here and what remains visible. Read it aloud. Remove a clever last line if it hides the answer. Preserve concrete details and the chain of cause and effect.
 4. Use zero to three cards when the evidence warrants them. Split distinct discoveries, never a single thought to fill a quota. Give each a title, body, sources and check date. Offer horizontal movement and accessible controls. Keep the practical message available.
-5. Only commission art when it adds something. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). A reader starts the sound. Turning pages continues that reading until the reader stops or leaves the place.
+5. Every entry needs its own reviewed pen-and-ink illustration. Visual design reviews the drawing. Link its thumbnail, full image, description and credit to the stable story number. Use the Gem picture viewer, with paper behind the ink in either theme. Leave the slot empty until the drawing is ready. The text stands on its own. Any equipment in a drawing goes through [the same mechanical review](ds-077-illustrations_and_original_photographs_spec.md#the-machine-has-to-work) as the Journal. The [spoken edition](ds-082-reading_aloud_and_author_voices_spec.md) must preserve qualifications and credit, use an authorized voice and yield immediately to navigation and safety cues. Follow [SYS-010](../../04-execution/01_system_manuals/sys-010-voice_and_alerts.md). A reader starts the sound. Turning pages continues that reading until the reader stops or leaves the place.
 
 ## How the Almanac sounds
 
