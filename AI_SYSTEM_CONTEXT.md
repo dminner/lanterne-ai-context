@@ -53776,6 +53776,14 @@ Walkie continues to capture privately. For a toilet report, a rider may open **M
 
 Reviewed, explicitly shared toilet reports also feed Stops through a bounded public projection. The private recording remains the author’s receipt. The saved category and full words travel to Stops; reclassifying an eight-word display title must never lose a porta-potty. A shared report is rider evidence, not an OSM edit, a verified availability claim or a score input.
 
+### Walkie audience switch, 2 January 2027
+
+Derek replaced the post-recording share clickpath with **Public OK** directly on Walkie Talkie. It defaults on for new captures and is remembered per rider on the device until switched to **Private**. The capture's audience is part of its durable digest and cannot change after send begins; older drafts without an audience remain under their earlier consent. Private also suppresses the legacy hazard-location exception.
+
+Consent version 3 means the recording was made with Public OK visible. It permits an otherwise eligible, usable transcript to pass the existing exact-words model verdict, revision, recording-revision, moderation and home-privacy gates without claiming the rider typed or checked those words. V1/V2 rules remain unchanged. A failed or suspect transcript is never public. The bounded public read returns only published reviewed words, kind and point, with no author or recording. Toilet reports continue through Stops; other reports enter the Field Notes layer as unverified rider observations. Every review-intake version rejects an explicitly Private recording.
+
+Public safety reports retain the existing observation/first-still-there/author-seen clock and post-author-seen gone-vote rules. Cleared reports are excluded from both public readers; stale hazards cannot re-enter the active map. Other historical observations retain their date so the Library can show and filter their age. Public observations keep rider provenance and never create potable-water certainty or confirm business amenities.
+
 
 ---
 
@@ -58129,9 +58137,10 @@ It speaks in the phone's own voice, so it costs nothing and needs no signal. Two
 
 Riders have thoughts on a ride, and some stop to type them into a notes app (Derek, December 25, 2026). The Walkie Talkie does that by voice. **Talk** is next to What's coming up. The rider says what is on their mind, and reads it later as text.
 
-- **It is only for the rider.** What they say is saved as a private note, with the time and the place. It isn't sent for review, and nobody else can read it in Lanterne, Admin included. The same service as before turns the recording into text. In My notes it says *Private*. (Admin’s review list shows that a note was sorted, its kind, why and when, as for every note. It never shows the words of one like this.)
-- **One thing is different: a hazard.** When a note warns of one, its kind and place go to other riders right away, and the note goes to the review, as before. The words, name and recording don't show, and nothing shows near the rider's home. When the answer that says what kind a note is gets lost, the app asks again. It never takes a note for a private one without being told.
-- **It saves itself.** Once the rider has agreed, a note goes 5 seconds after they stop talking. Then the screen shows the words it heard, and goes back to Ride. *Review first* stops that.
+- **Public OK is on the Walkie Talkie screen.** Derek, January 2, 2027: it starts on and stays as the rider leaves it. Switching it off says *Private*. No trip through My notes, separate Share button or second confirmation is needed. The choice is visible during countdown, recording and before saving.
+- **Public OK** sends the words through the existing transcript-quality, model review, moderation and home-privacy checks. Other riders read only words accepted by that review; names and original recordings stay private. A toilet report appears in Stops → Toilets. Other reviewed reports appear in Field Notes. Publication remains an observation, never canonical road truth.
+- **Private** keeps words and location private, including a hazard's kind and location. It does not enter the public-review intake. The audience travels with each capture and offline queue entry. The switch affects the current unsent capture and future captures; it never promotes older private drafts or withdraws earlier public notes by itself. Make private on an already-shared note withdraws both its words and location.
+- **It saves itself.** A newly captured note goes 5 seconds after recording ends. *Review first* still stops that. Older drafts retain their saved earlier agreement, which is labelled honestly until the rider explicitly chooses a new audience.
 - **Its place.** If the map's own location is on and good to 200 m, it is that. If not, the phone is found once while they talk or write, as for What's coming up. A place that is rough or old doesn't count. A rider who presses Save before the phone is found waits for it, and a closed screen doesn't stop the look. With no place, the note waits on the phone and asks for the pin. It is saved to where the map happens to be only when the rider presses *Save at the pin*.
 - **With no signal** it stays on the phone, for the account the phone is signed in to. It goes when there is signal and the app is open. Up to 40 notes can wait. The rider can open each one, try it now or delete it. A note the rider wanted to look at first never goes by itself.
 - **My notes** in Field Notes has them all, newest first, with the words, the time and the place. The Walkie Talkie has a button for it.
